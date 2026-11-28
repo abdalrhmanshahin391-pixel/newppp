@@ -121,3 +121,11 @@ test("diagnostics keep the refusal code or a coarse kind, never the text", () =>
   assert.equal(failureCode(new Error("Voice readiness timeout")), "timeout");
   assert.equal(failureCode(new Error("Something odd with private details")), "other");
 });
+
+test("a balance read failure has different guidance from a rejected worker credential", () => {
+  const balance = new Error("free_talk_unavailable: Could not reserve voice time.");
+  const worker = new Error("modal_worker_auth_rejected: The voice worker rejected authorization.");
+  assert.match(voiceErrorMessage(balance, true), /رصيد الصوت/);
+  assert.match(voiceErrorMessage(balance, false), /check your voice time/);
+  assert.match(voiceErrorMessage(worker, true), /إعدادات الخدمة/);
+});

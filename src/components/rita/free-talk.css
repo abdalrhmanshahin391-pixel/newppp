@@ -316,6 +316,11 @@ main.uz-rc-shell .uz-rc-top > .uz-rc-saved {
 .uz-rc-page .ft-dock-note:last-of-type {
   margin-bottom: 22px;
 }
+.uz-rc-page .uz-rc-error.ft-dock-note {
+  padding-inline: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 /* Phones and short screens: the language's explanation line and the lead step aside. */
 @media (max-width: 560px) {
   .ft-options {

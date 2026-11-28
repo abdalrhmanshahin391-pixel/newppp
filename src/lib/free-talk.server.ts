@@ -30,7 +30,9 @@ export async function voiceRpc<T>(name: string, args: Record<string, unknown>): 
   const { data, error } = await supabaseAdmin.rpc(name, args);
   if (error) {
     const code =
-      /(?:free_talk|voice_board)_[a-z_]+/.exec(error.message)?.[0] ?? "free_talk_unavailable";
+      error.code === "P0001" && /^(?:free_talk|voice_board)_[a-z_]+$/.test(error.message)
+        ? error.message
+        : "free_talk_unavailable";
     // An unexpected failure (a missing function, a connection problem) is logged with its cause,
     // so «time unavailable» can be traced; a known refusal is ordinary.
     if (code === "free_talk_unavailable")
@@ -49,7 +51,7 @@ export const freeTalkBudget = (userId: string) =>
 /** Admins have no voice limit, even when the voice-time functions in the database fail. */
 export async function isVoiceAdmin(userId: string) {
   try {
-    const { data } = await (supabaseAdmin as any)
+    const { data } = await supabaseAdmin
       .from("user_roles")
       .select("role")
       .eq("user_id", userId)

@@ -148,3 +148,27 @@ export function classifyPipecatStartFailure(
     requestId: requestId || null,
   };
 }
+
+/** Modal authorizes the website with its server token, so a refusal here is a service error. */
+export function classifyModalStartFailure(
+  status: number,
+  payload: Record<string, unknown>,
+  headers?: Headers,
+): RitaV3StartFailure {
+  const failure = classifyPipecatStartFailure(status, payload, headers);
+  if (status === 401 || status === 403) {
+    return {
+      ...failure,
+      code: "modal_worker_auth_rejected",
+      message: "The voice worker rejected the website's authorization.",
+    };
+  }
+  if (payload.detail === "voice_update_required") {
+    return {
+      ...failure,
+      code: "free_talk_worker_not_enforcing",
+      message: "The voice worker requires the current voice time protocol.",
+    };
+  }
+  return failure;
+}

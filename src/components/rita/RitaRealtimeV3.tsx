@@ -870,8 +870,7 @@ export function RitaRealtimeV3({
       })
       .select("id")
       .single();
-    if (createError || !data?.id)
-      throw new Error(createError?.message ?? "Could not create the conversation.");
+    if (createError || !data?.id) throw new Error("conversation_create_failed");
     activeConversationId.current = String(data.id);
     return activeConversationId.current;
   }, [lessonId, studyLessonId, user]);
@@ -2054,7 +2053,9 @@ export function RitaRealtimeV3({
                   <p className="uz-rc-word ft-dock-note">{stateWord}</p>
                 )}
               {freeTalk && !chatting && error && (
-                <p className="uz-rc-error ft-dock-note">{error}</p>
+                <p className="uz-rc-error ft-dock-note" role="alert">
+                  {error}
+                </p>
               )}
             </>
           )}
