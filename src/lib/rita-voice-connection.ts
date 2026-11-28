@@ -27,7 +27,7 @@ export function guardVoiceCallbacks<T extends object>(callbacks: T, current: () 
 /** The start route's refusal reasons ("code: message" in the error text), in the learner's words. */
 const REFUSALS: Array<[RegExp, string, string]> = [
   [
-    /\bunauthorized: /i,
+    /\bunauthorized: |please sign in before starting/i,
     "انتهت جلستك. سجّل دخول من جديد، ثم أعد الاتصال.",
     "Your session has ended. Sign in again, then reconnect.",
   ],
@@ -40,6 +40,16 @@ const REFUSALS: Array<[RegExp, string, string]> = [
     /free_talk_payment_unverified|free_talk_plan_unavailable/i,
     "ما قدرنا نتأكد من اشتراكك. افتح صفحة باقتي وجرّب كمان مرة.",
     "We could not confirm your plan. Open My plan and try again.",
+  ],
+  [
+    /\bfree_talk_unavailable\b/i,
+    "ما قدرنا نقرأ رصيد الصوت. جرّب كمان شوي.",
+    "We could not check your voice time. Try again shortly.",
+  ],
+  [
+    /\bconversation_create_failed\b/i,
+    "ما قدرنا نفتح محادثة جديدة. جرّب كمان شوي.",
+    "We could not open a new conversation. Try again shortly.",
   ],
   [
     /free_talk_email_unverified/i,
@@ -78,7 +88,7 @@ const REFUSALS: Array<[RegExp, string, string]> = [
   ],
   [/lesson_unavailable/i, "هاد الدرس مش متاح هلّق.", "This lesson is not available right now."],
   [
-    /modal_not_configured|session_storage_failed|secrets_not_ready|agent_not_found|agent_unhealthy|provider_model_unavailable|capacity_unavailable|cold_start_timeout|pipecat_start_failed|pipecat_request_rejected/i,
+    /modal_not_configured|free_talk_worker_not_enforcing|voice_start_unavailable|session_storage_failed|secrets_not_ready|agent_not_found|agent_unhealthy|provider_model_unavailable|capacity_unavailable|cold_start_timeout|pipecat_start_failed|pipecat_request_rejected/i,
     "خدمة الصوت مش جاهزة هلّق. جرّب كمان شوي.",
     "The voice service is not ready right now. Try again shortly.",
   ],
@@ -100,7 +110,7 @@ export function voiceErrorMessage(error: unknown, arabic: boolean): string {
       : "Allow microphone access, then reconnect.";
   }
   if (
-    /\b401\b|\b403\b|unauthori|provider_auth_failed|public_key_rejected|authentication|(?:invalid|missing|rejected)\s+(?:api.?key|credential)/i.test(
+    /\b401\b|\b403\b|unauthori|modal_worker_auth_rejected|provider_auth_failed|public_key_rejected|authentication|(?:invalid|missing|rejected)\s+(?:api.?key|credential)/i.test(
       raw,
     )
   ) {

@@ -1,4 +1,11 @@
-import { reserveFreeTalk, freeTalkBudget, voiceControlUrl, type FreeTalkGrant } from "@/lib/free-talk.server";
+import {
+  endFreeTalk,
+  FreeTalkError,
+  reserveFreeTalk,
+  voiceControlUrl,
+  type FreeTalkGrant,
+} from "@/lib/free-talk.server";
+import { voiceSnapshotFromReservation } from "@/lib/free-talk-time";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   RITA_V3_MODELS,
@@ -11,7 +18,7 @@ import {
   updateRitaV3Session,
 } from "@/lib/rita-v3.server";
 import { cleanLanguage, normalizePersonality } from "@/lib/rita-voice.server";
-import { classifyPipecatStartFailure as classifyWorkerStartFailure } from "@/lib/rita-v3-diagnostics";
+import { classifyModalStartFailure } from "@/lib/rita-v3-diagnostics";
 import {
   normalizeRitaDiagnosticTraceId,
   readModalTimingEvidence,
@@ -27,7 +34,21 @@ const DEFAULT_MODAL_START_URL =
 export const Route = createFileRoute("/api/rita-v3/session/start")({
   server: {
     handlers: {
-      POST: async ({ request }) => withRefusalInfo(await startSession(request)),
+      POST: async ({ request }) => {
+        try {
+          return await withRefusalInfo(await startSession(request));
+        } catch (error) {
+          console.error("Uzyra voice start failed before a response", {
+            errorName: error instanceof Error ? error.name : "unknown",
+          });
+          return withRefusalInfo(
+            Response.json(
+              { ok: false, code: "voice_start_unavailable", message: "Could not start voice." },
+              { status: 503 },
+            ),
+          );
+        }
+      },
     },
   },
 });
@@ -200,27 +221,29 @@ async function startSession(request: Request): Promise<Response> {
     );
   }
 
-  let freeTalk: FreeTalkGrant | null = null;
-  let controlUrl: string | undefined;
+  let freeTalk: FreeTalkGrant;
   // Every call takes from the learner's daily voice time: free conversation, lessons and books.
   try {
-    controlUrl = voiceControlUrl();
-    freeTalk = await reserveFreeTalk(
-      access.auth.userId,
-      sessionId,
-      mode === "free_conversation",
-    );
+    freeTalk = await reserveFreeTalk(access.auth.userId, sessionId, mode === "free_conversation");
   } catch (error) {
     const { supabaseAdmin } = await import("@/integrations/supabase/legacy-client.server");
-    await supabaseAdmin.from("rita_v3_sessions").delete().eq("id", sessionId).eq("user_id", access.auth.userId);
-    const code = error instanceof Error && /^free_talk_[a-z_]+$/.test(error.message) ? error.message : "free_talk_unavailable";
-    return Response.json({ok:false,code,message:"Voice time is unavailable. Check your remaining time or try again later."},{status:code === "free_talk_unavailable" ? 503 : 429});
+    await supabaseAdmin
+      .from("rita_v3_sessions")
+      .delete()
+      .eq("id", sessionId)
+      .eq("user_id", access.auth.userId);
+    const code = error instanceof FreeTalkError ? error.code : "free_talk_unavailable";
+    console.warn("Uzyra voice reservation refused", { traceId, code });
+    return Response.json(
+      { ok: false, code, message: "Could not reserve voice time." },
+      { status: code === "free_talk_unavailable" ? 503 : 429 },
+    );
   }
   const startedAt = performance.now();
   const startBody = {
     appSessionId: sessionId,
     quotaProtocol: 1,
-    ...(freeTalk ? { freeTalk: { sessionId, controlUrl } } : {}),
+    freeTalk: { sessionId, controlUrl: voiceControlUrl() },
     traceId,
     personality,
     language,
@@ -279,11 +302,9 @@ async function startSession(request: Request): Promise<Response> {
     await recordStartMetric("start_upstream_response", upstreamElapsedMs, {
       upstreamStatus: upstream.status,
     });
-    if (freeTalk && (payload.quotaProtocol !== 1 || payload.quotaEnforced !== true)) {
-      throw new Error("free_talk_worker_not_enforcing");
-    }
     if (!upstream.ok || !payload.dailyRoom || !payload.dailyToken) {
-      const failure = classifyWorkerStartFailure(upstream.status, payload, upstream.headers);
+      const failure = classifyModalStartFailure(upstream.status, payload, upstream.headers);
+      await endFreeTalk(access.auth.userId, sessionId).catch(() => undefined);
       await updateRitaV3Session(sessionId, access.auth.userId, access.auth.token, {
         status: "failed",
         error_code: failure.code,
@@ -313,12 +334,15 @@ async function startSession(request: Request): Promise<Response> {
         { status: upstream.status >= 400 ? upstream.status : 502 },
       );
     }
+    if (payload.quotaProtocol !== 1 || payload.quotaEnforced !== true) {
+      throw new FreeTalkError("free_talk_worker_not_enforcing");
+    }
     await updateRitaV3Session(sessionId, access.auth.userId, access.auth.token, {
       status: "connected",
       provider_session_id: String(payload.sessionId ?? payload.id ?? ""),
       connected_at: new Date().toISOString(),
     });
-    const currentBudget = freeTalk ? await freeTalkBudget(access.auth.userId) : null;
+    const currentBudget = voiceSnapshotFromReservation(freeTalk);
     const modalTimings = readModalTimingEvidence(payload.diagnostics);
     await recordStartMetric("start_credentials_ready", upstreamElapsedMs, {
       upstreamStatus: upstream.status,
@@ -326,7 +350,7 @@ async function startSession(request: Request): Promise<Response> {
     });
     return Response.json(
       {
-        ...(currentBudget ? { freeTalk: currentBudget } : {}),
+        freeTalk: currentBudget,
         dailyRoom: payload.dailyRoom,
         dailyToken: payload.dailyToken,
         sessionId,
@@ -338,16 +362,24 @@ async function startSession(request: Request): Promise<Response> {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    if(freeTalk) { const {endFreeTalk}=await import("@/lib/free-talk.server"); await endFreeTalk(access.auth.userId,sessionId).catch(()=>undefined); }
+    await endFreeTalk(access.auth.userId, sessionId).catch(() => undefined);
     console.error("Uzyra Modal start request failed", {
       elapsedMs: Math.round(performance.now() - startedAt),
       errorName: error instanceof Error ? error.name : "unknown",
     });
     const timedOut = error instanceof DOMException && error.name === "AbortError";
-    const code = timedOut ? "modal_start_timeout" : "modal_network_error";
-    const message = timedOut
-      ? "Uzyra's voice worker did not respond in time. Check its deployment health and logs."
-      : "The Uzyra website could not reach the Modal voice worker. Check its deployment and network status.";
+    const protocolError =
+      error instanceof FreeTalkError && error.code === "free_talk_worker_not_enforcing";
+    const code = protocolError
+      ? error.code
+      : timedOut
+        ? "modal_start_timeout"
+        : "modal_network_error";
+    const message = protocolError
+      ? "The voice worker did not confirm voice time enforcement."
+      : timedOut
+        ? "Uzyra's voice worker did not respond in time. Check its deployment health and logs."
+        : "The Uzyra website could not reach the Modal voice worker. Check its deployment and network status.";
     await updateRitaV3Session(sessionId, access.auth.userId, access.auth.token, {
       status: "failed",
       error_code: code,
