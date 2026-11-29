@@ -12,10 +12,8 @@ import { limitMessage } from "@/lib/study/study-limits";
 import { TEXT_ACTIONS } from "@/lib/study/study-request.functions";
 import {
   askPracticeModel,
-  cardsSystemPrompt,
-  cleanCards,
   cleanMcqs,
-  maxCards,
+  makeCards,
   mcqCount,
   mcqSystemPrompt,
   NO_CARDS_TEXT,
@@ -316,13 +314,20 @@ async function practiceKey(): Promise<string | null> {
 const NO_KEY = { ok: false, code: "no_key", message: PRACTICE_FAILURE_TEXT.no_key } as const;
 
 /** One JSON answer from the same model as the lessons' flashcards and questions. */
-async function askModel(key: string, system: string, user: string, maxTokens: number) {
+async function askModel(
+  key: string,
+  system: string,
+  user: string,
+  maxTokens: number,
+  budgetMs?: number,
+) {
   return askPracticeModel({
     fetch: (input, init) => fetch(input, init),
     key,
     system,
     user,
     maxTokens,
+    ...(budgetMs ? { budgetMs } : {}),
   });
 }
 
@@ -337,19 +342,18 @@ export const bookMakeCards = createServerFn({ method: "POST" })
     if ("result" in outcome) return outcome.result;
     const usedUp = await groqUsedUp(context);
     if (usedUp) return usedUp;
-    const style = data.style;
-    const limit = maxCards(outcome.quote, style);
-    const asked = await askModel(
-      key,
-      cardsSystemPrompt(limit, style),
-      practiceUserMessage(outcome.quote, outcome.context),
-      3500,
-    );
-    if (!asked.ok)
-      return { ok: false, code: asked.reason, message: PRACTICE_FAILURE_TEXT[asked.reason] };
-    const cards = cleanCards(asked.reply, outcome.quote, limit, style);
-    if (!cards.length) return { ok: false, code: "no_cards", message: NO_CARDS_TEXT };
-    return { ok: true, cards };
+    const made = await makeCards({
+      ask: (system, user, budgetMs) => askModel(key, system, user, 3500, budgetMs),
+      quote: outcome.quote,
+      context: outcome.context,
+      // Cards come from the selection only.
+      checkText: outcome.quote,
+      style: data.style,
+    });
+    if (!made.ok)
+      return { ok: false, code: made.reason, message: PRACTICE_FAILURE_TEXT[made.reason] };
+    if (!made.cards.length) return { ok: false, code: "no_cards", message: NO_CARDS_TEXT };
+    return { ok: true, cards: made.cards };
   });
 
 /** Questions with four options and one right answer, about the selection. */

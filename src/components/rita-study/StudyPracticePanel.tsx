@@ -17,6 +17,7 @@ import {
   practiceTitle,
   quizScore,
   retryWrong,
+  cardKind,
   type CardStyle,
   type StudyCard,
   type StudyMcq,
@@ -134,6 +135,15 @@ export function StudyPracticeBody({
           onChange={onStyle!}
         />
       )}
+      {view.source?.quote && (
+        // What the cards or questions are made from, so it is clear they come from this text.
+        <p className="st-from">
+          <span>من:</span>
+          <q dir="auto" title={view.source.quote}>
+            {view.source.quote}
+          </q>
+        </p>
+      )}
       {view.status === "loading" &&
         (cards ? (
           <CardsLoading style={view.style} />
@@ -183,6 +193,7 @@ export function StudyPracticeBody({
         (cards ? (
           <Cards
             cards={view.cards}
+            style={view.style}
             index={cardIndex}
             revealed={revealed}
             onReveal={() => setRevealed(!revealed)}
@@ -295,20 +306,22 @@ function CardsLoading({ style }: { style?: CardStyle }) {
 }
 
 /**
- * The cards: a dark deck in the style of the home page's black cards, with Uzyra's blue. A thin
- * progress bar and «3 / 7» on top, then one big card that flips over (tap, Enter or Space) from
- * the word to its meaning and the bit of text it came from. Swipe it, or use the arrow keys, to
- * move between cards (in Arabic, left is next); the round buttons and the dots under it do the
- * same. Reduced motion swaps the faces without the turn.
+ * The cards, in the home page's look: a thin progress line and «3 / 7» on top, then one big white
+ * card that flips over (tap, Enter or Space) to the home page's black card with the meaning and
+ * the bit of the selection it came from. Swipe it, or use the arrow keys, to move between cards
+ * (in Arabic, left is next); the round buttons and the dots under it do the same. Reduced motion
+ * swaps the faces without the turn.
  */
 function Cards({
   cards,
+  style,
   index,
   revealed,
   onReveal,
   onMove,
 }: {
   cards: StudyCard[];
+  style?: CardStyle;
   index: number;
   revealed: boolean;
   onReveal: () => void;
@@ -378,7 +391,7 @@ function Cards({
       >
         <span className="st-flip-inner">
           <span className="st-face st-face-front" aria-hidden={revealed}>
-            <small>كلمة</small>
+            <small>{cardKind(card.front, style)}</small>
             <b dir="auto">{card.front}</b>
             <em>
               <RotateCcw size={14} aria-hidden="true" />

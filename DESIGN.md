@@ -1886,15 +1886,26 @@ window shows what is being picked («بنطلّع الكلمات المهمة…
 A word or short phrase is one card either way: no switch. In books, cards now take a whole paragraph
 (up to 1500 characters, `canMakeCards`); the other options keep the 600-character limit.
 
-Since late Nov 2026 «كلمات مهمة» picks only the most important words: about one card per seven
-words, at least 2 and at most **7** (`TERM_CARDS`; four words or fewer is 1 card, a ~45-word
-paragraph gives 7, not 15). The model is told to choose the harder, less common words and the
-expressions worth knowing, in text order, and to leave out easy everyday words; fewer good cards
-beat filler. «جمل كاملة» still gives one card per sentence, up to 8. A changed form keeps its
-dictionary form in brackets on the back («بيناقش (discuss)»). The check that
+Since the end of Nov 2026 «كلمات مهمة» aims for the full count: about one card per four words, at
+least 2 and at most **10** (`TERM_CARDS`; four words or fewer is 1 card, a 28-word sentence gives 7,
+40 words or more give 10). The owner wants 7 to 10 from a long sentence when it has that many worth
+learning. The model is told to aim for that many (counting phrasal verbs, fixed expressions and words
+used together, not only single hard words), to give fewer only when the text really has fewer, and
+to take every front from the SELECTED TEXT (the page or lesson around it is only for the meaning).
+When the word cards come back two or more short of the count (from a selection that can give 4 or
+more), the model is asked once more, with the cards already made, for others from the selection;
+both batches are cleaned together (`makeCards`), within the same 38-second budget (no second ask
+with under 10 seconds left). «جمل كاملة» still gives one card per sentence, up to 8. A changed
+form keeps its dictionary form in brackets on the back («بيناقش (discuss)»). The check that
 drops made-up cards (`cleanCards`) joins words a PDF broke at a line end («dis- cusses»), and for
 word cards accepts another form of a word in the text (discuss / discusses, Kind / Kinder) and up to
 two words inside an expression («pick it up» for «pick up»); the same word in two forms is one card.
+Word cards are checked against the selection only, in books and in lessons (a word from the lines
+around it is dropped), come back in the order of the text, and their note under the meaning is built
+by the app from the selection: three words on each side, «…» where it is cut («…is the most famous
+book on politics…»), nothing when the word is the whole selection. Above the cards (and questions)
+a quiet «من:» line shows the selection itself, two lines at most, so it is clear what they came
+from. The front's small label says what it holds: «كلمة», «تعبير» (two to five words) or «جملة».
 Sentence cards still have to be copied exactly.
 
 **The deck (Nov 2026, the home page's look).** The practice window uses the home page's type and
