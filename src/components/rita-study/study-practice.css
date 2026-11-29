@@ -348,6 +348,28 @@
   font-weight: 500;
 }
 
+/* «من:» and the text the cards or questions are made from (two lines at most, in its own
+   direction, so an English quote is cut at its own end). */
+.st-from {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 16px;
+  color: var(--st-muted, #5f5f67);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.st-from span {
+  color: var(--st-ink, #121212);
+  font-weight: 500;
+}
+.st-from q {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 /* «كلمات مهمة | جمل كاملة»: a segmented switch in the home page's look (like /study's Study | Edit).
    The black pill slides under the chosen side (only its transform moves, 240ms ease-out); the text
    of the chosen side turns white. */

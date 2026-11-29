@@ -8,10 +8,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/legacy-auth-middlew
 import { resolveRequest } from "./study-request.functions";
 import {
   askPracticeModel,
-  cardsSystemPrompt,
-  cleanCards,
   cleanMcqs,
-  maxCards,
+  makeCards,
   mcqCount,
   mcqSystemPrompt,
   NO_CARDS_TEXT,
@@ -73,7 +71,13 @@ async function practiceKey(): Promise<string | null> {
 const NO_KEY: Failure = { ok: false, code: "no_key", message: PRACTICE_FAILURE_TEXT.no_key };
 
 /** One JSON answer from the same model as Uzyra's written answers (see askPracticeModel). */
-async function askModel(key: string, system: string, user: string, maxTokens: number) {
+async function askModel(
+  key: string,
+  system: string,
+  user: string,
+  maxTokens: number,
+  budgetMs?: number,
+) {
   // Wrapped: the platform's fetch must be called on its own, not as a method of another object.
   return askPracticeModel({
     fetch: (input, init) => fetch(input, init),
@@ -81,6 +85,7 @@ async function askModel(key: string, system: string, user: string, maxTokens: nu
     system,
     user,
     maxTokens,
+    ...(budgetMs ? { budgetMs } : {}),
   });
 }
 
@@ -101,18 +106,19 @@ export const studyMakeCards = createServerFn({ method: "POST" })
     if (usedUp) return usedUp;
     const { quote, context: lessonContext } = outcome.resolved;
     const style = data.style;
-    const limit = maxCards(quote, style);
-    const asked = await askModel(
-      key,
-      cardsSystemPrompt(limit, style),
-      practiceUserMessage(quote, lessonContext),
-      3500,
-    );
-    if (!asked.ok)
-      return { ok: false, code: asked.reason, message: PRACTICE_FAILURE_TEXT[asked.reason] };
-    const cards = cleanCards(asked.reply, `${quote}\n${lessonContext}`, limit, style);
-    if (!cards.length) return { ok: false, code: "no_cards", message: NO_CARDS_TEXT };
-    return { ok: true, cards };
+    const made = await makeCards({
+      ask: (system, user, budgetMs) => askModel(key, system, user, 3500, budgetMs),
+      quote,
+      context: lessonContext,
+      // Word cards come from the selection only; a sentence card may also be an example sentence
+      // of a selected rule, from the lines around it.
+      checkText: style === "terms" ? quote : `${quote}\n${lessonContext}`,
+      style,
+    });
+    if (!made.ok)
+      return { ok: false, code: made.reason, message: PRACTICE_FAILURE_TEXT[made.reason] };
+    if (!made.cards.length) return { ok: false, code: "no_cards", message: NO_CARDS_TEXT };
+    return { ok: true, cards: made.cards };
   });
 
 /** Questions with four options and one right answer, from the selection. */

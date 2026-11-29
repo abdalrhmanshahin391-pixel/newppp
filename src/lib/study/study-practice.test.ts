@@ -76,12 +76,13 @@ test("cards: a rule with nothing to learn gives none, and the limit holds", () =
   assert.equal(maxCards("one"), 1);
   assert.equal(maxCards("look after the house"), 1, "a short phrase is one card");
   const words = (n: number) => Array(n).fill("w").join(" ");
-  assert.equal(maxCards(words(10), "terms"), 2);
-  assert.equal(maxCards(words(20), "terms"), 3);
-  assert.equal(maxCards(words(42), "terms"), 6);
-  assert.equal(maxCards(words(45), "terms"), 7, "a five-line paragraph gives 6 or 7");
-  assert.equal(maxCards(words(60)), 7);
-  assert.equal(maxCards(words(200), "terms"), 7, "never more than 7 word cards");
+  assert.equal(maxCards(words(6), "terms"), 2);
+  assert.equal(maxCards(words(12), "terms"), 3);
+  assert.equal(maxCards(words(20), "terms"), 5);
+  assert.equal(maxCards(words(28), "terms"), 7, "a long sentence gives 7");
+  assert.equal(maxCards(words(40), "terms"), 10, "a paragraph gives 10");
+  assert.equal(maxCards(words(60)), 10);
+  assert.equal(maxCards(words(200), "terms"), 10, "never more than 10 word cards");
 });
 
 const GOOD = {
@@ -473,7 +474,12 @@ test("word cards: broken PDF words, other forms and split expressions are found 
     ],
     "a broken word counts whole, a word not in the text is dropped, the same word again too",
   );
-  assert.equal(cards[0].note, "the author discusses why", "the note is shown with the word whole");
+  assert.equal(
+    cards[0].note,
+    "…chapter the author discusses why politicians often…",
+    "the note is the selection's own words around the word, with the word whole",
+  );
+  assert.equal(cards[2].note, "…truth in a subordinate place, and how they…");
   assert.deepEqual(
     cleanCards({ cards: [{ front: "discuss", back: "يناقش" }] }, BOOK, 8, "terms").map(
       (card) => card.front,
@@ -529,8 +535,137 @@ test("sentence cards still copy the text exactly; the prompts ask for every usef
   for (const style of ["terms", "sentences"] as const) {
     const prompt = cardsSystemPrompt(8, style);
     assert.doesNotMatch(prompt, /fewer is better/);
-    assert.match(prompt, /Up to 8 cards|up to 8 cards/);
+    assert.match(prompt, /Aim for 8 cards|up to 8 cards/);
     assert.match(prompt, /dis- cusses/);
   }
   assert.match(cardsSystemPrompt(8, "terms"), /phrasal verbs/);
+});
+
+// The owner's selection from The Prince (a sentence of 28 words).
+const PRINCE =
+  "Machiavelli's The Prince, then, is the most famous book on politics when politics is thought to be carried on for its own sake, unlimited by anything above it.";
+
+test("word cards: 7 from a 28-word sentence, only its own words, notes from it, in its order", async () => {
+  const { cardKind, wantsMoreCards } = await import("./study-practice.ts");
+  assert.equal(maxCards(PRINCE, "terms"), 7);
+  const cards = cleanCards(
+    {
+      cards: [
+        { front: "unlimited by", back: "ما بيحدّه", note: "made up by the model" },
+        { front: "hitherto", back: "لحد هلأ", note: "" },
+        { front: "subordinate", back: "ثانوي", note: "" },
+        { front: "famous", back: "مشهور", note: "" },
+        { front: "for its own sake", back: "لذاتها", note: "" },
+        { front: "is thought to be", back: "بيعتبروها", note: "" },
+        { front: "carried on", back: "بتنعمل", note: "" },
+      ],
+    },
+    PRINCE,
+    7,
+    "terms",
+  );
+  assert.deepEqual(
+    cards.map((card) => card.front),
+    ["famous", "is thought to be", "carried on", "for its own sake", "unlimited by"],
+    "words from outside the selection are dropped; the rest come in the order of the text",
+  );
+  assert.equal(cards[0].note, "…is the most famous book on politics…");
+  assert.equal(
+    cards[4].note,
+    "…its own sake, unlimited by anything above it.",
+    "never the model's note",
+  );
+  assert.equal(
+    cleanCards({ cards: [{ front: "look after", back: "يعتني" }] }, "look after", 1, "terms")[0]
+      .note,
+    "",
+    "no note when the word is the whole selection",
+  );
+  assert.equal(wantsMoreCards(5, 7, "terms"), true, "two short asks again");
+  assert.equal(wantsMoreCards(6, 7, "terms"), false);
+  assert.equal(wantsMoreCards(1, 3, "terms"), false, "a short selection is not asked again");
+  assert.equal(wantsMoreCards(2, 8, "sentences"), false, "sentence cards are not asked again");
+  assert.equal(cardKind("subordinate", "terms"), "كلمة");
+  assert.equal(cardKind("for its own sake", "terms"), "تعبير");
+  assert.equal(cardKind("for its own sake", "sentences"), "جملة");
+  assert.equal(cardKind("This is a whole sentence of many words."), "جملة");
+});
+
+test("word cards well short of the count ask once more for others, within the time left", async () => {
+  const { makeCards } = await import("./study-practice.ts");
+  const asks: { user: string; budget: number }[] = [];
+  const replies = [
+    {
+      cards: [
+        { front: "carried on", back: "بتنعمل" },
+        { front: "hitherto", back: "x" },
+      ],
+    },
+    {
+      cards: [
+        { front: "famous", back: "مشهور" },
+        { front: "carried on", back: "again" },
+        { front: "for its own sake", back: "لذاتها" },
+        { front: "unlimited by", back: "ما بيحدّه" },
+      ],
+    },
+  ];
+  let clock = 0;
+  const made = await makeCards({
+    ask: async (_system, user, budget) => {
+      asks.push({ user, budget });
+      clock += 4_000;
+      return { ok: true, reply: replies[asks.length - 1] };
+    },
+    quote: PRINCE,
+    context: "The page around it.",
+    checkText: PRINCE,
+    style: "terms",
+    budgetMs: 38_000,
+    now: () => clock,
+  });
+  assert.equal(asks.length, 2);
+  assert.match(
+    asks[1].user,
+    /ALREADY MADE \(do not repeat these or other forms of them\): carried on/,
+  );
+  assert.match(asks[1].user, /up to 6 MORE cards from the SELECTED TEXT only/);
+  assert.equal(asks[1].budget, 34_000, "the second ask gets only the time left");
+  assert.ok(made.ok);
+  assert.deepEqual(
+    made.ok && made.cards.map((card) => card.front),
+    ["famous", "carried on", "for its own sake", "unlimited by"],
+    "both batches together, no repeats, in the order of the text",
+  );
+  // Enough cards, or no time left: one ask only.
+  const once: string[] = [];
+  await makeCards({
+    ask: async (_system, user) => {
+      once.push(user);
+      clock += 30_000;
+      return { ok: true, reply: replies[0] };
+    },
+    quote: PRINCE,
+    context: "",
+    checkText: PRINCE,
+    style: "terms",
+    now: () => clock,
+  });
+  assert.equal(once.length, 1, "under 10 seconds left: no second ask");
+  const failed = await makeCards({
+    ask: async () => ({ ok: false, reason: "busy" }),
+    quote: PRINCE,
+    context: "",
+    checkText: PRINCE,
+    style: "terms",
+  });
+  assert.deepEqual(failed, { ok: false, reason: "busy" });
+});
+
+test("the word-card prompt aims for the full count and only the selection's words", async () => {
+  const { cardsSystemPrompt } = await import("./study-practice.ts");
+  const prompt = cardsSystemPrompt(7, "terms");
+  assert.match(prompt, /Aim for 7 cards \(never more\)/);
+  assert.match(prompt, /never take a word from it/);
+  assert.doesNotMatch(prompt, /Fewer good cards are better/);
 });
