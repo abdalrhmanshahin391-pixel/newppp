@@ -74,8 +74,14 @@ test("cards: a rule with nothing to learn gives none, and the limit holds", () =
   );
   assert.equal(many.length, 2);
   assert.equal(maxCards("one"), 1);
-  assert.equal(maxCards(Array(60).fill("w").join(" ")), 8);
-  assert.equal(maxCards(Array(60).fill("w").join(" "), "terms"), 8);
+  assert.equal(maxCards("look after the house"), 1, "a short phrase is one card");
+  const words = (n: number) => Array(n).fill("w").join(" ");
+  assert.equal(maxCards(words(10), "terms"), 2);
+  assert.equal(maxCards(words(20), "terms"), 3);
+  assert.equal(maxCards(words(42), "terms"), 6);
+  assert.equal(maxCards(words(45), "terms"), 7, "a five-line paragraph gives 6 or 7");
+  assert.equal(maxCards(words(60)), 7);
+  assert.equal(maxCards(words(200), "terms"), 7, "never more than 7 word cards");
 });
 
 const GOOD = {

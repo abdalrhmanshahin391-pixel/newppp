@@ -53,19 +53,6 @@
   align-items: center;
   gap: 12px;
 }
-.st-practice-card {
-  display: grid;
-  gap: 20px;
-  padding: 24px 0;
-}
-.st-practice-front {
-  font-size: 24px;
-  font-weight: 600;
-}
-.st-practice-answer {
-  padding-top: 16px;
-  border-top: 1px solid var(--pp-line);
-}
 .st-practice-nav {
   display: flex;
   justify-content: space-between;
@@ -161,9 +148,6 @@
 .st-practice-window .st-practice-body {
   padding: 14px 20px 20px;
 }
-.st-practice-window .st-practice-front {
-  font-size: 21px;
-}
 .st-practice-window :is(button):focus-visible {
   outline: 2px solid var(--pp-accent);
   outline-offset: 3px;
@@ -180,17 +164,17 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
-  border-radius: 12px;
-  background: var(--pp-grey, #f3f4f7);
-  color: var(--pp-ink);
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--st-soft, #f4f4f5);
+  color: var(--st-ink, #121212);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   transition: background-color 150ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .st-save-open:hover {
-    background: #e8e9ee;
+    background: #e9e9ec;
   }
 }
 .st-save-open:focus-visible,
@@ -364,8 +348,9 @@
   font-weight: 500;
 }
 
-/* «كلمات مهمة | جمل كاملة»: a segmented switch. The blue pill slides under the chosen side (only
-   its transform moves, 240ms ease-out); the text of the chosen side turns white. */
+/* «كلمات مهمة | جمل كاملة»: a segmented switch in the home page's look (like /study's Study | Edit).
+   The black pill slides under the chosen side (only its transform moves, 240ms ease-out); the text
+   of the chosen side turns white. */
 .st-styles {
   --st-flip: 1;
   position: relative;
@@ -373,9 +358,8 @@
   grid-template-columns: repeat(var(--st-styles-n), 1fr);
   margin-bottom: 18px;
   padding: 4px;
-  border-radius: 14px;
-  background: var(--pp-grey, #f1f2f5);
-  box-shadow: inset 0 0 0 1px rgb(18 17 23 / 6%);
+  border-radius: 999px;
+  background: var(--st-soft, #f4f4f5);
 }
 [dir="rtl"] .st-styles {
   --st-flip: -1;
@@ -385,11 +369,9 @@
   inset-block: 4px;
   inset-inline-start: 4px;
   width: calc((100% - 8px) / var(--st-styles-n));
-  border-radius: 10px;
-  background: var(--pp-accent, #2b6df0);
-  box-shadow:
-    0 1px 2px rgb(18 17 23 / 18%),
-    0 4px 12px rgb(43 109 240 / 28%);
+  border-radius: 999px;
+  background: var(--st-ink, #121212);
+  box-shadow: 0 1px 3px rgb(18 18 18 / 0.18);
   transform: translateX(calc(var(--st-styles-at) * 100% * var(--st-flip)));
   transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -401,10 +383,10 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  border-radius: 10px;
-  color: var(--pp-ink);
+  border-radius: 999px;
+  color: var(--st-muted, #5f5f67);
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 500;
   transition: color 200ms ease;
 }
 .st-styles-option[aria-checked="true"] {
@@ -414,7 +396,7 @@
   opacity: 0.5;
 }
 .st-styles-option:focus-visible {
-  outline: 2px solid var(--pp-accent, #2b6df0);
+  outline: 2px solid var(--st-ink, #121212);
   outline-offset: 2px;
 }
 .st-styles-count {
@@ -422,14 +404,14 @@
   height: 22px;
   padding-inline: 6px;
   border-radius: 11px;
-  background: rgb(18 17 23 / 8%);
+  background: rgb(18 18 18 / 7%);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 22px;
   text-align: center;
 }
 .st-styles-option[aria-checked="true"] .st-styles-count {
-  background: rgb(255 255 255 / 24%);
+  background: rgb(255 255 255 / 18%);
 }
 @media (prefers-reduced-motion: reduce) {
   .st-styles-pill {
@@ -491,6 +473,12 @@
 /* ---- Practice questions: progress dots, lettered options, right/wrong, "why" ------------------ */
 /* Shared by the dialog (books) and the floating window (lessons): both wrap the same body. */
 .st-practice-body {
+  --st-font: "Uzyra Arabic", "Google Sans Flex", "Figtree", Helvetica, Arial, sans-serif;
+  --st-ink: #121212;
+  --st-muted: #5f5f67;
+  --st-line: #e4e4e7;
+  --st-soft: #f4f4f5;
+  font-family: var(--st-font);
   --st-quiz-right: #1f9d55;
   --st-quiz-right-soft: #e8f7ee;
   --st-quiz-wrong: #d64545;
@@ -680,5 +668,228 @@
   .st-quiz-why {
     animation: none;
     transition: none;
+  }
+}
+
+/* ---- The cards: the home page's look (Google Sans Flex, black and white, round pills) -------- */
+.st-deck {
+  display: grid;
+  gap: 16px;
+}
+.st-deck-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.st-deck-count {
+  flex: none;
+  margin: 0;
+  color: var(--st-muted, #5f5f67);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.st-deck-bar {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--st-line, #e4e4e7);
+}
+.st-deck-bar i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: inherit;
+  background: var(--st-ink, #121212);
+  transition: inline-size 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The card that flips: white on the front, black on the back (the home page's black card). */
+.st-flip {
+  display: block;
+  width: 100%;
+  min-height: 240px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  perspective: 1100px;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.st-flip-inner {
+  position: relative;
+  display: grid;
+  min-height: 240px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.st-deck[data-revealed] .st-flip-inner {
+  transform: rotateY(180deg);
+}
+.st-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 24px;
+  border-radius: 24px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.st-face small {
+  color: var(--st-muted, #5f5f67);
+  font-size: 14px;
+  font-weight: 500;
+}
+.st-face b {
+  font-size: clamp(26px, 3.6vw, 34px);
+  font-weight: 450;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.st-face-front {
+  border: 1px solid var(--st-line, #e4e4e7);
+  background: #fff;
+  color: var(--st-ink, #121212);
+  box-shadow:
+    0 1px 2px rgb(18 18 18 / 0.04),
+    0 18px 40px -24px rgb(18 18 18 / 0.22);
+}
+.st-face-front em {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--st-muted, #5f5f67);
+  font-size: 14px;
+  font-style: normal;
+}
+.st-face-back {
+  transform: rotateY(180deg);
+  background: #000;
+  color: #fff;
+  box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.45);
+}
+.st-face-back small {
+  color: #9aa3b5;
+}
+.st-face-back b {
+  font-size: clamp(22px, 3vw, 28px);
+}
+.st-face-note {
+  max-width: 34ch;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: #1f1f23;
+  color: #c3c8d4;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.st-flip:focus-visible {
+  outline: 2px solid var(--st-ink, #121212);
+  outline-offset: 4px;
+  border-radius: 26px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-flip:hover .st-face-front {
+    border-color: #d4d4d8;
+  }
+}
+
+/* Moving between cards: a hairline round button back, a black one forward, dots between. */
+.st-deck-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.st-deck-step {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--st-line, #e4e4e7);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--st-ink, #121212);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease;
+}
+.st-deck-next {
+  border-color: transparent;
+  background: var(--st-ink, #121212);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-deck-step:hover:not(:disabled) {
+    background: var(--st-soft, #f4f4f5);
+  }
+  .st-deck-next:hover:not(:disabled) {
+    background: #000;
+  }
+}
+.st-deck-step:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.st-deck-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.st-deck-step:focus-visible {
+  outline: 2px solid var(--st-ink, #121212);
+  outline-offset: 3px;
+}
+.st-deck-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.st-deck-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #d4d4d8;
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
+}
+.st-deck-dots i[data-seen] {
+  background: #8e8e96;
+}
+.st-deck-dots i[data-on] {
+  width: 18px;
+  background: var(--st-ink, #121212);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-flip-inner,
+  .st-deck-bar i,
+  .st-deck-dots i {
+    transition: none;
+  }
+  .st-deck[data-revealed] .st-flip-inner {
+    transform: none;
+  }
+  .st-face-back {
+    transform: none;
+    visibility: hidden;
+  }
+  .st-deck[data-revealed] .st-face-back {
+    visibility: visible;
+  }
+  .st-deck[data-revealed] .st-face-front {
+    visibility: hidden;
   }
 }
