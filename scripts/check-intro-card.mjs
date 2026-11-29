@@ -80,6 +80,19 @@ const server = createServer(async (req, res) => {
     res.setHeader("Content-Type", extname(asset.path) === ".webp" ? "image/webp" : "image/jpeg");
     return res.end(asset.contents);
   }
+  // The site's own Latin fonts: the stylesheet asks for them at /assets/fonts/ (src/assets/fonts).
+  if (url.pathname.startsWith("/assets/fonts/")) {
+    const name = url.pathname.slice("/assets/fonts/".length);
+    try {
+      if (!/^[\w.-]+\.woff2$/.test(name)) throw new Error("not a font");
+      const body = await readFile(resolve(root, "src/assets/fonts", name));
+      res.setHeader("Content-Type", "font/woff2");
+      return res.end(body);
+    } catch {
+      res.statusCode = 404;
+      return res.end();
+    }
+  }
   if (url.pathname.startsWith("/fonts/")) {
     const path = resolve(root, "public", "." + url.pathname);
     if (

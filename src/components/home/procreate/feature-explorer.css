@@ -42,6 +42,10 @@
   border-radius: 50%;
   background: var(--fx-soft);
   color: var(--fx-ink);
+}
+/* Each circle gets its own GPU layer only while the ripple runs (on screen): off screen the row is
+   plain painted content, so the rest of the page does not pay for 60-odd idle layers. */
+.uz-fx-statement[data-live] .uz-fx-circle {
   will-change: transform;
 }
 .uz-fx-circle svg {

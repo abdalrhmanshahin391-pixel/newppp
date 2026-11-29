@@ -1724,6 +1724,42 @@ and Chrome's Data Saver no longer still the site. `matchMedia` answers "no" to r
 (and "no-preference" blocks always apply), including stylesheets added later. The reduced-motion
 rules in this file and in the CSS stay written but no longer take effect on the site.
 
+## Speed: motion that stays light (Nov 2026)
+
+Measured on a phone profile (4x slower CPU, 4G), the home page scrolled at 6–8 frames a second
+with up to 350 GPU layers. The fixes keep every animation and its look; they make it cheaper:
+
+- **Typed headings** (`ag-motion.css`, `ultra-hero.css`, `emith-showcase.css`): each letter and its
+  caret appear with `visibility`, never `opacity`. An opacity animation held at its end
+  (`forwards`/`both`) keeps the element on its own GPU layer for good; one per letter was ~350
+  layers. A one-off entrance that ends on the element's own style uses `backwards`, not `both`
+  (the hero's cube). Exception: the hero lockup («Meet Uzyra Ultra») keeps `both`, because it is
+  the page's largest paint and Chrome dates a held animation from its start but one that lets go
+  from its end (LCP 0.7 s later). Checks test a typed letter with `visibility === "visible"`.
+  A typed letter turns visible through a delayed `visibility` transition (not a held animation), so
+  it ends visible from its own style even where an engine skips the effect (the WebKit check found the
+  library heading, inside a `content-visibility: auto` section, still hidden). The hero's own letters
+  still animate.
+- **No layer for idle things.** `will-change` only while something actually moves: the feature
+  circles get it only while their ripple runs (`.uz-fx-statement[data-live]`) and are moved with a
+  2D `translate()`, so off screen they are plain paint. No `translate3d` "to force the GPU".
+- **Scroll handlers** run only while their section is near the screen (an IntersectionObserver)
+  and at most once a frame (`requestAnimationFrame`); never a layout read on every scroll of the
+  whole page (`FeatureExplorer` drift, `IntroCard` catch-up).
+- **Animated canvases** (`src/lib/render-quality.ts`): phones draw at a pixel ratio of 1.5 at most
+  (tablets and computers 2); a frame pacer steps the resolution down (100% → 80% → 65%) while frames
+  keep being dropped and back up after six smooth seconds. A system cap (iOS Low Power Mode holds
+  animations at 30 fps) is not taken for slowness. Used by the home hero field, Emith's dashes, the
+  intro film and the page heroes' dot field. A new animated canvas uses it too.
+- **Looping animations** move `transform` or `opacity` only. Loading shimmers move a highlight
+  (`::after`) with `transform`, not `background-position` (which repaints every frame).
+- **Fonts** are served by the site itself (`src/assets/fonts`, hashed and cached for a year), not
+  Google Fonts: no stylesheet from another domain before the first paint and no extra connections.
+  The `@font-face` rules are Google's own (same files, weights and ranges), Latin and Latin
+  Extended only; a sign from another range (≈, arrows) shows in the next font of the stack. No font
+  preload except the Arabic regular face: on a slow connection a big preloaded font delays the CSS
+  and JavaScript the first paint needs. Licences: `public/fonts/google/`.
+
 ## Accessibility floor
 
 Contrast AA (4.5:1 text, 3:1 large text and UI), visible focus, keyboard-reachable controls,

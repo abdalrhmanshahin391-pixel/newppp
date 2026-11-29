@@ -351,9 +351,18 @@
 
 /* Loading */
 .pqp-skel {
+  position: relative;
+  overflow: hidden;
   border-radius: 12px;
-  background: linear-gradient(90deg, var(--pp-grey), #ebebf1, var(--pp-grey));
-  background-size: 200% 100%;
+  background: var(--pp-grey);
+}
+/* The light moves with transform (on the GPU), not background-position (a repaint every frame). */
+.pqp-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #ebebf1, transparent);
+  transform: translateX(-100%);
   animation: pqp-shimmer 1.2s linear infinite;
 }
 .pqp-skel-bar {
@@ -572,7 +581,7 @@
 }
 @keyframes pqp-shimmer {
   to {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }
 

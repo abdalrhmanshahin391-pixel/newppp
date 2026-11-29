@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RitaCube } from "@/components/rita-study/RitaCube";
+import { basePixelRatio, canvasPixelRatio, FramePacer } from "@/lib/render-quality";
 import { buildField, RING, wander } from "./ultra-field";
 import "./ultra-hero.css";
 
@@ -147,8 +148,12 @@ export function UltraHero() {
     let width = 1;
     let height = 1;
     let count = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Fewer pixels on phones, and fewer still while frames are being dropped (see render-quality).
+    const base = basePixelRatio();
+    const pacer = new FramePacer();
+    let dpr = canvasPixelRatio(base, pacer.scale);
     const resize = () => {
+      dpr = canvasPixelRatio(base, pacer.scale);
       width = Math.max(1, sectionEl.clientWidth);
       height = Math.max(1, sectionEl.clientHeight);
       canvasEl.width = Math.round(width * dpr);
@@ -209,14 +214,18 @@ export function UltraHero() {
 
     let frame = 0;
     let onScreen = true;
+    let lastFrame = 0;
     const loop = (now: number) => {
       frame = 0;
+      if (lastFrame && pacer.sample(now - lastFrame)) resize();
+      lastFrame = now;
       draw(now);
       if (!still && onScreen && !document.hidden) frame = requestAnimationFrame(loop);
     };
     const wake = () => {
       if (!still && !frame && onScreen && !document.hidden) {
         last = performance.now();
+        lastFrame = 0;
         frame = requestAnimationFrame(loop);
       }
     };

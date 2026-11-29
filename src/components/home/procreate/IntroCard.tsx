@@ -15,6 +15,7 @@ import {
   scrollProgress,
   SCROLL,
 } from "./intro-film";
+import { basePixelRatio, canvasPixelRatio, FramePacer } from "@/lib/render-quality";
 import "./intro-card.css";
 
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
@@ -86,13 +87,17 @@ export function IntroCard() {
 
     const dots = restDots();
     const ring = ringDots();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Fewer pixels on phones, and fewer still while frames are being dropped (see render-quality).
+    const base = basePixelRatio();
+    const pacer = new FramePacer();
+    let dpr = canvasPixelRatio(base, pacer.scale);
     let width = 1;
     let height = 1;
     // The cube's place beside the name, in the card's own (unscaled) pixels.
     let box = { x: 0, y: 0, size: 1 };
 
     const measure = () => {
+      dpr = canvasPixelRatio(base, pacer.scale);
       width = Math.max(1, stageEl.offsetWidth);
       height = Math.max(1, stageEl.offsetHeight);
       canvasEl.width = Math.round(width * dpr);
@@ -249,6 +254,8 @@ export function IntroCard() {
     const tick = (now: number) => {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000);
+      // Judged only while the film draws; a new resolution re-measures the canvas.
+      if (inView && pacer.sample(now - last)) measure();
       last = now;
       if (filmRunning()) {
         filmTime += dt;
@@ -274,9 +281,20 @@ export function IntroCard() {
       raf = requestAnimationFrame(tick);
     }
 
+    // The scroll wakes the loop only while the section is near the screen: outside it the
+    // catch-up target cannot change (it is clamped), and a tick there only cost a layout read.
+    let near = true;
+    const nearby = new IntersectionObserver(
+      ([entry]) => {
+        near = entry.isIntersecting;
+        if (near) wake();
+      },
+      { rootMargin: "50% 0px" },
+    );
+    nearby.observe(sectionEl);
     const onScroll = () => {
       if (pillShown) followPill();
-      wake();
+      if (near) wake();
     };
     const seen = new IntersectionObserver(
       ([entry]) => {
@@ -321,6 +339,7 @@ export function IntroCard() {
     return () => {
       cancelAnimationFrame(raf);
       seen.disconnect();
+      nearby.disconnect();
       sizer.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);

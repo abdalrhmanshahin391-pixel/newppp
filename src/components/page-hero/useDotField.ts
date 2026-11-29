@@ -7,6 +7,7 @@
 import { useEffect, type RefObject } from "react";
 import { useReducedMotion } from "@/components/home/procreate/ag-hooks";
 import { buildField, ringLight, RING, wander } from "@/components/home/procreate/ultra-field";
+import { basePixelRatio, canvasPixelRatio, FramePacer } from "@/lib/render-quality";
 
 export function useDotField(
   section: RefObject<HTMLElement | null>,
@@ -27,6 +28,10 @@ export function useDotField(
     let height = 0;
     let frame = 0;
     let visible = true;
+    // Fewer pixels on phones, and fewer still while frames are being dropped (see render-quality).
+    const base = basePixelRatio();
+    const pacer = new FramePacer();
+    let lastFrame = 0;
     const pointer = { x: 0, y: 0, at: -1e9 };
     const ring = { x: 0.5, y: 0.6 };
     // The centre of `around`, in fractions of the field (null without one), and the size the ring
@@ -54,7 +59,7 @@ export function useDotField(
       const rect = box.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = canvasPixelRatio(base, pacer.scale);
       el.width = Math.round(width * dpr);
       el.height = Math.round(height * dpr);
       el.style.width = `${width}px`;
@@ -113,11 +118,15 @@ export function useDotField(
     };
 
     const loop = (t: number) => {
+      if (lastFrame && pacer.sample(t - lastFrame)) size();
+      lastFrame = t;
       draw(t);
       frame = visible && !reduced ? requestAnimationFrame(loop) : 0;
     };
     const start = () => {
-      if (!frame && !reduced) frame = requestAnimationFrame(loop);
+      if (frame || reduced) return;
+      lastFrame = 0;
+      frame = requestAnimationFrame(loop);
     };
 
     size();
