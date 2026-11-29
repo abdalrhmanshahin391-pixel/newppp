@@ -356,21 +356,27 @@ if (process.argv.includes("--check")) {
       await selectPhrase(page);
       await menu(page);
       await choose(page, "فلاش كاردز", true);
-      await page.locator(".st-practice-front").waitFor();
-      assert.equal(await page.locator(".st-practice-front").innerText(), "looks after");
-      assert.equal(await page.locator("#study-card-answer").isVisible(), false);
-      await page.getByRole("button", { name: "اكشف الإجابة", exact: true }).click();
-      assert.match(await page.locator("#study-card-answer").innerText(), /يعتني/);
-      await page.getByRole("button", { name: "التالية", exact: true }).click();
-      assert.equal(await page.locator(".st-practice-front").innerText(), "works");
-      assert.equal(await page.locator("#study-card-answer").isVisible(), false);
+      // The deck: the card shows the word, a tap turns it to the meaning, «next» shows the next
+      // word on its front again.
+      await page.locator(".st-face-front b").waitFor();
+      assert.equal(await page.locator(".st-face-front b").textContent(), "looks after");
+      assert.equal(await page.locator(".st-flip").getAttribute("aria-pressed"), "false");
+      await page.locator(".st-flip").click();
+      assert.equal(await page.locator(".st-flip").getAttribute("aria-pressed"), "true");
+      // With reduced motion the faces swap by visibility (after the site's 0.01ms transition).
+      await page.locator(".st-face-back b").waitFor({ state: "visible" });
+      assert.match(await page.locator(".st-face-back b").innerText(), /يعتني/);
+      await page.getByRole("button", { name: "البطاقة التالية", exact: true }).click();
+      await page.locator(".st-face-front b").waitFor({ state: "visible" });
+      assert.equal(await page.locator(".st-face-front b").textContent(), "works");
+      assert.equal(await page.locator(".st-flip").getAttribute("aria-pressed"), "false");
       // Practice opens in the floating window; its X hides it into the circle and «آخر تدريب»
       // brings it back where it was.
       await page.locator(".fw.is-practice .fw-x").click();
       await page.locator(".fw.is-practice").waitFor({ state: "hidden" });
       await page.getByRole("button", { name: "آخر تدريب", exact: true }).click();
       await page.locator(".fw.is-practice").waitFor();
-      assert.equal(await page.locator(".st-practice-front").innerText(), "works");
+      assert.equal(await page.locator(".st-face-front b").textContent(), "works");
       await page.locator(".fw.is-practice .fw-x").click();
       await page.locator(".fw.is-practice").waitFor({ state: "hidden" });
       await selectPhrase(page);
@@ -630,7 +636,7 @@ if (process.argv.includes("--check")) {
     await failure.getByRole("alert").waitFor();
     await failure.evaluate(() => history.replaceState(null, "", "/preview"));
     await failure.getByRole("button", { name: "جرّب مرة ثانية", exact: true }).click();
-    await failure.locator(".st-practice-front").waitFor();
+    await failure.locator(".st-face-front b").waitFor();
     await failure.close();
     await writeFile(resolve(out, `${engine}-checks.json`), JSON.stringify(findings, null, 2));
     console.log(`${engine}: eight wheel slices, cards, answers, reopen and retry passed`);
