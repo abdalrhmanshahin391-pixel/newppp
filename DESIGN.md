@@ -1736,6 +1736,10 @@ with up to 350 GPU layers. The fixes keep every animation and its look; they mak
   (the hero's cube). Exception: the hero lockup («Meet Uzyra Ultra») keeps `both`, because it is
   the page's largest paint and Chrome dates a held animation from its start but one that lets go
   from its end (LCP 0.7 s later). Checks test a typed letter with `visibility === "visible"`.
+  A typed letter turns visible through a delayed `visibility` transition (not a held animation), so
+  it ends visible from its own style even where an engine skips the effect (the WebKit check found the
+  library heading, inside a `content-visibility: auto` section, still hidden). The hero's own letters
+  still animate.
 - **No layer for idle things.** `will-change` only while something actually moves: the feature
   circles get it only while their ripple runs (`.uz-fx-statement[data-live]`) and are moved with a
   2D `translate()`, so off screen they are plain paint. No `translate3d` "to force the GPU".

@@ -58,12 +58,14 @@
 }
 .uz-emith-ch {
   position: relative;
-  /* visibility, not opacity: no GPU layer per letter (see ag-motion.css). */
+  /* visibility, not opacity: no GPU layer per letter. Shown by a delayed transition, so the text
+     ends visible from its own style (see ag-motion.css). */
   visibility: hidden;
 }
 .uz-emith-card[data-shown] .uz-emith-ch {
-  animation: uz-emith-type 1ms linear forwards;
-  animation-delay: calc(300ms + var(--i) * var(--type));
+  visibility: visible;
+  transition: visibility 0s linear;
+  transition-delay: calc(300ms + var(--i) * var(--type));
 }
 /* The blue caret travels with the letter being typed, then blinks on the last one. */
 .uz-emith-ch::after {
@@ -84,12 +86,6 @@
 .uz-emith-card[data-shown] .uz-emith-last::after {
   animation: uz-emith-blink 1s step-end 4;
   animation-delay: calc(300ms + var(--i) * var(--type));
-}
-@keyframes uz-emith-type {
-  0%,
-  100% {
-    visibility: visible;
-  }
 }
 @keyframes uz-emith-caret {
   0% {
@@ -228,6 +224,7 @@
   .uz-emith-card[data-shown] .uz-emith-ch {
     visibility: visible;
     animation: none;
+    transition: none;
   }
   .uz-emith-ch::after {
     display: none;
