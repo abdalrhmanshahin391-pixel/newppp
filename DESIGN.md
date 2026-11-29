@@ -1886,14 +1886,26 @@ window shows what is being picked («بنطلّع الكلمات المهمة…
 A word or short phrase is one card either way: no switch. In books, cards now take a whole paragraph
 (up to 1500 characters, `canMakeCards`); the other options keep the 600-character limit.
 
-Since Nov 2026 a selection gives up to **8** cards of either kind (about one per two words for
-«كلمات مهمة»). The model walks the text from start to end and is told not to stop after two or
-three: hard words, phrasal verbs, fixed expressions and words used together, in text order, a
-changed form with its dictionary form in brackets on the back («بيناقش (discuss)»). The check that
+Since late Nov 2026 «كلمات مهمة» picks only the most important words: about one card per seven
+words, at least 2 and at most **7** (`TERM_CARDS`; four words or fewer is 1 card, a ~45-word
+paragraph gives 7, not 15). The model is told to choose the harder, less common words and the
+expressions worth knowing, in text order, and to leave out easy everyday words; fewer good cards
+beat filler. «جمل كاملة» still gives one card per sentence, up to 8. A changed form keeps its
+dictionary form in brackets on the back («بيناقش (discuss)»). The check that
 drops made-up cards (`cleanCards`) joins words a PDF broke at a line end («dis- cusses»), and for
 word cards accepts another form of a word in the text (discuss / discusses, Kind / Kinder) and up to
 two words inside an expression («pick it up» for «pick up»); the same word in two forms is one card.
 Sentence cards still have to be copied exactly.
+
+**The deck (Nov 2026, the home page's black cards and blue).** The cards play in a dark deck
+(`.st-deck` in `study-practice.css`): near-black `#0a0c12` with a faint blue dot grid and glow, a thin
+blue progress bar with «X / N» on top (screen readers hear «البطاقة X من N»), then one card that
+flips in 3D (`rotateY`, 0.6s strong ease-out): the front is dark with a small blue «كلمة» label, the
+word, and «اضغط لتشوف المعنى»; the back is blue (`#2563eb` to `#1e3a8a`) with «المعنى», the meaning
+and the text it came from in a quote chip. Under it: round 44px previous/next buttons (next is blue)
+around dots (the current one a 20px blue pill). Tap or Enter/Space flips (`aria-pressed`), a
+horizontal swipe over 48px changes card, the arrow keys move in reading order (RTL). With reduced
+motion the faces swap with no turn.
 
 ## Saving practice (lessons and books)
 

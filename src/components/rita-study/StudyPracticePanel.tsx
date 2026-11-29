@@ -1,6 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, Loader2, MessageCircleQuestion, RotateCcw, X } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  MessageCircleQuestion,
+  RotateCcw,
+  X,
+} from "lucide-react";
 import type { PracticeAction } from "@/lib/study/study-actions";
 import {
   PRACTICE_NOTE,
@@ -286,6 +294,13 @@ function CardsLoading({ style }: { style?: CardStyle }) {
   );
 }
 
+/**
+ * The cards: a dark deck in the style of the home page's black cards, with Uzyra's blue. A thin
+ * progress bar and «3 / 7» on top, then one big card that flips over (tap, Enter or Space) from
+ * the word to its meaning and the bit of text it came from. Swipe it, or use the arrow keys, to
+ * move between cards (in Arabic, left is next); the round buttons and the dots under it do the
+ * same. Reduced motion swaps the faces without the turn.
+ */
 function Cards({
   cards,
   index,
@@ -299,56 +314,115 @@ function Cards({
   onReveal: () => void;
   onMove: (index: number) => void;
 }) {
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const card = cards[index];
   if (!card) return <p>ما في بطاقات لهالجزء. حدّد جزءًا ثانيًا من الدرس.</p>;
+  const last = cards.length - 1;
+  const go = (next: number) => {
+    if (next >= 0 && next <= last && next !== index) onMove(next);
+  };
   return (
-    <>
-      <p className="st-practice-note" role="status">
-        البطاقة {index + 1} من {cards.length}
-      </p>
-      <div className="st-practice-card">
-        <p dir="auto" className="st-practice-front">
-          {card.front}
+    <div
+      className="st-deck"
+      data-revealed={revealed || undefined}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") go(index + 1);
+        else if (event.key === "ArrowRight") go(index - 1);
+        else return;
+        event.preventDefault();
+      }}
+    >
+      <div className="st-deck-top">
+        <p className="st-deck-count" role="status">
+          <span className="sr-only">
+            البطاقة {index + 1} من {cards.length}
+          </span>
+          <span aria-hidden="true" dir="ltr">
+            {index + 1} / {cards.length}
+          </span>
         </p>
-        <button
-          type="button"
-          className="rita-btn rita-btn-secondary"
-          aria-expanded={revealed}
-          aria-controls="study-card-answer"
-          onClick={onReveal}
-        >
-          {revealed ? "إخفاء الإجابة" : "اكشف الإجابة"}
-        </button>
-        <div id="study-card-answer" hidden={!revealed}>
-          <p dir="auto" className="st-practice-answer">
-            {card.back}
-          </p>
-          {card.note && (
-            <p dir="auto" className="st-practice-note mt-2">
-              {card.note}
-            </p>
-          )}
-        </div>
+        <span className="st-deck-bar" aria-hidden="true">
+          <i style={{ inlineSize: `${((index + 1) / cards.length) * 100}%` }} />
+        </span>
       </div>
-      <nav className="st-practice-nav" aria-label="التنقل بين البطاقات">
+
+      <button
+        type="button"
+        className="st-flip"
+        aria-pressed={revealed}
+        aria-label={
+          revealed ? `المعنى: ${card.back}. اضغط لترجع للكلمة` : `${card.front}. اضغط لتشوف المعنى`
+        }
+        onClick={() => {
+          if (drag.current?.moved) return;
+          onReveal();
+        }}
+        onPointerDown={(event) => {
+          drag.current = { x: event.clientX, y: event.clientY, moved: false };
+        }}
+        onPointerMove={(event) => {
+          const start = drag.current;
+          if (start && Math.abs(event.clientX - start.x) > 12) start.moved = true;
+        }}
+        onPointerUp={(event) => {
+          const start = drag.current;
+          if (!start) return;
+          const dx = event.clientX - start.x;
+          const dy = event.clientY - start.y;
+          if (start.moved && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+            go(dx < 0 ? index + 1 : index - 1);
+          }
+          // Let the click that follows see whether this was a swipe, then forget it.
+          setTimeout(() => (drag.current = null), 0);
+        }}
+      >
+        <span className="st-flip-inner">
+          <span className="st-face st-face-front" aria-hidden={revealed}>
+            <small>كلمة</small>
+            <b dir="auto">{card.front}</b>
+            <em>
+              <RotateCcw size={14} aria-hidden="true" />
+              اضغط لتشوف المعنى
+            </em>
+          </span>
+          <span className="st-face st-face-back" aria-hidden={!revealed}>
+            <small>المعنى</small>
+            <b dir="auto">{card.back}</b>
+            {card.note && (
+              <q dir="auto" className="st-face-note">
+                {card.note}
+              </q>
+            )}
+          </span>
+        </span>
+      </button>
+
+      <nav className="st-deck-nav" aria-label="التنقل بين البطاقات">
         <button
           type="button"
-          className="rita-btn rita-btn-soft"
+          className="st-deck-step"
           disabled={index === 0}
-          onClick={() => onMove(index - 1)}
+          onClick={() => go(index - 1)}
+          aria-label="البطاقة السابقة"
         >
-          السابقة
+          <ChevronRight size={20} aria-hidden="true" />
         </button>
+        <span className="st-deck-dots" aria-hidden="true">
+          {cards.map((_, i) => (
+            <i key={i} data-on={i === index || undefined} data-seen={i < index || undefined} />
+          ))}
+        </span>
         <button
           type="button"
-          className="rita-btn rita-btn-primary"
-          disabled={index === cards.length - 1}
-          onClick={() => onMove(index + 1)}
+          className="st-deck-step st-deck-next"
+          disabled={index === last}
+          onClick={() => go(index + 1)}
+          aria-label="البطاقة التالية"
         >
-          التالية
+          <ChevronLeft size={20} aria-hidden="true" />
         </button>
       </nav>
-    </>
+    </div>
   );
 }
 

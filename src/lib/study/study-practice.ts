@@ -53,11 +53,20 @@ function wordCount(text: string): number {
   return text.split(/\s+/).filter((word) => LETTER.test(word)).length;
 }
 
-/** How many cards a selection can give at most: about one per two words, 1 to 8. */
+/**
+ * Word cards: only the selection's most important words. A word or short phrase is one card;
+ * anything longer gives about one card per seven words, 2 to 7 (a five-line paragraph of about
+ * 45 words gives 6 or 7). The owner wanted fewer, better cards, not one for every other word.
+ */
+export const TERM_CARDS = { perWords: 7, min: 2, max: 7 } as const;
+
+/** How many cards a selection can give at most (see TERM_CARDS; sentences: one each, up to 8). */
 export function maxCards(quote: string, style?: CardStyle): number {
   if (style === "sentences")
     return Math.max(1, Math.min(SENTENCE_LIMITS.max, sentenceCount(quote)));
-  return Math.max(1, Math.min(CARD_LIMITS.max, Math.ceil(wordCount(quote) / 2)));
+  const words = wordCount(quote);
+  if (words <= 4) return 1;
+  return Math.max(TERM_CARDS.min, Math.min(TERM_CARDS.max, Math.ceil(words / TERM_CARDS.perWords)));
 }
 
 function sentenceCount(text: string): number {
@@ -498,12 +507,12 @@ export function cardsSystemPrompt(limit: number, style: CardStyle = "sentences")
 /** Cards for the important words and expressions of the selection, one card each. */
 function termsPrompt(limit: number): string {
   return `You make study flashcards for an Arabic-speaking learner from a piece of a language lesson or a book they selected.
-Go through the SELECTED TEXT from its first word to its last and pick its IMPORTANT WORDS AND EXPRESSIONS, one card each: the front is the word or expression, the back its meaning in this text in simple Arabic.
+Go through the SELECTED TEXT from its first word to its last and pick only its MOST IMPORTANT WORDS AND EXPRESSIONS, one card each: the front is the word or expression, the back its meaning in this text in simple Arabic.
 
 Return ONLY JSON: {"cards":[{"front":"...","back":"...","note":"..."}]}
 
 Rules:
-- Up to ${limit} cards. Do not stop after two or three: one sentence often holds several things worth learning. When the text has more than ${limit}, keep the ${limit} most useful. Return {"cards":[]} only when nothing fits.
+- Up to ${limit} cards, no more. Choose the ${limit} most useful for a learner: the harder, less common words and the expressions worth knowing. Leave out easy everyday words a learner already knows (book, most, famous, written, things, place). Fewer good cards are better than filler, but when the text has ${limit} worth learning, give ${limit}. Return {"cards":[]} only when nothing fits.
 - Look for: less common or hard words; phrasal verbs (look after, give up); fixed expressions and idioms (for its own sake, in the long run); words that are used together (take place, make a decision, a subordinate place); in German, nouns with their article and verbs with their preposition.
 - The front is copied as written in the SELECTED TEXT: one word or a short expression of at most ${TERM_MAX_WORDS} words. Never a whole sentence. A word broken at a line end with a hyphen ("dis- cusses") is one word: write it whole ("discusses").
 - Leave out names of people and places, numbers, and very common little words (the, a, and, is, to, der, und, ist, ich).
