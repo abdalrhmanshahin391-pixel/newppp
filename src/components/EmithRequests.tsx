@@ -47,6 +47,11 @@ export function EmithRequests() {
           />
         </span>
       )}
+      {status && !status.unlimited && (
+        <small className="w-full text-[var(--pp-muted)]">
+          {ar ? "حتى 15 طلب بالدقيقة و250 بالساعة." : "Up to 15 a minute and 250 an hour."}
+        </small>
+      )}
       {capped && status.resetsAt && (
         <small className="w-full text-[var(--pp-muted)]">
           {level === "out"

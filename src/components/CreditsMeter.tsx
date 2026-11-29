@@ -133,7 +133,9 @@ export function CreditsMeter({
   const body = (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="rh-card-title">{data ? `${plan.planName} plan` : "Credits"}</p>
+        <p className="rh-card-title">
+          {!data ? "Credits" : plan.isAdmin ? "Admin" : `${plan.planName} plan`}
+        </p>
         {unlimitedAll && <span className="rh-badge">All tools open</span>}
       </div>
 

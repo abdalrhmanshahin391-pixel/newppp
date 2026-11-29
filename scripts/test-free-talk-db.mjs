@@ -434,6 +434,97 @@ try {
     await denied("select * from public.groq_request_usage", "permission denied");
     await exec("reset role");
   }
+  // Emith speed limit and the learner's own voice time (20261130090000_emith_rate_limit_own_budget.sql).
+  const speed = await readFile(
+    new URL(
+      "../supabase/migrations/20261130090000_emith_rate_limit_own_budget.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  await db.exec(speed);
+  await db.exec(speed);
+  checks++;
+  await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
+  for (let n = 400; n <= 404; n++) await exec(`insert into auth.users values('${id(n)}',now())`);
+  const used = (u) =>
+    `select coalesce((select used from public.groq_request_usage where user_id='${id(u)}'),0)`;
+  const logged = (u) =>
+    `select count(*)::int from public.groq_request_log where user_id='${id(u)}'`;
+  const slowWait = async (u) => {
+    try {
+      await exec(take(u));
+    } catch (e) {
+      assert.match(e.message, /groq_requests_slow_down/);
+      checks++;
+      return Number(e.detail);
+    }
+    throw new Error("expected groq_requests_slow_down");
+  };
+  // 15 in a minute pass; the 16th waits and is not counted against the month.
+  for (let i = 1; i <= 15; i++) await expect(take(400), String(i));
+  const wait = await slowWait(400);
+  assert.ok(wait >= 1 && wait <= 60, `minute wait ${wait}`);
+  checks++;
+  await expect(used(400), 15);
+  await expect(logged(400), 15);
+  // Once a minute has passed, it goes ahead again.
+  await exec(
+    `update public.groq_request_log set at=at-interval '61 seconds' where user_id='${id(400)}'`,
+  );
+  await expect(take(400), "16");
+  // 250 in an hour: the 251st waits even when the last minute was quiet.
+  await exec(
+    `insert into public.groq_request_log select '${id(401)}', now()-interval '30 minutes'+g*interval '1 second' from generate_series(1,249) g`,
+  );
+  await expect(take(401), "1");
+  const hourWait = await slowWait(401);
+  assert.ok(hourWait > 60 && hourWait <= 3600, `hour wait ${hourWait}`);
+  checks++;
+  // Requests older than an hour no longer count, and are cleared.
+  await exec(
+    `update public.groq_request_log set at=at-interval '2 hours' where user_id='${id(401)}'`,
+  );
+  await expect(take(401), "2");
+  await expect(logged(401), 1);
+  // Admins: no speed limit, nothing logged.
+  for (let i = 0; i < 40; i++) await expect(take(300, "unlimited"), "true");
+  await expect(logged(300), 0);
+  // Forty requests at the same moment: exactly fifteen pass.
+  const rush = await Promise.allSettled(
+    Array.from({ length: 40 }, () => (parallelTake ? parallelTake(402) : exec(take(402)))),
+  );
+  assert.equal(rush.filter((r) => r.status === "fulfilled").length, 15);
+  checks++;
+  await expect(used(402), 15);
+  // The month's number still wins when it is lower.
+  await exec("update public.plans set max_groq_requests=3 where slug='starter'");
+  for (let i = 1; i <= 3; i++) await expect(take(403), String(i));
+  await denied(take(403), "groq_requests_used");
+  await expect(logged(403), 3);
+  // Voice time with the learner's own sign-in: the same numbers as the server's reading.
+  await exec(
+    "create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$",
+  );
+  await exec("grant usage on schema auth to authenticated, anon");
+  await exec("grant execute on function auth.uid() to authenticated, anon");
+  await exec(`set request.jwt.claim.sub = '${id(404)}'`);
+  await expect(
+    `select public.free_talk_budget_mine() - 'serverNow' = public.free_talk_budget('${id(404)}') - 'serverNow'`,
+  );
+  await exec(`set request.jwt.claim.sub = '${id(300)}'`);
+  await expect("select public.free_talk_budget_mine()->>'unlimited'", "true");
+  await exec("set request.jwt.claim.sub = ''");
+  await denied("select public.free_talk_budget_mine()", "free_talk_signed_out");
+  // Who may call what.
+  await expect(
+    `select has_function_privilege('authenticated','public.free_talk_budget_mine()','EXECUTE') and not has_function_privilege('anon','public.free_talk_budget_mine()','EXECUTE') and not has_function_privilege('authenticated','public.groq_request_take_for(uuid)','EXECUTE') and not has_table_privilege('authenticated','public.groq_request_log','SELECT')`,
+  );
+  await exec("set role authenticated");
+  await exec(`set request.jwt.claim.sub = '${id(404)}'`);
+  await expect("select public.free_talk_budget_mine() ? 'limitSeconds'");
+  await denied("select * from public.groq_request_log", "permission denied");
+  await exec("reset role");
   console.log(
     `PASS: ${checks} database quota checks (${isolatedUrl ? "PostgreSQL with independent concurrent connections" : "isolated PGlite; parallel requests serialized by runtime"}).`,
   );

@@ -683,6 +683,15 @@ Public pages never name the AI providers behind Uzyra (Groq, Soniox, Gemini and 
 request allowance is called **Emith requests** («Emith requests a month», «What is an Emith
 request?»), after Uzyra's study partner. The provider names stay in code and the admin only.
 
+Besides the monthly number, Emith requests have a speed limit for each account: **15 in any
+minute and 250 in any hour** (`groq_request_take_for`, 20261130090000). It is checked in the
+database under a per-account lock, so requests sent together cannot pass it; a request turned away
+for speed is not counted against the month, and the learner reads «طلبات كثير بوقت قصير. استنى …
+وجرّب كمان مرة» with the wait. The credits card says «Up to 15 a minute and 250 an hour». Admins
+have no limit on either, and on call time. The card's voice time is read with the learner's own
+sign-in (`free_talk_budget_mine`), like the Emith number, so it does not depend on the server key;
+the card is titled «Admin» for admins.
+
 **Books Reader** (`books_reader`, $17 a month, 10,000 Groq requests, no calls) is not a fifth card
 in that row: it sits under the row in a wide card of its own (`BooksReaderCard`,
 `books-reader-card.css`). It keeps the page's language (24px corners, 16px figure tiles, the pill,
