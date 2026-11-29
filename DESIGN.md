@@ -1897,15 +1897,19 @@ word cards accepts another form of a word in the text (discuss / discusses, Kind
 two words inside an expression («pick it up» for «pick up»); the same word in two forms is one card.
 Sentence cards still have to be copied exactly.
 
-**The deck (Nov 2026, the home page's black cards and blue).** The cards play in a dark deck
-(`.st-deck` in `study-practice.css`): near-black `#0a0c12` with a faint blue dot grid and glow, a thin
-blue progress bar with «X / N» on top (screen readers hear «البطاقة X من N»), then one card that
-flips in 3D (`rotateY`, 0.6s strong ease-out): the front is dark with a small blue «كلمة» label, the
-word, and «اضغط لتشوف المعنى»; the back is blue (`#2563eb` to `#1e3a8a`) with «المعنى», the meaning
-and the text it came from in a quote chip. Under it: round 44px previous/next buttons (next is blue)
-around dots (the current one a 20px blue pill). Tap or Enter/Space flips (`aria-pressed`), a
-horizontal swipe over 48px changes card, the arrow keys move in reading order (RTL). With reduced
-motion the faces swap with no turn.
+**The deck (Nov 2026, the home page's look).** The practice window uses the home page's type and
+colours (`--st-font`: Uzyra Arabic, Google Sans Flex; ink `#121212`, muted `#5f5f67`, hairline
+`#e4e4e7`, soft grey `#f4f4f5`; weights 450/500). The «كلمات مهمة | جمل كاملة» switch is a grey pill
+track with a black pill under the chosen side, like /study's «Study | Edit». The cards (`.st-deck`
+in `study-practice.css`): a thin black progress line on grey with a muted «X / N» (screen readers
+hear «البطاقة X من N»), then one card that flips in 3D (`rotateY`, 0.6s strong ease-out): the front
+is white with a hairline, 24px corners and a soft shadow (like the /study session card), a muted
+«كلمة», the word large and light (450, -0.02em) and «اضغط لتشوف المعنى»; the back is the home
+page's black card with «المعنى», the meaning in white and the text it came from in a dark grey chip.
+Under it: round 48px buttons, back with a hairline and forward in black, around ink dots (the
+current one an 18px pill). «احفظ البطاقات» is a soft grey pill. Tap or Enter/Space flips
+(`aria-pressed`), a horizontal swipe over 48px changes card, the arrow keys move in reading order
+(RTL). With reduced motion the faces swap with no turn.
 
 ## Saving practice (lessons and books)
 
