@@ -19,6 +19,11 @@ on:
       - "src/components/home/procreate/FeatureExplorer.tsx"
       - "src/components/home/procreate/feature-explorer*"
       - "src/components/home/procreate/ag-*"
+      - "src/components/home/procreate/UltraHero.tsx"
+      - "src/components/home/procreate/ultra-hero.css"
+      - "src/components/page-hero/useDotField.ts"
+      - "src/lib/render-quality*"
+      - "src/assets/fonts/**"
       - "src/components/home/procreate/AppWindow.tsx"
       - "src/components/home/procreate/LibraryShelves.tsx"
       - "src/components/home/procreate/book-window.css"
@@ -92,6 +97,8 @@ jobs:
         run: node --test src/components/home/procreate/intro-film.test.ts
       - name: Home feature section (ripple, drift, letter timing)
         run: node --test src/components/home/procreate/feature-explorer.test.ts
+      - name: Animated canvases (phone pixel ratio, frame pacer)
+        run: node --test src/lib/render-quality.test.ts
       - name: Learning sections in Chromium and WebKit
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1

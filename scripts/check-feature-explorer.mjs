@@ -135,7 +135,7 @@ const circles = (page) =>
   });
 const typed = (page) =>
   page.locator(".uz-fx-said .uz-ag-ch").evaluateAll((els) => {
-    const shown = els.filter((el) => getComputedStyle(el).opacity === "1").length;
+    const shown = els.filter((el) => getComputedStyle(el).visibility === "visible").length;
     return { shown, total: els.length };
   });
 const letters = (page, n) =>
@@ -351,7 +351,7 @@ try {
     await page.waitForTimeout(1600);
     const libTyped = await page
       .locator(".uz-lib-title .uz-ag-ch")
-      .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === "1"));
+      .evaluateAll((els) => els.every((el) => getComputedStyle(el).visibility === "visible"));
     assert.ok(libTyped, "library heading typed");
     await scrollTo(page, ".library-shelves", 0.3);
     await page.waitForTimeout(1800);
@@ -407,7 +407,7 @@ try {
           img.hasAttribute("data-on"),
         );
         const typed = [...document.querySelectorAll(".uz-emith-ch")].every(
-          (el) => getComputedStyle(el).opacity === "1",
+          (el) => getComputedStyle(el).visibility === "visible",
         );
         const img = document.querySelector(".uz-emith-float img[data-on]");
         return { lit, blue, sum, on, typed, loaded: img.complete && img.naturalWidth > 0 };
@@ -477,7 +477,7 @@ try {
   await page.waitForTimeout(3400);
   const emithCalm = await page.evaluate(() => ({
     typed: [...document.querySelectorAll(".uz-emith-ch")].every(
-      (el) => getComputedStyle(el).opacity === "1",
+      (el) => getComputedStyle(el).visibility === "visible",
     ),
     pose: [...document.querySelectorAll(".uz-emith-float img")].findIndex((img) =>
       img.hasAttribute("data-on"),

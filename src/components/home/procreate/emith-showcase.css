@@ -58,7 +58,8 @@
 }
 .uz-emith-ch {
   position: relative;
-  opacity: 0;
+  /* visibility, not opacity: no GPU layer per letter (see ag-motion.css). */
+  visibility: hidden;
 }
 .uz-emith-card[data-shown] .uz-emith-ch {
   animation: uz-emith-type 1ms linear forwards;
@@ -74,7 +75,7 @@
   height: 0.9em;
   border-radius: 2px;
   background: var(--emith-blue);
-  opacity: 0;
+  visibility: hidden;
 }
 .uz-emith-card[data-shown] .uz-emith-ch::after {
   animation: uz-emith-caret var(--type) step-end;
@@ -87,22 +88,22 @@
 @keyframes uz-emith-type {
   0%,
   100% {
-    opacity: 1;
+    visibility: visible;
   }
 }
 @keyframes uz-emith-caret {
   0% {
-    opacity: 1;
+    visibility: visible;
   }
 }
 @keyframes uz-emith-blink {
   0%,
   45% {
-    opacity: 1;
+    visibility: visible;
   }
   50%,
   100% {
-    opacity: 0;
+    visibility: hidden;
   }
 }
 .uz-emith-lead {
@@ -225,7 +226,7 @@
   }
   .uz-emith-card .uz-emith-ch,
   .uz-emith-card[data-shown] .uz-emith-ch {
-    opacity: 1;
+    visibility: visible;
     animation: none;
   }
   .uz-emith-ch::after {

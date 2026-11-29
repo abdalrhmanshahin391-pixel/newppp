@@ -535,27 +535,33 @@
 
 /* Loading bones */
 .sp-bone {
+  position: relative;
   display: block;
+  overflow: hidden;
   border-radius: 10px;
-  background: linear-gradient(90deg, #f0f0f2, #e6e6e9, #f0f0f2);
-  background-size: 200% 100%;
+  background: #f0f0f2;
+}
+/* The light moves with transform (on the GPU), not background-position (a repaint every frame). */
+.sp-bone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #e6e6e9, transparent);
+  transform: translateX(-100%);
   animation: sp-bone 1.4s ease-in-out infinite;
 }
 .sp-bone-dark {
-  background: linear-gradient(
-    90deg,
-    rgb(255 255 255 / 0.07),
-    rgb(255 255 255 / 0.14),
-    rgb(255 255 255 / 0.07)
-  );
-  background-size: 200% 100%;
+  background: rgb(255 255 255 / 0.07);
+}
+.sp-bone-dark::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.07), transparent);
 }
 @keyframes sp-bone {
   from {
-    background-position: 100% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: -100% 0;
+    transform: translateX(100%);
   }
 }
 .sp-bone-mark {

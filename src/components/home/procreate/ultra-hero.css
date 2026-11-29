@@ -79,6 +79,8 @@
   font-variation-settings:
     "wdth" 100,
     "opsz" 32;
+  /* both (held): this line is the page's largest paint, and Chrome dates it from the start of a
+     held animation but from the end of one that lets go. One layer, kept on purpose. */
   animation: uz-ultra-rise 0.7s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 .uz-ultra-mark {
@@ -125,7 +127,8 @@
 }
 .uz-ultra-ch {
   position: relative;
-  opacity: 0;
+  /* visibility, not opacity: no GPU layer per letter (see ag-motion.css). */
+  visibility: hidden;
   animation: uz-ultra-type 1ms linear forwards;
   animation-delay: calc(var(--start) + var(--i) * var(--type));
 }
@@ -138,7 +141,7 @@
   width: 0.045em;
   height: 0.86em;
   background: currentColor;
-  opacity: 0;
+  visibility: hidden;
   animation: uz-ultra-caret var(--type) step-end;
   animation-delay: calc(var(--start) + var(--i) * var(--type));
 }
@@ -150,22 +153,22 @@
 @keyframes uz-ultra-type {
   0%,
   100% {
-    opacity: 1;
+    visibility: visible;
   }
 }
 @keyframes uz-ultra-caret {
   0% {
-    opacity: 1;
+    visibility: visible;
   }
 }
 @keyframes uz-ultra-blink {
   0%,
   45% {
-    opacity: 1;
+    visibility: visible;
   }
   50%,
   100% {
-    opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -174,7 +177,8 @@
   width: clamp(168px, 20vw, 264px);
   height: clamp(168px, 20vw, 264px);
   margin-top: clamp(48px, 8vh, 88px);
-  animation: uz-ultra-rise 0.9s cubic-bezier(0.23, 1, 0.32, 1) 0.5s both;
+  /* backwards, not both: it ends on the cube's own style, and a held animation keeps a GPU layer. */
+  animation: uz-ultra-rise 0.9s cubic-bezier(0.23, 1, 0.32, 1) 0.5s backwards;
 }
 @keyframes uz-ultra-rise {
   from {
@@ -189,7 +193,7 @@
     animation: none;
   }
   .uz-ultra-ch {
-    opacity: 1;
+    visibility: visible;
     animation: none;
   }
   .uz-ultra-ch::after {

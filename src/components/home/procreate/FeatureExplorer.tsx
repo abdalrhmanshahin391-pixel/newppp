@@ -100,9 +100,10 @@ function Statement({ reduced }: { reduced: boolean }) {
       // Centres along the row itself, so the drift does not move the ripple with it.
       centres = items.map((item) => item.offsetLeft + item.offsetWidth / 2);
     };
+    // 2D translate: a circle is promoted to its own layer only while the ripple runs ([data-live]).
     const place = (phase: number) => {
       items.forEach((item, i) => {
-        item.style.transform = `translate3d(0, ${waveOffset(centres[i] ?? 0, phase, width).toFixed(2)}px, 0)`;
+        item.style.transform = `translate(0, ${waveOffset(centres[i] ?? 0, phase, width).toFixed(2)}px)`;
       });
     };
     const drift = () => {
@@ -131,15 +132,18 @@ function Statement({ reduced }: { reduced: boolean }) {
     let raf = 0;
     let clock = 0;
     let last = 0;
+    const live = (on: boolean) => sectionEl.toggleAttribute("data-live", on);
     const tick = (now: number) => {
       raf = 0;
       clock += Math.min(0.05, (now - last) / 1000);
       last = now;
       place(wavePhase(clock, width));
       if (started && visible && !document.hidden) raf = requestAnimationFrame(tick);
+      else live(false);
     };
     const wake = () => {
       if (raf || !started || !visible || document.hidden) return;
+      live(true);
       last = performance.now();
       raf = requestAnimationFrame(tick);
     };
@@ -156,9 +160,27 @@ function Statement({ reduced }: { reduced: boolean }) {
       visible = entry.isIntersecting;
       wake();
     });
+    // The drift follows the scroll only while the row is near the screen, once per frame: reading
+    // the section's place on every scroll of the whole page forced a layout each time.
+    let near = false;
+    let driftRaf = 0;
+    const nearby = new IntersectionObserver(
+      ([entry]) => {
+        near = entry.isIntersecting;
+        if (near) drift();
+      },
+      { rootMargin: "240px 0px" },
+    );
     begin.observe(sectionEl);
     seen.observe(sectionEl);
-    const onScroll = () => drift();
+    nearby.observe(sectionEl);
+    const onScroll = () => {
+      if (!near || driftRaf) return;
+      driftRaf = requestAnimationFrame(() => {
+        driftRaf = 0;
+        drift();
+      });
+    };
     const onResize = () => {
       measure();
       drift();
@@ -169,8 +191,11 @@ function Statement({ reduced }: { reduced: boolean }) {
     sectionEl.dataset.wave = "on";
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(driftRaf);
       begin.disconnect();
       seen.disconnect();
+      nearby.disconnect();
+      live(false);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", wake);

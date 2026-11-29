@@ -139,8 +139,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: "https://cdn.paddle.com" },
       // The site's Arabic face (regular), so Arabic text does not first show in the system font.
       {
@@ -149,15 +147,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         type: "font/woff2",
         href: "/fonts/arabic/graphik-arabic-400.woff2",
         crossOrigin: "anonymous",
-      },
-      {
-        rel: "preload",
-        as: "style",
-        href: "https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter+Tight:wght@400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=Outfit:wght@600&family=Google+Sans+Flex:opsz,wght@6..144,400..500&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter+Tight:wght@400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=Outfit:wght@600&family=Google+Sans+Flex:opsz,wght@6..144,400..500&display=swap",
       },
 
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
@@ -266,12 +255,6 @@ function RootShell({ children }: { children: ReactNode }) {
         {/* Before the app: motion stays on whatever the device asks (see always-motion.ts). */}
         <script dangerouslySetInnerHTML={{ __html: alwaysMotionBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: recoveryBootScript }} />
-        <noscript>
-          <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter+Tight:wght@400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=Outfit:wght@600&family=Google+Sans+Flex:opsz,wght@6..144,400..500&display=swap"
-          />
-        </noscript>
       </head>
       <body suppressHydrationWarning>
         {children}

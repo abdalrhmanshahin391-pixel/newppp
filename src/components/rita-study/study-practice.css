@@ -436,36 +436,48 @@
   gap: 10px;
 }
 .st-cards-skeleton span {
+  position: relative;
+  overflow: hidden;
   height: 64px;
   border-radius: 14px;
+  background: var(--pp-grey, #f1f2f5);
+}
+/* The light moves with transform (on the GPU), not background-position (a repaint every frame). */
+.st-cards-skeleton span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
-      100deg,
-      rgb(255 255 255 / 0%) 30%,
-      rgb(255 255 255 / 75%) 50%,
-      rgb(255 255 255 / 0%) 70%
-    )
-    var(--pp-grey, #f1f2f5);
-  background-size: 220% 100%;
+    100deg,
+    rgb(255 255 255 / 0%) 30%,
+    rgb(255 255 255 / 75%) 50%,
+    rgb(255 255 255 / 0%) 70%
+  );
+  transform: translateX(-100%);
   animation: st-cards-shine 1.4s linear infinite;
 }
 .st-cards-skeleton span:nth-child(2) {
   width: 86%;
+}
+.st-cards-skeleton span:nth-child(2)::after {
   animation-delay: 120ms;
 }
 .st-cards-skeleton span:nth-child(3) {
   width: 72%;
+}
+.st-cards-skeleton span:nth-child(3)::after {
   animation-delay: 240ms;
 }
 @keyframes st-cards-shine {
   from {
-    background-position: 120% 0;
+    transform: translateX(-100%);
   }
   to {
-    background-position: -120% 0;
+    transform: translateX(100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .st-cards-skeleton span {
+  .st-cards-skeleton span::after {
     animation: none;
   }
 }

@@ -12,10 +12,12 @@
 }
 
 /* Typed: each letter appears on its turn; the caret rides on the letter being typed, then blinks
-   a few times at the end. */
+   a few times at the end. Letters and carets are shown with `visibility`, not `opacity`: an opacity
+   animation held at its end (`forwards`) keeps every letter on its own GPU layer for good (about 350
+   layers on the home page, which made scrolling stutter on phones); visibility makes none. */
 .uz-ag-ch {
   position: relative;
-  opacity: 0;
+  visibility: hidden;
 }
 [data-typing] .uz-ag-ch {
   animation: uz-ag-type 1ms linear forwards;
@@ -29,7 +31,7 @@
   width: 0.05em;
   height: 0.9em;
   background: currentColor;
-  opacity: 0;
+  visibility: hidden;
 }
 [data-typing] .uz-ag-ch::after {
   animation: uz-ag-caret var(--type) step-end;
@@ -42,22 +44,22 @@
 @keyframes uz-ag-type {
   0%,
   100% {
-    opacity: 1;
+    visibility: visible;
   }
 }
 @keyframes uz-ag-caret {
   0% {
-    opacity: 1;
+    visibility: visible;
   }
 }
 @keyframes uz-ag-blink {
   0%,
   45% {
-    opacity: 1;
+    visibility: visible;
   }
   50%,
   100% {
-    opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -74,7 +76,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .uz-ag-ch,
+  .uz-ag-ch {
+    visibility: visible;
+    animation: none !important;
+  }
   .uz-ag-letter {
     opacity: 1;
     animation: none !important;
