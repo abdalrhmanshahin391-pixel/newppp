@@ -1,7 +1,7 @@
 import { useWorkspaceTask } from "../WorkspaceGuard";
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   adminGenerateExercises,
   adminGenerateLesson,

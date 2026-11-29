@@ -2,7 +2,7 @@ import { LanguageGate } from "@/components/language/LanguageGate";
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Brain, FolderPlus, ListPlus, Pencil, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { StudyLayout, type RailItem } from "@/components/study/StudyLayout";
 import { SubjectBoard } from "@/components/study/SubjectBoard";
 import {

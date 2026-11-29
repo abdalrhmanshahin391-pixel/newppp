@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type CSSProperties } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { GraduationCap, LogIn, Unlink, Users } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useDotField } from "@/components/page-hero/useDotField";
 import { SignInRedirect } from "@/components/study/RequireSignIn";

@@ -4,7 +4,7 @@
 // and the list of old files that could not be removed yet.
 import { useMemo, useRef, useState } from "react";
 import { FileUp, Loader2, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   guessMapping,
   IMPORT_FIELD_LABELS,

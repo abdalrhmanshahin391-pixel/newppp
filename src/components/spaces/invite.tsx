@@ -2,7 +2,7 @@
 // share sheet, or replaces it; and the panel owners see on the overview and in settings.
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Copy, Link2, Share2 } from "lucide-react";
 import { inviteLink, rotateInvite, useSpaceInvite } from "@/lib/spaces";
 import { Spin, errorText, type ConfirmFn } from "./shared";

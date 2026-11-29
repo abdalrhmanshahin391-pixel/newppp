@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { adminSetUserBlock, adminDeleteUser, type AdminUserRow } from "@/lib/admin-users.functions";
 
 const input = "w-full rounded-lg border-2 border-border bg-background px-3 py-2 text-sm";

@@ -1,7 +1,7 @@
 // Making a classroom or a study group: the kind, a live preview of its card, then its name, a line
 // about it, an emoji and a colour.
 import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { GraduationCap, Users } from "lucide-react";
 import { KIND_LABEL, createSpace, type SpaceKind } from "@/lib/spaces";
 import { SpaceCardPreview } from "./SpaceCard";

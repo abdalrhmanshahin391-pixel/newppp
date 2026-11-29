@@ -1,7 +1,7 @@
 import { useWorkspaceDraft, useWorkspaceTask } from "./admin/WorkspaceGuard";
 import { useEffect, useState } from "react";
 import { Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   LESSON_PHASES,
   LessonDraftSchema,

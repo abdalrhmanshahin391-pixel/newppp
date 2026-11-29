@@ -23,7 +23,7 @@ import {
   adminListLockStates,
 } from "@/lib/devices.functions";
 import { scoreSharing, type RiskLevel } from "@/lib/device-risk";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/admin/devices")({
   head: () => ({

@@ -17,7 +17,7 @@ import {
   ChevronRight,
   Star,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DeckCard, AuthorChip } from "@/components/share/DeckCard";
 import { useAuth } from "@/hooks/useAuth";

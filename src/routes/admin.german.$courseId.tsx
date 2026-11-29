@@ -20,7 +20,7 @@ import {
 import { supabase } from "@/integrations/supabase/legacy-client";
 import { useAuth } from "@/hooks/useAuth";
 import { SiteHeader } from "@/components/SiteHeader";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/admin/german/$courseId")({
   head: () => ({ meta: [{ title: "German course — Admin" }] }),

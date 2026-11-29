@@ -7,7 +7,7 @@ import type { ReviewRow } from "@/lib/review.functions";
 import { useCardFlags } from "@/lib/use-card-flags";
 import { FlagButton } from "@/components/study/FlagButton";
 import { FlipCard } from "@/components/study/FlipCard";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 type Item = { row: ReviewRow; card: FlashCardItem };
 

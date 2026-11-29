@@ -14,7 +14,7 @@ import {
   BookOpen,
   GraduationCap,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { SiteHeader } from "@/components/SiteHeader";
 import { openWelcome } from "@/lib/auth-dialog";
 import { useAuth } from "@/hooks/useAuth";

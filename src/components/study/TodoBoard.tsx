@@ -14,7 +14,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { SiteHeader } from "@/components/SiteHeader";
 import { usePlan } from "@/hooks/usePlan";
 import { TaskRow } from "@/components/study/todo/TodoRow";

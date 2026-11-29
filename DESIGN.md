@@ -1755,6 +1755,17 @@ with up to 350 GPU layers. The fixes keep every animation and its look; they mak
   Extended only; a sign from another range (≈, arrows) shows in the next font of the stack. No font
   preload except the Arabic regular face: on a slow connection a big preloaded font delays the CSS
   and JavaScript the first paint needs. Licences: `public/fonts/google/`.
+- **Toasts load on demand** (`src/lib/toast.ts`): import `toast` from `@/lib/toast`, never from
+  `"sonner"`. Same calls (`toast.error(...)`, `toast(...)`); Sonner (33 KB) is fetched after the
+  page is up, and a toast made before the toaster is on the page waits and is shown, not lost.
+- **No Buffer polyfill in the browser** (`vite.config.ts`, `globals: { Buffer: false }`): it was
+  27 KB of every page's first script. Browser code checks `typeof Buffer` before using one.
+- **No page cross-fade.** A router view transition between pages was tried and removed (it made
+  navigation stall, commit b3fce6c); the thin line at the top is the navigation feedback.
+- **Selectors:** a full style update of the home page (2,900 elements) takes about 12 ms in the test
+  browser with the CPU not slowed. Rewriting `:is(...)` and `[class~=...]` selectors into plain
+  class lists measured no gain, so do not churn CSS for it. (The minifier wraps a selector list that
+  holds `:has()` in `:is()`.)
 
 ## Accessibility floor
 

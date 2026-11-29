@@ -20,7 +20,7 @@ import {
   EyeOff,
   Ticket,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { SiteHeader } from "@/components/SiteHeader";

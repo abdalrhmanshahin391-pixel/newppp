@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Flag, Sparkles } from "lucide-react";
 import { useDeItems, useDeTree } from "@/lib/use-de-lab";
 import { ConfirmDialog, PromptDialog } from "@/components/study/SimpleDialogs";

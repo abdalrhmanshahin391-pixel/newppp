@@ -21,7 +21,7 @@ import { UpgradeWall } from "@/components/plan/UpgradeWall";
 import { generateSummary } from "@/lib/summaries.functions";
 import { saveAiKey, listAiKeyStatus, testGeminiKey } from "@/lib/jarvis.functions";
 import { SiteHeader } from "@/components/SiteHeader";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 export const Route = createFileRoute("/summaries/new")({
   head: () => ({
     meta: [

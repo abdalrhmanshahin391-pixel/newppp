@@ -23,7 +23,7 @@ import {
   Sparkles,
   Square,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { lessonPlan, lessonReadiness, type SlidesState } from "@/lib/rita-book-flow";
 import {
   adminConfirmBlankPage,

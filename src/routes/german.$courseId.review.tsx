@@ -8,7 +8,7 @@ import { MatchSetup } from "@/components/german/MatchSetup";
 import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft, ChevronRight, Mic, Plus, Target, Volume2, GraduationCap, Sparkles } from "lucide-react";
 import { speak } from "@/lib/german-shadowing";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/german/$courseId/review")({
   head: () => ({ meta: [{ title: "Smart Review" }] }),

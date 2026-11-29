@@ -1,5 +1,5 @@
 import { Download, ExternalLink, Loader2, RotateCcw, Square } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { describeGuideError, guideMeta, isBusy } from "@/lib/guides/guide-record";
 import type { GuideListItem } from "@/lib/guides/guides.functions";
 import { errorText } from "./book-utils";

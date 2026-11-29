@@ -2,7 +2,7 @@ import { SignInRedirect } from "@/components/study/RequireSignIn";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ArrowLeft, Camera, FileUp, Loader2, ScanLine, Trash2, Type } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";

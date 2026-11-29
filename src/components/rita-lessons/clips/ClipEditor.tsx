@@ -9,7 +9,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { supabase } from "@/integrations/supabase/legacy-client";
 import { adminSaveClip, adminSuggestClip } from "@/lib/film-clips.functions";
 import {

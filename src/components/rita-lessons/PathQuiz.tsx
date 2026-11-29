@@ -1,5 +1,5 @@
 import { useWorkspaceTask, useWorkspaceGuard } from "./admin/WorkspaceGuard";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Clapperboard, ListChecks, ChevronLeft } from "lucide-react";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";

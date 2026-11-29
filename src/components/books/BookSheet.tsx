@@ -7,7 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { BookOpenText, Heart, Loader2, Star, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { BookObject, CATEGORY_ICON } from "./BookObject";
 import {
   CATEGORY_COLORS,
