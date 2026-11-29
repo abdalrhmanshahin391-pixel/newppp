@@ -13,6 +13,17 @@ export const GROQ_REQUESTS_USED_TEXT =
 
 export const GROQ_REQUESTS_UNAVAILABLE_TEXT = "ما قدرنا نحسب طلبك هلأ. جرّب كمان شوي.";
 
+/**
+ * Too many requests in a short time (15 a minute, 250 an hour; see
+ * 20261130090000_emith_rate_limit_own_budget.sql). Not counted against the month.
+ */
+export function groqSlowDownText(waitSeconds: number): string {
+  const s = Math.max(1, Math.ceil(Number.isFinite(waitSeconds) ? waitSeconds : 60));
+  if (s < 60) return `طلبات كثير بوقت قصير. استنى ${s} ثانية وجرّب كمان مرة.`;
+  const m = Math.ceil(s / 60);
+  return `طلبات كثير بوقت قصير. استنى ${m === 1 ? "دقيقة" : `${m} دقيقة`} وجرّب كمان مرة.`;
+}
+
 type RpcClient = {
   rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ error: unknown }>;
   // The learner's own client can read the learner's own roles (as the site does at sign-in).
@@ -37,8 +48,7 @@ async function isAdminLearner(supabase: RpcClient, userId: string): Promise<bool
 }
 
 export type GroqRequestOutcome =
-  | { ok: true }
-  | { ok: false; reason: "used" | "unavailable"; message: string };
+  { ok: true } | { ok: false; reason: "used" | "slow" | "unavailable"; message: string };
 
 /** Take one request for the signed-in learner. */
 export async function takeGroqRequestFor(context: {
@@ -52,6 +62,12 @@ export async function takeGroqRequestFor(context: {
     last = String((error as { message?: unknown })?.message ?? error);
     if (/groq_requests_used/.test(last))
       return { ok: false, reason: "used", message: GROQ_REQUESTS_USED_TEXT };
+    if (/groq_requests_slow_down/.test(last))
+      return {
+        ok: false,
+        reason: "slow",
+        message: groqSlowDownText(Number((error as { details?: unknown })?.details)),
+      };
   }
   console.error("Emith request counter unavailable", last.slice(0, 200));
   if (context.userId && (await isAdminLearner(context.supabase, context.userId)))

@@ -63,12 +63,38 @@ export async function isVoiceAdmin(userId: string) {
   }
 }
 
-/** The budget for the top bar: an admin whose budget can't be read still sees "unlimited". */
-export async function freeTalkBudgetForPage(userId: string): Promise<FreeTalkBudget> {
+/** Whether the learner is an admin, read with their own sign-in (no service key needed). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function isAdminByOwnClient(supabase: any, userId: string): Promise<boolean> {
+  try {
+    const { data } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    return !!data;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The budget for the top bar: an admin whose budget can't be read still sees "unlimited". The
+ * admin check also tries the learner's own sign-in, so it holds when the service key fails.
+ */
+export async function freeTalkBudgetForPage(
+  userId: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ownClient?: any,
+): Promise<FreeTalkBudget> {
   try {
     return await freeTalkBudget(userId);
   } catch (error) {
-    if (!(await isVoiceAdmin(userId))) throw error;
+    const admin =
+      (await isVoiceAdmin(userId)) ||
+      (ownClient ? await isAdminByOwnClient(ownClient, userId) : false);
+    if (!admin) throw error;
     return {
       enabled: true,
       unlimited: true,
