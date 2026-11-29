@@ -139,6 +139,19 @@ const server = createServer(async (req, res) => {
       '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56"><rect width="56" height="56" fill="#e7eefd"/><text x="28" y="36" text-anchor="middle" fill="#121117" font-size="24">L</text></svg>',
     );
   }
+  // The site's own Latin fonts: the stylesheet asks for them at /assets/fonts/ (src/assets/fonts).
+  if (url.pathname.startsWith("/assets/fonts/")) {
+    const name = url.pathname.slice("/assets/fonts/".length);
+    try {
+      if (!/^[\w.-]+\.woff2$/.test(name)) throw new Error("not a font");
+      const body = await readFile(resolve(root, "src/assets/fonts", name));
+      res.setHeader("Content-Type", "font/woff2");
+      return res.end(body);
+    } catch {
+      res.statusCode = 404;
+      return res.end();
+    }
+  }
   if (
     url.pathname.startsWith("/fonts/") ||
     url.pathname.startsWith("/brand/") ||
