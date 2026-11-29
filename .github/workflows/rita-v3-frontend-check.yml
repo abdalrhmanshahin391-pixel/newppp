@@ -80,6 +80,8 @@ on:
       - "src/lib/rita-tutor-contract.ts"
       - "src/routes/api/rita-v3/review.ts"
       - "src/lib/books*"
+      - "src/lib/starter-book-files*"
+      - "public/starter-books/**"
       - "src/lib/user-books*"
       - "src/lib/recent-reads*"
       - "src/components/books/**"
@@ -144,6 +146,7 @@ jobs:
           node --test src/lib/books.test.ts
           node --test src/lib/books-import.test.ts
           node --test src/lib/books-starter.test.ts
+          node --test src/lib/starter-book-files.test.ts
           node --test src/lib/books-reader.test.ts
           node --test src/lib/user-books.test.ts
           node --test src/lib/recent-reads.test.ts
