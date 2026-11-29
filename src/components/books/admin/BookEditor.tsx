@@ -3,7 +3,7 @@
 // checks the same three rules again (title, category, rights).
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Check, Loader2, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useLanguageRegistry } from "@/hooks/useLearningLanguage";
 import { BookObject } from "@/components/books/BookObject";
 import {

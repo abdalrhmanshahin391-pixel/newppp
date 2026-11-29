@@ -23,6 +23,9 @@ on:
       - "src/components/home/procreate/ultra-hero.css"
       - "src/components/page-hero/useDotField.ts"
       - "src/lib/render-quality*"
+      - "src/lib/toast*"
+      - "src/components/DeferredOverlays.tsx"
+      - "vite.config.ts"
       - "src/assets/fonts/**"
       - "src/components/home/procreate/AppWindow.tsx"
       - "src/components/home/procreate/LibraryShelves.tsx"
@@ -99,6 +102,8 @@ jobs:
         run: node --test src/components/home/procreate/feature-explorer.test.ts
       - name: Animated canvases (phone pixel ratio, frame pacer)
         run: node --test src/lib/render-quality.test.ts
+      - name: Toasts load on demand and wait for the toaster
+        run: node --test src/lib/toast.test.ts
       - name: Learning sections in Chromium and WebKit
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1

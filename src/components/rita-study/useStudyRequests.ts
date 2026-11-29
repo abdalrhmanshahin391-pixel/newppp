@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import type { StudyBridge } from "@/components/rita/RitaRealtimeV3";
 import { useExplanationLanguage } from "@/hooks/useExplanationLanguage";
 import { ACTION_INFO, type RitaAction } from "@/lib/study/study-actions";

@@ -13,7 +13,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { CEFR, normalizeLevel } from "@/lib/rita-path-levels";
 import { curriculumCoverage } from "@/lib/curriculum-coverage";

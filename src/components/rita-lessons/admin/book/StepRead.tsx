@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, BookOpen, Loader2, Square } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { adminConfirmBlankPage, type CurriculumRow } from "@/lib/rita-curriculum.functions";
 import { errorText } from "./book-utils";
 import { ErrorBox, ProgressBar } from "./BookBits";

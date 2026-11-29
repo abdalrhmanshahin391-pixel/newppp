@@ -1,7 +1,7 @@
 import { SignInRedirect } from "@/components/study/RequireSignIn";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ArrowRight, Blocks, Check, Layers, Loader2, Mic, Plus, Shapes, Sparkles } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WorkspaceHeader } from "@/components/common/LaunchPanel";

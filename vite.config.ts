@@ -15,7 +15,13 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  plugins: [mcpPlugin(), nodePolyfills({ include: ["events"] })],
+  plugins: [
+    mcpPlugin(),
+    // No global Buffer: browsers have none, and the code that looks for one in the browser
+    // (seroval, storage-js) checks `typeof Buffer` first and uses its browser path. Injecting the
+    // polyfill put 27 KB into the script every page loads first.
+    nodePolyfills({ include: ["events"], globals: { Buffer: false } }),
+  ],
   // rehype-katex ships its own nested copy of katex; without deduping, the
   // mhchem extension (\ce{...} chemistry) would be loaded into a different
   // instance than the one that renders the math.

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import type { ClipLibrary } from "@/lib/film-clips.functions";
 import { adminAddClipStop } from "@/lib/rita-path-items.functions";
 import { ClipDialog } from "./ClipDialog";

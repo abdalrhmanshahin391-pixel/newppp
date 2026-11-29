@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Upload, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { MAX_PDF_BYTES, pdfFileProblem, type Book } from "@/lib/books";
 import { attachBookPdf, LIBRARY_QUERY_KEY, UPLOAD_CANCELLED } from "@/lib/books-data";
 

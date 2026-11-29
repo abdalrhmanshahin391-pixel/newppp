@@ -26,7 +26,7 @@ import { GermanImageImporter } from "@/components/admin/GermanImageImporter";
 import { supabase } from "@/integrations/supabase/legacy-client";
 import { useAuth } from "@/hooks/useAuth";
 import { SiteHeader } from "@/components/SiteHeader";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/admin/german/$courseId/manage")({
   head: () => ({ meta: [{ title: "Content manager — German Admin" }] }),

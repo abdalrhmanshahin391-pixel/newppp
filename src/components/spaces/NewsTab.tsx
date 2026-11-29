@@ -1,7 +1,7 @@
 // Announcements: news for everyone in a classroom or group. Pinned ones stay on top; owners pin and
 // delete. Who may post is set in Settings (owners only, or everyone).
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Megaphone, Pin, PinOff, Trash2 } from "lucide-react";
 import {
   deleteAnnouncement,

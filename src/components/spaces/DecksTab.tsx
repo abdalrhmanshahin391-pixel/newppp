@@ -2,7 +2,7 @@
 // and delete folders and move or remove decks; whoever may add decks adds them into a folder.
 import { useMemo, useState, type FormEvent } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   Check,
   FolderOpen,

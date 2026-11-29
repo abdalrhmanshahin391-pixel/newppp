@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SummaryView } from "@/components/summary/SummaryView";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import type { SummaryContent } from "@/lib/summaries.functions";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/summaries/$summaryId")({
   head: () => ({

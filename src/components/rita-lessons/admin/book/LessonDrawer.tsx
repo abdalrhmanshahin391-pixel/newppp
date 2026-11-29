@@ -7,7 +7,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useServerFn } from "@tanstack/react-start";
 import { Eye, Loader2, MoreHorizontal, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import type { LessonReadiness } from "@/lib/rita-book-flow";
 import type { Objective } from "@/lib/rita-curriculum";
 import {

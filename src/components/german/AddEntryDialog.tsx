@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { BookOpen, Check, ChevronRight, FolderPlus, Languages, Loader2, Plus } from "lucide-react";
 import { germanAddPersonalEntry, germanCreateFolder, germanPersonalBoard } from "@/lib/german-content.functions";
 

@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/legacy-client";
 import { useAuth } from "@/hooks/useAuth";
 import { deleteSummary, toggleSummaryPublic } from "@/lib/summaries.functions";
 import { SiteHeader } from "@/components/SiteHeader";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/study/pdf")({
   head: () => ({

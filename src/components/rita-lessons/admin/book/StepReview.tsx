@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Archive, ArrowLeft, ChevronLeft, Sparkles } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { lessonReadiness, type LessonReadiness, type SlidesState } from "@/lib/rita-book-flow";
 import {
   adminSetLessonStatus,

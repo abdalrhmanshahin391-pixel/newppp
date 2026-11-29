@@ -1,7 +1,7 @@
 // Everyone in a classroom or group, grouped by role, with a search once the list is long. Owners and
 // co-owners can make someone a co-owner (or a member again) and remove people.
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Search } from "lucide-react";
 import { removeMember, setMemberRole, type SpaceMember, type SpaceRole } from "@/lib/spaces";
 import { MemberRow } from "./MemberRow";

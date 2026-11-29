@@ -36,7 +36,7 @@ import {
 
 import { ensureFreeEnrollment } from "@/lib/course-access";
 import { resolveCourseId } from "@/lib/course-constants";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/courses/$courseId/")({
   loader: async ({ params }) => {

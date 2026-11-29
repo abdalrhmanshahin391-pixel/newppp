@@ -4,7 +4,7 @@ import { useWorkspaceTask } from "../WorkspaceGuard";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Upload, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { supabase } from "@/integrations/supabase/legacy-client";
 import { useLanguageRegistry } from "@/hooks/useLearningLanguage";
 import { adminCreateCurriculum, adminSaveCurriculumPages } from "@/lib/rita-curriculum.functions";

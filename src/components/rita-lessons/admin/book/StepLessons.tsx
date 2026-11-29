@@ -1,7 +1,7 @@
 import { useWorkspaceTask } from "../WorkspaceGuard";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Check, FileText, Loader2, Pencil, Sparkles, Square } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { lessonPlan } from "@/lib/rita-book-flow";
 import type { CurriculumRow, LessonRow, WindowRow } from "@/lib/rita-curriculum.functions";
 import type { BookStudyState } from "@/lib/study/study.functions";

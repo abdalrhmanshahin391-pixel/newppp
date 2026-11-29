@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useServerFn } from "@tanstack/react-start";
 import { extractGermanPairsFromImage, saveGermanPairs } from "@/lib/jarvis-german.functions";
 import { Upload, X, Loader2, Sparkles, Check, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 type Kind = "words" | "sentences";
 type Pair = { german: string; english: string; _ok: boolean };

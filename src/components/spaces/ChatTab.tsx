@@ -3,7 +3,7 @@
 // day and by person. It follows new messages while you are at the bottom, and offers a jump back
 // when you have scrolled up. Enter sends, Shift + Enter makes a new line.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ArrowDown, ArrowUp, MessageCircle } from "lucide-react";
 import { sendMessage, useSpaceMessages, type SpaceMember, type SpaceMessage } from "@/lib/spaces";
 import { MemberAvatar } from "./MemberRow";

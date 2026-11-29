@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, MoreHorizontal } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   BOOK_STEPS,
   STEP_LABEL,

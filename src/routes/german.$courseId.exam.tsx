@@ -10,7 +10,7 @@ import type { ShadowScore } from "@/lib/german-shadowing";
 import { speak } from "@/lib/german-shadowing";
 import { playCorrect, playWrong } from "@/lib/german-match-audio";
 import { generateSummary } from "@/lib/summaries.functions";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 
 type Search = { subjects?: string };

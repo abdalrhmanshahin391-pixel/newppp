@@ -11,7 +11,7 @@ import {
   Play,
   Trash2,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { adminDeleteClip, adminListClips, type ClipLibrary } from "@/lib/film-clips.functions";
 import { clipCredit, clipMatches, type ClipKind, type FilmClip } from "@/lib/film-clips";
 import { FilmPlayer } from "../FilmPractice";

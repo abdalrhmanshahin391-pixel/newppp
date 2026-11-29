@@ -1,7 +1,7 @@
 // Settings of a classroom or group, for its owners: what it is called and how it looks, the invite
 // link, how it works (chat, who adds decks, who posts), and leaving or deleting it.
 import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { KIND_LABEL, updateSpace, type Space } from "@/lib/spaces";
 import { InvitePanel } from "./invite";
 import { SpaceFields, type SpaceDraft } from "./SpaceFields";
