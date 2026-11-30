@@ -12,15 +12,67 @@
 // work. Each piece is stretched to the width of its words on the picture, measured once per page
 // with the browser's own layout (so Safari and Chrome both line up).
 import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Loader2, RotateCcw } from "lucide-react";
+import { Loader2, RotateCcw, StickyNote } from "lucide-react";
 import type { PageView, PageWords } from "@/lib/book-reader-data";
 import { thumbHashToDataURL } from "thumbhash";
 import { decodePicture, readyPicture } from "@/lib/book-pictures";
 import { SETTLE_MS, base64ToBytes } from "@/lib/books-reader";
+import type { HighlightColor } from "@/lib/book-highlights";
+import { layerRange } from "./highlight-layer";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 /** Ghost text draws at most this many line pieces (a dense page has thousands). */
 const GHOST_MAX = 700;
+
+/** One line of a highlight, in parts (percent) of the page box. */
+type Band = {
+  key: string;
+  color: HighlightColor;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+/**
+ * A range's boxes as one box per line: the pieces of a line (pdf.js splits lines into several, and
+ * a piece's own element box can come with its text's) join into one band, gaps between words too.
+ */
+function lineBoxes(
+  rects: DOMRect[],
+): { left: number; top: number; width: number; height: number }[] {
+  const boxes = rects
+    .filter((r) => r.width > 0.5 && r.height > 0.5)
+    .sort((a, b) => a.top - b.top || a.left - b.left);
+  const lines: { left: number; top: number; right: number; bottom: number }[] = [];
+  for (const r of boxes) {
+    const line = lines.find((l) => {
+      const overlap = Math.min(l.bottom, r.bottom) - Math.max(l.top, r.top);
+      return overlap > Math.min(l.bottom - l.top, r.height) * 0.5;
+    });
+    if (line) {
+      line.left = Math.min(line.left, r.left);
+      line.right = Math.max(line.right, r.right);
+      line.top = Math.min(line.top, r.top);
+      line.bottom = Math.max(line.bottom, r.bottom);
+    } else lines.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+  }
+  return lines.map((l) => ({
+    left: l.left,
+    top: l.top,
+    width: l.right - l.left,
+    height: l.bottom - l.top,
+  }));
+}
+
+/** A highlight on this page, placed in its layer text (see src/lib/book-highlights.ts). */
+export type PageMark = {
+  id: string;
+  start: number;
+  end: number;
+  color: HighlightColor;
+  note: string | null;
+};
 
 export const BookPageView = forwardRef<
   HTMLDivElement,
@@ -41,9 +93,29 @@ export const BookPageView = forwardRef<
     onRetry: () => void;
     /** Words a search found on this page, marked until the page changes (or null). */
     found?: string[] | null;
+    /** The reader's highlights on this page. */
+    marks?: readonly PageMark[];
+    /** A highlight's note mark was tapped. */
+    onMark?: (id: string) => void;
+    /** The page's outer side, where note marks sit (the book's reading direction decides). */
+    marksSide?: "left" | "right";
   }
 >(function BookPageView(
-  { view, words, ratio, width, motion, turn, settle, failed, onRetry, found },
+  {
+    view,
+    words,
+    ratio,
+    width,
+    motion,
+    turn,
+    settle,
+    failed,
+    onRetry,
+    found,
+    marks,
+    onMark,
+    marksSide = "right",
+  },
   textRef,
 ) {
   const box = useRef<HTMLDivElement | null>(null);
@@ -230,6 +302,55 @@ export const BookPageView = forwardRef<
     };
   }, [foundKey, shown, pieces]);
 
+  // The reader's highlights: soft colour under the words, one band per line (padded a little,
+  // so a band covers its first and last letters whatever the font), drawn over the picture with
+  // "multiply" so the printed words stay black; and a small mark in the margin for each note. Kept
+  // as parts of the page box, so zooming or a new width needs no work.
+  const marksKey = (marks ?? [])
+    .map((m) => `${m.id}:${m.start}:${m.end}:${m.color}:${m.note ? 1 : 0}`)
+    .join("|");
+  const [paint, setPaint] = useState<{ bands: Band[]; pins: { id: string; top: number }[] }>({
+    bands: [],
+    pins: [],
+  });
+  useIsoLayoutEffect(() => {
+    const el = layer.current;
+    const page = box.current;
+    if (!el || !page || !shown || !marks?.length) {
+      setPaint((was) => (was.bands.length || was.pins.length ? { bands: [], pins: [] } : was));
+      return;
+    }
+    const pageBox = page.getBoundingClientRect();
+    if (!pageBox.width || !pageBox.height) return;
+    const bands: Band[] = [];
+    const pins: { id: string; top: number }[] = [];
+    for (const mark of marks) {
+      const range = layerRange(el, mark.start, mark.end);
+      if (!range) continue;
+      const lines = lineBoxes(Array.from(range.getClientRects()));
+      lines.forEach((r, index) => {
+        const padX = r.height * 0.14;
+        const padY = r.height * 0.06;
+        bands.push({
+          key: `${mark.id}-${index}`,
+          color: mark.color,
+          left: ((r.left - padX - pageBox.left) / pageBox.width) * 100,
+          top: ((r.top - padY - pageBox.top) / pageBox.height) * 100,
+          width: ((r.width + padX * 2) / pageBox.width) * 100,
+          height: ((r.height + padY * 2) / pageBox.height) * 100,
+        });
+      });
+      if (mark.note && lines[0])
+        pins.push({
+          id: mark.id,
+          top: ((lines[0].top + lines[0].height / 2 - pageBox.top) / pageBox.height) * 100,
+        });
+    }
+    setPaint({ bands, pins });
+    // The marks' own key stands for the list.
+  }, [marksKey, shown, pieces]);
+  const pins = paint.pins;
+
   const problem = failed || (pictureFailed ? "ما قدرت أفتح الصفحة" : "");
 
   return (
@@ -268,6 +389,22 @@ export const BookPageView = forwardRef<
           draggable={false}
         />
       )}
+      {shown && mine && paint.bands.length > 0 && (
+        <div className="bkr-marks" aria-hidden="true">
+          {paint.bands.map((band) => (
+            <i
+              key={band.key}
+              data-color={band.color}
+              style={{
+                left: `${band.left}%`,
+                top: `${band.top}%`,
+                width: `${band.width}%`,
+                height: `${band.height}%`,
+              }}
+            />
+          ))}
+        </div>
+      )}
       {shown && mine && (
         <div
           ref={(node) => {
@@ -296,6 +433,22 @@ export const BookPageView = forwardRef<
           <div className="bkr-end" />
         </div>
       )}
+      {shown &&
+        mine &&
+        pins.map((pin) => (
+          <button
+            key={pin.id}
+            type="button"
+            className="bkr-pin"
+            data-side={marksSide}
+            style={{ top: `${pin.top}%` }}
+            aria-label="الملاحظة"
+            title="الملاحظة"
+            onClick={() => onMark?.(pin.id)}
+          >
+            <StickyNote size={13} aria-hidden="true" />
+          </button>
+        ))}
       {view && !view.hasText && ready && <p className="bkr-badge">صفحة صورة بدون نص، ما بتنحدد</p>}
       {!shown && slow && !problem && (
         <span className="bkr-spin" role="status" aria-label="جاري تحميل الصفحة">

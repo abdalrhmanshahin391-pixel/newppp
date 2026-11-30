@@ -1297,9 +1297,9 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
     bar when it is wider than 680px, and under the contents' title. From the reader's own pace in
     this browser: the last 10 pages read for 2 s to 5 min each, shown after 3.
   - **The panel** (one button, first among the bar's tools; «الفهرس والبحث» with the list icon, or
-    «بحث وعلامات» with a magnifier when the PDF has no outline) holds three tabs under its title:
-    «الفهرس | بحث | العلامات» (2px ink underline on the chosen one, muted others, a grey count
-    pill on «العلامات»). It opens on the contents, else on search.
+    «بحث وعلامات» with a magnifier when the PDF has no outline) holds four tabs under its title:
+    «الفهرس | بحث | العلامات | دفتري» (2px ink underline on the chosen one, muted others, a grey
+    count pill on «العلامات» and «دفتري»). It opens on the contents, else on search.
   - **Search:** a 42px field (1.5px line, accent when focused, 16px text), whole words on Enter.
     Rows: the page's 160px picture at 32×42 (3px corners, hairline), «صفحة n» bold 13px and two
     muted lines around the match with the word in ink bold. «جاري البحث…», «ما لقيت «…» بهالكتاب.»,
@@ -1311,6 +1311,33 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
     the page for 3.5s; marked pages are 5px accent dots (white ring) on the progress line; the
     «العلامات» tab lists them (picture, «صفحة n», the chapter) with ✕ to remove. Hidden before the
     database has bookmarks. Below 640px the bar drops the word «صفحة».
+  - **Highlights and notes («ظلّل»):** through the circle, never a bar over the selection. With a
+    page selection the book wheel has a fourth slice, «ظلّل» (highlighter, yellow light, on the
+    left), after ترجملي · معنى ونطق · فلاش كاردز; it is dimmed on a selection in Uzyra's answers.
+    It opens a second ring the way «لغة الشرح» does: أصفر · أخضر · أزرق · وردي (the highlighter
+    icon in each colour; the colour of the highlight the selection sits in is checked) ·
+    «ملاحظة» · «امسح» (dimmed when nothing selected is highlighted) · «رجوع». A colour saves at
+    once and clears the selection. A highlight is one band per line under the words, 3px corners,
+    padded 14% of the line height sideways, multiplied into the picture so the print stays black:
+    yellow `rgb(250 204 21 / .42)`, green `rgb(52 199 120 / .3)`, blue `rgb(60 130 246 / .27)`,
+    pink `rgb(236 72 153 / .24)`; it fades in from 96% width (260ms). Highlighting over or next to
+    highlights joins them into one (their notes joined); inside one, a colour changes it in place.
+    A note is a 26px white mark (8px corners, hairline, note icon) in the page's outer margin by
+    the highlight's first line; it opens the note sheet. The sheet: on a phone from the bottom
+    (20px top corners, grab bar), on wider screens an 18px-corner card over the book's pane 84px
+    above the bottom; the words in the book's serif with a 3px colour bar, a 16px textarea (1.5px
+    line, ink when focused), four 22px colour dots (ink ring on the chosen) and «حفظ» (ink pill),
+    with a bin «امسح التظليل» for a saved highlight. Wiping says «انشال التظليل · تراجع». A
+    library book's highlights are on the reader's account (`book_highlights`, their own rows
+    only, at most 2000 per book); a private book's stay on the device, like its bookmarks.
+  - **«دفتري»:** the panel's fourth tab (grey count pill): «n تظليل · m ملاحظة» and «كل الكتب»
+    (underlined ink link, library books only), then the highlights in page order: a 3px colour
+    bar, the words in serif 14.5px (4 lines at most), the note muted under them, «ص n», and a pen
+    to open the note. Empty: «حدّد جملة، اكبس على الدائرة واختار «ظلّل»…». `/books/notebook` is
+    the same for every book, the book touched last first: a title in the site's display weight,
+    counts, sticky filter chips («الكل», «مع ملاحظة», the four colours) and per book its cover
+    (34×48), title, author («كتابك · على هالجهاز» for a private one) and count; a row opens the
+    book at its page.
   - **Back where you stopped:** opening at the saved page shows «رجعتك لصفحة n · من الأول» for 4s.
   - **Milestones:** the first time past 25/50/75% and the last page, the line swells once (400ms;
     none with reduced motion); the last page also says «خلّصت الكتاب 🎉».
