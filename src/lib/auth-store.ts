@@ -179,30 +179,6 @@ function hasStoredSession(): boolean {
   return false;
 }
 
-/**
- * Resolve as soon as the shared auth store knows who the visitor is (session
- * *and* profile/roles). Used by the OAuth callback so it can hand off the
- * instant the session lands instead of polling on a fixed cadence.
- */
-export function waitForAuthSettled(timeoutMs = 8000): Promise<AuthSnapshot> {
-  start();
-  if (!snapshot.loading) return Promise.resolve(snapshot);
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      unsub();
-      resolve(snapshot);
-    };
-    const timer = setTimeout(finish, timeoutMs);
-    const unsub = subscribeAuth(() => {
-      if (!snapshot.loading) finish();
-    });
-  });
-}
-
 export function subscribeAuth(cb: () => void) {
   start();
   listeners.add(cb);

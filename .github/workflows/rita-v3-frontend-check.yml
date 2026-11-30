@@ -19,7 +19,6 @@ on:
       - "src/lib/voice-line-files.test.ts"
       - "public/sounds/uzyra/**"
       - "src/components/rita/RitaRealtimeV3.tsx"
-      - "src/components/rita-hub/RitaHub.tsx"
       - "src/lib/rita-conversation*"
       - "src/lib/rita-v3-heard*"
       - "src/routes/api/rita-v3/session/**"

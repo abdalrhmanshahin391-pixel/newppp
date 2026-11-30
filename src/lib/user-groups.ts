@@ -120,21 +120,6 @@ export async function removeMember(groupId: string, userId: string) {
   if (error) throw error;
 }
 
-export function useAnnouncementAudiences() {
-  return useQuery({
-    queryKey: ["announcement-audiences"],
-    queryFn: async () => {
-      const { data, error } = await db("announcement_audiences").select("*");
-      if (error) throw error;
-      const map: Record<string, string[]> = {};
-      for (const r of (data ?? []) as { announcement_id: string; group_id: string }[]) {
-        (map[r.announcement_id] ||= []).push(r.group_id);
-      }
-      return map;
-    },
-  });
-}
-
 export async function setAudience(announcementId: string, groupId: string, on: boolean) {
   if (on) {
     const { error } = await db("announcement_audiences").insert({

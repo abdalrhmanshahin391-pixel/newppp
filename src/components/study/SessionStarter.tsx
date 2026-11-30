@@ -88,13 +88,3 @@ export function SessionStarter({
     </div>
   );
 }
-
-/** Placeholder panel for tools that don't run flashcard sessions yet. */
-export function EmptySessionPanel({ note }: { note: string }) {
-  return (
-    <div className="rounded-[20px] border-2 border-dashed border-[#121117] bg-white p-5">
-      <p className="text-[14px] font-semibold text-[#6a697c]">Session</p>
-      <p className="mt-3 text-[14.5px] font-medium text-[#4b4a5c]">{note}</p>
-    </div>
-  );
-}

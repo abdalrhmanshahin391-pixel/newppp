@@ -12,25 +12,20 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as BooksRouteImport } from './routes/books'
-import { Route as CoursesRouteImport } from './routes/courses'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GamesRouteImport } from './routes/games'
-import { Route as GermanRouteImport } from './routes/german'
 import { Route as LockedRouteImport } from './routes/locked'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MyPlanRouteImport } from './routes/my-plan'
-import { Route as NotesRouteImport } from './routes/notes'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as QuestionBankRouteImport } from './routes/question-bank'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RepeatRouteImport } from './routes/repeat'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as RitaRouteImport } from './routes/rita'
 import { Route as RitaConversationsRouteImport } from './routes/rita-conversations'
 import { Route as RitaLessonsRouteImport } from './routes/rita-lessons'
 import { Route as RitaLiveRouteImport } from './routes/rita-live'
@@ -39,12 +34,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as StudyRouteImport } from './routes/study'
-import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as ToolkitRouteImport } from './routes/toolkit'
-import { Route as TourRouteImport } from './routes/tour'
-import { Route as TutorialRouteImport } from './routes/tutorial'
-import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WordcraftRouteImport } from './routes/wordcraft'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
@@ -53,10 +43,7 @@ import { Route as AdminAiRouteImport } from './routes/admin.ai'
 import { Route as AdminAiKeysRouteImport } from './routes/admin.ai-keys'
 import { Route as AdminBooksRouteImport } from './routes/admin.books'
 import { Route as AdminClipsRouteImport } from './routes/admin.clips'
-import { Route as AdminContentProtectionRouteImport } from './routes/admin.content-protection'
 import { Route as AdminCurriculaRouteImport } from './routes/admin.curricula'
-import { Route as AdminDevicesRouteImport } from './routes/admin.devices'
-import { Route as AdminGermanRouteImport } from './routes/admin.german'
 import { Route as AdminGroupsRouteImport } from './routes/admin.groups'
 import { Route as AdminLanguagesRouteImport } from './routes/admin.languages'
 import { Route as AdminNotificationsRouteImport } from './routes/admin.notifications'
@@ -68,7 +55,6 @@ import { Route as AdminPromoCodesRouteImport } from './routes/admin.promo-codes'
 import { Route as AdminPublishRouteImport } from './routes/admin.publish'
 import { Route as AdminRitaVoiceRouteImport } from './routes/admin.rita-voice'
 import { Route as AdminRitaxAnnouncementsRouteImport } from './routes/admin.ritax-announcements'
-import { Route as AdminRolesRouteImport } from './routes/admin.roles'
 import { Route as AdminStudySampleRouteImport } from './routes/admin.study-sample'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminToolkitRouteImport } from './routes/admin.toolkit'
@@ -78,17 +64,8 @@ import { Route as BlogFromPageToPracticeRouteImport } from './routes/blog.from-p
 import { Route as BooksNotebookRouteImport } from './routes/books_.notebook'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
-import { Route as CoursesCourseIdRouteImport } from './routes/courses.$courseId'
-import { Route as GermanIndexRouteImport } from './routes/german.index'
-import { Route as GermanAddRouteImport } from './routes/german.add'
-import { Route as GermanArticlesRouteImport } from './routes/german.articles'
-import { Route as GermanBuildRouteImport } from './routes/german.build'
-import { Route as GermanSpeakRouteImport } from './routes/german.speak'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
-import { Route as LearnGermanRouteImport } from './routes/learn.german'
-import { Route as LearnStudyRoomRouteImport } from './routes/learn.study-room'
-import { Route as LearnStudySpaceRouteImport } from './routes/learn.study-space'
 import { Route as PathClipsItemIdRouteImport } from './routes/path-clips.$itemId'
 import { Route as PathQuizItemIdRouteImport } from './routes/path-quiz.$itemId'
 import { Route as ShareIndexRouteImport } from './routes/share.index'
@@ -98,19 +75,9 @@ import { Route as SpacesIndexRouteImport } from './routes/spaces.index'
 import { Route as SpacesSpaceIdRouteImport } from './routes/spaces.$spaceId'
 import { Route as StudyIndexRouteImport } from './routes/study.index'
 import { Route as StudyExamsRouteImport } from './routes/study.exams'
-import { Route as StudyMatchRouteImport } from './routes/study.match'
 import { Route as StudyPairsRouteImport } from './routes/study.pairs'
-import { Route as StudyPdfRouteImport } from './routes/study.pdf'
-import { Route as StudyProgressRouteImport } from './routes/study.progress'
-import { Route as StudySessionRouteImport } from './routes/study.session'
-import { Route as StudySummariesRouteImport } from './routes/study.summaries'
 import { Route as StudyTodoRouteImport } from './routes/study.todo'
-import { Route as SummariesIndexRouteImport } from './routes/summaries.index'
-import { Route as SummariesSummaryIdRouteImport } from './routes/summaries.$summaryId'
-import { Route as SummariesNewRouteImport } from './routes/summaries.new'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
-import { Route as AdminGermanIndexRouteImport } from './routes/admin.german.index'
-import { Route as AdminGermanCourseIdRouteImport } from './routes/admin.german.$courseId'
 import { Route as AdminRitaQualityIndexRouteImport } from './routes/admin.rita-quality.index'
 import { Route as AdminRitaQualityIssueIdRouteImport } from './routes/admin.rita-quality.$issueId'
 import { Route as AdminSpacesIndexRouteImport } from './routes/admin.spaces.index'
@@ -132,32 +99,16 @@ import { Route as ApiRitaExtractRouteImport } from './routes/api/rita/extract'
 import { Route as ApiRitaLearningRouteImport } from './routes/api/rita/learning'
 import { Route as BooksBookIdReadRouteImport } from './routes/books_.$bookId.read'
 import { Route as BooksMineBookIdRouteImport } from './routes/books_.mine.$bookId'
-import { Route as CoursesCourseIdIndexRouteImport } from './routes/courses.$courseId.index'
-import { Route as CoursesCourseIdAddQuestionsRouteImport } from './routes/courses.$courseId.add-questions'
-import { Route as CoursesCourseIdRunRouteImport } from './routes/courses.$courseId.run'
-import { Route as GermanCourseIdIndexRouteImport } from './routes/german.$courseId.index'
-import { Route as GermanCourseIdExamRouteImport } from './routes/german.$courseId.exam'
-import { Route as GermanCourseIdMatchRouteImport } from './routes/german.$courseId.match'
-import { Route as GermanCourseIdReviewRouteImport } from './routes/german.$courseId.review'
-import { Route as GermanCourseIdRunRouteImport } from './routes/german.$courseId.run'
-import { Route as GermanCourseIdTapRouteImport } from './routes/german.$courseId.tap'
-import { Route as ShareQuestionsIndexRouteImport } from './routes/share.questions.index'
 import { Route as ShareQuestionsSetIdRouteImport } from './routes/share.questions.$setId'
 import { Route as ShareQuestionsNewRouteImport } from './routes/share.questions.new'
-import { Route as StudyAllInOneIndexRouteImport } from './routes/study.all-in-one.index'
-import { Route as StudyAllInOneLectureIdRouteImport } from './routes/study.all-in-one.$lectureId'
 import { Route as StudyLecturesIndexRouteImport } from './routes/study.lectures.index'
 import { Route as StudyLecturesNewRouteImport } from './routes/study.lectures.new'
 import { Route as StudyLecturesRunRouteImport } from './routes/study.lectures.run'
-import { Route as StudySubjectSubjectIdRouteImport } from './routes/study.subject.$subjectId'
-import { Route as AdminGermanCourseIdManageRouteImport } from './routes/admin.german.$courseId.manage'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiRitaV3SessionEndRouteImport } from './routes/api/rita-v3/session/end'
 import { Route as ApiRitaV3SessionMetricsRouteImport } from './routes/api/rita-v3/session/metrics'
 import { Route as ApiRitaV3SessionMetricsBatchRouteImport } from './routes/api/rita-v3/session/metrics-batch'
 import { Route as ApiRitaV3SessionStartRouteImport } from './routes/api/rita-v3/session/start'
-import { Route as GermanCourseIdReviewIndexRouteImport } from './routes/german.$courseId.review.index'
-import { Route as GermanCourseIdReviewRunRouteImport } from './routes/german.$courseId.review.run'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
@@ -176,11 +127,6 @@ const BooksRoute = BooksRouteImport.update({
   path: '/books',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CoursesRoute = CoursesRouteImport.update({
-  id: '/courses',
-  path: '/courses',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
@@ -189,11 +135,6 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const GamesRoute = GamesRouteImport.update({
   id: '/games',
   path: '/games',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GermanRoute = GermanRouteImport.update({
-  id: '/german',
-  path: '/german',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LockedRoute = LockedRouteImport.update({
@@ -216,11 +157,6 @@ const MyPlanRoute = MyPlanRouteImport.update({
   path: '/my-plan',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NotesRoute = NotesRouteImport.update({
-  id: '/notes',
-  path: '/notes',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OffersRoute = OffersRouteImport.update({
   id: '/offers',
   path: '/offers',
@@ -241,11 +177,6 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
-const QuestionBankRoute = QuestionBankRouteImport.update({
-  id: '/question-bank',
-  path: '/question-bank',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RefundPolicyRoute = RefundPolicyRouteImport.update({
   id: '/refund-policy',
   path: '/refund-policy',
@@ -264,11 +195,6 @@ const RepeatRoute = RepeatRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RitaRoute = RitaRouteImport.update({
-  id: '/rita',
-  path: '/rita',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RitaConversationsRoute = RitaConversationsRouteImport.update({
@@ -311,34 +237,9 @@ const StudyRoute = StudyRouteImport.update({
   path: '/study',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SupportRoute = SupportRouteImport.update({
-  id: '/support',
-  path: '/support',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ToolkitRoute = ToolkitRouteImport.update({
-  id: '/toolkit',
-  path: '/toolkit',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TourRoute = TourRouteImport.update({
-  id: '/tour',
-  path: '/tour',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TutorialRoute = TutorialRouteImport.update({
-  id: '/tutorial',
-  path: '/tutorial',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WelcomeRoute = WelcomeRouteImport.update({
-  id: '/welcome',
-  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WordcraftRoute = WordcraftRouteImport.update({
@@ -383,24 +284,9 @@ const AdminClipsRoute = AdminClipsRouteImport.update({
   path: '/admin/clips',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminContentProtectionRoute = AdminContentProtectionRouteImport.update({
-  id: '/admin/content-protection',
-  path: '/admin/content-protection',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminCurriculaRoute = AdminCurriculaRouteImport.update({
   id: '/admin/curricula',
   path: '/admin/curricula',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminDevicesRoute = AdminDevicesRouteImport.update({
-  id: '/admin/devices',
-  path: '/admin/devices',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminGermanRoute = AdminGermanRouteImport.update({
-  id: '/admin/german',
-  path: '/admin/german',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminGroupsRoute = AdminGroupsRouteImport.update({
@@ -458,11 +344,6 @@ const AdminRitaxAnnouncementsRoute = AdminRitaxAnnouncementsRouteImport.update({
   path: '/admin/ritax-announcements',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRolesRoute = AdminRolesRouteImport.update({
-  id: '/admin/roles',
-  path: '/admin/roles',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminStudySampleRoute = AdminStudySampleRouteImport.update({
   id: '/admin/study-sample',
   path: '/admin/study-sample',
@@ -508,36 +389,6 @@ const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
   path: '/checkout/success',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CoursesCourseIdRoute = CoursesCourseIdRouteImport.update({
-  id: '/$courseId',
-  path: '/$courseId',
-  getParentRoute: () => CoursesRoute,
-} as any)
-const GermanIndexRoute = GermanIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GermanRoute,
-} as any)
-const GermanAddRoute = GermanAddRouteImport.update({
-  id: '/add',
-  path: '/add',
-  getParentRoute: () => GermanRoute,
-} as any)
-const GermanArticlesRoute = GermanArticlesRouteImport.update({
-  id: '/articles',
-  path: '/articles',
-  getParentRoute: () => GermanRoute,
-} as any)
-const GermanBuildRoute = GermanBuildRouteImport.update({
-  id: '/build',
-  path: '/build',
-  getParentRoute: () => GermanRoute,
-} as any)
-const GermanSpeakRoute = GermanSpeakRouteImport.update({
-  id: '/speak',
-  path: '/speak',
-  getParentRoute: () => GermanRoute,
-} as any)
 const JoinCodeRoute = JoinCodeRouteImport.update({
   id: '/join/$code',
   path: '/join/$code',
@@ -546,21 +397,6 @@ const JoinCodeRoute = JoinCodeRouteImport.update({
 const LearnIndexRoute = LearnIndexRouteImport.update({
   id: '/learn/',
   path: '/learn/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LearnGermanRoute = LearnGermanRouteImport.update({
-  id: '/learn/german',
-  path: '/learn/german',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LearnStudyRoomRoute = LearnStudyRoomRouteImport.update({
-  id: '/learn/study-room',
-  path: '/learn/study-room',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LearnStudySpaceRoute = LearnStudySpaceRouteImport.update({
-  id: '/learn/study-space',
-  path: '/learn/study-space',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PathClipsItemIdRoute = PathClipsItemIdRouteImport.update({
@@ -608,34 +444,9 @@ const StudyExamsRoute = StudyExamsRouteImport.update({
   path: '/exams',
   getParentRoute: () => StudyRoute,
 } as any)
-const StudyMatchRoute = StudyMatchRouteImport.update({
-  id: '/match',
-  path: '/match',
-  getParentRoute: () => StudyRoute,
-} as any)
 const StudyPairsRoute = StudyPairsRouteImport.update({
   id: '/pairs',
   path: '/pairs',
-  getParentRoute: () => StudyRoute,
-} as any)
-const StudyPdfRoute = StudyPdfRouteImport.update({
-  id: '/pdf',
-  path: '/pdf',
-  getParentRoute: () => StudyRoute,
-} as any)
-const StudyProgressRoute = StudyProgressRouteImport.update({
-  id: '/progress',
-  path: '/progress',
-  getParentRoute: () => StudyRoute,
-} as any)
-const StudySessionRoute = StudySessionRouteImport.update({
-  id: '/session',
-  path: '/session',
-  getParentRoute: () => StudyRoute,
-} as any)
-const StudySummariesRoute = StudySummariesRouteImport.update({
-  id: '/summaries',
-  path: '/summaries',
   getParentRoute: () => StudyRoute,
 } as any)
 const StudyTodoRoute = StudyTodoRouteImport.update({
@@ -643,37 +454,12 @@ const StudyTodoRoute = StudyTodoRouteImport.update({
   path: '/todo',
   getParentRoute: () => StudyRoute,
 } as any)
-const SummariesIndexRoute = SummariesIndexRouteImport.update({
-  id: '/summaries/',
-  path: '/summaries/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SummariesSummaryIdRoute = SummariesSummaryIdRouteImport.update({
-  id: '/summaries/$summaryId',
-  path: '/summaries/$summaryId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SummariesNewRoute = SummariesNewRouteImport.update({
-  id: '/summaries/new',
-  path: '/summaries/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
     id: '/.mcp/invoke-tool/$tool',
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdminGermanIndexRoute = AdminGermanIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminGermanRoute,
-} as any)
-const AdminGermanCourseIdRoute = AdminGermanCourseIdRouteImport.update({
-  id: '/$courseId',
-  path: '/$courseId',
-  getParentRoute: () => AdminGermanRoute,
-} as any)
 const AdminRitaQualityIndexRoute = AdminRitaQualityIndexRouteImport.update({
   id: '/admin/rita-quality/',
   path: '/admin/rita-quality/',
@@ -779,57 +565,6 @@ const BooksMineBookIdRoute = BooksMineBookIdRouteImport.update({
   path: '/books/mine/$bookId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CoursesCourseIdIndexRoute = CoursesCourseIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => CoursesCourseIdRoute,
-} as any)
-const CoursesCourseIdAddQuestionsRoute =
-  CoursesCourseIdAddQuestionsRouteImport.update({
-    id: '/add-questions',
-    path: '/add-questions',
-    getParentRoute: () => CoursesCourseIdRoute,
-  } as any)
-const CoursesCourseIdRunRoute = CoursesCourseIdRunRouteImport.update({
-  id: '/run',
-  path: '/run',
-  getParentRoute: () => CoursesCourseIdRoute,
-} as any)
-const GermanCourseIdIndexRoute = GermanCourseIdIndexRouteImport.update({
-  id: '/$courseId/',
-  path: '/$courseId/',
-  getParentRoute: () => GermanRoute,
-} as any)
-const GermanCourseIdExamRoute = GermanCourseIdExamRouteImport.update({
-  id: '/$courseId/exam',
-  path: '/$courseId/exam',
-  getParentRoute: () => GermanRoute,
-} as any)
-const GermanCourseIdMatchRoute = GermanCourseIdMatchRouteImport.update({
-  id: '/$courseId/match',
-  path: '/$courseId/match',
-  getParentRoute: () => GermanRoute,
-} as any)
-const GermanCourseIdReviewRoute = GermanCourseIdReviewRouteImport.update({
-  id: '/$courseId/review',
-  path: '/$courseId/review',
-  getParentRoute: () => GermanRoute,
-} as any)
-const GermanCourseIdRunRoute = GermanCourseIdRunRouteImport.update({
-  id: '/$courseId/run',
-  path: '/$courseId/run',
-  getParentRoute: () => GermanRoute,
-} as any)
-const GermanCourseIdTapRoute = GermanCourseIdTapRouteImport.update({
-  id: '/$courseId/tap',
-  path: '/$courseId/tap',
-  getParentRoute: () => GermanRoute,
-} as any)
-const ShareQuestionsIndexRoute = ShareQuestionsIndexRouteImport.update({
-  id: '/share/questions/',
-  path: '/share/questions/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ShareQuestionsSetIdRoute = ShareQuestionsSetIdRouteImport.update({
   id: '/share/questions/$setId',
   path: '/share/questions/$setId',
@@ -839,16 +574,6 @@ const ShareQuestionsNewRoute = ShareQuestionsNewRouteImport.update({
   id: '/share/questions/new',
   path: '/share/questions/new',
   getParentRoute: () => rootRouteImport,
-} as any)
-const StudyAllInOneIndexRoute = StudyAllInOneIndexRouteImport.update({
-  id: '/all-in-one/',
-  path: '/all-in-one/',
-  getParentRoute: () => StudyRoute,
-} as any)
-const StudyAllInOneLectureIdRoute = StudyAllInOneLectureIdRouteImport.update({
-  id: '/all-in-one/$lectureId',
-  path: '/all-in-one/$lectureId',
-  getParentRoute: () => StudyRoute,
 } as any)
 const StudyLecturesIndexRoute = StudyLecturesIndexRouteImport.update({
   id: '/lectures/',
@@ -865,17 +590,6 @@ const StudyLecturesRunRoute = StudyLecturesRunRouteImport.update({
   path: '/lectures/run',
   getParentRoute: () => StudyRoute,
 } as any)
-const StudySubjectSubjectIdRoute = StudySubjectSubjectIdRouteImport.update({
-  id: '/subject/$subjectId',
-  path: '/subject/$subjectId',
-  getParentRoute: () => StudyRoute,
-} as any)
-const AdminGermanCourseIdManageRoute =
-  AdminGermanCourseIdManageRouteImport.update({
-    id: '/manage',
-    path: '/manage',
-    getParentRoute: () => AdminGermanCourseIdRoute,
-  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -903,17 +617,6 @@ const ApiRitaV3SessionStartRoute = ApiRitaV3SessionStartRouteImport.update({
   path: '/api/rita-v3/session/start',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GermanCourseIdReviewIndexRoute =
-  GermanCourseIdReviewIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => GermanCourseIdReviewRoute,
-  } as any)
-const GermanCourseIdReviewRunRoute = GermanCourseIdReviewRunRouteImport.update({
-  id: '/run',
-  path: '/run',
-  getParentRoute: () => GermanCourseIdReviewRoute,
-} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -929,25 +632,20 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/books': typeof BooksRoute
-  '/courses': typeof CoursesRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/games': typeof GamesRoute
-  '/german': typeof GermanRouteWithChildren
   '/locked': typeof LockedRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/my-plan': typeof MyPlanRoute
-  '/notes': typeof NotesRoute
   '/offers': typeof OffersRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
-  '/question-bank': typeof QuestionBankRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/register': typeof RegisterRoute
   '/repeat': typeof RepeatRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/rita': typeof RitaRoute
   '/rita-conversations': typeof RitaConversationsRoute
   '/rita-lessons': typeof RitaLessonsRoute
   '/rita-live': typeof RitaLiveRoute
@@ -956,12 +654,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/start': typeof StartRoute
   '/study': typeof StudyRouteWithChildren
-  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
-  '/toolkit': typeof ToolkitRoute
-  '/tour': typeof TourRoute
-  '/tutorial': typeof TutorialRoute
-  '/welcome': typeof WelcomeRoute
   '/wordcraft': typeof WordcraftRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -969,10 +662,7 @@ export interface FileRoutesByFullPath {
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/admin/books': typeof AdminBooksRoute
   '/admin/clips': typeof AdminClipsRoute
-  '/admin/content-protection': typeof AdminContentProtectionRoute
   '/admin/curricula': typeof AdminCurriculaRoute
-  '/admin/devices': typeof AdminDevicesRoute
-  '/admin/german': typeof AdminGermanRouteWithChildren
   '/admin/groups': typeof AdminGroupsRoute
   '/admin/languages': typeof AdminLanguagesRoute
   '/admin/notifications': typeof AdminNotificationsRoute
@@ -984,7 +674,6 @@ export interface FileRoutesByFullPath {
   '/admin/publish': typeof AdminPublishRoute
   '/admin/rita-voice': typeof AdminRitaVoiceRoute
   '/admin/ritax-announcements': typeof AdminRitaxAnnouncementsRoute
-  '/admin/roles': typeof AdminRolesRoute
   '/admin/study-sample': typeof AdminStudySampleRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/toolkit': typeof AdminToolkitRoute
@@ -992,41 +681,23 @@ export interface FileRoutesByFullPath {
   '/blog/from-page-to-practice': typeof BlogFromPageToPracticeRoute
   '/books/notebook': typeof BooksNotebookRoute
   '/checkout/success': typeof CheckoutSuccessRoute
-  '/courses/$courseId': typeof CoursesCourseIdRouteWithChildren
-  '/german/add': typeof GermanAddRoute
-  '/german/articles': typeof GermanArticlesRoute
-  '/german/build': typeof GermanBuildRoute
-  '/german/speak': typeof GermanSpeakRoute
   '/join/$code': typeof JoinCodeRoute
-  '/learn/german': typeof LearnGermanRoute
-  '/learn/study-room': typeof LearnStudyRoomRoute
-  '/learn/study-space': typeof LearnStudySpaceRoute
   '/path-clips/$itemId': typeof PathClipsItemIdRoute
   '/path-quiz/$itemId': typeof PathQuizItemIdRoute
   '/share/$deckId': typeof ShareDeckIdRoute
   '/share/new': typeof ShareNewRoute
   '/spaces/$spaceId': typeof SpacesSpaceIdRoute
   '/study/exams': typeof StudyExamsRoute
-  '/study/match': typeof StudyMatchRoute
   '/study/pairs': typeof StudyPairsRoute
-  '/study/pdf': typeof StudyPdfRoute
-  '/study/progress': typeof StudyProgressRoute
-  '/study/session': typeof StudySessionRoute
-  '/study/summaries': typeof StudySummariesRoute
   '/study/todo': typeof StudyTodoRoute
-  '/summaries/$summaryId': typeof SummariesSummaryIdRoute
-  '/summaries/new': typeof SummariesNewRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
-  '/german/': typeof GermanIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/share/': typeof ShareIndexRoute
   '/spaces/': typeof SpacesIndexRoute
   '/study/': typeof StudyIndexRoute
-  '/summaries/': typeof SummariesIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/admin/german/$courseId': typeof AdminGermanCourseIdRouteWithChildren
   '/admin/rita-quality/$issueId': typeof AdminRitaQualityIssueIdRoute
   '/admin/spaces/$spaceId': typeof AdminSpacesSpaceIdRoute
   '/api/admin/generate-image': typeof ApiAdminGenerateImageRoute
@@ -1046,60 +717,39 @@ export interface FileRoutesByFullPath {
   '/api/rita/learning': typeof ApiRitaLearningRoute
   '/books/$bookId/read': typeof BooksBookIdReadRoute
   '/books/mine/$bookId': typeof BooksMineBookIdRoute
-  '/courses/$courseId/add-questions': typeof CoursesCourseIdAddQuestionsRoute
-  '/courses/$courseId/run': typeof CoursesCourseIdRunRoute
-  '/german/$courseId/exam': typeof GermanCourseIdExamRoute
-  '/german/$courseId/match': typeof GermanCourseIdMatchRoute
-  '/german/$courseId/review': typeof GermanCourseIdReviewRouteWithChildren
-  '/german/$courseId/run': typeof GermanCourseIdRunRoute
-  '/german/$courseId/tap': typeof GermanCourseIdTapRoute
   '/share/questions/$setId': typeof ShareQuestionsSetIdRoute
   '/share/questions/new': typeof ShareQuestionsNewRoute
-  '/study/all-in-one/$lectureId': typeof StudyAllInOneLectureIdRoute
   '/study/lectures/new': typeof StudyLecturesNewRoute
   '/study/lectures/run': typeof StudyLecturesRunRoute
-  '/study/subject/$subjectId': typeof StudySubjectSubjectIdRoute
-  '/admin/german/': typeof AdminGermanIndexRoute
   '/admin/rita-quality/': typeof AdminRitaQualityIndexRoute
   '/admin/spaces/': typeof AdminSpacesIndexRoute
-  '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
-  '/german/$courseId/': typeof GermanCourseIdIndexRoute
-  '/share/questions/': typeof ShareQuestionsIndexRoute
-  '/study/all-in-one/': typeof StudyAllInOneIndexRoute
   '/study/lectures/': typeof StudyLecturesIndexRoute
-  '/admin/german/$courseId/manage': typeof AdminGermanCourseIdManageRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/rita-v3/session/end': typeof ApiRitaV3SessionEndRoute
   '/api/rita-v3/session/metrics': typeof ApiRitaV3SessionMetricsRoute
   '/api/rita-v3/session/metrics-batch': typeof ApiRitaV3SessionMetricsBatchRoute
   '/api/rita-v3/session/start': typeof ApiRitaV3SessionStartRoute
-  '/german/$courseId/review/run': typeof GermanCourseIdReviewRunRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
-  '/german/$courseId/review/': typeof GermanCourseIdReviewIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/books': typeof BooksRoute
-  '/courses': typeof CoursesRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/games': typeof GamesRoute
   '/locked': typeof LockedRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/my-plan': typeof MyPlanRoute
-  '/notes': typeof NotesRoute
   '/offers': typeof OffersRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
-  '/question-bank': typeof QuestionBankRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/register': typeof RegisterRoute
   '/repeat': typeof RepeatRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/rita': typeof RitaRoute
   '/rita-conversations': typeof RitaConversationsRoute
   '/rita-lessons': typeof RitaLessonsRoute
   '/rita-live': typeof RitaLiveRoute
@@ -1107,12 +757,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/start': typeof StartRoute
-  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
-  '/toolkit': typeof ToolkitRoute
-  '/tour': typeof TourRoute
-  '/tutorial': typeof TutorialRoute
-  '/welcome': typeof WelcomeRoute
   '/wordcraft': typeof WordcraftRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1120,9 +765,7 @@ export interface FileRoutesByTo {
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/admin/books': typeof AdminBooksRoute
   '/admin/clips': typeof AdminClipsRoute
-  '/admin/content-protection': typeof AdminContentProtectionRoute
   '/admin/curricula': typeof AdminCurriculaRoute
-  '/admin/devices': typeof AdminDevicesRoute
   '/admin/groups': typeof AdminGroupsRoute
   '/admin/languages': typeof AdminLanguagesRoute
   '/admin/notifications': typeof AdminNotificationsRoute
@@ -1134,7 +777,6 @@ export interface FileRoutesByTo {
   '/admin/publish': typeof AdminPublishRoute
   '/admin/rita-voice': typeof AdminRitaVoiceRoute
   '/admin/ritax-announcements': typeof AdminRitaxAnnouncementsRoute
-  '/admin/roles': typeof AdminRolesRoute
   '/admin/study-sample': typeof AdminStudySampleRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/toolkit': typeof AdminToolkitRoute
@@ -1142,40 +784,23 @@ export interface FileRoutesByTo {
   '/blog/from-page-to-practice': typeof BlogFromPageToPracticeRoute
   '/books/notebook': typeof BooksNotebookRoute
   '/checkout/success': typeof CheckoutSuccessRoute
-  '/german/add': typeof GermanAddRoute
-  '/german/articles': typeof GermanArticlesRoute
-  '/german/build': typeof GermanBuildRoute
-  '/german/speak': typeof GermanSpeakRoute
   '/join/$code': typeof JoinCodeRoute
-  '/learn/german': typeof LearnGermanRoute
-  '/learn/study-room': typeof LearnStudyRoomRoute
-  '/learn/study-space': typeof LearnStudySpaceRoute
   '/path-clips/$itemId': typeof PathClipsItemIdRoute
   '/path-quiz/$itemId': typeof PathQuizItemIdRoute
   '/share/$deckId': typeof ShareDeckIdRoute
   '/share/new': typeof ShareNewRoute
   '/spaces/$spaceId': typeof SpacesSpaceIdRoute
   '/study/exams': typeof StudyExamsRoute
-  '/study/match': typeof StudyMatchRoute
   '/study/pairs': typeof StudyPairsRoute
-  '/study/pdf': typeof StudyPdfRoute
-  '/study/progress': typeof StudyProgressRoute
-  '/study/session': typeof StudySessionRoute
-  '/study/summaries': typeof StudySummariesRoute
   '/study/todo': typeof StudyTodoRoute
-  '/summaries/$summaryId': typeof SummariesSummaryIdRoute
-  '/summaries/new': typeof SummariesNewRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/checkout': typeof CheckoutIndexRoute
-  '/german': typeof GermanIndexRoute
   '/learn': typeof LearnIndexRoute
   '/share': typeof ShareIndexRoute
   '/spaces': typeof SpacesIndexRoute
   '/study': typeof StudyIndexRoute
-  '/summaries': typeof SummariesIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/admin/german/$courseId': typeof AdminGermanCourseIdRouteWithChildren
   '/admin/rita-quality/$issueId': typeof AdminRitaQualityIssueIdRoute
   '/admin/spaces/$spaceId': typeof AdminSpacesSpaceIdRoute
   '/api/admin/generate-image': typeof ApiAdminGenerateImageRoute
@@ -1195,61 +820,40 @@ export interface FileRoutesByTo {
   '/api/rita/learning': typeof ApiRitaLearningRoute
   '/books/$bookId/read': typeof BooksBookIdReadRoute
   '/books/mine/$bookId': typeof BooksMineBookIdRoute
-  '/courses/$courseId/add-questions': typeof CoursesCourseIdAddQuestionsRoute
-  '/courses/$courseId/run': typeof CoursesCourseIdRunRoute
-  '/german/$courseId/exam': typeof GermanCourseIdExamRoute
-  '/german/$courseId/match': typeof GermanCourseIdMatchRoute
-  '/german/$courseId/run': typeof GermanCourseIdRunRoute
-  '/german/$courseId/tap': typeof GermanCourseIdTapRoute
   '/share/questions/$setId': typeof ShareQuestionsSetIdRoute
   '/share/questions/new': typeof ShareQuestionsNewRoute
-  '/study/all-in-one/$lectureId': typeof StudyAllInOneLectureIdRoute
   '/study/lectures/new': typeof StudyLecturesNewRoute
   '/study/lectures/run': typeof StudyLecturesRunRoute
-  '/study/subject/$subjectId': typeof StudySubjectSubjectIdRoute
-  '/admin/german': typeof AdminGermanIndexRoute
   '/admin/rita-quality': typeof AdminRitaQualityIndexRoute
   '/admin/spaces': typeof AdminSpacesIndexRoute
-  '/courses/$courseId': typeof CoursesCourseIdIndexRoute
-  '/german/$courseId': typeof GermanCourseIdIndexRoute
-  '/share/questions': typeof ShareQuestionsIndexRoute
-  '/study/all-in-one': typeof StudyAllInOneIndexRoute
   '/study/lectures': typeof StudyLecturesIndexRoute
-  '/admin/german/$courseId/manage': typeof AdminGermanCourseIdManageRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/rita-v3/session/end': typeof ApiRitaV3SessionEndRoute
   '/api/rita-v3/session/metrics': typeof ApiRitaV3SessionMetricsRoute
   '/api/rita-v3/session/metrics-batch': typeof ApiRitaV3SessionMetricsBatchRoute
   '/api/rita-v3/session/start': typeof ApiRitaV3SessionStartRoute
-  '/german/$courseId/review/run': typeof GermanCourseIdReviewRunRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
-  '/german/$courseId/review': typeof GermanCourseIdReviewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/books': typeof BooksRoute
-  '/courses': typeof CoursesRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/games': typeof GamesRoute
-  '/german': typeof GermanRouteWithChildren
   '/locked': typeof LockedRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/my-plan': typeof MyPlanRoute
-  '/notes': typeof NotesRoute
   '/offers': typeof OffersRoute
   '/pricing': typeof PricingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
-  '/question-bank': typeof QuestionBankRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/register': typeof RegisterRoute
   '/repeat': typeof RepeatRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/rita': typeof RitaRoute
   '/rita-conversations': typeof RitaConversationsRoute
   '/rita-lessons': typeof RitaLessonsRoute
   '/rita-live': typeof RitaLiveRoute
@@ -1258,12 +862,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/start': typeof StartRoute
   '/study': typeof StudyRouteWithChildren
-  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
-  '/toolkit': typeof ToolkitRoute
-  '/tour': typeof TourRoute
-  '/tutorial': typeof TutorialRoute
-  '/welcome': typeof WelcomeRoute
   '/wordcraft': typeof WordcraftRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1271,10 +870,7 @@ export interface FileRoutesById {
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/admin/books': typeof AdminBooksRoute
   '/admin/clips': typeof AdminClipsRoute
-  '/admin/content-protection': typeof AdminContentProtectionRoute
   '/admin/curricula': typeof AdminCurriculaRoute
-  '/admin/devices': typeof AdminDevicesRoute
-  '/admin/german': typeof AdminGermanRouteWithChildren
   '/admin/groups': typeof AdminGroupsRoute
   '/admin/languages': typeof AdminLanguagesRoute
   '/admin/notifications': typeof AdminNotificationsRoute
@@ -1286,7 +882,6 @@ export interface FileRoutesById {
   '/admin/publish': typeof AdminPublishRoute
   '/admin/rita-voice': typeof AdminRitaVoiceRoute
   '/admin/ritax-announcements': typeof AdminRitaxAnnouncementsRoute
-  '/admin/roles': typeof AdminRolesRoute
   '/admin/study-sample': typeof AdminStudySampleRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/toolkit': typeof AdminToolkitRoute
@@ -1294,41 +889,23 @@ export interface FileRoutesById {
   '/blog/from-page-to-practice': typeof BlogFromPageToPracticeRoute
   '/books_/notebook': typeof BooksNotebookRoute
   '/checkout/success': typeof CheckoutSuccessRoute
-  '/courses/$courseId': typeof CoursesCourseIdRouteWithChildren
-  '/german/add': typeof GermanAddRoute
-  '/german/articles': typeof GermanArticlesRoute
-  '/german/build': typeof GermanBuildRoute
-  '/german/speak': typeof GermanSpeakRoute
   '/join/$code': typeof JoinCodeRoute
-  '/learn/german': typeof LearnGermanRoute
-  '/learn/study-room': typeof LearnStudyRoomRoute
-  '/learn/study-space': typeof LearnStudySpaceRoute
   '/path-clips/$itemId': typeof PathClipsItemIdRoute
   '/path-quiz/$itemId': typeof PathQuizItemIdRoute
   '/share/$deckId': typeof ShareDeckIdRoute
   '/share/new': typeof ShareNewRoute
   '/spaces/$spaceId': typeof SpacesSpaceIdRoute
   '/study/exams': typeof StudyExamsRoute
-  '/study/match': typeof StudyMatchRoute
   '/study/pairs': typeof StudyPairsRoute
-  '/study/pdf': typeof StudyPdfRoute
-  '/study/progress': typeof StudyProgressRoute
-  '/study/session': typeof StudySessionRoute
-  '/study/summaries': typeof StudySummariesRoute
   '/study/todo': typeof StudyTodoRoute
-  '/summaries/$summaryId': typeof SummariesSummaryIdRoute
-  '/summaries/new': typeof SummariesNewRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
-  '/german/': typeof GermanIndexRoute
   '/learn/': typeof LearnIndexRoute
   '/share/': typeof ShareIndexRoute
   '/spaces/': typeof SpacesIndexRoute
   '/study/': typeof StudyIndexRoute
-  '/summaries/': typeof SummariesIndexRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/admin/german/$courseId': typeof AdminGermanCourseIdRouteWithChildren
   '/admin/rita-quality/$issueId': typeof AdminRitaQualityIssueIdRoute
   '/admin/spaces/$spaceId': typeof AdminSpacesSpaceIdRoute
   '/api/admin/generate-image': typeof ApiAdminGenerateImageRoute
@@ -1348,37 +925,20 @@ export interface FileRoutesById {
   '/api/rita/learning': typeof ApiRitaLearningRoute
   '/books_/$bookId/read': typeof BooksBookIdReadRoute
   '/books_/mine/$bookId': typeof BooksMineBookIdRoute
-  '/courses/$courseId/add-questions': typeof CoursesCourseIdAddQuestionsRoute
-  '/courses/$courseId/run': typeof CoursesCourseIdRunRoute
-  '/german/$courseId/exam': typeof GermanCourseIdExamRoute
-  '/german/$courseId/match': typeof GermanCourseIdMatchRoute
-  '/german/$courseId/review': typeof GermanCourseIdReviewRouteWithChildren
-  '/german/$courseId/run': typeof GermanCourseIdRunRoute
-  '/german/$courseId/tap': typeof GermanCourseIdTapRoute
   '/share/questions/$setId': typeof ShareQuestionsSetIdRoute
   '/share/questions/new': typeof ShareQuestionsNewRoute
-  '/study/all-in-one/$lectureId': typeof StudyAllInOneLectureIdRoute
   '/study/lectures/new': typeof StudyLecturesNewRoute
   '/study/lectures/run': typeof StudyLecturesRunRoute
-  '/study/subject/$subjectId': typeof StudySubjectSubjectIdRoute
-  '/admin/german/': typeof AdminGermanIndexRoute
   '/admin/rita-quality/': typeof AdminRitaQualityIndexRoute
   '/admin/spaces/': typeof AdminSpacesIndexRoute
-  '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
-  '/german/$courseId/': typeof GermanCourseIdIndexRoute
-  '/share/questions/': typeof ShareQuestionsIndexRoute
-  '/study/all-in-one/': typeof StudyAllInOneIndexRoute
   '/study/lectures/': typeof StudyLecturesIndexRoute
-  '/admin/german/$courseId/manage': typeof AdminGermanCourseIdManageRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/rita-v3/session/end': typeof ApiRitaV3SessionEndRoute
   '/api/rita-v3/session/metrics': typeof ApiRitaV3SessionMetricsRoute
   '/api/rita-v3/session/metrics-batch': typeof ApiRitaV3SessionMetricsBatchRoute
   '/api/rita-v3/session/start': typeof ApiRitaV3SessionStartRoute
-  '/german/$courseId/review/run': typeof GermanCourseIdReviewRunRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
-  '/german/$courseId/review/': typeof GermanCourseIdReviewIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1386,25 +946,20 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/books'
-    | '/courses'
     | '/forgot-password'
     | '/games'
-    | '/german'
     | '/locked'
     | '/login'
     | '/mcp'
     | '/my-plan'
-    | '/notes'
     | '/offers'
     | '/pricing'
     | '/privacy-policy'
     | '/profile'
-    | '/question-bank'
     | '/refund-policy'
     | '/register'
     | '/repeat'
     | '/reset-password'
-    | '/rita'
     | '/rita-conversations'
     | '/rita-lessons'
     | '/rita-live'
@@ -1413,12 +968,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/start'
     | '/study'
-    | '/support'
     | '/terms'
-    | '/toolkit'
-    | '/tour'
-    | '/tutorial'
-    | '/welcome'
     | '/wordcraft'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -1426,10 +976,7 @@ export interface FileRouteTypes {
     | '/admin/ai-keys'
     | '/admin/books'
     | '/admin/clips'
-    | '/admin/content-protection'
     | '/admin/curricula'
-    | '/admin/devices'
-    | '/admin/german'
     | '/admin/groups'
     | '/admin/languages'
     | '/admin/notifications'
@@ -1441,7 +988,6 @@ export interface FileRouteTypes {
     | '/admin/publish'
     | '/admin/rita-voice'
     | '/admin/ritax-announcements'
-    | '/admin/roles'
     | '/admin/study-sample'
     | '/admin/support'
     | '/admin/toolkit'
@@ -1449,41 +995,23 @@ export interface FileRouteTypes {
     | '/blog/from-page-to-practice'
     | '/books/notebook'
     | '/checkout/success'
-    | '/courses/$courseId'
-    | '/german/add'
-    | '/german/articles'
-    | '/german/build'
-    | '/german/speak'
     | '/join/$code'
-    | '/learn/german'
-    | '/learn/study-room'
-    | '/learn/study-space'
     | '/path-clips/$itemId'
     | '/path-quiz/$itemId'
     | '/share/$deckId'
     | '/share/new'
     | '/spaces/$spaceId'
     | '/study/exams'
-    | '/study/match'
     | '/study/pairs'
-    | '/study/pdf'
-    | '/study/progress'
-    | '/study/session'
-    | '/study/summaries'
     | '/study/todo'
-    | '/summaries/$summaryId'
-    | '/summaries/new'
     | '/admin/'
     | '/blog/'
     | '/checkout/'
-    | '/german/'
     | '/learn/'
     | '/share/'
     | '/spaces/'
     | '/study/'
-    | '/summaries/'
     | '/.mcp/invoke-tool/$tool'
-    | '/admin/german/$courseId'
     | '/admin/rita-quality/$issueId'
     | '/admin/spaces/$spaceId'
     | '/api/admin/generate-image'
@@ -1503,60 +1031,39 @@ export interface FileRouteTypes {
     | '/api/rita/learning'
     | '/books/$bookId/read'
     | '/books/mine/$bookId'
-    | '/courses/$courseId/add-questions'
-    | '/courses/$courseId/run'
-    | '/german/$courseId/exam'
-    | '/german/$courseId/match'
-    | '/german/$courseId/review'
-    | '/german/$courseId/run'
-    | '/german/$courseId/tap'
     | '/share/questions/$setId'
     | '/share/questions/new'
-    | '/study/all-in-one/$lectureId'
     | '/study/lectures/new'
     | '/study/lectures/run'
-    | '/study/subject/$subjectId'
-    | '/admin/german/'
     | '/admin/rita-quality/'
     | '/admin/spaces/'
-    | '/courses/$courseId/'
-    | '/german/$courseId/'
-    | '/share/questions/'
-    | '/study/all-in-one/'
     | '/study/lectures/'
-    | '/admin/german/$courseId/manage'
     | '/api/public/payments/webhook'
     | '/api/rita-v3/session/end'
     | '/api/rita-v3/session/metrics'
     | '/api/rita-v3/session/metrics-batch'
     | '/api/rita-v3/session/start'
-    | '/german/$courseId/review/run'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
-    | '/german/$courseId/review/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/books'
-    | '/courses'
     | '/forgot-password'
     | '/games'
     | '/locked'
     | '/login'
     | '/mcp'
     | '/my-plan'
-    | '/notes'
     | '/offers'
     | '/pricing'
     | '/privacy-policy'
     | '/profile'
-    | '/question-bank'
     | '/refund-policy'
     | '/register'
     | '/repeat'
     | '/reset-password'
-    | '/rita'
     | '/rita-conversations'
     | '/rita-lessons'
     | '/rita-live'
@@ -1564,12 +1071,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sitemap.xml'
     | '/start'
-    | '/support'
     | '/terms'
-    | '/toolkit'
-    | '/tour'
-    | '/tutorial'
-    | '/welcome'
     | '/wordcraft'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -1577,9 +1079,7 @@ export interface FileRouteTypes {
     | '/admin/ai-keys'
     | '/admin/books'
     | '/admin/clips'
-    | '/admin/content-protection'
     | '/admin/curricula'
-    | '/admin/devices'
     | '/admin/groups'
     | '/admin/languages'
     | '/admin/notifications'
@@ -1591,7 +1091,6 @@ export interface FileRouteTypes {
     | '/admin/publish'
     | '/admin/rita-voice'
     | '/admin/ritax-announcements'
-    | '/admin/roles'
     | '/admin/study-sample'
     | '/admin/support'
     | '/admin/toolkit'
@@ -1599,40 +1098,23 @@ export interface FileRouteTypes {
     | '/blog/from-page-to-practice'
     | '/books/notebook'
     | '/checkout/success'
-    | '/german/add'
-    | '/german/articles'
-    | '/german/build'
-    | '/german/speak'
     | '/join/$code'
-    | '/learn/german'
-    | '/learn/study-room'
-    | '/learn/study-space'
     | '/path-clips/$itemId'
     | '/path-quiz/$itemId'
     | '/share/$deckId'
     | '/share/new'
     | '/spaces/$spaceId'
     | '/study/exams'
-    | '/study/match'
     | '/study/pairs'
-    | '/study/pdf'
-    | '/study/progress'
-    | '/study/session'
-    | '/study/summaries'
     | '/study/todo'
-    | '/summaries/$summaryId'
-    | '/summaries/new'
     | '/admin'
     | '/blog'
     | '/checkout'
-    | '/german'
     | '/learn'
     | '/share'
     | '/spaces'
     | '/study'
-    | '/summaries'
     | '/.mcp/invoke-tool/$tool'
-    | '/admin/german/$courseId'
     | '/admin/rita-quality/$issueId'
     | '/admin/spaces/$spaceId'
     | '/api/admin/generate-image'
@@ -1652,60 +1134,39 @@ export interface FileRouteTypes {
     | '/api/rita/learning'
     | '/books/$bookId/read'
     | '/books/mine/$bookId'
-    | '/courses/$courseId/add-questions'
-    | '/courses/$courseId/run'
-    | '/german/$courseId/exam'
-    | '/german/$courseId/match'
-    | '/german/$courseId/run'
-    | '/german/$courseId/tap'
     | '/share/questions/$setId'
     | '/share/questions/new'
-    | '/study/all-in-one/$lectureId'
     | '/study/lectures/new'
     | '/study/lectures/run'
-    | '/study/subject/$subjectId'
-    | '/admin/german'
     | '/admin/rita-quality'
     | '/admin/spaces'
-    | '/courses/$courseId'
-    | '/german/$courseId'
-    | '/share/questions'
-    | '/study/all-in-one'
     | '/study/lectures'
-    | '/admin/german/$courseId/manage'
     | '/api/public/payments/webhook'
     | '/api/rita-v3/session/end'
     | '/api/rita-v3/session/metrics'
     | '/api/rita-v3/session/metrics-batch'
     | '/api/rita-v3/session/start'
-    | '/german/$courseId/review/run'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
-    | '/german/$courseId/review'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/books'
-    | '/courses'
     | '/forgot-password'
     | '/games'
-    | '/german'
     | '/locked'
     | '/login'
     | '/mcp'
     | '/my-plan'
-    | '/notes'
     | '/offers'
     | '/pricing'
     | '/privacy-policy'
     | '/profile'
-    | '/question-bank'
     | '/refund-policy'
     | '/register'
     | '/repeat'
     | '/reset-password'
-    | '/rita'
     | '/rita-conversations'
     | '/rita-lessons'
     | '/rita-live'
@@ -1714,12 +1175,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/start'
     | '/study'
-    | '/support'
     | '/terms'
-    | '/toolkit'
-    | '/tour'
-    | '/tutorial'
-    | '/welcome'
     | '/wordcraft'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -1727,10 +1183,7 @@ export interface FileRouteTypes {
     | '/admin/ai-keys'
     | '/admin/books'
     | '/admin/clips'
-    | '/admin/content-protection'
     | '/admin/curricula'
-    | '/admin/devices'
-    | '/admin/german'
     | '/admin/groups'
     | '/admin/languages'
     | '/admin/notifications'
@@ -1742,7 +1195,6 @@ export interface FileRouteTypes {
     | '/admin/publish'
     | '/admin/rita-voice'
     | '/admin/ritax-announcements'
-    | '/admin/roles'
     | '/admin/study-sample'
     | '/admin/support'
     | '/admin/toolkit'
@@ -1750,41 +1202,23 @@ export interface FileRouteTypes {
     | '/blog/from-page-to-practice'
     | '/books_/notebook'
     | '/checkout/success'
-    | '/courses/$courseId'
-    | '/german/add'
-    | '/german/articles'
-    | '/german/build'
-    | '/german/speak'
     | '/join/$code'
-    | '/learn/german'
-    | '/learn/study-room'
-    | '/learn/study-space'
     | '/path-clips/$itemId'
     | '/path-quiz/$itemId'
     | '/share/$deckId'
     | '/share/new'
     | '/spaces/$spaceId'
     | '/study/exams'
-    | '/study/match'
     | '/study/pairs'
-    | '/study/pdf'
-    | '/study/progress'
-    | '/study/session'
-    | '/study/summaries'
     | '/study/todo'
-    | '/summaries/$summaryId'
-    | '/summaries/new'
     | '/admin/'
     | '/blog/'
     | '/checkout/'
-    | '/german/'
     | '/learn/'
     | '/share/'
     | '/spaces/'
     | '/study/'
-    | '/summaries/'
     | '/.mcp/invoke-tool/$tool'
-    | '/admin/german/$courseId'
     | '/admin/rita-quality/$issueId'
     | '/admin/spaces/$spaceId'
     | '/api/admin/generate-image'
@@ -1804,62 +1238,40 @@ export interface FileRouteTypes {
     | '/api/rita/learning'
     | '/books_/$bookId/read'
     | '/books_/mine/$bookId'
-    | '/courses/$courseId/add-questions'
-    | '/courses/$courseId/run'
-    | '/german/$courseId/exam'
-    | '/german/$courseId/match'
-    | '/german/$courseId/review'
-    | '/german/$courseId/run'
-    | '/german/$courseId/tap'
     | '/share/questions/$setId'
     | '/share/questions/new'
-    | '/study/all-in-one/$lectureId'
     | '/study/lectures/new'
     | '/study/lectures/run'
-    | '/study/subject/$subjectId'
-    | '/admin/german/'
     | '/admin/rita-quality/'
     | '/admin/spaces/'
-    | '/courses/$courseId/'
-    | '/german/$courseId/'
-    | '/share/questions/'
-    | '/study/all-in-one/'
     | '/study/lectures/'
-    | '/admin/german/$courseId/manage'
     | '/api/public/payments/webhook'
     | '/api/rita-v3/session/end'
     | '/api/rita-v3/session/metrics'
     | '/api/rita-v3/session/metrics-batch'
     | '/api/rita-v3/session/start'
-    | '/german/$courseId/review/run'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
-    | '/german/$courseId/review/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   BooksRoute: typeof BooksRoute
-  CoursesRoute: typeof CoursesRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GamesRoute: typeof GamesRoute
-  GermanRoute: typeof GermanRouteWithChildren
   LockedRoute: typeof LockedRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   MyPlanRoute: typeof MyPlanRoute
-  NotesRoute: typeof NotesRoute
   OffersRoute: typeof OffersRoute
   PricingRoute: typeof PricingRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProfileRoute: typeof ProfileRoute
-  QuestionBankRoute: typeof QuestionBankRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   RegisterRoute: typeof RegisterRoute
   RepeatRoute: typeof RepeatRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  RitaRoute: typeof RitaRoute
   RitaConversationsRoute: typeof RitaConversationsRoute
   RitaLessonsRoute: typeof RitaLessonsRoute
   RitaLiveRoute: typeof RitaLiveRoute
@@ -1868,12 +1280,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StartRoute: typeof StartRoute
   StudyRoute: typeof StudyRouteWithChildren
-  SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
-  ToolkitRoute: typeof ToolkitRoute
-  TourRoute: typeof TourRoute
-  TutorialRoute: typeof TutorialRoute
-  WelcomeRoute: typeof WelcomeRoute
   WordcraftRoute: typeof WordcraftRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1881,10 +1288,7 @@ export interface RootRouteChildren {
   AdminAiKeysRoute: typeof AdminAiKeysRoute
   AdminBooksRoute: typeof AdminBooksRoute
   AdminClipsRoute: typeof AdminClipsRoute
-  AdminContentProtectionRoute: typeof AdminContentProtectionRoute
   AdminCurriculaRoute: typeof AdminCurriculaRoute
-  AdminDevicesRoute: typeof AdminDevicesRoute
-  AdminGermanRoute: typeof AdminGermanRouteWithChildren
   AdminGroupsRoute: typeof AdminGroupsRoute
   AdminLanguagesRoute: typeof AdminLanguagesRoute
   AdminNotificationsRoute: typeof AdminNotificationsRoute
@@ -1896,7 +1300,6 @@ export interface RootRouteChildren {
   AdminPublishRoute: typeof AdminPublishRoute
   AdminRitaVoiceRoute: typeof AdminRitaVoiceRoute
   AdminRitaxAnnouncementsRoute: typeof AdminRitaxAnnouncementsRoute
-  AdminRolesRoute: typeof AdminRolesRoute
   AdminStudySampleRoute: typeof AdminStudySampleRoute
   AdminSupportRoute: typeof AdminSupportRoute
   AdminToolkitRoute: typeof AdminToolkitRoute
@@ -1905,23 +1308,17 @@ export interface RootRouteChildren {
   BooksNotebookRoute: typeof BooksNotebookRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   JoinCodeRoute: typeof JoinCodeRoute
-  LearnGermanRoute: typeof LearnGermanRoute
-  LearnStudyRoomRoute: typeof LearnStudyRoomRoute
-  LearnStudySpaceRoute: typeof LearnStudySpaceRoute
   PathClipsItemIdRoute: typeof PathClipsItemIdRoute
   PathQuizItemIdRoute: typeof PathQuizItemIdRoute
   ShareDeckIdRoute: typeof ShareDeckIdRoute
   ShareNewRoute: typeof ShareNewRoute
   SpacesSpaceIdRoute: typeof SpacesSpaceIdRoute
-  SummariesSummaryIdRoute: typeof SummariesSummaryIdRoute
-  SummariesNewRoute: typeof SummariesNewRoute
   AdminIndexRoute: typeof AdminIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CheckoutIndexRoute: typeof CheckoutIndexRoute
   LearnIndexRoute: typeof LearnIndexRoute
   ShareIndexRoute: typeof ShareIndexRoute
   SpacesIndexRoute: typeof SpacesIndexRoute
-  SummariesIndexRoute: typeof SummariesIndexRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   AdminRitaQualityIssueIdRoute: typeof AdminRitaQualityIssueIdRoute
   AdminSpacesSpaceIdRoute: typeof AdminSpacesSpaceIdRoute
@@ -1946,7 +1343,6 @@ export interface RootRouteChildren {
   ShareQuestionsNewRoute: typeof ShareQuestionsNewRoute
   AdminRitaQualityIndexRoute: typeof AdminRitaQualityIndexRoute
   AdminSpacesIndexRoute: typeof AdminSpacesIndexRoute
-  ShareQuestionsIndexRoute: typeof ShareQuestionsIndexRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiRitaV3SessionEndRoute: typeof ApiRitaV3SessionEndRoute
   ApiRitaV3SessionMetricsRoute: typeof ApiRitaV3SessionMetricsRoute
@@ -1979,13 +1375,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BooksRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/courses': {
-      id: '/courses'
-      path: '/courses'
-      fullPath: '/courses'
-      preLoaderRoute: typeof CoursesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/forgot-password': {
       id: '/forgot-password'
       path: '/forgot-password'
@@ -1998,13 +1387,6 @@ declare module '@tanstack/react-router' {
       path: '/games'
       fullPath: '/games'
       preLoaderRoute: typeof GamesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/german': {
-      id: '/german'
-      path: '/german'
-      fullPath: '/german'
-      preLoaderRoute: typeof GermanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/locked': {
@@ -2035,13 +1417,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyPlanRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/notes': {
-      id: '/notes'
-      path: '/notes'
-      fullPath: '/notes'
-      preLoaderRoute: typeof NotesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/offers': {
       id: '/offers'
       path: '/offers'
@@ -2070,13 +1445,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/question-bank': {
-      id: '/question-bank'
-      path: '/question-bank'
-      fullPath: '/question-bank'
-      preLoaderRoute: typeof QuestionBankRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/refund-policy': {
       id: '/refund-policy'
       path: '/refund-policy'
@@ -2103,13 +1471,6 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rita': {
-      id: '/rita'
-      path: '/rita'
-      fullPath: '/rita'
-      preLoaderRoute: typeof RitaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rita-conversations': {
@@ -2168,46 +1529,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/support': {
-      id: '/support'
-      path: '/support'
-      fullPath: '/support'
-      preLoaderRoute: typeof SupportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/terms': {
       id: '/terms'
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/toolkit': {
-      id: '/toolkit'
-      path: '/toolkit'
-      fullPath: '/toolkit'
-      preLoaderRoute: typeof ToolkitRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tour': {
-      id: '/tour'
-      path: '/tour'
-      fullPath: '/tour'
-      preLoaderRoute: typeof TourRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tutorial': {
-      id: '/tutorial'
-      path: '/tutorial'
-      fullPath: '/tutorial'
-      preLoaderRoute: typeof TutorialRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/welcome': {
-      id: '/welcome'
-      path: '/welcome'
-      fullPath: '/welcome'
-      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wordcraft': {
@@ -2266,32 +1592,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminClipsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/content-protection': {
-      id: '/admin/content-protection'
-      path: '/admin/content-protection'
-      fullPath: '/admin/content-protection'
-      preLoaderRoute: typeof AdminContentProtectionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin/curricula': {
       id: '/admin/curricula'
       path: '/admin/curricula'
       fullPath: '/admin/curricula'
       preLoaderRoute: typeof AdminCurriculaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/devices': {
-      id: '/admin/devices'
-      path: '/admin/devices'
-      fullPath: '/admin/devices'
-      preLoaderRoute: typeof AdminDevicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/german': {
-      id: '/admin/german'
-      path: '/admin/german'
-      fullPath: '/admin/german'
-      preLoaderRoute: typeof AdminGermanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/groups': {
@@ -2371,13 +1676,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRitaxAnnouncementsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/roles': {
-      id: '/admin/roles'
-      path: '/admin/roles'
-      fullPath: '/admin/roles'
-      preLoaderRoute: typeof AdminRolesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin/study-sample': {
       id: '/admin/study-sample'
       path: '/admin/study-sample'
@@ -2441,48 +1739,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/courses/$courseId': {
-      id: '/courses/$courseId'
-      path: '/$courseId'
-      fullPath: '/courses/$courseId'
-      preLoaderRoute: typeof CoursesCourseIdRouteImport
-      parentRoute: typeof CoursesRoute
-    }
-    '/german/': {
-      id: '/german/'
-      path: '/'
-      fullPath: '/german/'
-      preLoaderRoute: typeof GermanIndexRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/german/add': {
-      id: '/german/add'
-      path: '/add'
-      fullPath: '/german/add'
-      preLoaderRoute: typeof GermanAddRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/german/articles': {
-      id: '/german/articles'
-      path: '/articles'
-      fullPath: '/german/articles'
-      preLoaderRoute: typeof GermanArticlesRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/german/build': {
-      id: '/german/build'
-      path: '/build'
-      fullPath: '/german/build'
-      preLoaderRoute: typeof GermanBuildRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/german/speak': {
-      id: '/german/speak'
-      path: '/speak'
-      fullPath: '/german/speak'
-      preLoaderRoute: typeof GermanSpeakRouteImport
-      parentRoute: typeof GermanRoute
-    }
     '/join/$code': {
       id: '/join/$code'
       path: '/join/$code'
@@ -2495,27 +1751,6 @@ declare module '@tanstack/react-router' {
       path: '/learn'
       fullPath: '/learn/'
       preLoaderRoute: typeof LearnIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/learn/german': {
-      id: '/learn/german'
-      path: '/learn/german'
-      fullPath: '/learn/german'
-      preLoaderRoute: typeof LearnGermanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/learn/study-room': {
-      id: '/learn/study-room'
-      path: '/learn/study-room'
-      fullPath: '/learn/study-room'
-      preLoaderRoute: typeof LearnStudyRoomRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/learn/study-space': {
-      id: '/learn/study-space'
-      path: '/learn/study-space'
-      fullPath: '/learn/study-space'
-      preLoaderRoute: typeof LearnStudySpaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/path-clips/$itemId': {
@@ -2581,46 +1816,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudyExamsRouteImport
       parentRoute: typeof StudyRoute
     }
-    '/study/match': {
-      id: '/study/match'
-      path: '/match'
-      fullPath: '/study/match'
-      preLoaderRoute: typeof StudyMatchRouteImport
-      parentRoute: typeof StudyRoute
-    }
     '/study/pairs': {
       id: '/study/pairs'
       path: '/pairs'
       fullPath: '/study/pairs'
       preLoaderRoute: typeof StudyPairsRouteImport
-      parentRoute: typeof StudyRoute
-    }
-    '/study/pdf': {
-      id: '/study/pdf'
-      path: '/pdf'
-      fullPath: '/study/pdf'
-      preLoaderRoute: typeof StudyPdfRouteImport
-      parentRoute: typeof StudyRoute
-    }
-    '/study/progress': {
-      id: '/study/progress'
-      path: '/progress'
-      fullPath: '/study/progress'
-      preLoaderRoute: typeof StudyProgressRouteImport
-      parentRoute: typeof StudyRoute
-    }
-    '/study/session': {
-      id: '/study/session'
-      path: '/session'
-      fullPath: '/study/session'
-      preLoaderRoute: typeof StudySessionRouteImport
-      parentRoute: typeof StudyRoute
-    }
-    '/study/summaries': {
-      id: '/study/summaries'
-      path: '/summaries'
-      fullPath: '/study/summaries'
-      preLoaderRoute: typeof StudySummariesRouteImport
       parentRoute: typeof StudyRoute
     }
     '/study/todo': {
@@ -2630,47 +1830,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudyTodoRouteImport
       parentRoute: typeof StudyRoute
     }
-    '/summaries/': {
-      id: '/summaries/'
-      path: '/summaries'
-      fullPath: '/summaries/'
-      preLoaderRoute: typeof SummariesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/summaries/$summaryId': {
-      id: '/summaries/$summaryId'
-      path: '/summaries/$summaryId'
-      fullPath: '/summaries/$summaryId'
-      preLoaderRoute: typeof SummariesSummaryIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/summaries/new': {
-      id: '/summaries/new'
-      path: '/summaries/new'
-      fullPath: '/summaries/new'
-      preLoaderRoute: typeof SummariesNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/.mcp/invoke-tool/$tool': {
       id: '/.mcp/invoke-tool/$tool'
       path: '/.mcp/invoke-tool/$tool'
       fullPath: '/.mcp/invoke-tool/$tool'
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/admin/german/': {
-      id: '/admin/german/'
-      path: '/'
-      fullPath: '/admin/german/'
-      preLoaderRoute: typeof AdminGermanIndexRouteImport
-      parentRoute: typeof AdminGermanRoute
-    }
-    '/admin/german/$courseId': {
-      id: '/admin/german/$courseId'
-      path: '/$courseId'
-      fullPath: '/admin/german/$courseId'
-      preLoaderRoute: typeof AdminGermanCourseIdRouteImport
-      parentRoute: typeof AdminGermanRoute
     }
     '/admin/rita-quality/': {
       id: '/admin/rita-quality/'
@@ -2819,76 +1984,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BooksMineBookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/courses/$courseId/': {
-      id: '/courses/$courseId/'
-      path: '/'
-      fullPath: '/courses/$courseId/'
-      preLoaderRoute: typeof CoursesCourseIdIndexRouteImport
-      parentRoute: typeof CoursesCourseIdRoute
-    }
-    '/courses/$courseId/add-questions': {
-      id: '/courses/$courseId/add-questions'
-      path: '/add-questions'
-      fullPath: '/courses/$courseId/add-questions'
-      preLoaderRoute: typeof CoursesCourseIdAddQuestionsRouteImport
-      parentRoute: typeof CoursesCourseIdRoute
-    }
-    '/courses/$courseId/run': {
-      id: '/courses/$courseId/run'
-      path: '/run'
-      fullPath: '/courses/$courseId/run'
-      preLoaderRoute: typeof CoursesCourseIdRunRouteImport
-      parentRoute: typeof CoursesCourseIdRoute
-    }
-    '/german/$courseId/': {
-      id: '/german/$courseId/'
-      path: '/$courseId'
-      fullPath: '/german/$courseId/'
-      preLoaderRoute: typeof GermanCourseIdIndexRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/german/$courseId/exam': {
-      id: '/german/$courseId/exam'
-      path: '/$courseId/exam'
-      fullPath: '/german/$courseId/exam'
-      preLoaderRoute: typeof GermanCourseIdExamRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/german/$courseId/match': {
-      id: '/german/$courseId/match'
-      path: '/$courseId/match'
-      fullPath: '/german/$courseId/match'
-      preLoaderRoute: typeof GermanCourseIdMatchRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/german/$courseId/review': {
-      id: '/german/$courseId/review'
-      path: '/$courseId/review'
-      fullPath: '/german/$courseId/review'
-      preLoaderRoute: typeof GermanCourseIdReviewRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/german/$courseId/run': {
-      id: '/german/$courseId/run'
-      path: '/$courseId/run'
-      fullPath: '/german/$courseId/run'
-      preLoaderRoute: typeof GermanCourseIdRunRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/german/$courseId/tap': {
-      id: '/german/$courseId/tap'
-      path: '/$courseId/tap'
-      fullPath: '/german/$courseId/tap'
-      preLoaderRoute: typeof GermanCourseIdTapRouteImport
-      parentRoute: typeof GermanRoute
-    }
-    '/share/questions/': {
-      id: '/share/questions/'
-      path: '/share/questions'
-      fullPath: '/share/questions/'
-      preLoaderRoute: typeof ShareQuestionsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/share/questions/$setId': {
       id: '/share/questions/$setId'
       path: '/share/questions/$setId'
@@ -2902,20 +1997,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/share/questions/new'
       preLoaderRoute: typeof ShareQuestionsNewRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/study/all-in-one/': {
-      id: '/study/all-in-one/'
-      path: '/all-in-one'
-      fullPath: '/study/all-in-one/'
-      preLoaderRoute: typeof StudyAllInOneIndexRouteImport
-      parentRoute: typeof StudyRoute
-    }
-    '/study/all-in-one/$lectureId': {
-      id: '/study/all-in-one/$lectureId'
-      path: '/all-in-one/$lectureId'
-      fullPath: '/study/all-in-one/$lectureId'
-      preLoaderRoute: typeof StudyAllInOneLectureIdRouteImport
-      parentRoute: typeof StudyRoute
     }
     '/study/lectures/': {
       id: '/study/lectures/'
@@ -2937,20 +2018,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/study/lectures/run'
       preLoaderRoute: typeof StudyLecturesRunRouteImport
       parentRoute: typeof StudyRoute
-    }
-    '/study/subject/$subjectId': {
-      id: '/study/subject/$subjectId'
-      path: '/subject/$subjectId'
-      fullPath: '/study/subject/$subjectId'
-      preLoaderRoute: typeof StudySubjectSubjectIdRouteImport
-      parentRoute: typeof StudyRoute
-    }
-    '/admin/german/$courseId/manage': {
-      id: '/admin/german/$courseId/manage'
-      path: '/manage'
-      fullPath: '/admin/german/$courseId/manage'
-      preLoaderRoute: typeof AdminGermanCourseIdManageRouteImport
-      parentRoute: typeof AdminGermanCourseIdRoute
     }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
@@ -2987,20 +2054,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRitaV3SessionStartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/german/$courseId/review/': {
-      id: '/german/$courseId/review/'
-      path: '/'
-      fullPath: '/german/$courseId/review/'
-      preLoaderRoute: typeof GermanCourseIdReviewIndexRouteImport
-      parentRoute: typeof GermanCourseIdReviewRoute
-    }
-    '/german/$courseId/review/run': {
-      id: '/german/$courseId/review/run'
-      path: '/run'
-      fullPath: '/german/$courseId/review/run'
-      preLoaderRoute: typeof GermanCourseIdReviewRunRouteImport
-      parentRoute: typeof GermanCourseIdReviewRoute
-    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -3018,163 +2071,46 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface CoursesCourseIdRouteChildren {
-  CoursesCourseIdAddQuestionsRoute: typeof CoursesCourseIdAddQuestionsRoute
-  CoursesCourseIdRunRoute: typeof CoursesCourseIdRunRoute
-  CoursesCourseIdIndexRoute: typeof CoursesCourseIdIndexRoute
-}
-
-const CoursesCourseIdRouteChildren: CoursesCourseIdRouteChildren = {
-  CoursesCourseIdAddQuestionsRoute: CoursesCourseIdAddQuestionsRoute,
-  CoursesCourseIdRunRoute: CoursesCourseIdRunRoute,
-  CoursesCourseIdIndexRoute: CoursesCourseIdIndexRoute,
-}
-
-const CoursesCourseIdRouteWithChildren = CoursesCourseIdRoute._addFileChildren(
-  CoursesCourseIdRouteChildren,
-)
-
-interface CoursesRouteChildren {
-  CoursesCourseIdRoute: typeof CoursesCourseIdRouteWithChildren
-}
-
-const CoursesRouteChildren: CoursesRouteChildren = {
-  CoursesCourseIdRoute: CoursesCourseIdRouteWithChildren,
-}
-
-const CoursesRouteWithChildren =
-  CoursesRoute._addFileChildren(CoursesRouteChildren)
-
-interface GermanCourseIdReviewRouteChildren {
-  GermanCourseIdReviewRunRoute: typeof GermanCourseIdReviewRunRoute
-  GermanCourseIdReviewIndexRoute: typeof GermanCourseIdReviewIndexRoute
-}
-
-const GermanCourseIdReviewRouteChildren: GermanCourseIdReviewRouteChildren = {
-  GermanCourseIdReviewRunRoute: GermanCourseIdReviewRunRoute,
-  GermanCourseIdReviewIndexRoute: GermanCourseIdReviewIndexRoute,
-}
-
-const GermanCourseIdReviewRouteWithChildren =
-  GermanCourseIdReviewRoute._addFileChildren(GermanCourseIdReviewRouteChildren)
-
-interface GermanRouteChildren {
-  GermanAddRoute: typeof GermanAddRoute
-  GermanArticlesRoute: typeof GermanArticlesRoute
-  GermanBuildRoute: typeof GermanBuildRoute
-  GermanSpeakRoute: typeof GermanSpeakRoute
-  GermanIndexRoute: typeof GermanIndexRoute
-  GermanCourseIdExamRoute: typeof GermanCourseIdExamRoute
-  GermanCourseIdMatchRoute: typeof GermanCourseIdMatchRoute
-  GermanCourseIdReviewRoute: typeof GermanCourseIdReviewRouteWithChildren
-  GermanCourseIdRunRoute: typeof GermanCourseIdRunRoute
-  GermanCourseIdTapRoute: typeof GermanCourseIdTapRoute
-  GermanCourseIdIndexRoute: typeof GermanCourseIdIndexRoute
-}
-
-const GermanRouteChildren: GermanRouteChildren = {
-  GermanAddRoute: GermanAddRoute,
-  GermanArticlesRoute: GermanArticlesRoute,
-  GermanBuildRoute: GermanBuildRoute,
-  GermanSpeakRoute: GermanSpeakRoute,
-  GermanIndexRoute: GermanIndexRoute,
-  GermanCourseIdExamRoute: GermanCourseIdExamRoute,
-  GermanCourseIdMatchRoute: GermanCourseIdMatchRoute,
-  GermanCourseIdReviewRoute: GermanCourseIdReviewRouteWithChildren,
-  GermanCourseIdRunRoute: GermanCourseIdRunRoute,
-  GermanCourseIdTapRoute: GermanCourseIdTapRoute,
-  GermanCourseIdIndexRoute: GermanCourseIdIndexRoute,
-}
-
-const GermanRouteWithChildren =
-  GermanRoute._addFileChildren(GermanRouteChildren)
-
 interface StudyRouteChildren {
   StudyExamsRoute: typeof StudyExamsRoute
-  StudyMatchRoute: typeof StudyMatchRoute
   StudyPairsRoute: typeof StudyPairsRoute
-  StudyPdfRoute: typeof StudyPdfRoute
-  StudyProgressRoute: typeof StudyProgressRoute
-  StudySessionRoute: typeof StudySessionRoute
-  StudySummariesRoute: typeof StudySummariesRoute
   StudyTodoRoute: typeof StudyTodoRoute
   StudyIndexRoute: typeof StudyIndexRoute
-  StudyAllInOneLectureIdRoute: typeof StudyAllInOneLectureIdRoute
   StudyLecturesNewRoute: typeof StudyLecturesNewRoute
   StudyLecturesRunRoute: typeof StudyLecturesRunRoute
-  StudySubjectSubjectIdRoute: typeof StudySubjectSubjectIdRoute
-  StudyAllInOneIndexRoute: typeof StudyAllInOneIndexRoute
   StudyLecturesIndexRoute: typeof StudyLecturesIndexRoute
 }
 
 const StudyRouteChildren: StudyRouteChildren = {
   StudyExamsRoute: StudyExamsRoute,
-  StudyMatchRoute: StudyMatchRoute,
   StudyPairsRoute: StudyPairsRoute,
-  StudyPdfRoute: StudyPdfRoute,
-  StudyProgressRoute: StudyProgressRoute,
-  StudySessionRoute: StudySessionRoute,
-  StudySummariesRoute: StudySummariesRoute,
   StudyTodoRoute: StudyTodoRoute,
   StudyIndexRoute: StudyIndexRoute,
-  StudyAllInOneLectureIdRoute: StudyAllInOneLectureIdRoute,
   StudyLecturesNewRoute: StudyLecturesNewRoute,
   StudyLecturesRunRoute: StudyLecturesRunRoute,
-  StudySubjectSubjectIdRoute: StudySubjectSubjectIdRoute,
-  StudyAllInOneIndexRoute: StudyAllInOneIndexRoute,
   StudyLecturesIndexRoute: StudyLecturesIndexRoute,
 }
 
 const StudyRouteWithChildren = StudyRoute._addFileChildren(StudyRouteChildren)
 
-interface AdminGermanCourseIdRouteChildren {
-  AdminGermanCourseIdManageRoute: typeof AdminGermanCourseIdManageRoute
-}
-
-const AdminGermanCourseIdRouteChildren: AdminGermanCourseIdRouteChildren = {
-  AdminGermanCourseIdManageRoute: AdminGermanCourseIdManageRoute,
-}
-
-const AdminGermanCourseIdRouteWithChildren =
-  AdminGermanCourseIdRoute._addFileChildren(AdminGermanCourseIdRouteChildren)
-
-interface AdminGermanRouteChildren {
-  AdminGermanCourseIdRoute: typeof AdminGermanCourseIdRouteWithChildren
-  AdminGermanIndexRoute: typeof AdminGermanIndexRoute
-}
-
-const AdminGermanRouteChildren: AdminGermanRouteChildren = {
-  AdminGermanCourseIdRoute: AdminGermanCourseIdRouteWithChildren,
-  AdminGermanIndexRoute: AdminGermanIndexRoute,
-}
-
-const AdminGermanRouteWithChildren = AdminGermanRoute._addFileChildren(
-  AdminGermanRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   BooksRoute: BooksRoute,
-  CoursesRoute: CoursesRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GamesRoute: GamesRoute,
-  GermanRoute: GermanRouteWithChildren,
   LockedRoute: LockedRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   MyPlanRoute: MyPlanRoute,
-  NotesRoute: NotesRoute,
   OffersRoute: OffersRoute,
   PricingRoute: PricingRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProfileRoute: ProfileRoute,
-  QuestionBankRoute: QuestionBankRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   RegisterRoute: RegisterRoute,
   RepeatRoute: RepeatRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  RitaRoute: RitaRoute,
   RitaConversationsRoute: RitaConversationsRoute,
   RitaLessonsRoute: RitaLessonsRoute,
   RitaLiveRoute: RitaLiveRoute,
@@ -3183,12 +2119,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StartRoute: StartRoute,
   StudyRoute: StudyRouteWithChildren,
-  SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
-  ToolkitRoute: ToolkitRoute,
-  TourRoute: TourRoute,
-  TutorialRoute: TutorialRoute,
-  WelcomeRoute: WelcomeRoute,
   WordcraftRoute: WordcraftRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
@@ -3197,10 +2128,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminAiKeysRoute: AdminAiKeysRoute,
   AdminBooksRoute: AdminBooksRoute,
   AdminClipsRoute: AdminClipsRoute,
-  AdminContentProtectionRoute: AdminContentProtectionRoute,
   AdminCurriculaRoute: AdminCurriculaRoute,
-  AdminDevicesRoute: AdminDevicesRoute,
-  AdminGermanRoute: AdminGermanRouteWithChildren,
   AdminGroupsRoute: AdminGroupsRoute,
   AdminLanguagesRoute: AdminLanguagesRoute,
   AdminNotificationsRoute: AdminNotificationsRoute,
@@ -3212,7 +2140,6 @@ const rootRouteChildren: RootRouteChildren = {
   AdminPublishRoute: AdminPublishRoute,
   AdminRitaVoiceRoute: AdminRitaVoiceRoute,
   AdminRitaxAnnouncementsRoute: AdminRitaxAnnouncementsRoute,
-  AdminRolesRoute: AdminRolesRoute,
   AdminStudySampleRoute: AdminStudySampleRoute,
   AdminSupportRoute: AdminSupportRoute,
   AdminToolkitRoute: AdminToolkitRoute,
@@ -3221,23 +2148,17 @@ const rootRouteChildren: RootRouteChildren = {
   BooksNotebookRoute: BooksNotebookRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
   JoinCodeRoute: JoinCodeRoute,
-  LearnGermanRoute: LearnGermanRoute,
-  LearnStudyRoomRoute: LearnStudyRoomRoute,
-  LearnStudySpaceRoute: LearnStudySpaceRoute,
   PathClipsItemIdRoute: PathClipsItemIdRoute,
   PathQuizItemIdRoute: PathQuizItemIdRoute,
   ShareDeckIdRoute: ShareDeckIdRoute,
   ShareNewRoute: ShareNewRoute,
   SpacesSpaceIdRoute: SpacesSpaceIdRoute,
-  SummariesSummaryIdRoute: SummariesSummaryIdRoute,
-  SummariesNewRoute: SummariesNewRoute,
   AdminIndexRoute: AdminIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,
   LearnIndexRoute: LearnIndexRoute,
   ShareIndexRoute: ShareIndexRoute,
   SpacesIndexRoute: SpacesIndexRoute,
-  SummariesIndexRoute: SummariesIndexRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   AdminRitaQualityIssueIdRoute: AdminRitaQualityIssueIdRoute,
   AdminSpacesSpaceIdRoute: AdminSpacesSpaceIdRoute,
@@ -3262,7 +2183,6 @@ const rootRouteChildren: RootRouteChildren = {
   ShareQuestionsNewRoute: ShareQuestionsNewRoute,
   AdminRitaQualityIndexRoute: AdminRitaQualityIndexRoute,
   AdminSpacesIndexRoute: AdminSpacesIndexRoute,
-  ShareQuestionsIndexRoute: ShareQuestionsIndexRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiRitaV3SessionEndRoute: ApiRitaV3SessionEndRoute,
   ApiRitaV3SessionMetricsRoute: ApiRitaV3SessionMetricsRoute,

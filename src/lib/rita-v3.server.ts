@@ -56,14 +56,6 @@ export async function ritaV3Environment() {
   };
 }
 
-export async function syncRitaV3WorkerSecret(
-  provider: RitaV3WorkerProvider,
-  secretValue: string,
-  privateKey?: string,
-) {
-  return syncRitaV3WorkerSecrets({ [provider]: secretValue }, privateKey);
-}
-
 async function readRitaV3WorkerSecretStatus(privateKey: string): Promise<RitaV3WorkerSecretStatus> {
   try {
     const response = await fetch(`https://api.pipecat.daily.co/v1/secrets/${RITA_V3_SECRET_SET}`, {

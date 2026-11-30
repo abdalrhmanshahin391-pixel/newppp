@@ -23,8 +23,6 @@ export type TextItemLike = {
 export type ViewportLike = { width: number; height: number; scale: number; transform: number[] };
 
 export const PAGE_LIMITS = { text: 60000, runs: 4000, pages: 5000 } as const;
-/** The picture's width in pixels: sharp on a tablet at full width, ~100–250 KB as WebP. */
-export const PAGE_IMAGE_WIDTH = 1400;
 /** How far around the selection the page's text is given to Uzyra as context. */
 export const BOOK_CONTEXT_CHARS = 2400;
 

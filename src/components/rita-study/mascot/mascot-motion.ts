@@ -39,11 +39,6 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number): Eas
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** The same angle (degrees) moved by whole turns to sit nearest `near`. */
-export function nearestAngle(angle: number, near: number) {
-  return angle + 360 * Math.round((near - angle) / 360);
-}
-
 /**
  * A damped spring towards `target`: `omega` sets how fast (radians per second), `zeta` how much
  * it overshoots (1 none, lower more). Small fixed sub-steps keep it stable on slow frames.

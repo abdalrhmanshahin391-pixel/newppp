@@ -36,20 +36,6 @@ export type Announcement = {
   paths?: string[] | null;
 };
 
-export const POPUP_TRIGGERS: { id: PopupTrigger; name: string; note: string }[] = [
-  { id: "open", name: "Right away", note: "Shows as soon as the page opens" },
-  { id: "delay", name: "After a wait", note: "Shows after the seconds you choose" },
-  { id: "scroll", name: "On scrolling", note: "Shows once they scroll halfway down" },
-  { id: "exit", name: "Leaving intent", note: "Shows when the mouse heads for the tab bar" },
-];
-
-export const POPUP_FREQUENCIES: { id: PopupFrequency; name: string }[] = [
-  { id: "always", name: "Every visit" },
-  { id: "session", name: "Once per session" },
-  { id: "daily", name: "Once a day" },
-  { id: "once", name: "Only once ever" },
-];
-
 export function matchesPath(a: Announcement, pathname: string) {
   const list = (a.paths ?? []).filter(Boolean);
   if (!list.length) return true;
@@ -68,17 +54,6 @@ export async function markAnnouncementSeen(id: string, clicked = false) {
     /* ignore */
   }
 }
-
-export const ANNOUNCEMENT_STYLES: { id: AnnouncementStyle; name: string; note: string }[] = [
-  { id: "ribbon", name: "Top ribbon", note: "Thin coloured bar above the header" },
-  { id: "strip", name: "Bold strip", note: "Taller full-width strip with a big badge" },
-  { id: "marquee", name: "Marquee", note: "Slow scrolling ticker strip" },
-  { id: "floating", name: "Floating card", note: "Small card that slides in bottom-right" },
-  { id: "toast", name: "Corner toast", note: "Compact toast in the top-right corner" },
-  { id: "spotlight", name: "Spotlight", note: "Wide gradient banner on the home page" },
-  { id: "inline", name: "Inline card", note: "Card inside the home page content" },
-  { id: "modal", name: "Modal popup", note: "Centred popup over the page" },
-];
 
 export const ACCENTS = ["#e11d48", "#58cc02", "#1cb0f6", "#f59e0b", "#8b5cf6", "#0f172a"];
 
@@ -121,23 +96,6 @@ export function useAnnouncements() {
         .order("created_at", { ascending: false });
 
       if (error) return [];
-      return ((data ?? []) as Announcement[]).map((row) =>
-        productCopyFields(row, ["title", "body", "href_label"]),
-      );
-    },
-  });
-}
-
-/** Admin view: every announcement, regardless of audience. */
-export function useAllAnnouncements() {
-  return useQuery({
-    queryKey: ["site-announcements-all"],
-    queryFn: async () => {
-      const { data, error } = await (supabase.from as any)("site_announcements")
-        .select("*")
-        .order("sort", { ascending: true })
-        .order("created_at", { ascending: false });
-      if (error) throw error;
       return ((data ?? []) as Announcement[]).map((row) =>
         productCopyFields(row, ["title", "body", "href_label"]),
       );

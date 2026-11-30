@@ -21,33 +21,6 @@ export type ChatTarget = {
   own: boolean;
 };
 
-/** Read the owner key saved for one mode (falls back to the shared row). */
-export async function readModeKey(
-  supabase: any,
-  purpose: AiPurpose,
-): Promise<{ key: string; model: string | null } | null> {
-  try {
-    const { data } = await supabase
-      .from("admin_ai_keys")
-      .select("api_key, preferred_model, purpose, slot")
-      .eq("provider", "gemini")
-      .in("purpose", [purpose, "shared"])
-      .order("slot", { ascending: true });
-    const rows = (data ?? []) as {
-      api_key: string | null;
-      preferred_model: string | null;
-      purpose: string;
-    }[];
-    const usable = rows.filter((r) => String(r.api_key ?? "").trim().length > 10);
-    const mine = usable.find((r) => r.purpose === purpose);
-    const row = mine ?? null;
-    if (!row) return null;
-    return { key: String(row.api_key).trim(), model: row.preferred_model ?? null };
-  } catch {
-    return null;
-  }
-}
-
 /** Where a mode should send its chat request right now (one shared resolver). */
 export async function resolveChatTarget(
   supabase: any,

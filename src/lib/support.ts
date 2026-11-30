@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/legacy-client";
 
 export type SupportCategory = { key: string; en: string; ar: string };
@@ -110,46 +109,6 @@ export async function fetchSupportChannels(): Promise<SupportChannel[]> {
   return (data ?? []) as SupportChannel[];
 }
 
-
-export function useSupportSettings() {
-  const { data } = useQuery({
-    queryKey: ["support-settings"],
-    queryFn: fetchSupportSettings,
-    staleTime: 10 * 60_000,
-    refetchOnMount: false,
-  });
-  return data ?? SUPPORT_DEFAULTS;
-}
-
-export function useSupportChannels() {
-  const { data } = useQuery({
-    queryKey: ["support-channels"],
-    queryFn: fetchSupportChannels,
-    staleTime: 10 * 60_000,
-    refetchOnMount: false,
-  });
-  return data ?? [];
-}
-
-
-/** Simple per-browser cooldown so the public form can't be spammed. */
-const COOLDOWN_MS = 60_000;
-const COOLDOWN_KEY = "support-last-send";
-
-export function cooldownLeft(): number {
-  if (typeof window === "undefined") return 0;
-  const last = Number(localStorage.getItem(COOLDOWN_KEY) ?? 0);
-  return Math.max(0, COOLDOWN_MS - (Date.now() - last));
-}
-
-export function markSent() {
-  try {
-    localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
-  } catch {
-    /* ignore */
-  }
-}
-
 export type SupportDraft = {
   name: string;
   email: string;
@@ -158,31 +117,3 @@ export type SupportDraft = {
   message: string;
   userId: string | null;
 };
-
-export function validateDraft(d: SupportDraft): string | null {
-  if (!d.name.trim() || d.name.trim().length > 120) return "Please enter your name (max 120 characters).";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim()) || d.email.length > 200)
-    return "Please enter a valid email address.";
-  if (!d.subject.trim() || d.subject.trim().length > 200) return "Please add a short subject (max 200 characters).";
-  const msg = d.message.trim();
-  if (msg.length < 10) return "Please describe the problem in at least 10 characters.";
-  if (msg.length > 4000) return "Your message is too long (max 4000 characters).";
-  return null;
-}
-
-export async function submitSupportRequest(d: SupportDraft): Promise<number | null> {
-  const { data, error } = await (supabase.from as any)("support_requests")
-    .insert({
-      user_id: d.userId,
-      name: d.name.trim(),
-      email: d.email.trim(),
-      category: d.category,
-      subject: d.subject.trim(),
-      message: d.message.trim(),
-    })
-    .select("ticket_no")
-    .maybeSingle();
-  if (error) throw error;
-  markSent();
-  return (data?.ticket_no as number | undefined) ?? null;
-}

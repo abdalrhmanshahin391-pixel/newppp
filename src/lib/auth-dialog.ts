@@ -18,10 +18,6 @@ export function subscribeAuthDialog(fn: (s: AuthDialogState) => void) {
   return () => listeners.delete(fn);
 }
 
-export function getAuthDialogState() {
-  return state;
-}
-
 /** Where each step lives: signing in is a page of its own, not a window. */
 export const AUTH_PATHS: Record<AuthMode, string> = {
   signin: "/login",

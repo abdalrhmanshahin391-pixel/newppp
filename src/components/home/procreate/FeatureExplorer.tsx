@@ -49,7 +49,7 @@ const FEATURES: Feature[] = [
     id: "words",
     title: "Keep every word",
     text: "The words you ask about collect in your list. Fix or delete them, then turn the list into flashcards in the subject you choose.",
-    to: "/rita",
+    to: "/learn",
     label: "Saved words turning into flashcards",
     live: true,
     media: <WordsScene />,
