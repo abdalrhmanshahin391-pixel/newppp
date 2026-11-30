@@ -75,6 +75,7 @@ import { Route as AdminToolkitRouteImport } from './routes/admin.toolkit'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogFromPageToPracticeRouteImport } from './routes/blog.from-page-to-practice'
+import { Route as BooksNotebookRouteImport } from './routes/books_.notebook'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
 import { Route as CoursesCourseIdRouteImport } from './routes/courses.$courseId'
@@ -490,6 +491,11 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
 const BlogFromPageToPracticeRoute = BlogFromPageToPracticeRouteImport.update({
   id: '/blog/from-page-to-practice',
   path: '/blog/from-page-to-practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BooksNotebookRoute = BooksNotebookRouteImport.update({
+  id: '/books_/notebook',
+  path: '/books/notebook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
@@ -984,6 +990,7 @@ export interface FileRoutesByFullPath {
   '/admin/toolkit': typeof AdminToolkitRoute
   '/admin/users': typeof AdminUsersRoute
   '/blog/from-page-to-practice': typeof BlogFromPageToPracticeRoute
+  '/books/notebook': typeof BooksNotebookRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/courses/$courseId': typeof CoursesCourseIdRouteWithChildren
   '/german/add': typeof GermanAddRoute
@@ -1133,6 +1140,7 @@ export interface FileRoutesByTo {
   '/admin/toolkit': typeof AdminToolkitRoute
   '/admin/users': typeof AdminUsersRoute
   '/blog/from-page-to-practice': typeof BlogFromPageToPracticeRoute
+  '/books/notebook': typeof BooksNotebookRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/german/add': typeof GermanAddRoute
   '/german/articles': typeof GermanArticlesRoute
@@ -1284,6 +1292,7 @@ export interface FileRoutesById {
   '/admin/toolkit': typeof AdminToolkitRoute
   '/admin/users': typeof AdminUsersRoute
   '/blog/from-page-to-practice': typeof BlogFromPageToPracticeRoute
+  '/books_/notebook': typeof BooksNotebookRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/courses/$courseId': typeof CoursesCourseIdRouteWithChildren
   '/german/add': typeof GermanAddRoute
@@ -1438,6 +1447,7 @@ export interface FileRouteTypes {
     | '/admin/toolkit'
     | '/admin/users'
     | '/blog/from-page-to-practice'
+    | '/books/notebook'
     | '/checkout/success'
     | '/courses/$courseId'
     | '/german/add'
@@ -1587,6 +1597,7 @@ export interface FileRouteTypes {
     | '/admin/toolkit'
     | '/admin/users'
     | '/blog/from-page-to-practice'
+    | '/books/notebook'
     | '/checkout/success'
     | '/german/add'
     | '/german/articles'
@@ -1737,6 +1748,7 @@ export interface FileRouteTypes {
     | '/admin/toolkit'
     | '/admin/users'
     | '/blog/from-page-to-practice'
+    | '/books_/notebook'
     | '/checkout/success'
     | '/courses/$courseId'
     | '/german/add'
@@ -1890,6 +1902,7 @@ export interface RootRouteChildren {
   AdminToolkitRoute: typeof AdminToolkitRoute
   AdminUsersRoute: typeof AdminUsersRoute
   BlogFromPageToPracticeRoute: typeof BlogFromPageToPracticeRoute
+  BooksNotebookRoute: typeof BooksNotebookRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   JoinCodeRoute: typeof JoinCodeRoute
   LearnGermanRoute: typeof LearnGermanRoute
@@ -2405,6 +2418,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/from-page-to-practice'
       fullPath: '/blog/from-page-to-practice'
       preLoaderRoute: typeof BlogFromPageToPracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/books_/notebook': {
+      id: '/books_/notebook'
+      path: '/books/notebook'
+      fullPath: '/books/notebook'
+      preLoaderRoute: typeof BooksNotebookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout/': {
@@ -3198,6 +3218,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminToolkitRoute: AdminToolkitRoute,
   AdminUsersRoute: AdminUsersRoute,
   BlogFromPageToPracticeRoute: BlogFromPageToPracticeRoute,
+  BooksNotebookRoute: BooksNotebookRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
   JoinCodeRoute: JoinCodeRoute,
   LearnGermanRoute: LearnGermanRoute,

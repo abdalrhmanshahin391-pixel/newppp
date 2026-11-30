@@ -88,6 +88,7 @@ on:
       - "src/routes/books.tsx"
       - "src/routes/admin.books.tsx"
       - "src/routes/books_.$bookId.read.tsx"
+      - "src/routes/books_.notebook.tsx"
       - "src/lib/book-*"
       - "src/lib/pdf-page-render.ts"
       - "src/lib/pdf-stream-polyfills*"
@@ -148,6 +149,7 @@ jobs:
           node --test src/lib/books-starter.test.ts
           node --test src/lib/starter-book-files.test.ts
           node --test src/lib/books-reader.test.ts
+          node --test src/lib/book-highlights.test.ts
           node --test src/lib/user-books.test.ts
           node --test src/lib/recent-reads.test.ts
           node --test src/lib/pdf-stream-polyfills.test.ts

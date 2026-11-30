@@ -17,9 +17,13 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  Eraser,
+  Highlighter,
   Languages,
   Maximize2,
   MoveHorizontal,
+  StickyNote,
+  Undo2,
   X,
   ZoomIn,
   ZoomOut,
@@ -107,7 +111,25 @@ import {
   bookStudyText,
   type BookTextAction,
 } from "@/lib/books-study.functions";
-import { BookPageView } from "./BookPageView";
+import {
+  HIGHLIGHT_COLORS,
+  HIGHLIGHT_COLOR_NAMES,
+  highlightErrorText,
+  highlightProblem,
+  isHighlightColor,
+  layerText,
+  overlapping,
+  placeOnPage,
+  planHighlight,
+  quoteAt,
+  type Highlight,
+  type HighlightColor,
+  type HighlightPlan,
+} from "@/lib/book-highlights";
+import { deviceHighlights, serverHighlights, type NewHighlight } from "@/lib/book-highlights-data";
+import { BookPageView, type PageMark } from "./BookPageView";
+import { HighlightNote } from "./HighlightNote";
+import { rangeOffsets } from "./highlight-layer";
 import { BookScrubber } from "./BookScrubber";
 import { BookPanel } from "./BookPanel";
 import { BookRitaColumn, type BookAnswer } from "./BookRitaColumn";
@@ -126,6 +148,24 @@ const TIP_KEY = "uzyra-book-tip";
 const PACE_KEY = "uzyra-book-pace";
 /** Per browser: "1" switches on zooming by finger (double tap, pinch). */
 const ZOOM_KEY = "uzyra-book-gesture-zoom";
+/** Per browser: the last highlight colour chosen (a note on a new highlight takes it). */
+const COLOR_KEY = "uzyra-book-highlight-color";
+
+/** The wheel's light for each highlight colour ("r g b"). */
+const HIGHLIGHT_RIMS: Record<HighlightColor, string> = {
+  yellow: "250 204 21",
+  green: "74 222 128",
+  blue: "96 165 250",
+  pink: "244 114 182",
+};
+
+/** A highlight's note being written: on a saved highlight, or on the one it will make. */
+type NoteSheet = {
+  quote: string;
+  color: HighlightColor;
+  note: string;
+  target: { id: string } | { page: number; plan: HighlightPlan; quote: string };
+};
 
 function readStore(key: string): string | null {
   try {
@@ -742,6 +782,194 @@ export function BookReader({
       ]
     : [];
 
+  // ---- highlights and notes («ظلّل» on the circle, «دفتري» in the panel) -------------------------
+  // A library book's are on the reader's account, a private book's on this device.
+  const highlightStore = useMemo(
+    () => (onDevice ? deviceHighlights(book.id) : serverHighlights(book.id)),
+    [book.id, onDevice],
+  );
+  const highlightKey = useMemo(
+    () => ["book-highlights", book.id, userId] as const,
+    [book.id, userId],
+  );
+  const highlightsOf = useQuery({
+    queryKey: highlightKey,
+    queryFn: () => highlightStore.list(),
+    staleTime: Infinity,
+  });
+  // null: the database has no highlights yet (the slice says so); while loading, none.
+  const highlightsMissing = highlightsOf.data === null;
+  const highlights = useMemo(() => highlightsOf.data ?? [], [highlightsOf.data]);
+  // This page's highlights, placed in its words (a highlight whose words are gone is left out).
+  const pageMarks = useMemo<PageMark[]>(() => {
+    if (!words) return [];
+    const mine = highlights.filter((h) => h.page === words.page);
+    if (!mine.length) return [];
+    const text = layerText(words.runs);
+    return mine.flatMap((h) => {
+      const at = placeOnPage(text, h);
+      return at ? [{ id: h.id, start: at.start, end: at.end, color: h.color, note: h.note }] : [];
+    });
+  }, [words, highlights]);
+  // Where the selection is in the page's words, and what highlighting it would do.
+  const pickedAt = useMemo(() => {
+    const layer = textLayer.current;
+    if (!picked || picked.reply || !picked.range || !layer) return null;
+    return rangeOffsets(layer, picked.range);
+  }, [picked]);
+  const pickedPlan =
+    picked && pickedAt
+      ? planHighlight(highlights, picked.page, pickedAt.start, pickedAt.end)
+      : null;
+  const pickedTouches =
+    picked && pickedAt ? overlapping(highlights, picked.page, pickedAt.start, pickedAt.end) : [];
+  const [noteSheet, setNoteSheet] = useState<NoteSheet | null>(null);
+
+  const setHighlights = (change: (list: Highlight[]) => Highlight[]) =>
+    queryClient.setQueryData<Highlight[] | null>(highlightKey, (was) => change(was ?? []));
+  const lastColor = (): HighlightColor => {
+    const saved = readStore(COLOR_KEY);
+    return isHighlightColor(saved) ? saved : "yellow";
+  };
+  const clearPicked = () => {
+    document.getSelection()?.removeAllRanges();
+    keepPicked(null);
+  };
+
+  /** Saves a highlight at once on screen, then where it is kept (undone if that fails). */
+  function saveHighlight(input: NewHighlight) {
+    const before = queryClient.getQueryData<Highlight[] | null>(highlightKey) ?? [];
+    const now = new Date().toISOString();
+    const shown: Highlight = {
+      id: `tmp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      bookId: book.id,
+      page: input.page,
+      start: input.start,
+      end: input.end,
+      quote: input.quote,
+      color: input.color,
+      note: input.note?.trim() || null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    setHighlights((list) => [...list.filter((h) => !input.replace.includes(h.id)), shown]);
+    highlightStore.put(input).then(
+      (saved) => setHighlights((list) => list.map((h) => (h.id === shown.id ? saved : h))),
+      (error: unknown) => {
+        queryClient.setQueryData(highlightKey, before);
+        say(highlightErrorText(error instanceof Error ? error.message : undefined));
+      },
+    );
+  }
+
+  function changeHighlight(id: string, patch: { note?: string | null; color?: HighlightColor }) {
+    const before = queryClient.getQueryData<Highlight[] | null>(highlightKey) ?? [];
+    setHighlights((list) =>
+      list.map((h) =>
+        h.id === id
+          ? {
+              ...h,
+              ...(patch.color ? { color: patch.color } : {}),
+              ...("note" in patch ? { note: patch.note?.trim() || null } : {}),
+            }
+          : h,
+      ),
+    );
+    highlightStore.update(id, patch).catch((error: unknown) => {
+      queryClient.setQueryData(highlightKey, before);
+      say(highlightErrorText(error instanceof Error ? error.message : undefined));
+    });
+  }
+
+  function removeHighlights(gone: readonly Highlight[]) {
+    if (!gone.length) return;
+    const before = queryClient.getQueryData<Highlight[] | null>(highlightKey) ?? [];
+    const ids = gone.map((h) => h.id);
+    setHighlights((list) => list.filter((h) => !ids.includes(h.id)));
+    highlightStore.remove(ids).then(
+      () =>
+        say(gone.length === 1 ? "انشال التظليل" : `انشالت ${gone.length} تظليلات`, [
+          "تراجع",
+          () => {
+            for (const h of gone)
+              saveHighlight({
+                page: h.page,
+                start: h.start,
+                end: h.end,
+                quote: h.quote,
+                color: h.color,
+                note: h.note,
+                replace: [],
+              });
+          },
+        ]),
+      () => {
+        queryClient.setQueryData(highlightKey, before);
+        say("ما زبط المسح. تأكد من النت.");
+      },
+    );
+  }
+
+  /** The circle's highlight ring: a colour, a note, or wiping what the selection covers. */
+  function highlightPick(what: string) {
+    const sel = pickedRef.current;
+    const layer = textLayer.current;
+    const data = pageRef.current;
+    if (!sel || sel.reply || !sel.range || !layer || !data || sel.page !== data.page) return;
+    const at = rangeOffsets(layer, sel.range);
+    if (!at) return;
+    const list = queryClient.getQueryData<Highlight[] | null>(highlightKey) ?? [];
+    const plan = planHighlight(list, sel.page, at.start, at.end);
+    const quote =
+      plan.inside?.quote ?? quoteAt(layerText(data.runs), plan.start, plan.end, data.text);
+    setMenuOpen(false);
+    if (what === "clear") {
+      removeHighlights(overlapping(list, sel.page, at.start, at.end));
+      clearPicked();
+      return;
+    }
+    const problem = highlightProblem(plan.start, plan.end, quote);
+    if (problem) {
+      say(problem);
+      return;
+    }
+    if (what === "note") {
+      setNoteSheet({
+        quote,
+        color: plan.inside?.color ?? lastColor(),
+        note: plan.note ?? "",
+        target: plan.inside ? { id: plan.inside.id } : { page: sel.page, plan, quote },
+      });
+      clearPicked();
+      return;
+    }
+    if (!isHighlightColor(what)) return;
+    writeStore(COLOR_KEY, what);
+    if (plan.inside) {
+      if (plan.inside.color !== what) changeHighlight(plan.inside.id, { color: what });
+    } else {
+      saveHighlight({
+        page: sel.page,
+        start: plan.start,
+        end: plan.end,
+        quote,
+        color: what,
+        note: plan.note,
+        replace: plan.replace,
+      });
+    }
+    clearPicked();
+  }
+
+  /** Opens a saved highlight's note (from its mark on the page, or from «دفتري»). */
+  function openNote(id: string) {
+    const h = (queryClient.getQueryData<Highlight[] | null>(highlightKey) ?? []).find(
+      (x) => x.id === id,
+    );
+    if (!h) return;
+    setNoteSheet({ quote: h.quote, color: h.color, note: h.note ?? "", target: { id: h.id } });
+  }
+
   // ---- the circle ------------------------------------------------------------------------------
   const work = useRef<HTMLDivElement | null>(null);
   const orbButton = useRef<HTMLButtonElement | null>(null);
@@ -749,7 +977,7 @@ export function BookReader({
   const [orb, setOrb] = useState<OrbPosition>(() => readStudyMemory(memoryKey).orb ?? DEFAULT_ORB);
   const [movingOrb, setMovingOrb] = useState(false);
   const [openedByKey, setOpenedByKey] = useState(false);
-  const [ringMode, setRingMode] = useState<"main" | "language">("main");
+  const [ringMode, setRingMode] = useState<"main" | "language" | "highlight">("main");
   const [sound, setSound] = useState(true);
   const explanation = useExplanationLanguage();
   useEffect(() => setSound(soundOn()), []);
@@ -957,6 +1185,9 @@ export function BookReader({
   }
 
   function ringPick(id: string) {
+    if (id === "highlight") return setRingMode("highlight");
+    if (id === "hl:back") return setRingMode("main");
+    if (id.startsWith("hl:")) return highlightPick(id.slice(3));
     if (id === "lang") return setRingMode("language");
     if (id === "lang:back") return setRingMode("main");
     const language = languageFromId(id);
@@ -993,25 +1224,62 @@ export function BookReader({
     }
   }
 
+  const highlightItem: RadialItem = {
+    id: "highlight",
+    label: "ظلّل",
+    Icon: Highlighter,
+    color: HIGHLIGHT_RIMS.yellow,
+    disabled: !picked || Boolean(picked.reply) || !pickedAt || highlightsMissing,
+    disabledReason: highlightsMissing
+      ? "التظليل بيشتغل بعد تحديث قاعدة البيانات"
+      : picked?.reply
+        ? "التظليل لكلام الكتاب بس"
+        : "حدّد كلمة أو جملة من الصفحة",
+  };
+  const highlightRing: RadialItem[] = [
+    ...HIGHLIGHT_COLORS.map((c) => ({
+      id: `hl:${c}`,
+      label: HIGHLIGHT_COLOR_NAMES[c],
+      Icon: Highlighter,
+      color: HIGHLIGHT_RIMS[c],
+      checked: pickedPlan?.inside ? pickedPlan.inside.color === c : undefined,
+    })),
+    { id: "hl:note", label: "ملاحظة", Icon: StickyNote, color: "156 193 255" },
+    {
+      id: "hl:clear",
+      label: "امسح",
+      Icon: Eraser,
+      color: "156 193 255",
+      disabled: !pickedTouches.length,
+      disabledReason: "ما في تظليل بالجزء اللي حدّدته",
+    },
+    { id: "hl:back", label: "رجوع", Icon: Undo2, color: "156 193 255" },
+  ];
   const items: RadialItem[] =
-    ringMode === "language"
-      ? languageItems(explanation.value)
-      : BOOK_RING.map((action) => {
-          const item = action === "explain" && !picked?.reply ? TRANSLATE_ITEM : actionItem(action);
-          return {
-            ...item,
-            disabled:
-              item === TRANSLATE_ITEM
-                ? !picked || !canTranslate(picked.quote)
-                : !actions.includes(action) || (Boolean(making) && action === "make_cards"),
-            disabledReason:
-              making && action === "make_cards"
-                ? "استنّى لحد ما يخلص تجهيز التدريب الحالي"
-                : kind === "too_long" && item !== TRANSLATE_ITEM && !actions.includes(action)
-                  ? "التحديد كبير على هاد. حدّد جملة أو فقرة قصيرة"
-                  : (BOOK_REASONS[item.id] ?? "حدّد كلمة أو جملة من الصفحة"),
-          };
-        });
+    ringMode === "highlight"
+      ? highlightRing
+      : ringMode === "language"
+        ? languageItems(explanation.value)
+        : [
+            ...BOOK_RING.map((action) => {
+              const item =
+                action === "explain" && !picked?.reply ? TRANSLATE_ITEM : actionItem(action);
+              return {
+                ...item,
+                disabled:
+                  item === TRANSLATE_ITEM
+                    ? !picked || !canTranslate(picked.quote)
+                    : !actions.includes(action) || (Boolean(making) && action === "make_cards"),
+                disabledReason:
+                  making && action === "make_cards"
+                    ? "استنّى لحد ما يخلص تجهيز التدريب الحالي"
+                    : kind === "too_long" && item !== TRANSLATE_ITEM && !actions.includes(action)
+                      ? "التحديد كبير على هاد. حدّد جملة أو فقرة قصيرة"
+                      : (BOOK_REASONS[item.id] ?? "حدّد كلمة أو جملة من الصفحة"),
+              };
+            }),
+            highlightItem,
+          ];
 
   const busy = answers.some((a) => a.state === "loading") || Boolean(making);
   const orbState: OrbState = busy ? "busy" : picked ? "armed" : "idle";
@@ -1256,6 +1524,9 @@ export function BookReader({
               failed={failed}
               onRetry={() => void current.refetch()}
               found={hit && hit.page === page ? hit.terms : null}
+              marks={pageMarks}
+              onMark={openNote}
+              marksSide={rtlBook ? "left" : "right"}
             />
           </div>
         </div>
@@ -1353,6 +1624,12 @@ export function BookReader({
             bookmarks={bookmarks}
             onUnmark={(n) => toggleMark(n, false)}
             search={source ? source.search : undefined}
+            highlights={highlightsOf.data === undefined ? [] : highlightsOf.data}
+            onNote={(h) => {
+              if (h.page !== page) jumpTo(h.page);
+              openNote(h.id);
+            }}
+            notebookLink={!onDevice}
           />
           {bookmarks !== null && (
             <button
@@ -1545,7 +1822,7 @@ export function BookReader({
           items={items}
           quote={picked?.quote ?? ""}
           meta={meta}
-          hasSelection={Boolean(picked) && ringMode === "main"}
+          hasSelection={Boolean(picked) && ringMode !== "language"}
           selectionHint={
             ringMode !== "main" || !kind
               ? undefined
@@ -1586,6 +1863,43 @@ export function BookReader({
           >
             حرّك الدائرة بالأسهم (Shift أسرع)، وEnter أو Esc لما تخلص.
           </p>
+        )}
+        {noteSheet && (
+          <HighlightNote
+            quote={noteSheet.quote}
+            color={noteSheet.color}
+            note={noteSheet.note}
+            saved={"id" in noteSheet.target}
+            onClose={() => setNoteSheet(null)}
+            onDelete={() => {
+              const target = noteSheet.target;
+              const h = "id" in target ? highlights.find((x) => x.id === target.id) : undefined;
+              if (h) removeHighlights([h]);
+              setNoteSheet(null);
+            }}
+            onSave={(text, color) => {
+              const target = noteSheet.target;
+              writeStore(COLOR_KEY, color);
+              if ("id" in target) {
+                const h = highlights.find((x) => x.id === target.id);
+                const patch: { note?: string | null; color?: HighlightColor } = {};
+                if ((h?.note ?? "") !== text.trim()) patch.note = text;
+                if (h?.color !== color) patch.color = color;
+                if (Object.keys(patch).length) changeHighlight(target.id, patch);
+              } else {
+                saveHighlight({
+                  page: target.page,
+                  start: target.plan.start,
+                  end: target.plan.end,
+                  quote: target.quote,
+                  color,
+                  note: text,
+                  replace: target.plan.replace,
+                });
+              }
+              setNoteSheet(null);
+            }}
+          />
         )}
         {phrase && (
           <PhraseDialog
