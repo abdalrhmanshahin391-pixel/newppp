@@ -20,6 +20,7 @@ import {
   Eraser,
   Highlighter,
   Languages,
+  Loader2,
   Maximize2,
   MoveHorizontal,
   StickyNote,
@@ -127,7 +128,13 @@ import {
   type HighlightPlan,
 } from "@/lib/book-highlights";
 import { deviceHighlights, serverHighlights, type NewHighlight } from "@/lib/book-highlights-data";
-import { BookPageView, type PageMark } from "./BookPageView";
+import { PAGE_TRANSLATION_COST, translationKey } from "@/lib/book-page-translation";
+import {
+  bookTranslatePage,
+  type PageTranslationResult,
+} from "@/lib/book-page-translation.functions";
+import { BookPageView, type PageArabic, type PageMark } from "./BookPageView";
+import { keepTranslation, readTranslation } from "./page-translation-store";
 import { HighlightNote } from "./HighlightNote";
 import { rangeOffsets } from "./highlight-layer";
 import { BookScrubber } from "./BookScrubber";
@@ -1428,6 +1435,66 @@ export function BookReader({
     if (now === 100) say("خلّصت الكتاب 🎉", undefined, 4000);
   }, [book.id, page, total, say]);
 
+  // ---- «ترجم الصفحة»: the whole page in Arabic (10 Emith requests, kept on this device) ---------
+  const translateFn = useServerFn(bookTranslatePage);
+  const [arabic, setArabic] = useState<({ page: number } & PageArabic) | null>(null);
+  const [showArabic, setShowArabic] = useState(false);
+  // One request per page at a time: coming back to a page while it is translated waits for it.
+  const translating = useRef(new Map<number, Promise<PageTranslationResult>>());
+  // A new page opens as printed; one translated before is ready behind «العربية».
+  useEffect(() => {
+    const kept = readTranslation(translationKey(book.id, page));
+    setArabic(
+      kept
+        ? { page, status: "ready", blocks: kept }
+        : translating.current.has(page)
+          ? { page, status: "loading" }
+          : null,
+    );
+    setShowArabic(translating.current.has(page));
+  }, [book.id, page]);
+  async function translatePage() {
+    const onPage = page;
+    const key = translationKey(book.id, onPage);
+    const kept = readTranslation(key);
+    if (kept) {
+      setArabic({ page: onPage, status: "ready", blocks: kept });
+      setShowArabic(true);
+      return;
+    }
+    setArabic({ page: onPage, status: "loading" });
+    setShowArabic(true);
+    let request = translating.current.get(onPage);
+    if (!request) {
+      request = ownPage(onPage)
+        .then((extra) => translateFn({ data: { bookId: book.id, page: onPage, ...extra } }))
+        .then((result) => {
+          if (result.ok) keepTranslation(key, result.blocks);
+          return result;
+        })
+        .finally(() => translating.current.delete(onPage));
+      translating.current.set(onPage, request);
+    }
+    let result: PageTranslationResult;
+    try {
+      result = await request;
+    } catch {
+      result = { ok: false, message: "ما زبطت الترجمة. تأكد من النت وجرّب مرة ثانية." };
+    }
+    // The reader moved on: the page stays kept for when they come back.
+    if (pageNow.current !== onPage) return;
+    if (!result.ok) {
+      setArabic(null);
+      setShowArabic(false);
+      say(result.message, undefined, 5000);
+      return;
+    }
+    setArabic({ page: onPage, status: "ready", blocks: result.blocks });
+  }
+  const arabicHere = arabic && arabic.page === page ? arabic : null;
+  // Pages with words, in a book that is not already right-to-left.
+  const canTranslatePage = !rtlBook && Boolean(view?.hasText && words);
+
   const [hit, setHit] = useState<{ page: number; terms: string[] } | null>(null);
   const jumpTo = useCallback(
     (n: number, terms?: string[]) => {
@@ -1527,9 +1594,54 @@ export function BookReader({
               marks={pageMarks}
               onMark={openNote}
               marksSide={rtlBook ? "left" : "right"}
+              arabic={arabicHere && showArabic ? arabicHere : null}
             />
           </div>
         </div>
+        {canTranslatePage && (
+          <div className="bkr-trans" dir="rtl">
+            {arabicHere?.status === "ready" ? (
+              <div
+                className="bkr-trans-seg"
+                role="group"
+                aria-label="لغة الصفحة"
+                data-on={showArabic ? "ar" : "original"}
+              >
+                <span className="bkr-trans-thumb" aria-hidden="true" />
+                <button
+                  type="button"
+                  aria-pressed={!showArabic}
+                  onClick={() => setShowArabic(false)}
+                >
+                  الأصل
+                </button>
+                <button type="button" aria-pressed={showArabic} onClick={() => setShowArabic(true)}>
+                  العربية
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="bkr-trans-go"
+                disabled={arabicHere?.status === "loading"}
+                onClick={() => void translatePage()}
+                title={`تترجم الصفحة كاملة للعربي، وتحسب ${PAGE_TRANSLATION_COST} طلبات من إيمث`}
+              >
+                <span className="bkr-trans-icon" aria-hidden="true">
+                  {arabicHere?.status === "loading" ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Languages size={14} />
+                  )}
+                </span>
+                <span>{arabicHere?.status === "loading" ? "عم تترجم…" : "ترجم الصفحة"}</span>
+                {arabicHere?.status !== "loading" && (
+                  <small>{PAGE_TRANSLATION_COST.toLocaleString("ar-EG")} طلبات</small>
+                )}
+              </button>
+            )}
+          </div>
+        )}
         {note && (
           <div className="bkr-note" role="status">
             <span>{note.text}</span>
@@ -1552,7 +1664,7 @@ export function BookReader({
             {page} / {total}
           </p>
         )}
-        {tip && view?.hasText && !scrubbing && (
+        {tip && view?.hasText && !scrubbing && !(arabicHere && showArabic) && (
           <div className="bkr-tip" role="note">
             <p>
               حدّد أي كلمة أو جملة بإصبعك أو بالماوس، وبعدين اكبس على الدائرة.

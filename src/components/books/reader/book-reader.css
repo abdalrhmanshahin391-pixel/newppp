@@ -1543,3 +1543,246 @@
     opacity: 0.45;
   }
 }
+
+/* «ترجم الصفحة»: a dark pill floating at the top of the page area — the page's whole text in Arabic
+   for 10 Emith requests. Once translated it becomes «الأصل | العربية», a white thumb sliding under
+   the side shown. */
+.bkr-trans {
+  position: absolute;
+  inset-inline: 0;
+  top: 12px;
+  z-index: 4;
+  width: fit-content;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.bkr-trans > * {
+  pointer-events: auto;
+}
+.bkr-trans-go,
+.bkr-trans-seg {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(14 17 22 / 0.86);
+  color: #fff;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.08) inset,
+    0 12px 30px -10px rgb(14 17 22 / 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  animation: bkr-trans-in 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bkr-trans-go {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bkr-trans-go:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.bkr-trans-go:disabled {
+  cursor: progress;
+}
+.bkr-trans-go:focus-visible,
+.bkr-trans-seg button:focus-visible {
+  outline: 2px solid #3c82f6;
+  outline-offset: 2px;
+}
+.bkr-trans-icon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 999px;
+  background: #3c82f6;
+  box-shadow: 0 0 0 4px rgb(60 130 246 / 0.22);
+}
+.bkr-trans-go small {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.72);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.bkr-trans-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+}
+.bkr-trans-seg button {
+  position: relative;
+  z-index: 1;
+  min-width: 76px;
+  min-height: 32px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: color 200ms ease;
+}
+.bkr-trans-seg button[aria-pressed="true"] {
+  color: #0e1116;
+}
+/* The thumb starts under the first button (on the right) and slides left to «العربية». */
+.bkr-trans-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(14 17 22 / 0.3);
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bkr-trans-seg[data-on="ar"] .bkr-trans-thumb {
+  transform: translateX(-100%);
+}
+/* The first-visit tip moves under the pill. */
+.bkr-trans ~ .bkr-tip {
+  top: 62px;
+}
+@keyframes bkr-trans-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+/* The page in Arabic: a page of its own over the printed one — paper, right to left, the site's
+   Arabic face, a heading centred over a short blue rule, justified paragraphs. Sizes follow the
+   page width (cqw), the largest that fits (BookPageView); past the smallest it scrolls. */
+.bkr-ar {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  /* The top clears the «الأصل | العربية» pill. */
+  padding: max(9cqw, 62px) 8cqw 4.5cqw;
+  background: #fffdf9;
+  color: #16181d;
+  font-family: var(--font-sans);
+  text-align: right;
+  animation: bkr-ar-in 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bkr-ar-body {
+  --ar-size: 3;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: max(12px, calc(var(--ar-size) * 1cqw));
+  line-height: 1.95;
+}
+.bkr-ar-body.is-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bkr-ar-body > * {
+  margin: 0 0 0.85em;
+  animation: bkr-ar-line 380ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms + 60ms);
+}
+.bkr-ar-paragraph {
+  text-align: justify;
+  text-indent: 1.4em;
+  text-wrap: pretty;
+}
+.bkr-ar-heading {
+  margin: 0.4em 0 1.1em;
+  font-size: 1.42em;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+.bkr-ar-heading::after {
+  display: block;
+  width: 2.2em;
+  height: 3px;
+  margin: 0.45em auto 0;
+  border-radius: 3px;
+  background: #3c82f6;
+  content: "";
+}
+.bkr-ar-quote {
+  padding: 0.5em 1em;
+  border-inline-start: 3px solid #3c82f6;
+  border-radius: 10px 2px 2px 10px;
+  background: rgb(60 130 246 / 0.06);
+  color: #343a46;
+}
+.bkr-ar-foot {
+  flex: none;
+  margin: 3cqw 0 0;
+  color: #8a8f99;
+  font-size: max(10px, 1.6cqw);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+/* While the page is translated: the printed page fades back under frosted glass, and soft lines
+   shimmer from right to left where the Arabic will be. */
+.bkr-ar.is-loading {
+  background: rgb(255 253 249 / 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.bkr-ar-wait {
+  width: fit-content;
+  margin: 0 auto 6cqw;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgb(60 130 246 / 0.1);
+  color: #2563eb;
+  font-size: max(12px, 2.1cqw);
+  font-weight: 700;
+}
+.bkr-ar-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.4cqw;
+}
+.bkr-ar-lines i {
+  position: relative;
+  display: block;
+  height: 1.7cqw;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(14 17 22 / 0.07);
+}
+.bkr-ar-lines i::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, transparent, rgb(255 255 255 / 0.85), transparent);
+  content: "";
+  transform: translateX(100%);
+  animation: bkr-ar-sheen 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.bkr-ar-lines b {
+  height: 1.2cqw;
+}
+@keyframes bkr-ar-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bkr-ar-line {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+@keyframes bkr-ar-sheen {
+  to {
+    transform: translateX(-100%);
+  }
+}
