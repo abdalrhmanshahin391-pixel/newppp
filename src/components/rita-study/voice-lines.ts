@@ -98,8 +98,3 @@ export function playVoiceLine(cue: VoiceCue | null | undefined): void {
     if (late && performance.now() - asked < LATE_MS) playClip(late, 0.9, starts.get(cue.file) ?? 0);
   });
 }
-
-/** For tests: whether a line is decoded and waiting. */
-export function voiceLineReady(cue: VoiceCue | null): boolean {
-  return Boolean(cue && ready.has(cue.file));
-}

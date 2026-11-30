@@ -27,16 +27,9 @@
  */
 
 export const DAY = 24 * 60 * 60_000;
-export const MIN_MINUTES = 1 / 1440;
 export const TEN_MINUTES = 10 / 1440;
 
-/** Same-session steps for a brand-new card, in days. */
-export const LEARN_STEPS = [MIN_MINUTES, TEN_MINUTES];
-/** Steps a lapsed card walks back through. */
-export const RELEARN_STEPS = [TEN_MINUTES];
-
 export const MAX_INTERVAL = 365 * 3;
-export const DEFAULT_RETENTION = 0.9;
 
 /** Miss a card this many times and it stops being worth drilling as-is. */
 export const LEECH_THRESHOLD = 6;
@@ -198,37 +191,6 @@ export function schedule(prev: PrevState, grade: number, opts?: ScheduleOpts): R
     due_at: new Date(dueMs).toISOString(),
     last_review_at: new Date(now).toISOString(),
   };
-}
-
-/**
- * Preview intervals for each grade button: [Again, Hard, Good, Easy].
- */
-export function previewIntervals(prev: PrevState, opts?: ScheduleOpts) {
-  return [0, 1, 2, 3].map((g) => schedule(prev, g, opts).interval_days);
-}
-
-/** Plain-language memory strength for the card's badge. */
-export function memoryLabel(stabilityOrDays?: number | null) {
-  const d = Number(stabilityOrDays ?? 0);
-  if (!d || d <= 0) return "brand new";
-  if (d < 0.05) return "fragile — 10 min";
-  if (d < 1) return "fragile — hours";
-  if (d < 7) return `about ${Math.round(d)} day${Math.round(d) === 1 ? "" : "s"}`;
-  if (d < 60) return `about ${Math.round(d / 7)} week${Math.round(d / 7) === 1 ? "" : "s"}`;
-  if (d < 365) return `about ${Math.round(d / 30)} months`;
-  return `over a year`;
-}
-
-/** 0..100 memory depth bar. */
-export function memoryStrength(stabilityOrDays?: number | null) {
-  const d = Number(stabilityOrDays ?? 0);
-  if (!d || d <= 0) return 0;
-  return clamp(Math.round((Math.log(1 + d) / Math.log(1 + 120)) * 100), 0, 100);
-}
-
-/** Compatibility helper. */
-export function intervalFor(stability: number, _retention = DEFAULT_RETENTION) {
-  return stability;
 }
 
 /** Longest run of goal-met (or frozen) days ending today or yesterday. */

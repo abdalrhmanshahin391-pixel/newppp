@@ -7,7 +7,6 @@ export type PhraseLang = "de" | "en" | "other";
 export type PronounceStyle = "fast" | "slow" | "precise";
 
 export const MAX_PHRASE_CHARS = 120;
-export const PRONOUNCE_STYLES: PronounceStyle[] = ["fast", "slow", "precise"];
 
 export type PhraseExplanation = {
   lang: PhraseLang;

@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, type ReactNode } from "react";
 
 type Theme = "light" | "dark";
 
@@ -23,12 +23,4 @@ const value: Ctx = {
 };
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
-}
-
-export function useTheme(): Ctx {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) {
-    return { theme: "light", setTheme: () => {}, toggle: () => {} };
-  }
-  return ctx;
 }

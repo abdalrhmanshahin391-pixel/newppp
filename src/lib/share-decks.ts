@@ -323,15 +323,6 @@ export async function deleteDeck(deckId: string) {
   if (!(data ?? []).length) throw new Error("Only the student who shared this deck can delete it.");
 }
 
-export async function isSaved(deckId: string, userId: string) {
-  const { data } = await db("shared_deck_saves")
-    .select("deck_id")
-    .eq("deck_id", deckId)
-    .eq("user_id", userId)
-    .maybeSingle();
-  return !!data;
-}
-
 /** Copies a shared deck into the signed-in user's own flashcard board. */
 export async function saveDeckToMySubjects(deckId: string, deckTitle: string) {
   const { data: auth } = await supabase.auth.getUser();

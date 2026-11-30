@@ -35,7 +35,6 @@ export const CARD_LIMITS = { front: 80, back: 200, note: 120, max: 8 } as const;
  * ("terms"), or its sentences with their meanings ("sentences", the original way).
  */
 export type CardStyle = "terms" | "sentences";
-export const CARD_STYLES: CardStyle[] = ["terms", "sentences"];
 /** A sentence card's front and back may be longer than a word's. */
 export const SENTENCE_LIMITS = { front: 220, back: 320, max: 8 } as const;
 /** A word card's front: a word or a short expression, at most this many words. */

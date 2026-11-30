@@ -2,36 +2,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { getSupabasePublicConfig } from "@/integrations/supabase/config";
 
-export const RITA_MODELS = {
-  transcription: "deepgram-nova-3",
-  response: "gpt-4o-mini",
-  speech: "gpt-4o-mini-tts",
-} as const;
-
 export type RitaPilotMode = "legacy" | "economic_v2";
-
-async function rolloutBucket(userId: string) {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(userId));
-  return new DataView(digest).getUint32(0) % 100;
-}
-
-export async function getRitaPilotMode(userId: string): Promise<RitaPilotMode> {
-  const settings = await getRitaSettings();
-  if (settings.pipelineMode === "legacy") return "legacy";
-  if (settings.adminOnlyPreview) {
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data } = await (supabaseAdmin as any).rpc("has_role", {
-        _user_id: userId,
-        _role: "admin",
-      });
-      if (!data) return "legacy";
-    } catch {
-      return "legacy";
-    }
-  }
-  return (await rolloutBucket(userId)) < settings.rolloutPercent ? "economic_v2" : "legacy";
-}
 
 export const RITA_PERSONALITIES = ["kind", "direct", "playful", "strict"] as const;
 export type RitaPersonality = (typeof RITA_PERSONALITIES)[number];
@@ -92,26 +63,6 @@ export async function resolveRitaOpenAiKey(): Promise<string | null> {
     }
   } catch (error) {
     console.warn("Uzyra could not read its OpenAI key", error);
-  }
-  return environmentKey.length > 20 ? environmentKey : null;
-}
-
-export async function resolveRitaDeepgramKey(): Promise<string | null> {
-  const environmentKey = (process.env["DEEPGRAM_API_KEY"] ?? "").trim();
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    for (const purpose of ["rita", "shared"]) {
-      const { data } = await (supabaseAdmin.from as any)("admin_ai_keys")
-        .select("api_key")
-        .eq("provider", "deepgram")
-        .eq("purpose", purpose)
-        .eq("slot", 1)
-        .maybeSingle();
-      const saved = String(data?.api_key ?? "").trim();
-      if (saved.length > 20) return saved;
-    }
-  } catch (error) {
-    console.warn("Uzyra could not read its Deepgram key", error);
   }
   return environmentKey.length > 20 ? environmentKey : null;
 }
@@ -265,37 +216,6 @@ export async function getRitaAllowance(
       premiumVoice: true,
     };
   }
-}
-
-export function estimateWavDurationMs(file: File) {
-  if (file.type.includes("wav") && file.size > 44) {
-    return Math.min(45_000, Math.max(200, Math.round(((file.size - 44) / 32_000) * 1000)));
-  }
-  return Math.min(45_000, Math.max(500, Math.round((file.size / 16_000) * 1000)));
-}
-
-export function estimateSpeechDurationMs(text: string) {
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return Math.min(60_000, Math.max(900, Math.round((words / 145) * 60_000)));
-}
-
-export function estimateTurnCostMicros(args: {
-  inputAudioMs: number;
-  outputAudioMs: number;
-  inputTokens: number;
-  outputTokens: number;
-}) {
-  // Conservative guardrail estimates: Nova-3 streaming plus keyterm prompting
-  // about $0.0072/min, TTS about $0.018/min, and GPT-4o Mini token rates.
-  return Math.max(
-    1,
-    Math.round(
-      args.inputAudioMs * 0.12 +
-        args.outputAudioMs * 0.3 +
-        args.inputTokens * 0.15 +
-        args.outputTokens * 0.6,
-    ),
-  );
 }
 
 export function normalizePersonality(value: unknown): RitaPersonality {

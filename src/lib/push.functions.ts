@@ -11,11 +11,6 @@ export type PushDraft = {
   scheduled_at?: string | null;
 };
 
-/** The browser needs the VAPID public key to subscribe. It is not a secret. */
-export const getPushPublicKey = createServerFn({ method: "GET" }).handler(async () => ({
-  key: process.env["VAPID_PUBLIC_KEY"] ?? "",
-}));
-
 export const sendPushMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: PushDraft) => d)
@@ -82,36 +77,6 @@ export const sendPushTest = createServerFn({ method: "POST" })
     return { sent, devices: list.length };
   });
 
-/** Any signed-in member can send a check notification to their own devices. */
-export const sendPushSelfTest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: { lang?: string }) => d ?? {})
-  .handler(async ({ data, context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/legacy-client.server");
-    const { sendWebPush } = await import("@/lib/web-push.server");
-    const { data: subs } = await (supabaseAdmin.from as any)("push_subscriptions")
-      .select("endpoint,p256dh,auth,lang")
-      .eq("user_id", context.userId)
-      .eq("enabled", true);
-    const list = (subs ?? []) as { endpoint: string; p256dh: string; auth: string; lang: string }[];
-    if (!list.length) return { sent: 0, devices: 0, failed: 0 };
-    const ar = (data?.lang ?? list[0]?.lang) === "ar";
-    let sent = 0;
-    let failed = 0;
-    for (const s of list) {
-      const r = await sendWebPush(s, {
-        title: "Uzyra",
-        body: ar ? "الإشعارات تعمل على هذا الجهاز ✅" : "Notifications are working on this device ✅",
-        url: "/profile",
-        lang: ar ? "ar" : "en",
-        dir: ar ? "rtl" : "ltr",
-      });
-      if (r.ok) sent++;
-      else failed++;
-    }
-    return { sent, failed, devices: list.length };
-  });
-
 export const cancelScheduledPush = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => d)
@@ -139,40 +104,3 @@ export const saveNotificationSettings = createServerFn({ method: "POST" })
   });
 
 export type AutoKind = "on_event" | "on_committee_resource" | "on_new_course" | "on_urgent_announcement";
-
-/**
- * Fired by admin pages after they publish something. It only sends when the
- * matching automatic toggle is on, so call sites never need to check first.
- */
-export const autoNotify = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: { kind: AutoKind; title_en: string; body_en: string; title_ar: string; body_ar: string; url?: string }) => d)
-  .handler(async ({ data, context }) => {
-    const [{ data: admin }, { data: head }] = await Promise.all([
-      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
-      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "committee_head" }),
-    ]);
-    if (!admin && !head) return { sent: 0, skipped: true };
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/legacy-client.server");
-    const { data: settings } = await (supabaseAdmin.from as any)("notification_settings")
-      .select("*")
-      .eq("id", true)
-      .maybeSingle();
-    if (!settings?.[data.kind]) return { sent: 0, skipped: true };
-
-    const { createAndSend } = await import("@/lib/push.server");
-    const res = await createAndSend(
-      {
-        title_en: (data.title_en ?? "").slice(0, 120),
-        body_en: (data.body_en ?? "").slice(0, 400),
-        title_ar: (data.title_ar ?? "").slice(0, 120),
-        body_ar: (data.body_ar ?? "").slice(0, 400),
-        url: (data.url ?? "").slice(0, 400),
-      },
-      [],
-      data.kind,
-      context.userId,
-    );
-    return { ...res, skipped: false };
-  });

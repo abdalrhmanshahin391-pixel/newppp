@@ -3,7 +3,6 @@
 
 import {
   AlertTriangle,
-  AppWindowMac,
   BookOpenText,
   Lightbulb,
   Layers,
@@ -146,13 +145,6 @@ export function ringItems(options: { actions: StudyAction[]; kind?: SelectionKin
   }));
 }
 
-/** Temporary, local-only preview with three sample questions. Remove after design approval. */
-export const WINDOW_ITEM: RadialItem = {
-  id: "window-demo",
-  label: "معاينة الأسئلة",
-  Icon: AppWindowMac,
-};
-
 /**
  * The wheel for a selection in Uzyra's own answers (the left column): the same eight places, with
  * "explain it simply" in the explain slice (in her dark red) and the others dimmed.
@@ -168,9 +160,6 @@ export function replyRingItems(): RadialItem[] {
         },
   );
 }
-
-/** Opens the language choices; always there, with or without a selection. */
-export const LANGUAGE_ITEM: RadialItem = { id: "lang", label: "لغة الشرح", Icon: Languages };
 
 export const LANGUAGE_NAMES: Record<ExplanationLanguage, string> = {
   ar: "العربي",

@@ -29,7 +29,6 @@ const PUBLIC = new Map([
   ["privacy-policy", "legal"],
   ["refund-policy", "legal"],
   ["terms", "legal"],
-  ["support", "help and contact"],
   ["login", "sign in"],
   ["register", "create an account"],
   ["start", "sign in or create an account"],

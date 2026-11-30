@@ -184,11 +184,6 @@ export function languageFilter(
   return active === legacy ? `${column}.eq.${active},${column}.is.null` : `${column}.eq.${active}`;
 }
 
-/** The language to stamp on a new row: always the active one, never left empty. */
-export function languageForNewRow(active: string | null | undefined): string | null {
-  return active ?? null;
-}
-
 /* ---------------------------------------------------------------------------------------- *
  * Admin form.
  * ---------------------------------------------------------------------------------------- */

@@ -18,8 +18,6 @@ export type Entry = {
   exampleAr: string;
 };
 
-export const LEXICON_VERSION = 1;
-
 const RAW = `
 HAND|noun|1|يد|Raise your hand if you know the answer.|ارفع يدك إذا بتعرف الجواب.
 HOME|noun|1|بيت|I am at home now.|أنا بالبيت هلأ.

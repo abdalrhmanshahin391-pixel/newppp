@@ -1,13 +1,21 @@
 export type FooterColumn = { heading: string; links: { label: string; to: string }[] };
 
+/** The footer's columns: the same places the header and /learn lead to, nothing retired. */
 export function footerColumns(ar: boolean, offersEnabled: boolean): FooterColumn[] {
   return [
     {
       heading: ar ? "يوزرا" : "Uzyra",
       links: [
-        { label: ar ? "تحدّث مع يوزرا" : "Talk to Uzyra", to: "/rita" },
+        { label: ar ? "محادثة حرة" : "Free conversation", to: "/rita-conversations" },
         { label: ar ? "محادثة حيّة" : "Live conversation", to: "/rita-live" },
         { label: ar ? "دروس يوزرا" : "Uzyra's lessons", to: "/rita-lessons" },
+      ],
+    },
+    {
+      heading: ar ? "اقرأ والعب" : "Read and play",
+      links: [
+        { label: ar ? "المكتبة" : "Library", to: "/books" },
+        { label: ar ? "الألعاب" : "Games", to: "/games" },
       ],
     },
     {
@@ -28,11 +36,10 @@ export function footerColumns(ar: boolean, offersEnabled: boolean): FooterColumn
       ],
     },
     {
-      heading: ar ? "الحساب والدعم" : "Account & support",
+      heading: ar ? "الحساب" : "Account",
       links: [
         { label: ar ? "الخطط والأسعار" : "Plans & pricing", to: "/pricing" },
         ...(offersEnabled ? [{ label: ar ? "عروض خاصة" : "Special offers", to: "/offers" }] : []),
-        { label: ar ? "تواصل معنا" : "Talk to the team", to: "/support" },
       ],
     },
   ];

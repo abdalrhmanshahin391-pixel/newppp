@@ -56,11 +56,6 @@ export const SPACE_COLORS: Record<string, { from: string; to: string }> = {
   lime: { from: "#c9e88a", to: "#8ec63f" },
 };
 
-export function spaceTone(key: string | null | undefined) {
-  const c = SPACE_COLORS[key ?? "apricot"] ?? SPACE_COLORS["apricot"]!;
-  return `linear-gradient(135deg, ${c.from}, ${c.to})`;
-}
-
 export const KIND_LABEL: Record<SpaceKind, string> = {
   classroom: "Classroom",
   group: "Study group",

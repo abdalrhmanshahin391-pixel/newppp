@@ -33,7 +33,6 @@ export const CLIPS_BUCKET = "rita-film-clips";
 export const MAX_CLIP_BYTES = 25 * 1024 * 1024;
 export const MAX_CLIP_SECONDS = 30;
 export const MAX_STOP_CLIPS = 40;
-export const CLIP_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"] as const;
 
 /** A database row (numeric columns may come back as strings) as a clip. */
 export function clipFromRow(row: Record<string, unknown>): FilmClip {

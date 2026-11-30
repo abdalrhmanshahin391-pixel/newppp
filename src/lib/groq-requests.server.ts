@@ -74,11 +74,3 @@ export async function takeGroqRequestFor(context: {
     return { ok: true };
   return { ok: false, reason: "unavailable", message: GROQ_REQUESTS_UNAVAILABLE_TEXT };
 }
-
-/** True when the request may go ahead (kept for callers that only need yes or no). */
-export async function takeGroqRequest(context: {
-  supabase: RpcClient;
-  userId?: string;
-}): Promise<boolean> {
-  return (await takeGroqRequestFor(context)).ok;
-}

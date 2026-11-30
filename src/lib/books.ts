@@ -635,7 +635,6 @@ export function fromLocalInput(value: string): string | null {
 
 /** Book PDFs up to 500 MB, covers up to 5 MB (the buckets say the same). */
 export const MAX_PDF_BYTES = 500 * 1024 * 1024;
-export const MAX_COVER_BYTES = 5 * 1024 * 1024;
 /** Above this a file goes up in resumable 6 MB parts. */
 export const RESUMABLE_FROM_BYTES = 6 * 1024 * 1024;
 /** The largest file sent in one plain request when resumable uploads are not available. */

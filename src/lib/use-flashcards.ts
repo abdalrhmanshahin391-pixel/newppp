@@ -143,11 +143,6 @@ export function countCards(subject: string, subtopic: string) {
   return readCards(subject, subtopic).length;
 }
 
-/** Every card under one subject, in sub-topic order. */
-export function collectCards(subject: string, subtopics: string[]): FlashCardItem[] {
-  return subtopics.flatMap((s) => readCards(subject, s));
-}
-
 /** Replaces the saved cards of one topic (used when copying a shared deck in). */
 export function writeCards(subject: string, subtopic: string, cards: FlashCardItem[]) {
   if (typeof window === "undefined") return;

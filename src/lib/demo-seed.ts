@@ -158,7 +158,6 @@ function put(key: string, value: unknown) {
 
 export const SAMPLE_CARDS_A = toCards(CARDS_A);
 export const SAMPLE_CARDS_B = toCards(CARDS_B);
-export const ALL_SAMPLE_CARDS: FlashCardItem[] = [...toCards(CARDS_A), ...toCards(CARDS_B)];
 
 /** Ensures the sample cardiology flashcards and subject exist in localStorage if the user has 0 subjects. */
 export function ensureSampleFlashcards() {

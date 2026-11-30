@@ -34,9 +34,11 @@ test("the footer renders real navigation and legal destinations in both directio
     assert.match(html, ar ? /dir="rtl"/ : /dir="ltr"/);
     for (const path of [
       "/learn",
-      "/rita",
+      "/rita-conversations",
       "/rita-live",
       "/rita-lessons",
+      "/books",
+      "/games",
       "/study",
       "/study/lectures",
       "/study/todo",
@@ -45,7 +47,6 @@ test("the footer renders real navigation and legal destinations in both directio
       "/share",
       "/pricing",
       "/offers",
-      "/support",
       "/terms",
       "/privacy-policy",
       "/refund-policy",
@@ -65,7 +66,14 @@ test("the offers link follows its setting, and the retired tools are not linked"
     footerColumns(false, offers).flatMap((column) => column.links.map((link) => link.to));
   assert.ok(destinations(true).includes("/offers"));
   assert.ok(!destinations(false).includes("/offers"));
-  for (const gone of ["/german", "/study/match", "/study/pdf", "/study/all-in-one"])
+  for (const gone of [
+    "/german",
+    "/study/match",
+    "/study/pdf",
+    "/study/all-in-one",
+    "/support",
+    "/rita",
+  ])
     assert.ok(!destinations(true).includes(gone), gone);
 });
 
