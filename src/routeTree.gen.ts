@@ -61,6 +61,7 @@ import { Route as AdminToolkitRouteImport } from './routes/admin.toolkit'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogFromPageToPracticeRouteImport } from './routes/blog.from-page-to-practice'
+import { Route as BooksNotebookRouteImport } from './routes/books_.notebook'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
 import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
@@ -373,6 +374,11 @@ const BlogFromPageToPracticeRoute = BlogFromPageToPracticeRouteImport.update({
   path: '/blog/from-page-to-practice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BooksNotebookRoute = BooksNotebookRouteImport.update({
+  id: '/books_/notebook',
+  path: '/books/notebook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
   id: '/checkout/',
   path: '/checkout/',
@@ -673,6 +679,7 @@ export interface FileRoutesByFullPath {
   '/admin/toolkit': typeof AdminToolkitRoute
   '/admin/users': typeof AdminUsersRoute
   '/blog/from-page-to-practice': typeof BlogFromPageToPracticeRoute
+  '/books/notebook': typeof BooksNotebookRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/join/$code': typeof JoinCodeRoute
   '/path-clips/$itemId': typeof PathClipsItemIdRoute
@@ -775,6 +782,7 @@ export interface FileRoutesByTo {
   '/admin/toolkit': typeof AdminToolkitRoute
   '/admin/users': typeof AdminUsersRoute
   '/blog/from-page-to-practice': typeof BlogFromPageToPracticeRoute
+  '/books/notebook': typeof BooksNotebookRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/join/$code': typeof JoinCodeRoute
   '/path-clips/$itemId': typeof PathClipsItemIdRoute
@@ -879,6 +887,7 @@ export interface FileRoutesById {
   '/admin/toolkit': typeof AdminToolkitRoute
   '/admin/users': typeof AdminUsersRoute
   '/blog/from-page-to-practice': typeof BlogFromPageToPracticeRoute
+  '/books_/notebook': typeof BooksNotebookRoute
   '/checkout/success': typeof CheckoutSuccessRoute
   '/join/$code': typeof JoinCodeRoute
   '/path-clips/$itemId': typeof PathClipsItemIdRoute
@@ -984,6 +993,7 @@ export interface FileRouteTypes {
     | '/admin/toolkit'
     | '/admin/users'
     | '/blog/from-page-to-practice'
+    | '/books/notebook'
     | '/checkout/success'
     | '/join/$code'
     | '/path-clips/$itemId'
@@ -1086,6 +1096,7 @@ export interface FileRouteTypes {
     | '/admin/toolkit'
     | '/admin/users'
     | '/blog/from-page-to-practice'
+    | '/books/notebook'
     | '/checkout/success'
     | '/join/$code'
     | '/path-clips/$itemId'
@@ -1189,6 +1200,7 @@ export interface FileRouteTypes {
     | '/admin/toolkit'
     | '/admin/users'
     | '/blog/from-page-to-practice'
+    | '/books_/notebook'
     | '/checkout/success'
     | '/join/$code'
     | '/path-clips/$itemId'
@@ -1293,6 +1305,7 @@ export interface RootRouteChildren {
   AdminToolkitRoute: typeof AdminToolkitRoute
   AdminUsersRoute: typeof AdminUsersRoute
   BlogFromPageToPracticeRoute: typeof BlogFromPageToPracticeRoute
+  BooksNotebookRoute: typeof BooksNotebookRoute
   CheckoutSuccessRoute: typeof CheckoutSuccessRoute
   JoinCodeRoute: typeof JoinCodeRoute
   PathClipsItemIdRoute: typeof PathClipsItemIdRoute
@@ -1703,6 +1716,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/from-page-to-practice'
       fullPath: '/blog/from-page-to-practice'
       preLoaderRoute: typeof BlogFromPageToPracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/books_/notebook': {
+      id: '/books_/notebook'
+      path: '/books/notebook'
+      fullPath: '/books/notebook'
+      preLoaderRoute: typeof BooksNotebookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout/': {
@@ -2125,6 +2145,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminToolkitRoute: AdminToolkitRoute,
   AdminUsersRoute: AdminUsersRoute,
   BlogFromPageToPracticeRoute: BlogFromPageToPracticeRoute,
+  BooksNotebookRoute: BooksNotebookRoute,
   CheckoutSuccessRoute: CheckoutSuccessRoute,
   JoinCodeRoute: JoinCodeRoute,
   PathClipsItemIdRoute: PathClipsItemIdRoute,
