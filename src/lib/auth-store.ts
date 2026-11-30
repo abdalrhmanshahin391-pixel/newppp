@@ -71,6 +71,26 @@ async function loadExtras(uid: string) {
   } catch {
     // An account request must never prevent the public page from painting.
   }
+  // When the roles table gives nothing (its read rule or rights can differ between databases),
+  // ask the database itself: has_role() checks the same table on the server's side.
+  if (!roles || roles.length === 0) {
+    try {
+      const asked = await Promise.all(
+        (["admin", "committee", "committee_head", "golden"] as const).map(async (role) => {
+          const { data } = await (
+            supabase.rpc as unknown as (
+              fn: string,
+              args: Record<string, unknown>,
+            ) => PromiseLike<{ data: unknown }>
+          )("has_role", { _user_id: uid, _role: role });
+          return data === true ? { role } : null;
+        }),
+      );
+      roles = asked.filter(Boolean) as { role: string }[];
+    } catch {
+      // Same as above: never block the page on this.
+    }
+  }
   // A newer auth event may have landed while we were fetching.
   if (snapshot.user?.id !== uid) return;
 
