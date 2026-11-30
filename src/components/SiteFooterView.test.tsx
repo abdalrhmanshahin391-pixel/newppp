@@ -38,6 +38,7 @@ test("the footer renders real navigation and legal destinations in both directio
       "/rita-live",
       "/rita-lessons",
       "/books",
+      "/books/notebook",
       "/games",
       "/study",
       "/study/lectures",

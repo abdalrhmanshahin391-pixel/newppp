@@ -15,6 +15,7 @@ export function footerColumns(ar: boolean, offersEnabled: boolean): FooterColumn
       heading: ar ? "اقرأ والعب" : "Read and play",
       links: [
         { label: ar ? "المكتبة" : "Library", to: "/books" },
+        { label: ar ? "دفتري" : "Notebook", to: "/books/notebook" },
         { label: ar ? "الألعاب" : "Games", to: "/games" },
       ],
     },
