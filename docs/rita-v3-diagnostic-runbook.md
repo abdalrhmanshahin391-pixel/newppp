@@ -37,7 +37,11 @@ not an iPad hearing test.
 
 - Slow `start_upstream_response` with slow Modal `daily*Ms`: Daily provisioning.
 - Fast credentials but slow `bot_ready`/worker startup: Modal container or
-  worker initialization.
+  worker initialization. Since Dec 2026 `bot_ready` is held until the whole
+  pipeline has started (Soniox's socket is open) and the learner's audio is
+  captured (`voice-agent/rita_ready_gate.py`, at most 10 s); the worker logs
+  `bot_ready_released` with `waited_ms`, and a warning naming what was still
+  missing when the wait ran out.
 - Slow `stt_first_final`: Soniox/STT or user-network input.
 - Slow `turn_committed` after STT final: VAD/Smart Turn policy.
 - Slow `llm_first_answer_text`: Groq/context generation.

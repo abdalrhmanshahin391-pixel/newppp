@@ -14,6 +14,7 @@ DAILY_API_KEY and RITA_MODAL_TOKEN (shared with the website as MODAL_START_TOKEN
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import os
@@ -580,20 +581,19 @@ async def _create_session(body: dict[str, Any]) -> dict[str, Any]:
                 },
             )
             room_ms = round((time.perf_counter() - room_started_at) * 1000, 2)
-            learner_started_at = time.perf_counter()
-            learner = await _daily_post(
-                http,
-                "/meeting-tokens",
-                {"properties": {"room_name": room["name"], "exp": expires, "eject_at_token_exp": True, "is_owner": False}},
+            # The learner's and the bot's tokens are independent: both are asked for at once.
+            async def timed_token(is_owner: bool) -> tuple[dict[str, Any], float]:
+                token_started_at = time.perf_counter()
+                token = await _daily_post(
+                    http,
+                    "/meeting-tokens",
+                    {"properties": {"room_name": room["name"], "exp": expires, "eject_at_token_exp": True, "is_owner": is_owner}},
+                )
+                return token, round((time.perf_counter() - token_started_at) * 1000, 2)
+
+            (learner, learner_token_ms), (bot_token, bot_token_ms) = await asyncio.gather(
+                timed_token(False), timed_token(True)
             )
-            learner_token_ms = round((time.perf_counter() - learner_started_at) * 1000, 2)
-            bot_started_at = time.perf_counter()
-            bot_token = await _daily_post(
-                http,
-                "/meeting-tokens",
-                {"properties": {"room_name": room["name"], "exp": expires, "eject_at_token_exp": True, "is_owner": True}},
-            )
-            bot_token_ms = round((time.perf_counter() - bot_started_at) * 1000, 2)
 
         spawn_started_at = time.perf_counter()
         call = await RitaWorker().run_session.spawn.aio(

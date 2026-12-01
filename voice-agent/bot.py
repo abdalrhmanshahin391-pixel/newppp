@@ -55,6 +55,7 @@ from rita_free_talk_prompt import FREE_TALK_PROMPT, FREE_TALK_SETTINGS, free_tal
 from rita_interruption import RitaUserTurnStartStrategy, gate_mode
 from rita_groq_llm import RitaGroqLLMService
 from rita_latency import RitaLatencyObserver, RitaLatencyRecorder
+from rita_ready_gate import ReadyGate, install_ready_gate
 from rita_lesson_voice import LessonVoice, clean_say, lesson_engine_enabled, lesson_engine_section
 from rita_study_voice import (
     StudyVoice,
@@ -746,6 +747,24 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         ],
     )
 
+    # «بسمعك» only once Uzyra can hear: bot-ready waits until every service has started (Soniox's
+    # socket is open) and the learner's microphone is being captured (rita_ready_gate.py).
+    ready_gate = ReadyGate()
+
+    def ready_released(ready: bool, waited_ms: float, missing: list[str]) -> None:
+        latency.session_mark("bot_ready_released", waited_ms=waited_ms, complete=ready)
+        if not ready:
+            logger.bind(session_id=session_id, missing=missing).warning(
+                "Uzyra bot-ready sent before the pipeline was fully listening"
+            )
+
+    install_ready_gate(task.rtvi, ready_gate, ready_released)
+
+    @task.event_handler("on_pipeline_started")
+    async def on_pipeline_started(task, frame):
+        latency.session_mark("pipeline_started")
+        ready_gate.pipeline_started.set()
+
     @task.rtvi.event_handler("on_client_ready")
     async def on_client_ready(rtvi):
         # In a lesson Uzyra speaks first; in a free conversation she waits for the learner.
@@ -960,6 +979,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         latency.session_mark("daily_participant_joined")
         await transport.capture_participant_audio(participant["id"], sample_rate=16_000)
         latency.session_mark("daily_audio_capture_started")
+        ready_gate.learner_audio.set()
 
     @transport.event_handler("on_participant_left")
     async def on_participant_left(transport, participant, reason):

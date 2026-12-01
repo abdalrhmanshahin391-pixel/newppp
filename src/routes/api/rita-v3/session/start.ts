@@ -140,16 +140,26 @@ async function startSession(request: Request): Promise<Response> {
       { status: 400 },
     );
   }
-  const savedConversation = conversationId
-    ? await loadOwnedRitaConversation({
-        conversationId,
-        userId: access.auth.userId,
-        accessToken: access.auth.token,
-      }).catch((error) => {
-        console.warn("Uzyra conversation history could not be loaded", error);
-        return null;
-      })
-    : null;
+  // The conversation's history and the language taught are read at the same time (each is a
+  // database round trip before the voice worker can be asked for).
+  const [savedConversation, target] = await Promise.all([
+    conversationId
+      ? loadOwnedRitaConversation({
+          conversationId,
+          userId: access.auth.userId,
+          accessToken: access.auth.token,
+        }).catch((error) => {
+          console.warn("Uzyra conversation history could not be loaded", error);
+          return null;
+        })
+      : null,
+    // The language Uzyra teaches: the conversation's own, else the learner's active language.
+    loadTargetLanguage({
+      userId: access.auth.userId,
+      accessToken: access.auth.token,
+      conversationId: conversationId || null,
+    }),
+  ]);
   if (conversationId && !savedConversation) {
     return Response.json(
       {
@@ -160,12 +170,6 @@ async function startSession(request: Request): Promise<Response> {
       { status: 404 },
     );
   }
-  // The language Uzyra teaches: the conversation's own, else the learner's active language.
-  const target = await loadTargetLanguage({
-    userId: access.auth.userId,
-    accessToken: access.auth.token,
-    conversationId: conversationId || null,
-  });
   if (target && !target.voiceEnabled) {
     return Response.json(
       {
@@ -280,8 +284,13 @@ async function startSession(request: Request): Promise<Response> {
       valueMs,
       metadata: { ...diagnosticBase, ...metadata },
     }).catch((error) => console.warn("Uzyra diagnostic metric failed", { name, error }));
-  await recordStartMetric("start_request_received");
-  await recordStartMetric("start_upstream_requested");
+  // Diagnostics are written alongside the start, never in front of it (each is a database round
+  // trip); all of them have finished before the response goes back.
+  const pendingMetrics: Promise<unknown>[] = [
+    recordStartMetric("start_request_received"),
+    recordStartMetric("start_upstream_requested"),
+  ];
+  const metricsWritten = () => Promise.all(pendingMetrics);
   try {
     const upstream = await fetchStartWithDeadline(
       fetch,
@@ -299,9 +308,11 @@ async function startSession(request: Request): Promise<Response> {
     });
     const payload = (await upstream.json().catch(() => ({}))) as Record<string, unknown>;
     const upstreamElapsedMs = Math.round(performance.now() - startedAt);
-    await recordStartMetric("start_upstream_response", upstreamElapsedMs, {
-      upstreamStatus: upstream.status,
-    });
+    pendingMetrics.push(
+      recordStartMetric("start_upstream_response", upstreamElapsedMs, {
+        upstreamStatus: upstream.status,
+      }),
+    );
     if (!upstream.ok || !payload.dailyRoom || !payload.dailyToken) {
       const failure = classifyModalStartFailure(upstream.status, payload, upstream.headers);
       await endFreeTalk(access.auth.userId, sessionId).catch(() => undefined);
@@ -322,6 +333,7 @@ async function startSession(request: Request): Promise<Response> {
         upstreamStatus: failure.upstreamStatus,
         requestId: failure.requestId,
       });
+      await metricsWritten();
       return Response.json(
         {
           ok: false,
@@ -337,17 +349,21 @@ async function startSession(request: Request): Promise<Response> {
     if (payload.quotaProtocol !== 1 || payload.quotaEnforced !== true) {
       throw new FreeTalkError("free_talk_worker_not_enforcing");
     }
-    await updateRitaV3Session(sessionId, access.auth.userId, access.auth.token, {
-      status: "connected",
-      provider_session_id: String(payload.sessionId ?? payload.id ?? ""),
-      connected_at: new Date().toISOString(),
-    });
     const currentBudget = voiceSnapshotFromReservation(freeTalk);
     const modalTimings = readModalTimingEvidence(payload.diagnostics);
-    await recordStartMetric("start_credentials_ready", upstreamElapsedMs, {
-      upstreamStatus: upstream.status,
-      modalTimings,
-    });
+    // The session row and the last diagnostics are written together, not one after the other.
+    await Promise.all([
+      updateRitaV3Session(sessionId, access.auth.userId, access.auth.token, {
+        status: "connected",
+        provider_session_id: String(payload.sessionId ?? payload.id ?? ""),
+        connected_at: new Date().toISOString(),
+      }),
+      recordStartMetric("start_credentials_ready", upstreamElapsedMs, {
+        upstreamStatus: upstream.status,
+        modalTimings,
+      }),
+      metricsWritten(),
+    ]);
     return Response.json(
       {
         freeTalk: currentBudget,
@@ -392,6 +408,7 @@ async function startSession(request: Request): Promise<Response> {
       code,
       errorName: error instanceof Error ? error.name : "unknown",
     });
+    await metricsWritten();
     return Response.json(
       {
         ok: false,
