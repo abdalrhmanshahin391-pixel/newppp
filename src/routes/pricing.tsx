@@ -1,6 +1,6 @@
 import { BooksReaderCard } from "@/components/pricing/BooksReaderCard";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { updateSiteSettings } from "@/lib/site-settings.functions";
 import { useQueryClient } from "@tanstack/react-query";
+import "@/components/pricing/pricing.css";
 
 export const Route = createFileRoute("/pricing")({
   loader: async () => {
@@ -448,34 +449,48 @@ function PricingPage() {
       : []),
     ...(hasPacks ? [{ k: "once" as const, label: "Pay once" }] : []),
   ];
+  const compareHead = (where: "is-top" | "is-group") => (
+    <div className={`pr-compare-head ${where}`} aria-hidden={where === "is-group" || undefined}>
+      <span />
+      {live.map((p) => (
+        <span key={p.slug} className={p.highlight ? "is-best" : undefined}>
+          {p.name}
+        </span>
+      ))}
+    </div>
+  );
   const tableColumns = {
-    gridTemplateColumns: `minmax(0, 1.3fr) repeat(${Math.max(live.length, 1)}, minmax(0, 1fr))`,
-  };
+    "--pr-cols": `minmax(0, 1.3fr) repeat(${Math.max(live.length, 1)}, minmax(0, 1fr))`,
+  } as CSSProperties;
+
+  // Each card's two figures also show as short bars against the biggest plan in the row, so the
+  // plans can be compared at a glance.
+  const minutesOf = (p: FullPlan) => (talks(p) ? Math.round((p.free_talk_seconds ?? 0) / 60) : 0);
+  const mostMinutes = Math.max(1, ...ladder.map(minutesOf));
+  const mostRequests = Math.max(
+    1,
+    ...ladder.map((p) => (p.max_groq_requests === null ? 0 : (p.max_groq_requests ?? 0))),
+  );
+  const share = (value: number, most: number) => Math.min(1, Math.max(0.04, value / most));
+  const requestsShare = (p: FullPlan) =>
+    p.max_groq_requests === null || p.max_groq_requests === undefined
+      ? 1
+      : share(p.max_groq_requests, mostRequests);
 
   return (
-    <div
-      className="rita-cream min-h-screen bg-black text-white"
-      style={{ fontFamily: "var(--font-grotesk)" }}
-    >
+    <div className="pr-page min-h-screen" style={{ fontFamily: "var(--font-grotesk)" }}>
       <ProHeader variant="solid" />
 
-      <main className="mx-auto max-w-[1194px] px-4 pb-28 pt-28 sm:px-6 md:pt-[136px]">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h1 className="text-[36px] font-[450] leading-[1.06] tracking-[-0.035em] md:text-[46px]">
-              Plans and pricing
-            </h1>
-            <p className="mt-3 max-w-xl text-[14.5px] leading-[1.5] text-white/45">
-              Every plan has every service. You pick how many minutes of calls a day and how many
-              Emith requests a month. Paid monthly; cancel any time.
-            </p>
-          </div>
+      {/* The plans are written in English: they read left to right on the Arabic site too. */}
+      <main dir="ltr" lang="en" className="pr-main">
+        <header className="pr-hero">
+          <h1 className="pr-title">Plans and pricing</h1>
+          <p className="pr-lead">
+            Every plan has every service. You pick how many minutes of calls a day and how many
+            Emith requests a month. Paid monthly; cancel any time.
+          </p>
           {switchOptions.length > 1 && (
-            <div
-              role="radiogroup"
-              aria-label="Billing"
-              className="inline-flex w-fit rounded-full bg-[var(--pro-card)] p-1 md:mb-1"
-            >
+            <div role="radiogroup" aria-label="Billing" className="pr-switch">
               {switchOptions.map((o) => (
                 <button
                   key={o.k}
@@ -483,44 +498,35 @@ function PricingPage() {
                   role="radio"
                   aria-checked={billing === o.k}
                   onClick={() => setBilling(o.k)}
-                  className={`rounded-full px-3.5 py-1.5 text-[13.5px] leading-[20px] transition-colors duration-150 ${
-                    billing === o.k
-                      ? "bg-[var(--pro-page)] text-[var(--pro-ink)] shadow-[0_1px_2px_rgba(18,17,23,0.08)]"
-                      : "text-white/45 hover:text-white/75"
-                  }`}
                 >
                   {o.label}
-                  {o.note && <span className="rita-accent ms-1">{o.note}</span>}
+                  {o.note && <span className="pr-switch-note">{o.note}</span>}
                 </button>
               ))}
             </div>
           )}
-        </div>
-
-        {lifetime && (
-          <p className="mt-4 max-w-xl text-[14.5px] leading-[1.5] text-white/45">
-            Yours for life. Use them at your own pace; when a pack runs out, buy it again and the
-            credits add on top.
-          </p>
-        )}
+          {lifetime && (
+            <p className="pr-lead pr-lead-once">
+              Yours for life. Use them at your own pace; when a pack runs out, buy it again and the
+              credits add on top.
+            </p>
+          )}
+        </header>
 
         {isLoading && (
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="pr-grid" aria-busy="true">
             {[0, 1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="h-[520px] animate-pulse rounded-[24px] bg-[var(--pro-card)]"
-              />
+              <div key={i} className="pr-card is-skeleton" style={{ "--i": i } as CSSProperties} />
             ))}
           </div>
         )}
 
         {showPlansError && (
-          <div role="alert" className="mt-10 rounded-[24px] bg-[var(--pro-card)] p-8 text-center">
+          <div role="alert" className="pr-note">
             <p>We couldn’t load plans right now.</p>
             <button
               type="button"
-              className="rh-btn mt-4 mx-auto"
+              className="pr-cta pr-note-retry"
               disabled={fetchingPlans}
               onClick={() => void refetchPlans()}
             >
@@ -530,141 +536,121 @@ function PricingPage() {
         )}
 
         {!isLoading && !showPlansError && live.length === 0 && (
-          <p className="mt-10 rounded-[24px] bg-[var(--pro-card)] p-10 text-center text-[14.5px] text-white/45">
-            No plans are published yet.
-          </p>
+          <p className="pr-note pr-note-quiet">No plans are published yet.</p>
         )}
 
         {!isLoading && live.length > 0 && (
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {ladder.map((p) => {
-              const priceCents = priceOf(p);
-              const isMine = mine?.plan?.slug === p.slug;
-              const best = !!p.highlight;
-              const liveOffer = offerLive(p.offer_ends_at);
-              const off =
-                lifetime || yearly || !liveOffer
-                  ? 0
-                  : discountPercent(p.compare_cents, p.price_cents);
-              const calls = callTime(p);
-              return (
-                <article
-                  key={p.slug}
-                  className={`relative flex flex-col overflow-hidden rounded-[24px] p-7 bg-[var(--pro-card)] ${
-                    best ? "ring-1 ring-white/25" : ""
-                  }`}
-                >
-                  <OfferRibbon
-                    label={p.ribbon_label}
-                    color={p.ribbon_color}
-                    endsAt={p.offer_ends_at}
-                  />
-                  <div className="flex min-h-[26px] items-center justify-between gap-3">
-                    <h2 className="text-[17px] font-medium leading-[1.5] tracking-[-0.01em]">
-                      {p.name}
-                    </h2>
-                    {isMine ? (
-                      <span className="rounded-full bg-white/[0.1] px-2.5 py-0.5 text-[12.5px] font-medium leading-[18.75px] text-white/80">
-                        Your plan
-                      </span>
-                    ) : best && !p.ribbon_label ? (
-                      <span className="rita-accent rita-accent-soft rounded-full px-2.5 py-0.5 text-[12.5px] font-medium leading-[18.75px]">
-                        Popular
-                      </span>
-                    ) : null}
-                  </div>
+          <>
+            <div
+              className="pr-grid"
+              style={{ "--n": Math.min(Math.max(ladder.length, 1), 5) } as CSSProperties}
+            >
+              {ladder.map((p, index) => {
+                const priceCents = priceOf(p);
+                const isMine = mine?.plan?.slug === p.slug;
+                const best = !!p.highlight;
+                const liveOffer = offerLive(p.offer_ends_at);
+                const off =
+                  lifetime || yearly || !liveOffer
+                    ? 0
+                    : discountPercent(p.compare_cents, p.price_cents);
+                const calls = callTime(p);
+                return (
+                  <article
+                    key={p.slug}
+                    className={`pr-card${best ? " is-best" : ""}`}
+                    style={{ "--i": index } as CSSProperties}
+                  >
+                    <OfferRibbon
+                      label={p.ribbon_label}
+                      color={p.ribbon_color}
+                      endsAt={p.offer_ends_at}
+                    />
+                    <div className="pr-card-head">
+                      <h2 className="pr-name">{p.name}</h2>
+                      {isMine ? (
+                        <span className="pr-pill is-mine">Your plan</span>
+                      ) : best && !p.ribbon_label ? (
+                        <span className="pr-pill is-popular">Popular</span>
+                      ) : null}
+                    </div>
 
-                  <div className="mt-4 flex flex-wrap items-baseline gap-x-1.5">
-                    <span className="text-[40px] font-[450] leading-[1.4] tracking-[-0.04em]">
-                      {money(priceCents, p.currency)}
-                    </span>
-                    <span className="text-[15px] leading-[1.5] text-white/40">
-                      {priceCents === 0
-                        ? ""
-                        : lifetime
-                          ? "once"
-                          : yearly
-                            ? "/year"
-                            : periodSuffix(p)}
-                    </span>
-                    {off > 0 && (
-                      <span className="ms-1 text-[15px] text-white/30 line-through">
-                        {money(p.compare_cents ?? 0, p.currency)}
+                    <p className="pr-price">
+                      <span className="pr-amount">{money(priceCents, p.currency)}</span>
+                      <span className="pr-per">
+                        {priceCents === 0
+                          ? ""
+                          : lifetime
+                            ? "once"
+                            : yearly
+                              ? "/year"
+                              : periodSuffix(p)}
                       </span>
+                      {off > 0 && (
+                        <s className="pr-was">{money(p.compare_cents ?? 0, p.currency)}</s>
+                      )}
+                    </p>
+                    <p className="pr-tagline">{p.tagline}</p>
+
+                    <dl className="pr-figs">
+                      <div className="pr-fig">
+                        <dt className="sr-only">Calls</dt>
+                        <dd>
+                          <b>{calls.value}</b>
+                          <span>{calls.label}</span>
+                          <i
+                            className="pr-meter"
+                            aria-hidden="true"
+                            style={{ "--v": share(minutesOf(p), mostMinutes) } as CSSProperties}
+                          />
+                        </dd>
+                      </div>
+                      <div className="pr-fig">
+                        <dt className="sr-only">Emith requests</dt>
+                        <dd>
+                          <b>{groqRequests(p)}</b>
+                          <span>Emith requests a month</span>
+                          <i
+                            className="pr-meter"
+                            aria-hidden="true"
+                            style={{ "--v": requestsShare(p) } as CSSProperties}
+                          />
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {!lifetime && priceCents === 0 ? (
+                      <Link to={user ? "/study" : "/register"} className="pr-cta">
+                        {p.cta_label || "Start free"}
+                      </Link>
+                    ) : (
+                      <button type="button" onClick={() => buy(p)} className="pr-cta">
+                        {p.cta_label ||
+                          (lifetime
+                            ? isMine
+                              ? `Top up ${p.name}`
+                              : `Buy ${p.name}`
+                            : `Get ${p.name}`)}
+                      </button>
                     )}
-                  </div>
+                  </article>
+                );
+              })}
+            </div>
 
-                  <p className="mt-1 min-h-[44px] text-[14px] leading-[1.5] text-white/45">
-                    {p.tagline}
-                  </p>
-
-                  <dl className="mt-6 grid gap-2">
-                    <div className="rounded-[16px] bg-white/[0.06] px-4 py-3">
-                      <dt className="sr-only">Calls</dt>
-                      <dd>
-                        <span className="block text-[22px] font-[450] leading-[1.3] tabular-nums tracking-[-0.02em]">
-                          {calls.value}
-                        </span>
-                        <span className="text-[13px] leading-[1.4] text-white/55">
-                          {calls.label}
-                        </span>
-                      </dd>
-                    </div>
-                    <div className="rounded-[16px] bg-white/[0.06] px-4 py-3">
-                      <dt className="sr-only">Emith requests</dt>
-                      <dd>
-                        <span className="block text-[22px] font-[450] leading-[1.3] tabular-nums tracking-[-0.02em]">
-                          {groqRequests(p)}
-                        </span>
-                        <span className="text-[13px] leading-[1.4] text-white/55">
-                          Emith requests a month
-                        </span>
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <ul className="mb-8 mt-6 grid gap-2.5">
-                    {INCLUDED.map((text) => (
-                      <li
-                        key={text}
-                        className="flex items-start gap-3 text-[14px] leading-[1.5] text-white/85"
-                      >
-                        <Check
-                          size={15}
-                          strokeWidth={1.75}
-                          className="mt-[3px] shrink-0 text-white/70"
-                          aria-hidden
-                        />
-                        {text}
-                      </li>
-                    ))}
-                  </ul>
-
-                  {!lifetime && priceCents === 0 ? (
-                    <Link
-                      to={user ? "/study" : "/register"}
-                      className={`mt-auto flex h-12 items-center justify-center rounded-full text-[14.5px] font-medium transition-transform duration-150 active:scale-[0.98] bg-[var(--pro-ink)] text-[var(--pro-page)]`}
-                    >
-                      {p.cta_label || "Start free"}
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => buy(p)}
-                      className={`mt-auto h-12 rounded-full text-[14.5px] font-medium transition-transform duration-150 active:scale-[0.98] bg-[var(--pro-ink)] text-[var(--pro-page)]`}
-                    >
-                      {p.cta_label ||
-                        (lifetime
-                          ? isMine
-                            ? `Top up ${p.name}`
-                            : `Buy ${p.name}`
-                          : `Get ${p.name}`)}
-                    </button>
-                  )}
-                </article>
-              );
-            })}
-          </div>
+            {/* What every plan has, said once under the row instead of in every card. */}
+            <div className="pr-included">
+              <p className="pr-included-title">Every plan includes</p>
+              <ul>
+                {INCLUDED.map((text) => (
+                  <li key={text}>
+                    <Check size={15} strokeWidth={2} aria-hidden />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
         )}
 
         {!isLoading && reader && !lifetime && (
@@ -681,90 +667,66 @@ function PricingPage() {
         )}
 
         {!isLoading && live.length > 0 && (
-          <section aria-label="Compare plans" className="mt-16 overflow-x-auto md:mt-20">
-            <div className="min-w-[760px]">
-              <div className="grid" style={tableColumns}>
-                <span />
-                {live.map((p) => (
-                  <span
-                    key={p.slug}
-                    className="text-center font-mono text-[11px] uppercase leading-[16.5px] tracking-[0.14em] text-white/40"
-                  >
-                    {p.name}
-                  </span>
+          <section aria-label="Compare plans" className="pr-compare">
+            <div className="pr-compare-scroll">
+              <div className="pr-compare-table" style={tableColumns}>
+                {/* The plans' names: on wide screens once, staying over the columns while the
+                    page scrolls; on narrow ones (the table scrolls sideways) over each group. */}
+                {compareHead("is-top")}
+                {COMPARE.map((group) => (
+                  <div key={group.title} className="pr-compare-group">
+                    <h2 className="pr-compare-title">{group.title}</h2>
+                    {compareHead("is-group")}
+                    {group.rows.map((row) => (
+                      <div key={row.label} className="pr-compare-row">
+                        <span className="pr-compare-label">{row.label}</span>
+                        {live.map((p) => {
+                          const v = row.value(p);
+                          return (
+                            <span
+                              key={p.slug}
+                              className={`pr-compare-cell${p.highlight ? " is-best" : ""}`}
+                            >
+                              {v === true ? (
+                                <Check size={16} strokeWidth={2} aria-label="Included" />
+                              ) : v === "—" ? (
+                                <span className="pr-dash" aria-label="Not included">
+                                  —
+                                </span>
+                              ) : (
+                                v
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
                 ))}
               </div>
-              {COMPARE.map((group) => (
-                <div key={group.title} className="mt-[52px]">
-                  <h2 className="mb-6 text-[28px] font-[450] leading-[1.06] tracking-[-0.035em] md:text-[34px]">
-                    {group.title}
-                  </h2>
-                  {group.rows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="grid border-t border-white/[0.08]"
-                      style={tableColumns}
-                    >
-                      <span className="flex h-[50px] items-center pe-4 text-[14px] text-white/85">
-                        {row.label}
-                      </span>
-                      {live.map((p) => {
-                        const v = row.value(p);
-                        return (
-                          <span
-                            key={p.slug}
-                            className={`flex h-[50px] items-center justify-center text-[13.5px] tabular-nums text-white/85 ${
-                              p.highlight
-                                ? "bg-[color-mix(in_oklab,var(--pro-ink)_6%,transparent)]"
-                                : "bg-[color-mix(in_oklab,var(--pro-ink)_3%,transparent)]"
-                            }`}
-                          >
-                            {v === true ? (
-                              <Check size={15} strokeWidth={1.75} aria-label="Included" />
-                            ) : (
-                              v
-                            )}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              ))}
             </div>
           </section>
         )}
 
-        <section aria-labelledby="counting-title" className="mt-16 md:mt-20">
-          <h2
-            id="counting-title"
-            className="text-[28px] font-[450] leading-[1.06] tracking-[-0.035em] md:text-[34px]"
-          >
+        <section aria-labelledby="counting-title" className="pr-section">
+          <h2 id="counting-title" className="pr-h2">
             How we count
           </h2>
-          <p className="mt-3 max-w-xl text-[14.5px] leading-[1.5] text-white/45">
+          <p className="pr-sub">
             Two allowances, nothing else: minutes for calls, requests for written answers.
           </p>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="pr-count-grid">
             {COUNTING.map(({ icon: Icon, title, text, examples }) => (
-              <article key={title} className="rounded-[24px] bg-[var(--pro-card)] p-7 md:p-9">
-                <Icon size={20} strokeWidth={1.75} className="text-white/70" aria-hidden />
-                <h3 className="mt-4 text-[20px] font-[450] leading-[1.3] tracking-[-0.02em]">
-                  {title}
-                </h3>
-                <p className="mt-2 text-[14px] leading-[1.6] text-white/60">{text}</p>
-                <ul className="mt-5 grid gap-2 border-t border-white/[0.08] pt-5">
+              <article key={title} className="pr-box pr-count">
+                <span className="pr-icon">
+                  <Icon size={19} strokeWidth={1.75} aria-hidden />
+                </span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <ul>
                   {examples.map((line) => (
-                    <li
-                      key={line}
-                      className="flex items-start gap-3 text-[13.5px] leading-[1.5] text-white/80"
-                    >
-                      <Check
-                        size={14}
-                        strokeWidth={1.75}
-                        className="mt-[3px] shrink-0 text-white/60"
-                        aria-hidden
-                      />
+                    <li key={line}>
+                      <Check size={14} strokeWidth={2} aria-hidden />
                       {line}
                     </li>
                   ))}
@@ -774,71 +736,55 @@ function PricingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="services-title" className="mt-16 md:mt-20">
-          <h2
-            id="services-title"
-            className="text-[28px] font-[450] leading-[1.06] tracking-[-0.035em] md:text-[34px]"
-          >
+        <section aria-labelledby="services-title" className="pr-section">
+          <h2 id="services-title" className="pr-h2">
             What you can do with Uzyra
           </h2>
-          <p className="mt-3 max-w-xl text-[14.5px] leading-[1.5] text-white/45">
+          <p className="pr-sub">
             Every plan has all of it. Bigger plans give more minutes and requests.
           </p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="pr-services">
             {SERVICES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="rounded-[24px] bg-[var(--pro-card)] p-7">
-                <Icon size={20} strokeWidth={1.75} className="text-white/70" aria-hidden />
-                <h3 className="mt-4 text-[17px] font-medium leading-[1.4] tracking-[-0.01em]">
-                  {title}
-                </h3>
-                <p className="mt-1.5 text-[14px] leading-[1.55] text-white/55">{text}</p>
+              <li key={title} className="pr-box pr-service">
+                <span className="pr-icon">
+                  <Icon size={19} strokeWidth={1.75} aria-hidden />
+                </span>
+                <h3>{title}</h3>
+                <p>{text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="mt-20 grid gap-8 md:mt-[100px] md:grid-cols-[minmax(0,0.56fr)_minmax(0,1fr)]">
+        <section className="pr-section pr-faq">
           <div>
-            <h2 className="text-[28px] font-[450] leading-[1.06] tracking-[-0.035em] md:text-[34px]">
-              Questions
-            </h2>
-            <p className="mt-3 text-[14px] leading-[1.625] text-white/45">
-              Plans, billing and where to find your allowance.
-            </p>
+            <h2 className="pr-h2">Questions</h2>
+            <p className="pr-sub">Plans, billing and where to find your allowance.</p>
           </div>
-          <div className="border-b border-white/[0.08]">
+          <div className="pr-box pr-faq-list">
             {QUESTIONS.filter((item) => !item.packs || hasPacks).map((item) => (
-              <details key={item.q} className="group border-t border-white/[0.08]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-[17px] text-[15px] font-medium leading-[1.5] [&::-webkit-details-marker]:hidden">
+              <details key={item.q} className="group">
+                <summary>
                   {item.q}
-                  <ChevronDown
-                    size={16}
-                    strokeWidth={1.5}
-                    className="shrink-0 text-white/35 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
-                    aria-hidden
-                  />
+                  <ChevronDown size={18} strokeWidth={1.75} aria-hidden />
                 </summary>
-                <p className="max-w-[60ch] pb-5 text-[14px] leading-[1.625] text-white/55">
-                  {item.a}
-                </p>
+                <p>{item.a}</p>
               </details>
             ))}
           </div>
         </section>
 
         {isAdmin && (
-          <section className="mt-20 flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-[var(--pro-card)] p-7">
+          <section className="pr-box pr-strip">
             <div>
-              <p className="text-[12.5px] font-medium text-white/40">Admin only</p>
-              <p className="mt-1 text-[15px] font-medium">
+              <p className="pr-strip-kicker">Admin only</p>
+              <p className="pr-strip-title">
                 Credit packs:{" "}
-                <span
-                  className={settings.credit_packs_enabled ? "text-[#4ade80]" : "text-[#f87171]"}
-                >
+                <span className={settings.credit_packs_enabled ? "is-on" : "is-off"}>
                   {settings.credit_packs_enabled ? "visible to everyone" : "hidden from students"}
                 </span>
               </p>
-              <p className="mt-1 text-[13.5px] text-white/45">
+              <p className="pr-strip-text">
                 You always see the packs. This switch decides whether students can.
               </p>
             </div>
@@ -846,7 +792,7 @@ function PricingPage() {
               type="button"
               onClick={togglePacks}
               disabled={savingPacks}
-              className="h-10 rounded-full bg-[var(--pro-ink)] px-5 text-[14px] font-medium text-[var(--pro-page)] disabled:opacity-60"
+              className="pr-cta pr-strip-button"
             >
               {savingPacks
                 ? "Saving…"
@@ -858,18 +804,14 @@ function PricingPage() {
         )}
 
         {mine && (
-          <section className="mt-6 flex flex-wrap items-center gap-4 rounded-[24px] bg-[var(--pro-card)] p-7">
+          <section className="pr-box pr-strip pr-strip-mine">
             <div className="min-w-0">
-              <h2 className="text-[17px] font-medium">You are on {mine.plan?.name}</h2>
-              <p className="mt-1 text-[14px] text-white/45">
+              <h2 className="pr-strip-title">You are on {mine.plan?.name}</h2>
+              <p className="pr-strip-text">
                 Your balance, allowances and any offer countdown live on their own page.
               </p>
             </div>
-            <Link
-              to="/settings"
-              search={{ section: "plan" }}
-              className="ms-auto flex h-11 items-center rounded-full bg-[var(--pro-ink)] px-5 text-[14.5px] font-medium text-[var(--pro-page)]"
-            >
+            <Link to="/settings" search={{ section: "plan" }} className="pr-cta pr-strip-button">
               Open my plan
             </Link>
           </section>

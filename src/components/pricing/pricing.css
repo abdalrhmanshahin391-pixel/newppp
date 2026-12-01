@@ -1,0 +1,749 @@
+/* The pricing page (/pricing). White page, ink type in the grotesk, white cards on a hairline; the
+   popular plan is the one ink card, lifted. The brand blue (#3C82F6) only for «Popular» and the
+   short bars under each card's two figures, which compare the plans at a glance. The plans are
+   written in English, so the page reads left to right on the Arabic site too. */
+.pr-page {
+  --pr-ink: var(--pro-ink, #121117);
+  --pr-muted: #6a697c;
+  --pr-soft: #8b8a9b;
+  --pr-line: #e6e6ec;
+  --pr-fill: #f4f4f8;
+  --pr-blue: #3c82f6;
+  --pr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  background: #fff;
+  color: var(--pr-ink);
+}
+.pr-main {
+  max-width: 1194px;
+  margin-inline: auto;
+  padding: 56px 16px 112px;
+}
+@media (min-width: 640px) {
+  .pr-main {
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 768px) {
+  .pr-main {
+    padding-top: 64px;
+  }
+}
+
+/* ── The top: the title, one line, the billing switch when there is a choice ────────────────── */
+.pr-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.pr-title {
+  margin: 0;
+  font-size: clamp(38px, 5.4vw, 60px);
+  font-weight: 450;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.pr-lead {
+  max-width: 34rem;
+  margin: 14px 0 0;
+  color: var(--pr-muted);
+  font-size: 15.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.pr-lead-once {
+  margin-top: 16px;
+}
+.pr-switch {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: 26px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pr-fill);
+}
+.pr-switch > button {
+  padding: 7px 16px;
+  border-radius: 999px;
+  color: var(--pr-muted);
+  font-size: 14px;
+  line-height: 20px;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+.pr-switch > button[aria-checked="true"] {
+  background: #fff;
+  color: var(--pr-ink);
+  box-shadow: 0 1px 3px rgb(18 17 23 / 0.1);
+}
+.pr-switch-note {
+  margin-inline-start: 6px;
+  color: var(--pr-blue);
+  font-weight: 500;
+}
+
+/* ── The plans ──────────────────────────────────────────────────────────────────────────────── */
+.pr-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 48px;
+  align-items: stretch;
+}
+@media (min-width: 640px) {
+  .pr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 940px) {
+  .pr-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Wide screens: the plans in one row (up to five), centred when there are fewer. */
+@media (min-width: 1180px) {
+  .pr-grid {
+    grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+    max-width: calc(var(--n, 5) * 244px);
+    margin: 52px auto 0;
+  }
+}
+.pr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 22px 22px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--pr-line),
+    0 1px 2px rgb(18 17 23 / 0.04);
+  animation: pr-rise 560ms var(--pr-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition:
+    transform 220ms var(--pr-ease),
+    box-shadow 220ms var(--pr-ease);
+}
+@keyframes pr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pr-card:not(.is-skeleton):hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 1px #d9d9e2,
+      0 22px 44px -26px rgb(18 17 23 / 0.32);
+  }
+}
+/* The popular plan: the one ink card, a little higher than the others on wide screens. */
+.pr-card.is-best {
+  background: var(--pr-ink);
+  color: #fff;
+  box-shadow: 0 30px 60px -32px rgb(18 17 23 / 0.6);
+}
+@media (min-width: 1180px) {
+  .pr-card.is-best {
+    margin-top: -10px;
+    margin-bottom: 10px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pr-card.is-best:hover {
+    box-shadow: 0 36px 64px -30px rgb(18 17 23 / 0.7);
+  }
+}
+.pr-card-head {
+  display: flex;
+  min-height: 26px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pr-name {
+  margin: 0;
+  overflow: hidden;
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pr-pill {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+/* The site's deeper action blue, so the small white word keeps its contrast. */
+.pr-pill.is-popular {
+  background: var(--rita-green, #2b6df0);
+  color: #fff;
+}
+.pr-pill.is-mine {
+  background: var(--pr-fill);
+  color: var(--pr-ink);
+}
+.is-best .pr-pill.is-mine {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+.pr-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 18px 0 0;
+}
+.pr-amount {
+  font-size: 44px;
+  font-weight: 450;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.pr-per {
+  color: var(--pr-soft);
+  font-size: 14px;
+}
+.pr-was {
+  color: var(--pr-soft);
+  font-size: 14px;
+  opacity: 0.8;
+}
+.pr-tagline {
+  min-height: 42px;
+  margin: 8px 0 0;
+  color: var(--pr-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.is-best :is(.pr-per, .pr-was) {
+  color: rgb(255 255 255 / 0.5);
+}
+.is-best .pr-tagline {
+  color: rgb(255 255 255 / 0.64);
+}
+/* The two figures: a number, what it counts, and a short bar against the biggest plan. */
+.pr-figs {
+  display: grid;
+  gap: 16px;
+  margin: 22px 0 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--pr-line);
+}
+.is-best .pr-figs {
+  border-top-color: rgb(255 255 255 / 0.12);
+}
+.pr-fig dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.pr-fig b {
+  font-size: 22px;
+  font-weight: 450;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pr-fig span {
+  margin-top: 2px;
+  color: var(--pr-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.is-best .pr-fig span {
+  color: rgb(255 255 255 / 0.6);
+}
+.pr-meter {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #ececf2;
+}
+.is-best .pr-meter {
+  background: rgb(255 255 255 / 0.14);
+}
+.pr-meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pr-blue);
+  transform: scaleX(var(--v, 0));
+  transform-origin: left center;
+  animation: pr-fill 900ms var(--pr-ease) backwards;
+  animation-delay: calc(240ms + var(--i, 0) * 60ms);
+}
+@keyframes pr-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pr-cta {
+  display: flex;
+  height: 48px;
+  margin-top: auto;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 20px;
+  border-radius: 999px;
+  background: var(--pr-ink);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 500;
+  transition:
+    transform 140ms var(--pr-ease),
+    background-color 160ms ease;
+}
+.pr-cta:active {
+  transform: scale(0.97);
+}
+.pr-cta:disabled {
+  opacity: 0.6;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pr-cta:hover {
+    background: #2a2931;
+  }
+}
+.is-best .pr-cta {
+  background: #fff;
+  color: var(--pr-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .is-best .pr-cta:hover {
+    background: #e9e9ef;
+  }
+}
+.pr-cta:focus-visible,
+.pr-switch > button:focus-visible,
+.pr-faq-list summary:focus-visible {
+  outline: 2px solid var(--pr-blue);
+  outline-offset: 3px;
+}
+/* While the plans load: the cards' shapes, softly shimmering. */
+.pr-card.is-skeleton {
+  height: 400px;
+  background: linear-gradient(100deg, #f4f4f8 30%, #fafafc 50%, #f4f4f8 70%);
+  background-size: 300% 100%;
+  box-shadow: none;
+  animation:
+    pr-rise 560ms var(--pr-ease) backwards,
+    pr-shimmer 1.4s linear infinite;
+}
+@keyframes pr-shimmer {
+  to {
+    background-position: -300% 0;
+  }
+}
+.pr-note {
+  margin-top: 48px;
+  padding: 36px 24px;
+  border-radius: 24px;
+  background: var(--pr-fill);
+  text-align: center;
+}
+.pr-note-quiet {
+  color: var(--pr-muted);
+  font-size: 14.5px;
+}
+.pr-note-retry {
+  display: inline-flex;
+  margin-top: 16px;
+}
+
+/* What every plan has, once, under the row. */
+.pr-included {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  margin-top: 18px;
+  padding: 16px 22px;
+  border-radius: 20px;
+  background: var(--pr-fill);
+}
+.pr-included-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.pr-included ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr-included li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #3a3946;
+  font-size: 14px;
+}
+.pr-included li svg {
+  flex: none;
+  color: var(--pr-blue);
+}
+.pr-main .br {
+  margin-top: 18px;
+}
+
+/* ── Compare plans ──────────────────────────────────────────────────────────────────────────── */
+.pr-compare {
+  margin-top: 88px;
+}
+/* Sideways on narrow screens (the labels stay put); on wide ones the names stay on top. */
+.pr-compare-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.pr-compare-table {
+  min-width: 760px;
+}
+@media (min-width: 1000px) {
+  .pr-compare-scroll {
+    overflow: visible;
+  }
+}
+.pr-compare-head,
+.pr-compare-row {
+  display: grid;
+  grid-template-columns: var(--pr-cols);
+}
+.pr-compare-head {
+  padding: 14px 0;
+  background: #fff;
+  box-shadow: 0 1px 0 var(--pr-line);
+}
+.pr-compare-head > span:first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+}
+.pr-compare-head.is-top {
+  display: none;
+}
+.pr-compare-head.is-group {
+  padding: 10px 0;
+  box-shadow: none;
+}
+/* Wide screens: the names once, staying under the site's bar while the table goes by. */
+@media (min-width: 1000px) {
+  .pr-compare-head.is-top {
+    display: grid;
+  }
+  .pr-compare-head.is-group {
+    display: none;
+  }
+  .pr-compare-head {
+    position: sticky;
+    top: 60px;
+    z-index: 2;
+    background: rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .pr-compare-head > span:first-child {
+    background: transparent;
+  }
+}
+.pr-compare-head > span {
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+.pr-compare-head > span.is-best::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 7px;
+  vertical-align: 2px;
+  border-radius: 50%;
+  background: var(--pr-blue);
+}
+.pr-compare-group {
+  margin-top: 44px;
+}
+.pr-compare-title {
+  position: sticky;
+  left: 0;
+  width: max-content;
+  margin: 0 0 14px;
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 450;
+  letter-spacing: -0.03em;
+}
+.pr-compare-row {
+  border-top: 1px solid var(--pr-line);
+  transition: background-color 120ms ease;
+}
+.pr-compare-row:last-child {
+  border-bottom: 1px solid var(--pr-line);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pr-compare-row:hover {
+    background: #fafafc;
+  }
+}
+.pr-compare-label,
+.pr-compare-cell {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  font-size: 14px;
+}
+.pr-compare-label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 8px 16px 8px 0;
+  background: inherit;
+  color: #2c2b36;
+  line-height: 1.4;
+}
+@media (max-width: 999px) {
+  .pr-compare-label {
+    background: #fff;
+    box-shadow: 8px 0 12px -10px rgb(18 17 23 / 0.18);
+  }
+}
+.pr-compare-cell {
+  justify-content: center;
+  color: var(--pr-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pr-compare-cell.is-best {
+  background: rgb(18 17 23 / 0.04);
+}
+.pr-dash {
+  color: #c4c3cf;
+}
+
+/* ── How we count, what you can do, questions ──────────────────────────────────────────────── */
+.pr-section {
+  margin-top: 96px;
+}
+.pr-h2 {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 450;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.pr-sub {
+  max-width: 36rem;
+  margin: 10px 0 0;
+  color: var(--pr-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.pr-box {
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--pr-line);
+}
+.pr-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--pr-fill);
+  color: var(--pr-ink);
+}
+.pr-count-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 32px;
+}
+@media (min-width: 768px) {
+  .pr-count-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pr-count {
+  padding: 28px;
+}
+@media (min-width: 768px) {
+  .pr-count {
+    padding: 34px;
+  }
+}
+.pr-count h3,
+.pr-service h3 {
+  margin: 18px 0 0;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.pr-count > p {
+  margin: 8px 0 0;
+  color: var(--pr-muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+.pr-count ul {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--pr-line);
+  list-style: none;
+}
+.pr-count li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #2c2b36;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pr-count li svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--pr-blue);
+}
+.pr-services {
+  display: grid;
+  gap: 14px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .pr-services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .pr-services {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.pr-service {
+  padding: 26px;
+}
+.pr-service h3 {
+  font-size: 17px;
+}
+.pr-service p {
+  margin: 6px 0 0;
+  color: var(--pr-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.pr-faq {
+  display: grid;
+  gap: 28px;
+}
+@media (min-width: 900px) {
+  .pr-faq {
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+.pr-faq-list {
+  padding: 6px 24px;
+}
+.pr-faq-list details + details {
+  border-top: 1px solid var(--pr-line);
+}
+.pr-faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  list-style: none;
+}
+.pr-faq-list summary::-webkit-details-marker {
+  display: none;
+}
+.pr-faq-list summary svg {
+  flex: none;
+  color: var(--pr-soft);
+  transition: transform 220ms var(--pr-ease);
+}
+.pr-faq-list details[open] summary svg {
+  transform: rotate(180deg);
+}
+.pr-faq-list details > p {
+  max-width: 62ch;
+  margin: 0;
+  padding-bottom: 20px;
+  color: var(--pr-muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+  animation: pr-open 240ms var(--pr-ease);
+}
+@keyframes pr-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* The admin's packs switch and «You are on …». */
+.pr-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 72px;
+  padding: 26px 28px;
+}
+.pr-strip-mine {
+  margin-top: 14px;
+}
+.pr-strip + .pr-strip-mine {
+  margin-top: 14px;
+}
+.pr-strip-kicker {
+  margin: 0;
+  color: var(--pr-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.pr-strip-title {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.pr-strip-title .is-on {
+  color: #15803d;
+}
+.pr-strip-title .is-off {
+  color: #b42318;
+}
+.pr-strip-text {
+  margin: 4px 0 0;
+  color: var(--pr-muted);
+  font-size: 14px;
+}
+.pr-strip-button {
+  height: 44px;
+  margin-top: 0;
+}
