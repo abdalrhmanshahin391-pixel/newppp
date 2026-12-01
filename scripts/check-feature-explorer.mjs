@@ -361,10 +361,23 @@ try {
     await page.locator(".uz-lib-title").scrollIntoViewIfNeeded();
     await scrollTo(page, ".uz-lib-title", 0.4);
     await page.waitForSelector(".library-shelves .bk-item", { timeout: 8000 });
-    await page.waitForTimeout(1600);
+    // The typing takes about 1.5 s; a slow runner (WebKit on CI) can take longer, so wait for it
+    // to finish (up to 8 s) rather than a fixed time, then check the same thing.
     const libTyped = await page
-      .locator(".uz-lib-title .uz-ag-ch")
-      .evaluateAll((els) => els.every((el) => getComputedStyle(el).visibility === "visible"));
+      .waitForFunction(
+        () => {
+          const chars = [...document.querySelectorAll(".uz-lib-title .uz-ag-ch")];
+          return (
+            chars.length > 0 && chars.every((el) => getComputedStyle(el).visibility === "visible")
+          );
+        },
+        undefined,
+        { timeout: 8000 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
     assert.ok(libTyped, "library heading typed");
     await scrollTo(page, ".library-shelves", 0.3);
     await page.waitForTimeout(1800);

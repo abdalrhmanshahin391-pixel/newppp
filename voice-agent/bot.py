@@ -53,6 +53,7 @@ from rita_cartesia_tts import RitaCartesiaTTSService
 from rita_dialect import RitaSpeechCleaner
 from rita_free_talk_prompt import FREE_TALK_PROMPT, FREE_TALK_SETTINGS, free_talk_prompt
 from rita_interruption import RitaUserTurnStartStrategy, gate_mode
+from rita_grammar_mark import RitaGrammarMarkStrip
 from rita_groq_llm import RitaGroqLLMService
 from rita_latency import RitaLatencyObserver, RitaLatencyRecorder
 from rita_ready_gate import ReadyGate, install_ready_gate
@@ -688,6 +689,8 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             user_aggregator,
             router,
             llm,
+            # The [[OK]] / [[FIX]] mark for the learner's sentence: read by the page, never spoken.
+            RitaGrammarMarkStrip(),
             sheet_splitter,
             RitaWordJoiner(),
             RitaSpeechCleaner(help_needed=state.help_needed, raw=raw_chat),

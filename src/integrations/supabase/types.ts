@@ -4285,6 +4285,7 @@ export type Database = {
           created_at: string
           delivery_status: string
           generated_content: string | null
+          grammar: string | null
           id: number
           role: string
           session_id: string | null
@@ -4299,6 +4300,7 @@ export type Database = {
           created_at?: string
           delivery_status?: string
           generated_content?: string | null
+          grammar?: string | null
           id?: number
           role: string
           session_id?: string | null
@@ -4313,6 +4315,7 @@ export type Database = {
           created_at?: string
           delivery_status?: string
           generated_content?: string | null
+          grammar?: string | null
           id?: number
           role?: string
           session_id?: string | null

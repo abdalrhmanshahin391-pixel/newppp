@@ -1,5 +1,5 @@
+import { useEmithServerFn } from "@/hooks/useEmithServerFn";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { toast } from "@/lib/toast";
 import type { StudyBridge } from "@/components/rita/RitaRealtimeV3";
 import { useExplanationLanguage } from "@/hooks/useExplanationLanguage";
@@ -41,10 +41,10 @@ export function useStudyRequests({
   preview: boolean;
   bridge: StudyBridge;
 }) {
-  const resolveFn = useServerFn(resolveStudyRequest);
-  const textFn = useServerFn(studyExplainText);
-  const resolveReplyFn = useServerFn(resolveReplyRequest);
-  const replyTextFn = useServerFn(studyExplainReplyText);
+  const resolveFn = useEmithServerFn(resolveStudyRequest);
+  const textFn = useEmithServerFn(studyExplainText);
+  const resolveReplyFn = useEmithServerFn(resolveReplyRequest);
+  const replyTextFn = useEmithServerFn(studyExplainReplyText);
   const { value: language } = useExplanationLanguage();
   const [active, setActive] = useState<ActiveRequest | null>(null);
   const activeRef = useRef<ActiveRequest | null>(null);

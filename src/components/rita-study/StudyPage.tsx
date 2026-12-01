@@ -1,3 +1,4 @@
+import { useEmithServerFn } from "@/hooks/useEmithServerFn";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -443,8 +444,8 @@ export function StudyPage({
       )
     : [];
   // Generated practice stays in this lesson visit; retry uses the original selection.
-  const makeCardsFn = useServerFn(studyMakeCards);
-  const makeMcqFn = useServerFn(studyMakeMcq);
+  const makeCardsFn = useEmithServerFn(studyMakeCards);
+  const makeMcqFn = useEmithServerFn(studyMakeMcq);
   const [making, setMaking] = useState<PracticeAction | null>(null);
   const [practiceView, setPracticeView] = useState<PracticeView | null>(null);
   const practiceBusy = useRef(false);

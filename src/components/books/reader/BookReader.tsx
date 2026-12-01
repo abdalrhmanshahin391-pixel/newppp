@@ -2,6 +2,7 @@
 // draggable divider on wide screens, two tabs on phones, and the floating circle over both). Only
 // the page being read is loaded (a light picture and its words), with the next one ready behind
 // it, so a 500 MB book opens as fast as a short one and never freezes the device.
+import { useEmithServerFn } from "@/hooks/useEmithServerFn";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -10,7 +11,6 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import {
   ArrowRight,
@@ -1001,7 +1001,7 @@ export function BookReader({
   );
 
   // ---- Uzyra's answers --------------------------------------------------------------------------
-  const textFn = useServerFn(bookStudyText);
+  const textFn = useEmithServerFn(bookStudyText);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [phrase, setPhrase] = useState<{
     text: string;
@@ -1058,8 +1058,8 @@ export function BookReader({
   }
 
   // ---- flashcards and questions ----------------------------------------------------------------
-  const cardsFn = useServerFn(bookMakeCards);
-  const mcqFn = useServerFn(bookMakeMcq);
+  const cardsFn = useEmithServerFn(bookMakeCards);
+  const mcqFn = useEmithServerFn(bookMakeMcq);
   const [making, setMaking] = useState<PracticeAction | null>(null);
   const [practiceView, setPracticeView] = useState<PracticeView | null>(null);
   // The floating window the cards show in (as in the lessons): it grows out of the circle, moves,
@@ -1436,7 +1436,7 @@ export function BookReader({
   }, [book.id, page, total, say]);
 
   // ---- «ترجم الصفحة»: the whole page in Arabic (10 Emith requests, kept on this device) ---------
-  const translateFn = useServerFn(bookTranslatePage);
+  const translateFn = useEmithServerFn(bookTranslatePage);
   const [arabic, setArabic] = useState<({ page: number } & PageArabic) | null>(null);
   const [showArabic, setShowArabic] = useState(false);
   // One request per page at a time: coming back to a page while it is translated waits for it.
