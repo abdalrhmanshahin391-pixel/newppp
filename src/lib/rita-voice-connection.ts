@@ -58,8 +58,10 @@ const REFUSALS: Array<[RegExp, string, string]> = [
   ],
   [
     /free_talk_already_active/i,
-    "في مكالمة ثانية مفتوحة. سكّرها وبعدين جرّب.",
-    "Another call is still open. End it, then try again.",
+    // The start already closed what it could (free-talk-release.ts): only a call still closing
+    // or still starting elsewhere is left, so a moment later it works.
+    "في مكالمة قديمة لسا عم تتسكّر. جرّب بعد دقيقة.",
+    "An earlier call is still closing. Try again in a minute.",
   ],
   [
     /free_talk_not_enabled/i,

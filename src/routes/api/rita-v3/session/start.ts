@@ -1,6 +1,7 @@
 import {
   endFreeTalk,
   FreeTalkError,
+  releaseEarlierCalls,
   reserveFreeTalk,
   voiceControlUrl,
   type FreeTalkGrant,
@@ -228,7 +229,18 @@ async function startSession(request: Request): Promise<Response> {
   let freeTalk: FreeTalkGrant;
   // Every call takes from the learner's daily voice time: free conversation, lessons and books.
   try {
-    freeTalk = await reserveFreeTalk(access.auth.userId, sessionId, mode === "free_conversation");
+    const reserve = () =>
+      reserveFreeTalk(access.auth.userId, sessionId, mode === "free_conversation");
+    freeTalk = await reserve().catch(async (error) => {
+      // An earlier call of this learner was never closed: the newest call wins. Release it
+      // (its room stopped, its time counted) and try once more.
+      if (!(error instanceof FreeTalkError && error.code === "free_talk_already_active"))
+        throw error;
+      const released = await releaseEarlierCalls(access.auth.userId).catch(() => false);
+      console.info("Uzyra voice: an earlier call was still open", { traceId, released });
+      if (!released) throw error;
+      return reserve();
+    });
   } catch (error) {
     const { supabaseAdmin } = await import("@/integrations/supabase/legacy-client.server");
     await supabaseAdmin
