@@ -1822,6 +1822,8 @@ export function RitaRealtimeV3({
           signal: AbortSignal.timeout(5000),
         }).catch(() => undefined);
       };
+      // The free conversation page (no lesson, no book, no sample): same test as freeTalkPage.
+      const freeTalkCall = !study && !lessonId && !sample;
       const startParams = {
         endpoint: "/api/rita-v3/session/start",
         headers,
@@ -1829,7 +1831,9 @@ export function RitaRealtimeV3({
         // be correlated with browser events before a Daily bot response exists.
         requestData: {
           personality,
-          language: languageRef.current,
+          // A free conversation answers in the language the learner speaks; the choice is for
+          // lessons and books.
+          language: freeTalkCall ? "automatic" : languageRef.current,
           dialect,
           mode: studyLessonId ? "study_lesson" : lessonId ? "guided_lesson" : mode,
           ...(studyLessonId ? { studyLessonId } : {}),
@@ -2200,10 +2204,7 @@ export function RitaRealtimeV3({
             </div>
           </StickyScroll>
         ) : freeTalk ? (
-          <FreeTalkIntro
-            live={active}
-            onExplanation={explanationChanged}
-          />
+          <FreeTalkIntro />
         ) : (
           <div className="uz-rc-hero">
             <UzyraWordmark size={12} withMark={false} className="uz-rc-brand" />

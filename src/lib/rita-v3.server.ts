@@ -15,7 +15,7 @@ import {
 
 export const RITA_V3_MODELS = {
   transport: "Daily WebRTC 1:1 voice",
-  transcription: "Soniox stt-rt-v5",
+  transcription: "Soniox stt-rt-v6",
   response: "Groq openai/gpt-oss-120b",
   speech: "Cartesia Sonic 3.6 streaming TTS",
   voice: "Layan",
