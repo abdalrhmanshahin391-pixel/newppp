@@ -502,6 +502,57 @@ try {
   for (let i = 1; i <= 3; i++) await expect(take(403), String(i));
   await denied(take(403), "groq_requests_used");
   await expect(logged(403), 3);
+  // Several requests at once: «ترجم الصفحة» is 10 (20261130190000_emith_request_amounts.sql).
+  const amounts = await readFile(
+    new URL("../supabase/migrations/20261130190000_emith_request_amounts.sql", import.meta.url),
+    "utf8",
+  );
+  await db.exec(amounts);
+  await db.exec(amounts);
+  checks++;
+  await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
+  for (let n = 410; n <= 413; n++) await exec(`insert into auth.users values('${id(n)}',now())`);
+  const many = (u, n, field = "used") =>
+    `select public.groq_request_take_for('${id(u)}', ${n})->>'${field}'`;
+  await expect(many(410, 10), "10");
+  await expect(used(410), 10);
+  await expect(logged(410), 10);
+  // Ten more would make 20 in a minute: refused whole, nothing counted, with a wait.
+  try {
+    await exec(many(410, 10));
+    throw new Error("expected groq_requests_slow_down");
+  } catch (e) {
+    assert.match(e.message, /groq_requests_slow_down/);
+    assert.ok(Number(e.detail) >= 1 && Number(e.detail) <= 60, `wait ${e.detail}`);
+    checks++;
+  }
+  await expect(used(410), 10);
+  await expect(logged(410), 10);
+  // Single requests still count one, and fit beside them.
+  for (let i = 11; i <= 15; i++) await expect(take(410), String(i));
+  await denied(take(410), "groq_requests_slow_down");
+  // The month's number: ten more do not fit in 12, so none is taken; one still does.
+  await exec("update public.plans set max_groq_requests=12 where slug='starter'");
+  await expect(many(411, 10), "10");
+  await exec(
+    `update public.groq_request_log set at=at-interval '61 seconds' where user_id='${id(411)}'`,
+  );
+  await denied(many(411, 10), "groq_requests_used");
+  await expect(used(411), 10);
+  await expect(logged(411), 10);
+  await expect(take(411), "11");
+  // Amounts from 1 to 20 only.
+  await denied(many(412, 0), "groq_requests_bad_amount");
+  await denied(many(412, 21), "groq_requests_bad_amount");
+  await expect(used(412), 0);
+  // Admins: unlimited, nothing logged.
+  await expect(many(300, 10, "unlimited"), "true");
+  await expect(logged(300), 0);
+  // Who may call what.
+  await expect(
+    `select has_function_privilege('authenticated','public.groq_request_take_many(integer)','EXECUTE') and not has_function_privilege('anon','public.groq_request_take_many(integer)','EXECUTE') and not has_function_privilege('authenticated','public.groq_request_take_for(uuid, integer)','EXECUTE') and not has_function_privilege('authenticated','public.groq_request_take_for(uuid)','EXECUTE')`,
+  );
+  await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
   // Voice time with the learner's own sign-in: the same numbers as the server's reading.
   await exec(
     "create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$",

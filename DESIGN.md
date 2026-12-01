@@ -1338,6 +1338,22 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
     counts, sticky filter chips («الكل», «مع ملاحظة», the four colours) and per book its cover
     (34×48), title, author («كتابك · على هالجهاز» for a private one) and count; a row opens the
     book at its page.
+  - **«ترجم الصفحة»:** the whole page in Arabic for 10 Emith requests, however long it is (books
+    that are already right-to-left, and picture-only pages, have no button). A dark glass pill
+    floats at the top centre of the page area: a 26px blue (#3C82F6) circle with the languages
+    icon, «ترجم الصفحة» bold, and a muted «١٠ طلبات» chip. While it works the pill says «عم
+    تترجم…» with a spinner, and the page fades under frosted paper with shimmering right-aligned
+    lines under «يوزرا عم تترجم الصفحة…» (blue tint pill). Then the pill becomes «الأصل |
+    العربية», a white thumb sliding under the side shown (240ms), and the page turns into its
+    own Arabic page over the printed one: warm paper (#fffdf9), right to left in the site's
+    Arabic face, headings centred over a short blue rule, justified paragraphs with a first-line
+    indent, set-apart passages with a blue start bar on a faint blue tint, «صفحة n · ترجمة
+    يوزرا» small and grey at the foot; the blocks rise in 40ms apart. The text takes the largest
+    size that fits the page (parts of its width, 12px at least); past the smallest it scrolls
+    inside the page. Turning the page shows the next one as printed; a page translated before is
+    kept on the device (60 pages), so «العربية» comes back at once and costs nothing. A failure
+    says why in the ink note and puts the button back. The first-visit tip sits under the pill
+    and stays away while the Arabic shows.
   - **Back where you stopped:** opening at the saved page shows «رجعتك لصفحة n · من الأول» for 4s.
   - **Milestones:** the first time past 25/50/75% and the last page, the line swells once (400ms;
     none with reduced motion); the last page also says «خلّصت الكتاب 🎉».

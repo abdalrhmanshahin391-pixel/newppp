@@ -50,14 +50,23 @@ async function isAdminLearner(supabase: RpcClient, userId: string): Promise<bool
 export type GroqRequestOutcome =
   { ok: true } | { ok: false; reason: "used" | "slow" | "unavailable"; message: string };
 
-/** Take one request for the signed-in learner. */
-export async function takeGroqRequestFor(context: {
-  supabase: RpcClient;
-  userId?: string;
-}): Promise<GroqRequestOutcome> {
+/**
+ * Take one request for the signed-in learner, or `amount` at once (a whole page's translation is
+ * 10): all of them or none.
+ */
+export async function takeGroqRequestFor(
+  context: {
+    supabase: RpcClient;
+    userId?: string;
+  },
+  amount = 1,
+): Promise<GroqRequestOutcome> {
   let last = "";
   for (let attempt = 0; attempt < 2; attempt++) {
-    const { error } = await context.supabase.rpc("groq_request_take");
+    const { error } =
+      amount > 1
+        ? await context.supabase.rpc("groq_request_take_many", { p_amount: amount })
+        : await context.supabase.rpc("groq_request_take");
     if (!error) return { ok: true };
     last = String((error as { message?: unknown })?.message ?? error);
     if (/groq_requests_used/.test(last))
