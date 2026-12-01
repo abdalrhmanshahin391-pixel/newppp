@@ -61,7 +61,7 @@ type Result =
 // Returns the MP3 as base64, not yet playable: it reaches the learner only once it is charged.
 async function narrate(text: string, language: string) {
   try {
-    // The production Layan credential lives on the voice worker. This action creates no call.
+    // The production voice credential lives on the voice worker. This action creates no call.
     const { modalControl } = await import("@/lib/free-talk.server");
     const result = await modalControl("whiteboard-narration", { text, language });
     return typeof result.audio === "string" &&

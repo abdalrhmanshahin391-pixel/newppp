@@ -50,6 +50,7 @@ from pipecat.utils.context.llm_context_summarization import (
 
 from brand_identity import FREE_CONVERSATION_OPENER, IDENTITY_PROMPT
 from rita_cartesia_tts import RitaCartesiaTTSService
+from uzyra_voice import VOICE_ID as UZYRA_VOICE_ID
 from rita_dialect import RitaSpeechCleaner
 from rita_free_talk_prompt import FREE_TALK_PROMPT, FREE_TALK_SETTINGS, free_talk_prompt
 from rita_interruption import RitaUserTurnStartStrategy, gate_mode
@@ -101,11 +102,10 @@ LLM_EXPLAIN_MAX_COMPLETION_TOKENS = int(os.getenv("RITA_LLM_EXPLAIN_MAX_COMPLETI
 LLM_EXPLAIN_REASONING_EFFORT = os.getenv("RITA_LLM_EXPLAIN_REASONING_EFFORT", "medium")
 TTS_PROVIDER = os.getenv("RITA_TTS_PROVIDER", "cartesia").strip().casefold()
 TTS_MODEL = "sonic-3.6"
-# Layan is the explicitly selected Cartesia library voice. Voice IDs are not
-# credentials; the Cartesia API key remains only in Modal's secret store.
-TTS_VOICE_ID = os.getenv(
-    "RITA_CARTESIA_VOICE_ID", "64a941ac-07ac-462c-a81c-008e353dd83e"
-).strip()
+# Uzyra's voice (uzyra_voice.py: Huda since Dec 2026). Voice IDs are not credentials; the
+# Cartesia API key remains only in Modal's secret store. RITA_CARTESIA_VOICE_ID, when set in the
+# Modal secret, still overrides it (the call logs which voice it speaks with).
+TTS_VOICE_ID = os.getenv("RITA_CARTESIA_VOICE_ID", UZYRA_VOICE_ID).strip()
 
 
 # A zero delay makes Cartesia eligible to synthesize every tiny streamed fragment
@@ -453,6 +453,9 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     ledger = TurnLedger(session_id, learn_language=target["code"] if target else None)
     ledger_meta = {"prompt_hash": ""}
     logger.bind(session_id=session_id).info("Starting Uzyra v3 session build={}", build_id())
+    logger.bind(session_id=session_id).info(
+        "Uzyra voice voice_id={} default={}", TTS_VOICE_ID, TTS_VOICE_ID == UZYRA_VOICE_ID
+    )
     router_state = router_mode()
     logger.bind(router=router_state.value, interrupt_gate=gate_mode()).info(
         "Uzyra turn-taking configuration"

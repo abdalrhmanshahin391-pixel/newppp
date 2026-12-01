@@ -9,7 +9,12 @@ def test_approved_provider_contract_is_locked():
     assert 'LLM_MODEL = "openai/gpt-oss-120b"' in source
     assert 'TTS_MODEL = "sonic-3.6"' in source
     assert 'TTS_PROVIDER = os.getenv("RITA_TTS_PROVIDER", "cartesia")' in source
-    assert '"64a941ac-07ac-462c-a81c-008e353dd83e"' in source
+    # Uzyra's voice (Huda) has one home, read by the call, the recorded lines and the checks.
+    voice = (ROOT / "uzyra_voice.py").read_text(encoding="utf-8")
+    assert 'VOICE_ID = "002622d8-19d0-4567-a16a-f99c7397c062"' in voice
+    assert 'os.getenv("RITA_CARTESIA_VOICE_ID", UZYRA_VOICE_ID)' in source
+    for name in ("uzyra_voice_lines.py", "modal_app.py", "rita_cartesia_benchmark.py"):
+        assert "64a941ac" not in (ROOT / name).read_text(encoding="utf-8")
     assert 'require_secret("CARTESIA_API_KEY")' in source
     assert "Deepgram" not in source
     assert "OpenAI TTS" not in source
