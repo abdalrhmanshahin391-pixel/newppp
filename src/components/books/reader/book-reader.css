@@ -1784,6 +1784,8 @@
 @keyframes bkr-ar-sheen {
   to {
     transform: translateX(-100%);
+  }
+}
 
 /* ==================================================================================================
    The home page's look for the reader (Nov 2026). Everything below is scoped to `.bkr-shell` (the
