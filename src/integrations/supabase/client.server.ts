@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { getSupabasePublicConfig } from './config';
+import { readServerRuntimeSecret } from '@/lib/config.server';
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_');
@@ -28,23 +29,11 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
   };
 }
 
-function createSupabaseAdminClient() {
+function createSupabaseAdminClient(serviceKey: string) {
   const { url } = getSupabasePublicConfig();
-  // Server-only actions must never quietly fall back to the public key.
-  // That hides a deployment mistake and can make privileged operations fail
-  // unpredictably once RLS is enabled.
-  const SUPABASE_SERVICE_ROLE_KEY = process.env['SUPABASE_SERVICE_ROLE_KEY'];
-
-  if (!SUPABASE_SERVICE_ROLE_KEY) {
-    const missing = [...(!SUPABASE_SERVICE_ROLE_KEY ? ['SUPABASE_SERVICE_ROLE_KEY'] : [])];
-    const message = `Missing server-only Lovable Cloud secret: ${missing.join(', ')}.`;
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
-  }
-
-  return createClient<Database>(url, SUPABASE_SERVICE_ROLE_KEY, {
+  return createClient<Database>(url, serviceKey, {
     global: {
-      fetch: createSupabaseFetch(SUPABASE_SERVICE_ROLE_KEY),
+      fetch: createSupabaseFetch(serviceKey),
     },
     auth: {
       storage: undefined,
@@ -54,7 +43,7 @@ function createSupabaseAdminClient() {
   });
 }
 
-let _supabaseAdmin: ReturnType<typeof createSupabaseAdminClient> | undefined;
+let adminClient: { key: string; client: ReturnType<typeof createSupabaseAdminClient> } | undefined;
 
 // Server-side Supabase client with service role - bypasses RLS
 // SECURITY: Only use this for trusted server-side operations, never expose to client code
@@ -62,7 +51,14 @@ let _supabaseAdmin: ReturnType<typeof createSupabaseAdminClient> | undefined;
 // Top-level import is safe only in other .server.ts modules - route files and *.functions.ts ship to the client bundle.
 export const supabaseAdmin = new Proxy({} as ReturnType<typeof createSupabaseAdminClient>, {
   get(_, prop, receiver) {
-    if (!_supabaseAdmin) _supabaseAdmin = createSupabaseAdminClient();
-    return Reflect.get(_supabaseAdmin, prop, receiver);
+    const key = readServerRuntimeSecret('SUPABASE_SERVICE_ROLE_KEY');
+    if (!key) {
+      // Administrative operations must fail closed when the server credential is missing.
+      const message = 'Missing server-only Lovable Cloud secret: SUPABASE_SERVICE_ROLE_KEY.';
+      console.error(`[Supabase] ${message}`);
+      throw new Error(message);
+    }
+    if (adminClient?.key !== key) adminClient = { key, client: createSupabaseAdminClient(key) };
+    return Reflect.get(adminClient.client, prop, receiver);
   },
 });
