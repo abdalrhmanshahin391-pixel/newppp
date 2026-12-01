@@ -7,6 +7,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   AudioLines,
+  Check,
   Layers,
   Loader2,
   Mic,
@@ -23,6 +24,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { isGermanItem, type LearningItem, type SaveTarget } from "@/lib/rita-learning";
 import { hasRitaLanguageLearningIntent } from "@/lib/rita-learning-intent";
 import { stripModelNotes } from "@/lib/rita-model-notes";
+import { asGrammarMark, readGrammarMark, type GrammarMark } from "@/lib/rita-grammar-mark";
+import { SentenceCoach } from "@/components/rita/SentenceCoach";
 import { matchSubject, subjectOptions } from "@/lib/rita-learning-tree";
 import {
   LearnerTurn,
@@ -60,7 +63,7 @@ import {
   LessonResultCard,
   LessonResultChip,
 } from "@/components/rita-lessons/LessonPanels";
-import { dbLanguage, setVoiceSessionActive } from "@/lib/language-scope";
+import { dbLanguage, getActiveLanguage, setVoiceSessionActive } from "@/lib/language-scope";
 import { useExplanationLanguage } from "@/hooks/useExplanationLanguage";
 import type { ExplanationLanguage } from "@/lib/explanation-language";
 import { ledgerMetadata } from "@/lib/rita-turn-ledger";
@@ -91,12 +94,54 @@ function requestLabel(message: { role: string; text: string } | undefined): stri
 }
 
 /** The learner's words in a soft grey bubble; a circle request shows its label as a small tag. */
-function YouBubble({ text }: { text: string }) {
+function YouBubble({
+  text,
+  grammar,
+  onOpen,
+}: {
+  text: string;
+  grammar?: GrammarMark | null;
+  /** The free conversation: a tap opens the sentence panel (SentenceCoach.tsx). */
+  onOpen?: () => void;
+}) {
   const request = REQUEST_LINE.exec(text);
-  return (
-    <div className="uz-rc-you uz-msg-in">
+  const body = (
+    <>
       {request && <span className="uz-rc-tag">{request[1]}</span>}
       <ChatText text={request ? request[2]! : text} />
+    </>
+  );
+  if (!onOpen) return <div className="uz-rc-you uz-msg-in">{body}</div>;
+  return (
+    <div
+      className="uz-rc-you uz-msg-in is-coachable"
+      role="button"
+      tabIndex={0}
+      aria-label={
+        grammar === "ok"
+          ? "جملتك صح. اكبس لتشوف طرق ثانية تحكيها"
+          : grammar === "fix"
+            ? "جملتك فيها غلطة. اكبس لتشوف الصح"
+            : "اكبس لتشوف طرق ثانية تحكي جملتك"
+      }
+      onClick={(event) => {
+        if (document.getSelection()?.toString()) return; // a selection, not a tap
+        event.preventDefault();
+        onOpen();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
+    >
+      {body}
+      {grammar && (
+        <span className="sc-mark" data-mark={grammar} aria-hidden="true">
+          {grammar === "ok" ? <Check size={13} strokeWidth={3.2} /> : "!"}
+        </span>
+      )}
     </div>
   );
 }
@@ -140,6 +185,8 @@ type Message = {
   role: "you" | "rita";
   text: string;
   interruptedAt?: number | null;
+  /** The free conversation's mark on the learner's sentence (rita-grammar-mark.ts). */
+  grammar?: GrammarMark | null;
 };
 type ConversationWrite = {
   client_message_id: string;
@@ -150,6 +197,7 @@ type ConversationWrite = {
   source: RitaConversationSource;
   delivery_status: RitaConversationDelivery;
   created_at: string;
+  grammar?: GrammarMark | null;
 };
 type ClientHandle = {
   disconnect(): Promise<void>;
@@ -238,6 +286,17 @@ export function RitaRealtimeV3({
   // The learner message Uzyra is answering and her latest reply, so a turn record from the worker
   // can be tied to the two bubbles it belongs to (best effort; the turn reference is the real key).
   const answeredUserMessageId = useRef("");
+  // The free conversation's grammar mark: the learner's newest message (spoken or typed), the one
+  // the reply being written answers, and whether this reply's mark was read already.
+  const lastLearnerMessageId = useRef("");
+  const markTarget = useRef("");
+  const markRead = useRef(false);
+  // Each learner message as saved, so its mark can be saved with it once the reply gives it.
+  const learnerWrites = useRef(new Map<string, ConversationWrite>());
+  // A database without the grammar column (its migration not run yet): saved without the mark.
+  const grammarUnsaved = useRef(false);
+  // The sentence panel (SentenceCoach.tsx) for one learner message.
+  const [coachFor, setCoachFor] = useState<string | null>(null);
   const lastReplyMessageId = useRef("");
   // The worker's turn record for each reply, kept so a report carries it (newest ~60 replies).
   const ledgerByReply = useRef(new Map<string, Record<string, unknown>>());
@@ -435,16 +494,25 @@ export function RitaRealtimeV3({
       if (lessonId || studyLessonId || !user || !activeConversationId.current)
         return Promise.resolve();
       setSaveState("saving");
+      if (write.role === "user") learnerWrites.current.set(write.client_message_id, write);
       const task = (async () => {
-        const { error: saveError } = await supabase.from("rita_free_conversation_messages").upsert(
-          {
-            ...write,
-            conversation_id: activeConversationId.current,
-            user_id: user.id,
-            session_id: sessionId.current || null,
-          },
-          { onConflict: "client_message_id" },
-        );
+        const save = (row: ConversationWrite) =>
+          supabase.from("rita_free_conversation_messages").upsert(
+            {
+              ...row,
+              conversation_id: activeConversationId.current,
+              user_id: user.id,
+              session_id: sessionId.current || null,
+            },
+            { onConflict: "client_message_id" },
+          );
+        const { grammar, ...plain } = write;
+        let { error: saveError } = await save(grammar && !grammarUnsaved.current ? write : plain);
+        if (saveError && grammar && /grammar/i.test(saveError.message ?? "")) {
+          // Its migration has not been run: the message is kept without its mark.
+          grammarUnsaved.current = true;
+          ({ error: saveError } = await save(plain));
+        }
         if (saveError) throw saveError;
         failedWrites.current.delete(write.client_message_id);
       })().catch(() => {
@@ -460,6 +528,30 @@ export function RitaRealtimeV3({
     },
     [lessonId, studyLessonId, user],
   );
+
+  // The reply's [[OK]] / [[FIX]] mark, read once from the start of the model's text: it goes under
+  // the learner's sentence it answers and is saved with that sentence.
+  const readReplyMark = useCallback(() => {
+    const text = replyAccumulator.current.generatedText;
+    const { mark } = readGrammarMark(text);
+    if (!mark) {
+      const head = text.replace(/\s+/g, "").toLowerCase();
+      // Still arriving ("[[O"): wait for the next piece.
+      if (head.length < 7 && ("[[ok]]".startsWith(head) || "[[fix]]".startsWith(head))) return;
+      markRead.current = true;
+      return;
+    }
+    markRead.current = true;
+    const id = markTarget.current;
+    if (!id || lessonId || studyLessonId) return;
+    setMessages((current) =>
+      current.map((message) =>
+        message.id === id && message.role === "you" ? { ...message, grammar: mark } : message,
+      ),
+    );
+    const write = learnerWrites.current.get(id);
+    if (write) void persistConversationMessage({ ...write, grammar: mark });
+  }, [lessonId, persistConversationMessage, studyLessonId]);
 
   const retryFailedWrites = useCallback(async () => {
     const writes = [...failedWrites.current.values()];
@@ -488,12 +580,26 @@ export function RitaRealtimeV3({
       supabase
         .from("rita_free_conversation_messages")
         .select(
-          "id,client_message_id,role,content,generated_content,spoken_content,delivery_status,created_at",
+          "id,client_message_id,role,content,generated_content,spoken_content,delivery_status,created_at,grammar",
         )
         .eq("conversation_id", conversationId)
         .eq("user_id", user.id)
         .order("created_at", { ascending: true })
-        .order("id", { ascending: true }),
+        .order("id", { ascending: true })
+        .then(async (result) => {
+          if (!result.error || !/grammar/i.test(result.error.message ?? "")) return result;
+          // A database without the grammar column yet: the messages without their marks.
+          grammarUnsaved.current = true;
+          return supabase
+            .from("rita_free_conversation_messages")
+            .select(
+              "id,client_message_id,role,content,generated_content,spoken_content,delivery_status,created_at",
+            )
+            .eq("conversation_id", conversationId)
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: true })
+            .order("id", { ascending: true });
+        }),
     ])
       .then(([conversationResult, messageResult]) => {
         if (cancelled) return;
@@ -508,8 +614,10 @@ export function RitaRealtimeV3({
           generated_content: string | null;
           spoken_content: string | null;
           delivery_status: RitaConversationDelivery;
+          grammar?: string | null;
         }>;
         const restored = savedMessages.map((message) => ({
+          grammar: message.role === "user" ? asGrammarMark(message.grammar) : null,
           id: message.client_message_id,
           role: message.role === "user" ? ("you" as const) : ("rita" as const),
           text:
@@ -1531,6 +1639,7 @@ export function RitaRealtimeV3({
               skipExtraction.current = false;
               currentTurnHasFinalTranscript.current = true;
               const message = { id: turn.id, role: "you" as const, text: turnText };
+              lastLearnerMessageId.current = message.id;
               const createdAt = turn.createdAt;
               setMessages((current) => upsertDraftReply(current, message));
               void persistConversationMessage({
@@ -1546,6 +1655,9 @@ export function RitaRealtimeV3({
               void metric("transcript_final");
             },
             onBotLlmStarted: () => {
+              markTarget.current = lastLearnerMessageId.current;
+              lastLearnerMessageId.current = "";
+              markRead.current = false;
               currentReplySource.current = "voice";
               answeredUserMessageId.current = learnerTurn.current.id;
               learnerTurn.current.replyStarted();
@@ -1564,6 +1676,7 @@ export function RitaRealtimeV3({
                 void metric("llm_first_token", performance.now() - llmStartedAt.current);
               }
               replyAccumulator.current.appendGenerated(text);
+              if (!markRead.current) readReplyMark();
               // Show the reply as it streams; playback accounting settles it later.
               const draftText = stripModelNotes(replyAccumulator.current.visibleText()).trim();
               if (draftText) {
@@ -1857,6 +1970,7 @@ export function RitaRealtimeV3({
     if (!client.current?.connected) return;
     lastUserText.current = text;
     const message = { id: crypto.randomUUID(), role: "you" as const, text };
+    lastLearnerMessageId.current = message.id;
     setMessages((current) => [...current, message]);
     void persistConversationMessage({
       client_message_id: message.id,
@@ -2027,7 +2141,16 @@ export function RitaRealtimeV3({
               )}
               {turns.map((message, index) =>
                 message.role === "you" ? (
-                  <YouBubble key={message.id} text={message.text} />
+                  <YouBubble
+                    key={message.id}
+                    text={message.text}
+                    grammar={freeTalk ? message.grammar : null}
+                    onOpen={
+                      freeTalk && message.id !== "welcome"
+                        ? () => setCoachFor(message.id)
+                        : undefined
+                    }
+                  />
                 ) : (
                   <div key={message.id} className="uz-rc-rita uz-msg-in">
                     {/* Uzyra's mark and a quiet line: her name, the request it answers, and
@@ -2198,6 +2321,24 @@ export function RitaRealtimeV3({
             onWord={(item) => tray.add([item], item.term)}
           />
         )}
+        {freeTalk &&
+          coachFor &&
+          (() => {
+            const message = messages.find((m) => m.id === coachFor && m.role === "you");
+            if (!message) return null;
+            return (
+              <SentenceCoach
+                key={message.id}
+                messageId={message.id}
+                sentence={message.text}
+                mark={message.grammar ?? null}
+                explanation={explanation.value === "en" ? "en" : "ar"}
+                learning={getActiveLanguage()}
+                onClose={() => setCoachFor(null)}
+                onPlayingChange={phrasePlaying}
+              />
+            );
+          })()}
         <VoiceTimeOver
           open={timeOver}
           arabic={Boolean(studyLessonId) || languageRef.current !== "en"}

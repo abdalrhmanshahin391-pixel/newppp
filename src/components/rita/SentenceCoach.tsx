@@ -1,0 +1,309 @@
+// The free conversation's sentence panel (Dec 2026): a tap on the learner's own sentence. On the
+// first open it shows the correction (when Uzyra marked it «!») and the casual way to say it; the
+// slang and professional ways come only when their tab is tapped. Each answer is one Emith
+// request and is kept on the device (src/lib/sentence-coach.ts), so opening it again is free.
+// Every way can be heard with the site's phrase voice.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Check, Loader2, Square, Volume2, X } from "lucide-react";
+import { coachSentence } from "@/lib/sentence-coach.functions";
+import {
+  COACH_STYLES,
+  COACH_STYLE_LABELS,
+  KEEP_COACH_ANSWERS,
+  coachKey,
+  type CoachAnswer,
+  type CoachStyle,
+} from "@/lib/sentence-coach";
+import type { GrammarMark } from "@/lib/rita-grammar-mark";
+import { guessPhraseLang } from "@/lib/rita-phrase";
+import { getPhraseAudio, playPhraseUrl, stopPhraseAudio } from "@/lib/phrase-cache";
+import { ttsHeaders } from "@/lib/tts-auth";
+import "./sentence-coach.css";
+
+type Slot =
+  | { state: "loading" }
+  | { state: "ready"; answer: CoachAnswer }
+  | { state: "failed"; message: string };
+
+function readKept(key: string): CoachAnswer | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    const value = raw ? (JSON.parse(raw) as { answer?: CoachAnswer }) : null;
+    return value?.answer?.version ? value.answer : null;
+  } catch {
+    return null;
+  }
+}
+
+function keep(key: string, answer: CoachAnswer) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify({ at: Date.now(), answer }));
+    const kept: [string, number][] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (!k?.startsWith("uzyra-coach:")) continue;
+      try {
+        kept.push([k, Number(JSON.parse(window.localStorage.getItem(k) ?? "{}").at) || 0]);
+      } catch {
+        kept.push([k, 0]);
+      }
+    }
+    kept.sort((a, b) => a[1] - b[1]);
+    for (const [k] of kept.slice(0, Math.max(0, kept.length - KEEP_COACH_ANSWERS)))
+      window.localStorage.removeItem(k);
+  } catch {
+    /* kept for this visit only */
+  }
+}
+
+export function SentenceCoach({
+  messageId,
+  sentence,
+  mark,
+  explanation,
+  learning,
+  onClose,
+  onPlayingChange,
+}: {
+  messageId: string;
+  /** The learner's sentence, as Uzyra heard it. */
+  sentence: string;
+  mark: GrammarMark | null;
+  explanation: "ar" | "en";
+  /** The language being learned ("en", "de"…), for the voice. */
+  learning: string | null;
+  onClose: () => void;
+  onPlayingChange?: (playing: boolean) => void;
+}) {
+  const coachFn = useServerFn(coachSentence);
+  const [style, setStyle] = useState<CoachStyle>("casual");
+  const [slots, setSlots] = useState<Partial<Record<CoachStyle, Slot>>>(() => {
+    const kept: Partial<Record<CoachStyle, Slot>> = {};
+    for (const s of COACH_STYLES) {
+      const answer = readKept(coachKey(messageId, s));
+      if (answer) kept[s] = { state: "ready", answer };
+    }
+    return kept;
+  });
+  const asked = useRef(new Set<CoachStyle>());
+
+  const ask = useCallback(
+    (wanted: CoachStyle) => {
+      if (asked.current.has(wanted)) return;
+      asked.current.add(wanted);
+      setSlots((was) => ({ ...was, [wanted]: { state: "loading" } }));
+      coachFn({
+        data: { sentence, style: wanted, first: wanted === "casual", mark, explanation },
+      }).then(
+        (result) => {
+          if (result.ok) keep(coachKey(messageId, wanted), result.answer);
+          else asked.current.delete(wanted);
+          setSlots((was) => ({
+            ...was,
+            [wanted]: result.ok
+              ? { state: "ready", answer: result.answer }
+              : { state: "failed", message: result.message },
+          }));
+        },
+        () => {
+          asked.current.delete(wanted);
+          setSlots((was) => ({
+            ...was,
+            [wanted]: { state: "failed", message: "ما زبطت. تأكد من النت وجرّب مرة ثانية." },
+          }));
+        },
+      );
+    },
+    [coachFn, explanation, mark, messageId, sentence],
+  );
+
+  // The first open asks for the correction and the casual way (once; kept answers cost nothing).
+  useEffect(() => {
+    if (!slots.casual) ask("casual");
+    // Once per panel.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  // ---- hearing a sentence ----------------------------------------------------------------------
+  const lang: "de" | "en" =
+    learning === "de" || learning === "en"
+      ? learning
+      : ((guessPhraseLang(sentence) ?? "en") as "de" | "en");
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const token = useRef(0);
+  const stop = useCallback(() => {
+    token.current += 1;
+    stopPhraseAudio();
+    setPlaying(null);
+    setBusy(null);
+    onPlayingChange?.(false);
+  }, [onPlayingChange]);
+  useEffect(() => () => stop(), [stop]);
+  const hear = useCallback(
+    async (text: string) => {
+      if (playing === text) {
+        stop();
+        return;
+      }
+      const mine = ++token.current;
+      stopPhraseAudio();
+      setPlaying(null);
+      setBusy(text);
+      const url = await getPhraseAudio(text, lang, "fast", async () => {
+        const headers = await ttsHeaders();
+        if (!headers) return null;
+        const response = await fetch("/api/german/tts", {
+          method: "POST",
+          signal: AbortSignal.timeout(15_000),
+          headers,
+          body: JSON.stringify({ text, lang, style: "fast" }),
+        });
+        return response.ok ? response.blob() : null;
+      });
+      if (mine !== token.current) return;
+      setBusy(null);
+      if (!url) return;
+      setPlaying(text);
+      onPlayingChange?.(true);
+      await playPhraseUrl(url);
+      if (mine !== token.current) return;
+      setPlaying(null);
+      onPlayingChange?.(false);
+    },
+    [lang, onPlayingChange, playing, stop],
+  );
+
+  const casual = slots.casual;
+  const first = casual?.state === "ready" ? casual.answer : null;
+  const current = slots[style];
+
+  const sayButton = (text: string) => (
+    <button
+      type="button"
+      className="sc-say"
+      data-on={playing === text ? "" : undefined}
+      aria-label={playing === text ? "وقّف" : "اسمع النطق"}
+      onClick={() => void hear(text)}
+    >
+      {busy === text ? (
+        <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+      ) : playing === text ? (
+        <Square size={13} fill="currentColor" aria-hidden="true" />
+      ) : (
+        <Volume2 size={17} aria-hidden="true" />
+      )}
+    </button>
+  );
+
+  return (
+    <div className="sc-backdrop" onClick={onClose}>
+      <section
+        className="sc-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="جملتك"
+        dir="rtl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <span className="sc-grip" aria-hidden="true" />
+        <header className="sc-head">
+          <p className="sc-kicker">
+            {mark === "ok" ? (
+              <span className="sc-chip" data-mark="ok">
+                <Check size={12} strokeWidth={3} aria-hidden="true" /> جملتك صح
+              </span>
+            ) : mark === "fix" ? (
+              <span className="sc-chip" data-mark="fix">
+                ! فيها غلطة
+              </span>
+            ) : (
+              "جملتك"
+            )}
+          </p>
+          <button type="button" className="sc-close" aria-label="سكّر" onClick={onClose}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="sc-heard" dir="auto">
+          <p>{sentence}</p>
+          {sayButton(sentence)}
+        </div>
+        <p className="sc-hint">هيك سمعتك يوزرا.</p>
+
+        {/* The correction, from the first answer. */}
+        {first?.corrected && (
+          <div className="sc-fix">
+            <p className="sc-label">الصح</p>
+            <div className="sc-line" dir="auto">
+              <p>{first.corrected}</p>
+              {sayButton(first.corrected)}
+            </div>
+            {first.why && <p className="sc-why">{first.why}</p>}
+          </div>
+        )}
+
+        <p className="sc-label sc-ways-title">كيف بتنحكى</p>
+        <div className="sc-tabs" role="tablist" aria-label="طريقة الحكي">
+          {COACH_STYLES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              role="tab"
+              aria-selected={style === s}
+              className="sc-tab"
+              onClick={() => setStyle(s)}
+            >
+              {COACH_STYLE_LABELS[s]}
+            </button>
+          ))}
+          <span
+            className="sc-tab-thumb"
+            aria-hidden="true"
+            style={{ transform: `translateX(${-100 * COACH_STYLES.indexOf(style)}%)` }}
+          />
+        </div>
+
+        <div className="sc-way" role="tabpanel" aria-busy={current?.state === "loading"}>
+          {!current ? (
+            <button type="button" className="sc-ask" onClick={() => ask(style)}>
+              اطلع الطريقة {COACH_STYLE_LABELS[style] === "رسمي" ? "الرسمية" : "العامّية"}
+              <small>طلب واحد من إيمث</small>
+            </button>
+          ) : current.state === "loading" ? (
+            <div className="sc-wait" role="status">
+              <i />
+              <i />
+              <span className="sr-only">يوزرا عم تكتب…</span>
+            </div>
+          ) : current.state === "failed" ? (
+            <div className="sc-failed">
+              <p>{current.message}</p>
+              <button type="button" onClick={() => ask(style)}>
+                جرّب مرة ثانية
+              </button>
+            </div>
+          ) : (
+            <div className="sc-answer" key={style}>
+              <div className="sc-line" dir="auto">
+                <p>{current.answer.version}</p>
+                {sayButton(current.answer.version)}
+              </div>
+              {current.answer.note && <p className="sc-note">{current.answer.note}</p>}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

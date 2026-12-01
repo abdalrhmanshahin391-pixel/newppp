@@ -7,6 +7,8 @@ on:
       - "src/lib/library-language*"
       - "src/lib/text-language*"
       - "src/lib/rita-learning*"
+      - "src/lib/rita-grammar-mark*"
+      - "src/lib/sentence-coach*"
       - "src/lib/language-scope.ts"
       - "src/lib/use-flashcards.ts"
       - "src/lib/use-study-subjects.ts"
@@ -150,6 +152,8 @@ jobs:
           node --test src/lib/books-reader.test.ts
           node --test src/lib/book-highlights.test.ts
           node --test src/lib/book-page-translation.test.ts
+          node --test src/lib/rita-grammar-mark.test.ts
+          node --test src/lib/sentence-coach.test.ts
           node --test src/lib/user-books.test.ts
           node --test src/lib/recent-reads.test.ts
           node --test src/lib/pdf-stream-polyfills.test.ts

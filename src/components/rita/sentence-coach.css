@@ -1,0 +1,342 @@
+/* The free conversation's sentence marks and panel (SentenceCoach.tsx). Black and white like the
+   free conversation; the blue accent (#3C82F6) only for the chosen tab and the voice buttons; a
+   green check and an amber «!» for the marks. */
+
+/* ---- the mark under the learner's sentence ------------------------------------------------- */
+.uz-rc-you.is-coachable {
+  position: relative;
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.uz-rc-you.is-coachable:active {
+  transform: scale(0.985);
+}
+.uz-rc-you.is-coachable:focus-visible {
+  outline: 2px solid #3c82f6;
+  outline-offset: 3px;
+}
+/* A marked sentence leaves room under it for the badge. */
+.uz-rc-you.is-coachable:has(.sc-mark) {
+  margin-bottom: 10px;
+}
+/* The mark: a small round badge sitting on the bubble's lower edge, at its outer end. */
+.sc-mark {
+  position: absolute;
+  bottom: -10px;
+  inset-inline-end: 16px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2.5px #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  animation: sc-mark-in 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sc-mark[data-mark="ok"],
+.sc-chip[data-mark="ok"] {
+  background: #e7f6ec;
+  color: #15803d;
+}
+.sc-mark[data-mark="fix"],
+.sc-chip[data-mark="fix"] {
+  background: #fdf0dc;
+  color: #b45309;
+}
+@keyframes sc-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+/* ---- the panel ----------------------------------------------------------------------------- */
+.sc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(14 17 22 / 0.32);
+  animation: sc-fade 200ms ease-out;
+}
+.sc-sheet {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: min(82dvh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: #fff;
+  color: #121212;
+  box-shadow: 0 -12px 40px -12px rgb(14 17 22 / 0.35);
+  animation: sc-up 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (min-width: 700px) {
+  .sc-backdrop {
+    align-items: center;
+  }
+  .sc-sheet {
+    border-radius: 22px;
+    padding-bottom: 24px;
+  }
+}
+.sc-grip {
+  display: block;
+  width: 38px;
+  height: 4px;
+  margin: 0 auto 10px;
+  border-radius: 99px;
+  background: #e2e2e6;
+}
+.sc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.sc-kicker {
+  margin: 0;
+  color: #6b6b73;
+  font-size: 13px;
+  font-weight: 700;
+}
+.sc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.sc-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: #121212;
+}
+.sc-close:focus-visible,
+.sc-say:focus-visible,
+.sc-tab:focus-visible,
+.sc-ask:focus-visible {
+  outline: 2px solid #3c82f6;
+  outline-offset: 2px;
+}
+
+/* The sentence as Uzyra heard it, and each way to say it: text with a round voice button. */
+.sc-heard,
+.sc-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 10px;
+  padding-inline: 16px 10px;
+  border-radius: 16px;
+}
+.sc-heard {
+  background: #f4f4f5;
+}
+.sc-heard p,
+.sc-line p {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.sc-hint {
+  margin: 6px 4px 16px;
+  color: #8a8f99;
+  font-size: 12px;
+}
+.sc-say {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 999px;
+  background: #fff;
+  color: #3c82f6;
+  box-shadow: 0 0 0 1px #e7e7ea;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sc-say:active {
+  transform: scale(0.94);
+}
+.sc-say[data-on] {
+  background: #3c82f6;
+  color: #fff;
+  box-shadow: none;
+}
+.sc-label {
+  margin: 0 4px 8px;
+  color: #6b6b73;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+/* The correction: an amber edge on the start side, the reason under it. */
+.sc-fix {
+  margin-bottom: 18px;
+}
+.sc-fix .sc-line {
+  border-inline-start: 3px solid #f59e0b;
+  background: #fffaf0;
+}
+.sc-why {
+  margin: 8px 4px 0;
+  color: #3b3f47;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+/* «عادي | عامّي | رسمي»: one rail, a white thumb sliding under the chosen. */
+.sc-ways-title {
+  margin-top: 4px;
+}
+.sc-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  border-radius: 999px;
+  background: #f4f4f5;
+}
+.sc-tab {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  border-radius: 999px;
+  color: #6b6b73;
+  font-size: 14px;
+  font-weight: 700;
+  transition: color 200ms ease;
+}
+.sc-tab[aria-selected="true"] {
+  color: #121212;
+}
+.sc-tab-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(14 17 22 / 0.14);
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sc-way {
+  min-height: 96px;
+  padding-top: 12px;
+}
+.sc-answer {
+  animation: sc-in 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sc-answer .sc-line {
+  background: #f1f6ff;
+}
+.sc-note {
+  margin: 8px 4px 0;
+  color: #6b6b73;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+/* A way not asked for yet: one tap, one request. */
+.sc-ask {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1.5px dashed #d4d4d8;
+  border-radius: 16px;
+  color: #121212;
+  font-size: 14.5px;
+  font-weight: 700;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sc-ask:active {
+  transform: scale(0.98);
+}
+.sc-ask small {
+  color: #8a8f99;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* While Uzyra writes: two soft lines shimmering. */
+.sc-wait {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f7f7f8;
+}
+.sc-wait i {
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ececef 0%, #f7f7f9 50%, #ececef 100%);
+  background-size: 200% 100%;
+  animation: sc-shimmer 1.2s linear infinite;
+}
+.sc-wait i:last-child {
+  width: 62%;
+}
+.sc-failed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fdf2f2;
+  color: #7f1d1d;
+  font-size: 14px;
+}
+.sc-failed p {
+  margin: 0;
+}
+.sc-failed button {
+  flex: none;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes sc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sc-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes sc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sc-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

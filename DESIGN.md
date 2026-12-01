@@ -2150,6 +2150,34 @@ across two answers, or with the learner's own words, shows «حدّد من رد 
 selection wins: selecting in the guide clears the left one, and the other way round.
 
 
+## Sentence marks and the sentence panel (free conversation, `SentenceCoach`)
+
+In a free conversation Uzyra starts each reply to a sentence in the language being learned with a
+hidden `[[OK]]` or `[[FIX]]` (`voice-agent/rita_grammar_mark.py` keeps it from the voice;
+`src/lib/rita-grammar-mark.ts` reads it). It costs nothing more: it comes with the reply. The
+learner's black bubble gets a 22px round badge on its lower edge at the outer end, with a 2.5px white
+ring: a green check on #e7f6ec (right) or a bold amber «!» on #fdf0dc (a mistake; amber, not red,
+so it never feels like a failure). Arabic, mixed and one-word lines get no badge. The badge pops in
+(scale .7 → 1, 220ms) and is saved with the message (`grammar` column), so it shows again in old
+conversations.
+
+Any learner bubble in a free conversation is a button. A tap opens the sentence panel: a bottom
+sheet on phones and a centred 560px card from 700px wide, over a 32% ink scrim. It rises 24px in
+260ms on the drawer curve. Inside, in order:
+- A status chip («جملتك صح» green / «! فيها غلطة» amber).
+- The sentence as Uzyra heard it, on #f4f4f5, with «هيك سمعتك يوزرا.» under it.
+- When it was marked: «الصح», the corrected sentence on #fffaf0 with an amber start edge, and the
+  reason in one or two lines.
+- «كيف بتنحكى»: a three-part rail «عادي | عامّي | رسمي» with a white thumb that slides (240ms). The
+  chosen way sits on #f1f6ff with a short grey note on when to say it.
+
+Every sentence has a 38px round voice button (blue icon on white, solid blue while playing) using
+the phrase voice. Cost: the first open asks for the correction and «عادي» together (one Emith
+request). «عامّي» and «رسمي» each show a dashed «اطلع الطريقة … · طلب واحد من إيمث» button and are
+asked for only when tapped. Every answer is kept on the device (200 at most), so opening the panel
+again is free. While Uzyra writes, two soft shimmering lines show; a failure says why, with
+«جرّب مرة ثانية».
+
 ## Curriculum editing on the lesson path
 
 **Since Nov 2026:** the path's admin pill is «مصنع الدروس» and opens `/admin/curricula` as a page; a

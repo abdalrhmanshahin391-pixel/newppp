@@ -1,3 +1,4 @@
+import { readGrammarMark } from "./rita-grammar-mark.ts";
 import { joinSheet, splitSheet } from "./rita-sheet.ts";
 
 // The model sometimes writes a note to itself ("User wants continue.") inside its reply.
@@ -8,7 +9,8 @@ const NOTE_OPENING =
 
 export function stripModelNotes(text: string): string {
   // The written sheet (after [[SHEET]]) is meant to be laid out, so only the spoken part is cleaned.
-  const { speech, sheet } = splitSheet(text);
+  // The grammar mark at the start ([[OK]] / [[FIX]]) is for the learner's sentence, never shown.
+  const { speech, sheet } = splitSheet(readGrammarMark(text).text);
   return joinSheet(stripSpeech(speech), sheet);
 }
 
