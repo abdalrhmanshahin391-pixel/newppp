@@ -211,3 +211,31 @@ export async function endFreeTalk(userId: string, sessionId: string) {
   await voiceRpc("free_talk_settle", { p_session: sessionId });
   return true;
 }
+
+/**
+ * The learner's earlier calls that were never closed (a closed tab, a sleeping iPad, a dropped
+ * network), released so a new call can start: the newest call wins (src/lib/free-talk-release.ts).
+ * True when nothing earlier is left open.
+ */
+export async function releaseEarlierCalls(userId: string): Promise<boolean> {
+  const { releaseOpenCalls } = await import("@/lib/free-talk-release");
+  return releaseOpenCalls({
+    openCalls: async () => {
+      const { data, error } = await supabaseAdmin
+        .from("free_talk_sessions")
+        .select("id,state,created_at,active_at")
+        .eq("user_id", userId)
+        .neq("state", "closed")
+        .order("created_at", { ascending: true });
+      if (error) throw new FreeTalkError("free_talk_unavailable");
+      return (data ?? []).map((row) => ({
+        id: String(row.id),
+        state: String(row.state),
+        createdAt: String(row.created_at),
+        activeAt: row.active_at ? String(row.active_at) : null,
+      }));
+    },
+    end: (id) => endFreeTalk(userId, id),
+    settle: (id) => voiceRpc("free_talk_settle", { p_session: id }),
+  });
+}

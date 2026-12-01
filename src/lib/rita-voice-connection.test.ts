@@ -93,7 +93,7 @@ test("the start route's refusal codes name the real reason", () => {
     says("free_talk_exhausted: Voice time is unavailable. Check your remaining time."),
     /لليوم/,
   );
-  assert.match(says("free_talk_already_active: Voice time is unavailable."), /مكالمة ثانية/);
+  assert.match(says("free_talk_already_active: Voice time is unavailable."), /مكالمة قديمة/);
   assert.match(says("session_storage_failed: Uzyra session storage is not ready."), /مش جاهزة/);
   assert.match(
     says("conversation_unavailable: This conversation is not available."),
