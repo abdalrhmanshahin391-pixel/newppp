@@ -80,7 +80,7 @@ import {
 } from "@/lib/rita-voice-connection";
 import { MetricQueue } from "@/lib/metric-queue";
 import { ExplanationLanguageControl } from "@/components/rita/ExplanationLanguageControl";
-import { CallStage, FreeTalkIntro, LivePill } from "@/components/rita/FreeTalk";
+import { CallStage, FreeTalkIntro } from "@/components/rita/FreeTalk";
 import type { RitaConversationDelivery, RitaConversationSource } from "@/lib/rita-conversation";
 import { ASSISTANT_NAME_AR, BRAND_NAME, FREE_CONVERSATION_OPENER } from "@/lib/brand";
 
@@ -2155,6 +2155,35 @@ export function RitaRealtimeV3({
                         : undefined
                     }
                   />
+                ) : freeTalk ? (
+                  // The free conversation: her small mark beside the first line, no name repeated
+                  // on every answer; reporting stays quiet until it is wanted (hover / focus).
+                  <div key={message.id} className="uz-rc-rita uz-msg-in ft-reply">
+                    <span className="ft-reply-mark" aria-hidden="true">
+                      <UzyraMark />
+                    </span>
+                    <div className="ft-reply-body">
+                      <span className="sr-only">يوزرا: </span>
+                      {requestLabel(turns[index - 1]) && (
+                        <span className="ft-reply-tag">{requestLabel(turns[index - 1])}</span>
+                      )}
+                      <div data-reply-text="">
+                        <ChatText
+                          text={message.text}
+                          onPhrase={openPhrase}
+                          interruptedAt={message.interruptedAt}
+                        />
+                      </div>
+                      {canReport(message) && (
+                        <div className="ft-reply-tools">
+                          <ReplyReport
+                            compact
+                            onSubmit={(category, note) => reportReply(message.id, category, note)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 ) : (
                   <div key={message.id} className="uz-rc-rita uz-msg-in">
                     {/* Uzyra's mark and a quiet line: her name, the request it answers, and
@@ -2220,10 +2249,14 @@ export function RitaRealtimeV3({
 
         <div className="uz-rc-dock">
           {freeTalk && chatting ? (
-            <>
-              <CallStage levelsRef={orbLevels} live={connectionPhase === "ready"} />
-              <p className="uz-rc-word is-small">{stateWord}</p>
-            </>
+            // While the call runs, the cube and what she is doing sit inside the card with the
+            // message field (below); after it, they stay here over the circle that starts again.
+            !active && (
+              <div className="ft-console-status">
+                <CallStage levelsRef={orbLevels} live={connectionPhase === "ready"} />
+                <p className="uz-rc-word is-small">{stateWord}</p>
+              </div>
+            )
           ) : (
             <>
               <div className="uz-rc-spot is-dock" data-cube-spot="dock" />
@@ -2269,9 +2302,23 @@ export function RitaRealtimeV3({
             // The free conversation: a white field with a black send, and the call's tools on a
             // black island under it (the microphone first, ending the call last, in red).
             <form onSubmit={sendText} className="uz-rc-bar ft-bar uz-rc-rise">
-              <div className="ft-field">
-                {composerInput}
-                {sendButton}
+              {saveState === "failed" && (
+                <p className="ft-save-failed" role="alert">
+                  ما انحفظت آخر رسالة.
+                  <button type="button" onClick={() => void retryFailedWrites()}>
+                    أعد المحاولة
+                  </button>
+                </p>
+              )}
+              <div className="ft-console">
+                <div className="ft-console-status">
+                  <CallStage levelsRef={orbLevels} live={connectionPhase === "ready"} />
+                  <p className="uz-rc-word is-small">{stateWord}</p>
+                </div>
+                <div className="ft-field">
+                  {composerInput}
+                  {sendButton}
+                </div>
               </div>
               <div className="ft-island" role="group" aria-label="أدوات المكالمة">
                 {micButton}
@@ -2354,8 +2401,9 @@ export function RitaRealtimeV3({
       </Column>
     );
     if (study) return column;
-    // The free conversation fills the page under the site's top bar: a quiet row with the way back
-    // and whether the conversation is saved, then the chat column.
+    // The free conversation fills the page under the site's top bar: a quiet row with the way back,
+    // then the chat column. Whether it is live shows under Uzyra's cube; saving shows only when it
+    // fails (above the message field).
     return (
       <main className="edith-premium uz-rc-shell">
         <div className="rita-cream edith-light edith-premium">
@@ -2366,18 +2414,6 @@ export function RitaRealtimeV3({
             <ArrowLeft size={16} aria-hidden="true" />
             محادثاتي
           </Link>
-          {active && <LivePill ready={connectionPhase === "ready"} />}
-          {saveState !== "idle" ? (
-            <p role="status" className={`uz-rc-saved${saveState === "failed" ? " is-failed" : ""}`}>
-              {saveState === "saving" ? "عم تنحفظ المحادثة…" : null}
-              {saveState === "saved" ? "المحادثة محفوظة" : null}
-              {saveState === "failed" ? (
-                <button type="button" onClick={() => void retryFailedWrites()}>
-                  ما انحفظت · أعد المحاولة
-                </button>
-              ) : null}
-            </p>
-          ) : null}
         </div>
         {column}
       </main>
