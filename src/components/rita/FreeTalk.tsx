@@ -143,19 +143,3 @@ export function CallStage({
     </div>
   );
 }
-
-/** The quiet line at the top while connected: «● مباشر مع يوزرا». */
-export function LivePill({ ready }: { ready: boolean }) {
-  return (
-    <p className="ft-live" data-ready={ready ? "" : undefined}>
-      <span className="ft-live-dot" aria-hidden="true" />
-      {ready ? (
-        <span>
-          مباشر<span className="ft-live-more"> مع يوزرا</span>
-        </span>
-      ) : (
-        <span>عم نوصلك بيوزرا…</span>
-      )}
-    </p>
-  );
-}

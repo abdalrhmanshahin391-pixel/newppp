@@ -17,73 +17,19 @@ main.uz-rc-shell {
   background: #fff;
 }
 
-/* ── The row under the top bar: back, «مباشر» while connected, saved ───────────────────────── */
+/* ── The row under the top bar: only the way back ──────────────────────────────────────────── */
+/* Lined up with the conversation's column under it. */
 main.uz-rc-shell .uz-rc-top {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
   max-width: 720px;
-  padding: 6px 16px 0;
+  padding: 6px 20px 0;
 }
 main.uz-rc-shell .uz-rc-back {
-  justify-self: start;
   color: var(--ft-muted);
-}
-main.uz-rc-shell .uz-rc-top > .uz-rc-saved {
-  grid-column: 3;
-  justify-self: end;
-  text-align: end;
-}
-.ft-live {
-  grid-column: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  margin: 0;
-  padding-inline: 12px 14px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--ft-line);
-  color: var(--ft-ink);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  animation: ft-in 360ms var(--ft-ease) both;
-}
-.ft-live-dot {
-  position: relative;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #c4c4cc;
-}
-.ft-live[data-ready] .ft-live-dot {
-  background: var(--ft-blue);
-}
-.ft-live[data-ready] .ft-live-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--ft-blue);
-  animation: ft-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-@keyframes ft-ping {
-  75%,
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
 }
 @keyframes ft-in {
   from {
     opacity: 0;
     transform: translateY(-4px);
-  }
-}
-@media (max-width: 440px) {
-  .ft-live-more {
-    display: none;
   }
 }
 
@@ -394,10 +340,15 @@ main.uz-rc-shell .uz-rc-top > .uz-rc-saved {
 }
 
 /* ── During the call ────────────────────────────────────────────────────────────────────────── */
+/* The conversation fades in under the row with the way back instead of being cut by it. */
+.uz-rc-page .uz-rc-scroll {
+  -webkit-mask-image: linear-gradient(transparent, #000 24px);
+  mask-image: linear-gradient(transparent, #000 24px);
+}
 .uz-rc-page .uz-rc-chat {
-  gap: 30px;
-  max-width: 680px;
-  padding: 28px 20px 34px;
+  gap: 28px;
+  max-width: 720px;
+  padding: 28px 20px 52px;
 }
 /* Before anything is said: one light line in the middle of the empty page. */
 .uz-rc-page .uz-rc-chat {
@@ -426,6 +377,71 @@ main.uz-rc-shell .uz-rc-top > .uz-rc-saved {
   font-size: 15.5px;
   line-height: 1.9;
 }
+/* Uzyra's answer: her small mark beside the first line, then the text, with no name repeated on
+   every answer. Reporting an answer stays out of the way: shown on hover with a mouse, faint on
+   touch. */
+.uz-rc-page .uz-rc-rita.ft-reply {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 16.5px;
+  line-height: 1.9;
+}
+.ft-reply-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--ft-ink);
+  color: #fff;
+}
+.ft-reply-mark svg {
+  width: auto;
+  height: 11px;
+}
+.ft-reply-body {
+  flex: 1;
+  min-width: 0;
+}
+.ft-reply-tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f2f2f4;
+  color: var(--ft-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.ft-reply-tools {
+  margin-top: 2px;
+  margin-inline-start: -6px;
+}
+.ft-reply-tools .uz-rc-flag {
+  color: #a6a6ae;
+  opacity: 0.6;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ft-reply-tools:has(> .uz-rc-flag) {
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+  .ft-reply:hover .ft-reply-tools,
+  .ft-reply-tools:focus-within {
+    opacity: 1;
+  }
+  .ft-reply-tools .uz-rc-flag {
+    opacity: 1;
+  }
+  .ft-reply-tools .uz-rc-flag:hover {
+    background: #f2f2f4;
+    color: var(--ft-ink);
+  }
+}
 .uz-rc-page .uz-rc-meta {
   gap: 10px;
   margin-bottom: 8px;
@@ -446,15 +462,15 @@ main.uz-rc-shell .uz-rc-top > .uz-rc-saved {
 }
 /* The learner's words: a black bubble on the other side, its last corner tucked in. */
 .uz-rc-page .uz-rc-you {
-  max-width: min(82%, 520px);
-  padding: 10px 17px;
-  border-radius: 22px;
-  border-end-end-radius: 7px;
+  max-width: min(80%, 540px);
+  padding: 11px 18px;
+  border-radius: 20px;
+  border-end-end-radius: 6px;
   background: var(--ft-ink);
-  box-shadow: 0 12px 26px -18px rgb(18 18 18 / 0.7);
   color: #fff;
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 15.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 .uz-rc-page .uz-rc-you :is(button, bdi).rounded-md {
   background: rgb(255 255 255 / 0.15);
@@ -489,9 +505,9 @@ main.uz-rc-shell .uz-rc-top > .uz-rc-saved {
 .uz-rc-page .uz-rc-dock {
   position: relative;
   z-index: 2;
-  margin-top: -20px;
+  margin-top: -32px;
   padding: 6px 16px max(14px, env(safe-area-inset-bottom));
-  background: linear-gradient(rgb(255 255 255 / 0), #fff 20px);
+  background: linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / 0.92) 30px, #fff 46px);
 }
 .uz-rc-page[data-phase="intro"] .uz-rc-dock {
   z-index: auto;
@@ -556,13 +572,91 @@ main.uz-rc-shell .uz-rc-top > .uz-rc-saved {
   color: var(--ft-soft);
   font-size: 12.5px;
 }
+/* What Uzyra is doing, in one row: the small cube between its waves in the middle, and the word
+   beside it. */
+.ft-console-status {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 50px;
+}
+.ft-console-status > .ft-stage {
+  grid-column: 2;
+}
+.ft-console-status > .uz-rc-word {
+  grid-column: 3;
+  justify-self: start;
+}
+.uz-rc-page .ft-console-status .ft-stage {
+  gap: 10px;
+  height: 50px;
+}
+.uz-rc-page .ft-console-status .ft-dock-spot.uz-rc-spot.is-dock {
+  width: 38px;
+  height: 38px;
+}
+.uz-rc-page .ft-console-status .ft-wave {
+  height: 24px;
+}
+.uz-rc-page .uz-rc-dock .ft-console-status .uz-rc-word.is-small {
+  min-width: 4.5em;
+  color: var(--ft-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+}
+/* The card: frosted glass over the end of the conversation, holding the status row and the white
+   message field. */
+.ft-console {
+  width: 100%;
+  padding: 2px 6px 6px;
+  border-radius: 28px;
+  background: rgb(244 244 246 / 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 1px rgb(18 18 18 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 28px 48px -30px rgb(18 18 18 / 0.4),
+    0 2px 8px -4px rgb(18 18 18 / 0.08);
+}
+/* A message that did not save: one quiet red line over the card, with the way to try again. */
+.ft-save-failed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #fdf2f2;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 500;
+  animation: ft-in 260ms var(--ft-ease) both;
+}
+.ft-save-failed button {
+  min-height: 32px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ft-save-failed button:focus-visible {
+  outline: 2px solid var(--ft-blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
 /* The composer: a white field with a black send, and under it the call's tools on a black island. */
 .uz-rc-page .ft-bar.uz-rc-bar {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  max-width: 680px;
+  max-width: 720px;
   margin: 8px auto 0;
   padding: 0;
   border-radius: 0;
@@ -581,13 +675,13 @@ main.uz-rc-shell .uz-rc-top > .uz-rc-saved {
   background: #fff;
   box-shadow:
     inset 0 0 0 1px var(--ft-line),
-    0 14px 32px -20px rgb(18 18 18 / 0.4);
+    0 6px 16px -10px rgb(18 18 18 / 0.22);
   transition: box-shadow 180ms ease;
 }
 .ft-field:focus-within {
   box-shadow:
     inset 0 0 0 1px #c6c6ce,
-    0 16px 36px -20px rgb(18 18 18 / 0.5);
+    0 8px 20px -10px rgb(18 18 18 / 0.3);
 }
 .ft-field .uz-rc-input {
   flex: 1;
@@ -665,6 +759,32 @@ main.uz-rc-shell .uz-rc-top > .uz-rc-saved {
 @media (max-width: 560px) {
   .ft-stage {
     height: 50px;
+  }
+  main.uz-rc-shell .uz-rc-top,
+  .uz-rc-page .uz-rc-chat {
+    padding-inline: 16px;
+  }
+  .uz-rc-page .uz-rc-rita.ft-reply {
+    gap: 10px;
+    font-size: 16px;
+  }
+  .ft-reply-mark {
+    width: 22px;
+    height: 22px;
+  }
+  .ft-reply-mark svg {
+    height: 10px;
+  }
+  .uz-rc-page .uz-rc-you {
+    max-width: 86%;
+  }
+  .ft-console {
+    border-radius: 26px;
+  }
+  .ft-console-status,
+  .uz-rc-page .ft-console-status .ft-stage {
+    min-height: 44px;
+    height: 44px;
   }
   .ft-field {
     min-height: 52px;

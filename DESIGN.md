@@ -1644,10 +1644,10 @@ until it is linked). The kind can be changed later in the lesson window, tab «�
 The free conversation (`/rita-live` without a lesson) uses this same column as a full page
 (`.uz-rc-shell`), and since Nov 2026 in the home page's look (`FreeTalk.tsx`, `free-talk.css`, scoped
 to `.uz-rc-shell` / `.uz-rc-page`; lessons and books keep the plain column below). White page; under
-the site's top bar a row with «محادثاتي» (back), «● مباشر مع يوزرا» in the middle while connected (a
-30px white pill, its blue dot pinging; «عم نوصلك بيوزرا…» with a grey dot before Uzyra is ready; only
-«مباشر» under 440px) and whether the conversation is saved (red with «أعد المحاولة» when it failed).
-No voice orb; the orb stays only on spoken lessons with exercises (`/rita-live?lesson=`).
+the site's top bar only «محادثاتي» (back). Since Dec 2026 there is no «مباشر» pill and no «المحادثة
+محفوظة» line up there: whether Uzyra is connected shows under her cube, and saving shows only when it
+fails (see "During the call"). No voice orb; the orb stays only on spoken lessons with exercises
+(`/rita-live?lesson=`).
 
 - **Start screen:** the home hero's field of marks behind the top, its ring hugging Uzyra's cube
   (`useDotField(…, around)`: the ring is measured against the cube, ×2.6) and fading out before the
@@ -1661,16 +1661,31 @@ No voice orb; the orb stays only on spoken lessons with exercises (`/rita-live?l
   says so right above the circle. There are no topic pills: the site has none, so do not add them back.
 - **Hold to start:** the circle is 92px and thin rings pulse out of it while it waits; held, they
   close in on it with the fill (`HoldToStart rings`, the fill in `--fill`) and vanish when it is full.
-- **During the call:** before anything is said the empty page says «يوزرا بتستنّاك تحكي.» (or «لحظة، عم
-  نوصلك…»). Uzyra's text 15.5px at 1.9, her mark in a 28px black circle; the learner's words in black
-  bubbles (radius 22, the last corner 7) and what they are saying now as a white outlined bubble with
-  a blinking blue caret. Above the composer, Uzyra's cube (46px) with a halo that grows with the voice
-  and nine bars on each side (`CallStage`): blue while Uzyra speaks, ink while the learner speaks,
-  resting grey otherwise; what she is doing («بسمعك…», «بتحكي…») under it (not beside her answer).
-  The composer is a white 56px pill with the field and a black round send; under it the call's tools
-  on a black island: microphone (white circle with a red sign when off), stop Uzyra (while she
-  speaks), «كلماتي» with its count, and ending the call as a red circle. The cube follows its spot
-  when the composer or a line under it changes (`FlyingCube` watches the part it sits in).
+- **During the call (Dec 2026):** before anything is said the empty page says «يوزرا بتستنّاك تحكي.»
+  (or «لحظة، عم نوصلك…»). The column is 720px wide with 28px between turns; it fades in under the
+  row with the way back (a 24px mask) and fades out under the dock.
+  - **Uzyra's answers** (`.ft-reply`): no bubble and no «يوزرا» line repeated on every answer. Her
+    mark in a 24px black circle (22px on phones) sits beside the first line on the page's start side,
+    then the text, 16.5px at 1.9 (16px on phones). The request it answers, if any, is a small grey
+    pill over the text. Reporting an answer is a flag that appears on hover with a mouse (and on
+    keyboard focus); on touch it stays faint.
+  - **The learner's words:** black bubbles (radius 20, the last corner 6, no shadow), 15.5px; the
+    ✓ / ! marks sit on their lower edge. What they are saying now is a white outlined bubble with a
+    blinking blue caret.
+  - **The dock:** one frosted-glass card (`.ft-console`: radius 28, #F4F4F6 at 78% with a 20px blur,
+    a hairline and a soft shadow) holds the status row and the message field. The status row has
+    Uzyra's cube (38px) in the middle with a halo that grows with the voice and nine bars on each
+    side (`CallStage`: blue while Uzyra speaks, ink while the learner speaks, resting grey
+    otherwise) and what she is doing («بسمعك…», «بتحكي…») beside it. Under the row, the white 56px
+    field with a black round send. Under the card the call's tools on a black island: microphone
+    (white circle with a red sign when off), stop Uzyra (while she speaks), «كلماتي» with its count,
+    and ending the call as a red circle. The dock rises in (460ms) when the call is connected.
+  - **A message that did not save:** one red pill over the card, «ما انحفظت آخر رسالة. أعد
+    المحاولة».
+  - After the call the status row stays over the circle that starts again. On phones the card spans
+    the width with a 16px margin and the island keeps clear of the safe area. The cube follows its
+    spot when the composer or a line under it changes, and once the composer has risen in
+    (`FlyingCube` watches the part it sits in, and its animations ending).
 
 The study page's Uzyra column (`.uz-rc-*`, RitaRealtimeV3 in study mode) follows the ChatGPT / Claude
 chat pages, measured from the owner's reference and scaled ×0.82 so the column keeps that calm,

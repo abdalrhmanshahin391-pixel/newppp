@@ -67,16 +67,20 @@ export function FlyingCube({ chatting, children }: { chatting: boolean; children
     });
     // On a short screen that part may scroll: the cube scrolls with its spot.
     const scrolled = () => place(false);
+    // A spot inside something that rises in (the free conversation's composer) is measured mid-way
+    // through that motion: once it ends, the cube settles on the spot's real place.
     if (block) {
       watch();
       lines.observe(block, { childList: true });
       block.addEventListener("scroll", scrolled, { passive: true });
+      block.addEventListener("animationend", follow);
     }
     return () => {
       observer.disconnect();
       sizes.disconnect();
       lines.disconnect();
       block?.removeEventListener("scroll", scrolled);
+      block?.removeEventListener("animationend", follow);
     };
   }, [chatting]);
 
