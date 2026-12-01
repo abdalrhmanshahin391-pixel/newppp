@@ -55,7 +55,7 @@ class RitaCartesiaTTSService(CartesiaTTSService):
         super().__init__(
             api_key=api_key,
             settings=CartesiaTTSSettings(model=self.MODEL, voice=voice_id),
-            # Sonic 3.6 and the selected Layan voice are exercised against the
+            # Sonic 3.6 and Uzyra's selected voice (uzyra_voice.py) are exercised against the
             # current Cartesia API contract, not Pipecat's older default.
             cartesia_version="2026-08-14",
             sample_rate=self.SAMPLE_RATE,

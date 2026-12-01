@@ -18,7 +18,7 @@ export const RITA_V3_MODELS = {
   transcription: "Soniox stt-rt-v5",
   response: "Groq openai/gpt-oss-120b",
   speech: "Cartesia Sonic 3.6 streaming TTS",
-  voice: "Layan",
+  voice: "Huda",
 } as const;
 
 export const RITA_V3_AGENT = "ritajet-voice-v3";

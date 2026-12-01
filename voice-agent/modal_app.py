@@ -25,6 +25,8 @@ from typing import Any
 
 import modal
 
+from uzyra_voice import VOICE_ID as UZYRA_VOICE_ID
+
 # Every top-level module in this folder ships to Modal, so a new file can never be
 # forgotten. Only the deploy script itself stays behind.
 _HERE = Path(__file__).resolve().parent
@@ -167,7 +169,7 @@ async def make_voice_lines(only: str = "") -> dict[str, Any]:
 
 @app.function(secrets=secrets, timeout=45)
 async def diagnose_cartesia_tts() -> dict[str, Any]:
-    """Privately verify Layan produces Arabic and German PCM; never return audio or secrets."""
+    """Privately verify Uzyra's voice produces Arabic and German PCM; never return audio or secrets."""
     import aiohttp
 
     api_key = os.environ.get("CARTESIA_API_KEY", "").strip()
@@ -193,7 +195,7 @@ async def diagnose_cartesia_tts() -> dict[str, Any]:
                 json={
                     "model_id": "sonic-3.6",
                     "transcript": transcript,
-                    "voice": "64a941ac-07ac-462c-a81c-008e353dd83e",
+                    "voice": UZYRA_VOICE_ID,
                     "output_format": {
                         "container": "raw",
                         "encoding": "pcm_s16le",
@@ -219,7 +221,7 @@ async def diagnose_cartesia_tts() -> dict[str, Any]:
     return {
         "outcome": "ok" if all(item["http_status"] == 200 and item["pcm_bytes"] > 0 for item in results) else "failed",
         "model": "sonic-3.6",
-        "voice_id": "64a941ac-07ac-462c-a81c-008e353dd83e",
+        "voice_id": UZYRA_VOICE_ID,
         "results": results,
     }
 
@@ -311,7 +313,7 @@ async def diagnose_cartesia_worker_import() -> dict[str, Any]:
 
     service = RitaCartesiaTTSService(
         api_key=os.environ.get("CARTESIA_API_KEY", ""),
-        voice_id="64a941ac-07ac-462c-a81c-008e353dd83e",
+        voice_id=UZYRA_VOICE_ID,
     )
     return {
         "outcome": "ok",

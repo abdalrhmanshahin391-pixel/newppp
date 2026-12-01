@@ -318,7 +318,7 @@ Finger swipes still scroll before the hold threshold; a second touch cancels sel
 
 **Uzyra's recorded lines.** Every circle action (lessons and books) has two short spoken lines in
 Jordanian Arabic («البطاقات جاهزة.», «هاي الفكرة ببساطة.», …), recorded once with Uzyra's call voice
-(Cartesia, Layan, sonic-3.6; `voice-agent/uzyra_voice_lines.py`, made again by the content-probe
+(Cartesia, Huda since Dec 2026, sonic-3.6; `voice-agent/uzyra_voice.py`, `uzyra_voice_lines.py`, made again by the content-probe
 workflow's «voice-lines» task) and served from `public/sounds/uzyra/` (24 files, ~540 KB). They never
 read the answer and avoid masculine or feminine "you" forms. `voice-lines.ts` picks the line when
 the action is chosen and decodes it while the answer is written (all lines are decoded the first

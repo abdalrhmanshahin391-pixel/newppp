@@ -2,7 +2,7 @@
 
 Every action in the circle (lessons and books) has two short lines in Jordanian Arabic that
 play the moment its result shows ("the cards are ready"), never the content itself. They are
-made once with Cartesia (the same Layan voice and model as the live call) and kept as files in
+made once with Cartesia (the same voice and model as the live call, uzyra_voice.py) and kept as files in
 the site (`public/sounds/uzyra/<action>-<n>.mp3`), so nothing is generated while learners use it.
 
 Make them again: Actions > Rita content probe > Run workflow with task "voice-lines" on a branch;
@@ -18,7 +18,7 @@ import os
 from typing import Any
 
 MODEL = "sonic-3.6"
-VOICE_ID = "64a941ac-07ac-462c-a81c-008e353dd83e"
+from uzyra_voice import VOICE_ID
 CARTESIA_VERSION = "2026-08-14"
 
 # action -> its lines. Kept short (one or two seconds), with no "you" endings that would

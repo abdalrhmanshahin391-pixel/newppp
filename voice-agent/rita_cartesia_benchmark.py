@@ -27,7 +27,7 @@ from rita_leading_silence import LeadingSilenceTrimmer
 CARTESIA_WS_URL = "wss://api.cartesia.ai/tts/websocket"
 CARTESIA_VERSION = "2026-08-14"
 MODEL_ID = "sonic-3.6"
-VOICE_ID = "64a941ac-07ac-462c-a81c-008e353dd83e"
+from uzyra_voice import VOICE_ID
 SAMPLE_RATE = 24_000
 BUFFER_DELAYS: tuple[int | None, ...] = (None, 0, 50, 100, 200)
 TOKEN_DELAY_SECS = 0.015

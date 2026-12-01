@@ -273,7 +273,7 @@ function RitaVoiceAdmin() {
             Daily WebRTC → Soniox → Groq → Cartesia Sonic 3.6
           </h2>
           <p className="mt-2 text-sm text-red-800">
-            Voice: Layan · Agent: {data?.agentName ?? "ritajet-voice-v3"}. A provider failure
+            Voice: Huda · Agent: {data?.agentName ?? "ritajet-voice-v3"}. A provider failure
             produces a visible error; Uzyra never drops into Legacy.
           </p>
         </section>
