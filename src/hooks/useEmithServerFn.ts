@@ -1,5 +1,5 @@
-import { useCallback } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useContext } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
 /**
@@ -12,7 +12,9 @@ export function useEmithServerFn<T extends (...deps: Array<any>) => Promise<any>
   serverFn: T,
 ): (...args: Parameters<T>) => ReturnType<T> {
   const call = useServerFn(serverFn);
-  const queryClient = useQueryClient();
+  // Read without requiring a provider: a page shown on its own (a preview, a check) still works,
+  // it simply has no counter to refresh.
+  const queryClient = useContext(QueryClientContext);
   return useCallback(
     (...args: Parameters<T>) => {
       const result = call(...args);
@@ -20,7 +22,7 @@ export function useEmithServerFn<T extends (...deps: Array<any>) => Promise<any>
         .catch(() => undefined)
         .then(() =>
           // Every learner's key ("groq-requests", id); also one not shown right now.
-          queryClient.invalidateQueries({ queryKey: ["groq-requests"], refetchType: "all" }),
+          queryClient?.invalidateQueries({ queryKey: ["groq-requests"], refetchType: "all" }),
         );
       return result;
     },
