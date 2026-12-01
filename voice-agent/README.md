@@ -5,7 +5,7 @@ Cloudflare/Lovable web application.
 
 ## Locked production pipeline
 
-`Daily WebRTC -> Soniox stt-rt-v5 -> Groq openai/gpt-oss-120b -> Cartesia Sonic 3.6 TTS (Huda) -> Daily WebRTC`
+`Daily WebRTC -> Soniox stt-rt-v6 -> Groq openai/gpt-oss-120b -> Cartesia Sonic 3.6 TTS (Huda) -> Daily WebRTC`
 
 Cartesia receives Groq text progressively over one WebSocket context, then receives a cancellation
 message immediately when the learner interrupts. There is no runtime fallback to Uzyra Legacy,

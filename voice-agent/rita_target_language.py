@@ -48,6 +48,42 @@ def stt_language_codes(target: TargetLanguage | None) -> list[str]:
     return codes
 
 
+_SCRIPT_NAMES = {"ar": "Jordanian Arabic", "de": "German", "en": "English"}
+# Languages written in Latin letters (a learner's target outside these keeps its own script).
+_LATIN_SCRIPT = {
+    "de", "en", "fr", "es", "it", "pt", "nl", "tr", "pl", "sv", "da", "no", "nb", "fi", "cs",
+    "ro", "hu", "id", "ms", "vi", "sw", "tl",
+}
+
+
+def stt_speech_context(target: TargetLanguage | None) -> tuple[str, str]:
+    """What the speech recogniser is told about the speech (Dec 2026): the languages heard, and that
+    each is written in its own script. Nothing leans it towards Arabic or towards writing English
+    or German words in Arabic letters (that wording made it write English sentences in Arabic)."""
+    names: list[str] = []
+    for code in stt_language_codes(target):
+        name = _SCRIPT_NAMES.get(code.split("-")[0]) or (
+            target["name"] if target and code == target["speech_code"] else code
+        )
+        if name not in names:
+            names.append(name)
+    languages = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    codes = [code.split("-")[0] for code in stt_language_codes(target)]
+    latin = [n for n, c in zip(names, codes) if c in _LATIN_SCRIPT]
+    own = [n for n, c in zip(names, codes) if c != "ar" and c not in _LATIN_SCRIPT]
+    script = "Arabic is written in Arabic letters"
+    if latin:
+        script += f"; {' and '.join(latin)} always in Latin letters"
+    if own:
+        script += f"; {' and '.join(own)} in its own script"
+    script += "."
+    speech = (
+        f"A language learner speaking {languages}, switching between them often, even inside one "
+        f"sentence. Each word is written in its own language and script: {script}"
+    )
+    return languages, speech
+
+
 def target_language_prompt(target: TargetLanguage | None) -> str:
     """A prompt block for the learner's target language ('' when none, so the prompt is unchanged)."""
     if target is None:

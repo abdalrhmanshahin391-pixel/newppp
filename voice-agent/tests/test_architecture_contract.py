@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_approved_provider_contract_is_locked():
     source = (ROOT / "bot.py").read_text(encoding="utf-8")
-    assert 'STT_MODEL = "stt-rt-v5"' in source
+    assert 'STT_MODEL = "stt-rt-v6"' in source
     assert 'LLM_MODEL = "openai/gpt-oss-120b"' in source
     assert 'TTS_MODEL = "sonic-3.6"' in source
     assert 'TTS_PROVIDER = os.getenv("RITA_TTS_PROVIDER", "cartesia")' in source

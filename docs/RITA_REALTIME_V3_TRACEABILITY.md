@@ -6,7 +6,7 @@ distinguishes implemented behavior from deployment configuration and deliberatel
 ## Locked pipeline
 
 - Daily WebRTC transports browser audio to the managed Pipecat agent.
-- Soniox `stt-rt-v5` streams Arabic, German, and English transcription with language identification,
+- Soniox `stt-rt-v6` streams Arabic, German, and English transcription with language identification,
   loose language hints, lesson terms, and `vad_force_turn_endpoint`.
 - Silero VAD plus Local Smart Turn v3 determine end of turn.
 - Groq `openai/gpt-oss-120b` streams the spoken response.

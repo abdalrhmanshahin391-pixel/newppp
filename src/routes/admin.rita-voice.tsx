@@ -33,7 +33,7 @@ const PROVIDERS = [
   {
     id: "soniox",
     name: "Soniox",
-    purpose: "Multilingual listening · stt-rt-v5",
+    purpose: "Multilingual listening · stt-rt-v6",
     url: "https://console.soniox.com/",
   },
   {

@@ -1,25 +1,17 @@
 // The free conversation's own look (free-talk.css): its start screen in the home page's language
-// (the field of marks gathered around Uzyra's cube, a headline that comes in word by word, the
-// explanation language as one sliding switch) and, during the call, Uzyra's cube
+// (the field of marks gathered around Uzyra's cube, a headline that comes in word by word) and,
+// during the call, Uzyra's cube
 // with a halo and two small bars of voice beside it, and the «مباشر» line at the top. Lessons and
 // books keep the plain study column.
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
 import { useDotField } from "@/components/page-hero/useDotField";
 import type { OrbLevels } from "@/components/rita-live/VoiceOrb";
-import type { ExplanationLanguage } from "@/lib/explanation-language";
-import { ExplanationLanguageControl } from "./ExplanationLanguageControl";
 import "./free-talk.css";
 
 const HEADLINE = "احكي، ويوزرا بتسمعك.";
 
-export function FreeTalkIntro({
-  live,
-  onExplanation,
-}: {
-  /** A call is running (the language hint then says "from her next answer"). */
-  live: boolean;
-  onExplanation: (value: ExplanationLanguage) => void;
-}) {
+// No language to choose (Dec 2026): Uzyra answers in the language the learner speaks, like a person.
+export function FreeTalkIntro() {
   const hero = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const spot = useRef<HTMLDivElement>(null);
@@ -56,18 +48,7 @@ export function FreeTalkIntro({
           ))}
         </span>
       </h1>
-      <p className="ft-lead">احكي عن أي إشي. يوزرا بترد بصوتها وبتصحّحلك بلطف.</p>
-
-      <div className="ft-options">
-        <div className="ft-explain">
-          <ExplanationLanguageControl
-            ui="ar"
-            live={live}
-            onChange={onExplanation}
-            variant="segmented"
-          />
-        </div>
-      </div>
+      <p className="ft-lead">احكي بأي لغة وعن أي إشي. يوزرا بترد بلغتك وبتصحّحلك بلطف.</p>
     </div>
   );
 }
