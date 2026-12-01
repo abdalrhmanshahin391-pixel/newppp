@@ -170,6 +170,16 @@ type PendingMetric = {
   metadata: Record<string, unknown>;
 };
 
+/** The microphone is already allowed for this site (a question would not be asked again). */
+async function microphoneAllowed(): Promise<boolean> {
+  try {
+    const status = await navigator.permissions?.query({ name: "microphone" as PermissionName });
+    return status?.state === "granted";
+  } catch {
+    return false; // a browser that cannot say: the safe, one-after-the-other start
+  }
+}
+
 async function authHeaders() {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -856,6 +866,29 @@ export function RitaRealtimeV3({
     }, 675);
   }, [cancelFiller, dialect, metric]);
 
+  // The free conversation's voice libraries load while the page is read, not after the tap (no
+  // microphone is asked for here); not when the browser asks to save data, nor beside a lesson.
+  useEffect(() => {
+    if (lessonId || studyLessonId) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    if (connection?.saveData) return;
+    const load = () => {
+      void import("@pipecat-ai/client-js").catch(() => undefined);
+      void import("@pipecat-ai/daily-transport").catch(() => undefined);
+    };
+    const idle = window as Window & {
+      requestIdleCallback?: (run: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (idle.requestIdleCallback) {
+      const id = idle.requestIdleCallback(load, { timeout: 3000 });
+      return () => idle.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(load, 1500);
+    return () => window.clearTimeout(timer);
+  }, [lessonId, studyLessonId]);
+
   const ensureFreeConversation = useCallback(async () => {
     if (lessonId || studyLessonId) return "";
     if (activeConversationId.current) return activeConversationId.current;
@@ -1179,10 +1212,10 @@ export function RitaRealtimeV3({
     setConnectionPhase("connecting");
     setStatus("Connecting Uzyra…");
     try {
-      const currentConversationId = await ensureFreeConversation();
-      const [{ PipecatClient }, { DailyTransport }] = await Promise.all([
-        import("@pipecat-ai/client-js"),
-        import("@pipecat-ai/daily-transport"),
+      // The conversation row and the voice libraries at the same time.
+      const [currentConversationId, [{ PipecatClient }, { DailyTransport }]] = await Promise.all([
+        ensureFreeConversation(),
+        Promise.all([import("@pipecat-ai/client-js"), import("@pipecat-ai/daily-transport")]),
       ]);
       if (!isCurrent()) return;
       void metric("imports_ready", performance.now() - sessionStartedAt.current);
@@ -1653,10 +1686,30 @@ export function RitaRealtimeV3({
         return;
       }
       client.current = pc;
+      // With the microphone already allowed, it and Daily get ready while the start request is on
+      // its way. The first time, the browser's question comes first (as before), so no voice time
+      // is reserved while it is open.
+      const earlyDevices = (await microphoneAllowed()) ? pc.initDevices() : null;
+      earlyDevices?.catch(() => undefined); // settled below, with the start request
       const headers = await authHeaders();
       if (!isCurrent()) return;
       setStatus("Waking Uzyra's voice worker…");
-      const ready = await pc.startBotAndConnect({
+      // A started session this call will not use is ended at once (its time is given back).
+      const endUnusedSession = (result: unknown) => {
+        const started = result as { sessionId?: unknown; providerSessionId?: unknown } | undefined;
+        if (typeof started?.sessionId !== "string") return;
+        void fetch("/api/rita-v3/session/end", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            sessionId: started.sessionId,
+            providerSessionId: started.providerSessionId,
+          }),
+          keepalive: true,
+          signal: AbortSignal.timeout(5000),
+        }).catch(() => undefined);
+      };
+      const startParams = {
         endpoint: "/api/rita-v3/session/start",
         headers,
         // traceId is intentionally content-free and lets server-side diagnostics
@@ -1680,24 +1733,36 @@ export function RitaRealtimeV3({
         // A cold agent has taken 88s to join Daily. This prevents a false
         // failure while startup and turn latency remain separately measured.
         timeout: 125_000,
-      });
+      };
+      let connectionParams: unknown;
+      if (earlyDevices) {
+        const [started, devices] = await Promise.allSettled([
+          pc.startBot(startParams),
+          earlyDevices,
+        ]);
+        if (devices.status === "rejected") {
+          if (started.status === "fulfilled") endUnusedSession(started.value);
+          throw devices.reason;
+        }
+        if (started.status === "rejected") throw started.reason;
+        connectionParams = started.value;
+      } else {
+        // startBot asks for the microphone first, then sends the start request.
+        connectionParams = await pc.startBot(startParams);
+      }
+      // The call failed (the microphone, the learner ending it) while the start request was out:
+      // the session it started is ended now instead of holding voice time until its deadline.
+      if (!isCurrent()) {
+        endUnusedSession(connectionParams);
+        return;
+      }
+      const ready = await pc.connect(connectionParams as Parameters<typeof pc.connect>[0]);
       // Normally onBotStarted supplies these IDs. Retain this fallback because a
       // transport may resolve before it invokes that callback; otherwise the early
       // trace would remain queued and the run would look falsely incomplete.
       const startResult = ready as { sessionId?: unknown; providerSessionId?: unknown } | undefined;
       if (!isCurrent()) {
-        if (typeof startResult?.sessionId === "string") {
-          void fetch("/api/rita-v3/session/end", {
-            method: "POST",
-            headers,
-            body: JSON.stringify({
-              sessionId: startResult.sessionId,
-              providerSessionId: startResult.providerSessionId,
-            }),
-            keepalive: true,
-            signal: AbortSignal.timeout(5000),
-          }).catch(() => undefined);
-        }
+        endUnusedSession(startResult);
         return;
       }
       if (!sessionId.current && typeof startResult?.sessionId === "string") {
