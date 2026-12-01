@@ -812,6 +812,64 @@ export type Database = {
         }
         Relationships: []
       }
+      book_highlights: {
+        Row: {
+          book_id: string
+          color: string
+          created_at: string
+          end_at: number
+          id: string
+          note: string | null
+          page: number
+          quote: string
+          start_at: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: string
+          color?: string
+          created_at?: string
+          end_at: number
+          id?: string
+          note?: string | null
+          page: number
+          quote: string
+          start_at: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          book_id?: string
+          color?: string
+          created_at?: string
+          end_at?: number
+          id?: string
+          note?: string | null
+          page?: number
+          quote?: string
+          start_at?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_highlights_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "book_featured_now"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "book_highlights_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       book_imports: {
         Row: {
           created_at: string
@@ -2716,6 +2774,22 @@ export type Database = {
           },
         ]
       }
+      groq_request_log: {
+        Row: {
+          at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          user_id: string
+        }
+        Update: {
+          at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       groq_request_usage: {
         Row: {
           period: string
@@ -4383,6 +4457,7 @@ export type Database = {
           created_at: string
           delivery_status: string
           generated_content: string | null
+          grammar: string | null
           id: number
           role: string
           session_id: string | null
@@ -4398,6 +4473,7 @@ export type Database = {
           created_at?: string
           delivery_status?: string
           generated_content?: string | null
+          grammar?: string | null
           id?: number
           role: string
           session_id?: string | null
@@ -4412,6 +4488,7 @@ export type Database = {
           created_at?: string
           delivery_status?: string
           generated_content?: string | null
+          grammar?: string | null
           id?: number
           role?: string
           session_id?: string | null
@@ -8835,6 +8912,37 @@ export type Database = {
         }
         Returns: Json
       }
+      book_highlights_put: {
+        Args: {
+          p_book: string
+          p_color: string
+          p_end: number
+          p_note: string
+          p_page: number
+          p_quote: string
+          p_replace?: string[]
+          p_start: number
+        }
+        Returns: {
+          book_id: string
+          color: string
+          created_at: string
+          end_at: number
+          id: string
+          note: string | null
+          page: number
+          quote: string
+          start_at: number
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "book_highlights"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       book_in_period: {
         Args: { p_at: string; p_from: string; p_until: string }
         Returns: boolean
@@ -9020,6 +9128,7 @@ export type Database = {
         Returns: boolean
       }
       free_talk_budget: { Args: { p_user: string }; Returns: Json }
+      free_talk_budget_mine: { Args: Record<PropertyKey, never>; Returns: Json }
       free_talk_claim: { Args: { p_session: string }; Returns: Json }
       free_talk_close: {
         Args: { p_session: string; p_user: string }
@@ -9046,10 +9155,17 @@ export type Database = {
           subject_id: string
         }[]
       }
+      groq_request_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       groq_request_status: { Args: Record<PropertyKey, never>; Returns: Json }
       groq_request_status_for: { Args: { p_user: string }; Returns: Json }
       groq_request_take: { Args: Record<PropertyKey, never>; Returns: Json }
-      groq_request_take_for: { Args: { p_user: string }; Returns: Json }
+      groq_request_take_for:
+        | { Args: { p_user: string }; Returns: Json }
+        | { Args: { p_amount: number; p_user: string }; Returns: Json }
+      groq_request_take_many: { Args: { p_amount: number }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
