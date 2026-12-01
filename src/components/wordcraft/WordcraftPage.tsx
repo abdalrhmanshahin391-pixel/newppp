@@ -1,6 +1,6 @@
+import { useEmithServerFn } from "@/hooks/useEmithServerFn";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { UzyraMark } from "@/components/brand/UzyraMark";
@@ -172,7 +172,7 @@ function Play({
 }) {
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
   const { user, loading } = useAuth();
-  const ask = useServerFn(wordcraftRound);
+  const ask = useEmithServerFn(wordcraftRound);
   const [current, setCurrent] = useState<{ round: Round; source: Source } | null>(null);
   const prepared = useRef<Promise<{ round: Round; source: Source }> | null>(null);
   const alive = useRef(true);

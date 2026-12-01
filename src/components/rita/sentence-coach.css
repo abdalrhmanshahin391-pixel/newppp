@@ -276,6 +276,29 @@
   font-size: 12px;
   font-weight: 600;
 }
+/* No Emith requests left: the way cannot be asked for (kept ones still open). */
+.sc-ask.is-out {
+  border-style: solid;
+  border-color: #f3d9d9;
+  background: #fdf6f6;
+  color: #7f1d1d;
+  cursor: default;
+}
+.sc-ask-link {
+  color: #121212;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Emith requests left this month, quiet under the panel (it changes after every answer). */
+.sc-left {
+  margin: 14px 4px 0;
+  color: #8a8f99;
+  font-size: 12px;
+  text-align: center;
+}
+
 /* While Uzyra writes: two soft lines shimmering. */
 .sc-wait {
   display: flex;

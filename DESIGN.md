@@ -2178,6 +2178,13 @@ asked for only when tapped. Every answer is kept on the device (200 at most), so
 again is free. While Uzyra writes, two soft shimmering lines show; a failure says why, with
 «جرّب مرة ثانية».
 
+The panel shows the learner's Emith requests: on the dashed button («طلب واحد من إيمث · باقيلك ٤
+طلبات») and as a quiet 12px grey line at its foot, updated after every answer. With none left,
+the button turns into a soft red note «خلصت طلبات إيمث لهالشهر» with an underlined «كبّر باقتك» to
+the pricing page; kept answers still open. Across the site, every call that takes Emith requests
+goes through `useEmithServerFn`, so the Emith counter (wherever it shows) is read again as soon as
+the call ends. The voice-time counter still changes only on a reload.
+
 ## Curriculum editing on the lesson path
 
 **Since Nov 2026:** the path's admin pill is «مصنع الدروس» and opens `/admin/curricula` as a page; a

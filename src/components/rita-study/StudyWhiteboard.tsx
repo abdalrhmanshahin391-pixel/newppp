@@ -1,6 +1,6 @@
+import { useEmithServerFn } from "@/hooks/useEmithServerFn";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft,
   ArrowUp,
@@ -323,7 +323,7 @@ export function StudyWhiteboard({
     el.showModal();
     return () => el.close();
   }, []);
-  const generate = useServerFn(studyBoardStep);
+  const generate = useEmithServerFn(studyBoardStep);
   const [pages, setPages] = useState<Sheet[]>([]);
   const [cursor, setCursor] = useState(0);
   const page = pages[cursor];

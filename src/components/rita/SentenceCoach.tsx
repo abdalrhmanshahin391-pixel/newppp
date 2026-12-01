@@ -3,8 +3,8 @@
 // slang and professional ways come only when their tab is tapped. Each answer is one Emith
 // request and is kept on the device (src/lib/sentence-coach.ts), so opening it again is free.
 // Every way can be heard with the site's phrase voice.
+import { useEmithServerFn } from "@/hooks/useEmithServerFn";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Check, Loader2, Square, Volume2, X } from "lucide-react";
 import { coachSentence } from "@/lib/sentence-coach.functions";
 import {
@@ -18,6 +18,9 @@ import {
 import type { GrammarMark } from "@/lib/rita-grammar-mark";
 import { guessPhraseLang } from "@/lib/rita-phrase";
 import { getPhraseAudio, playPhraseUrl, stopPhraseAudio } from "@/lib/phrase-cache";
+import { Link } from "@tanstack/react-router";
+import { useGroqRequests } from "@/hooks/useGroqRequests";
+import { groqRequestLevel } from "@/lib/groq-requests";
 import { ttsHeaders } from "@/lib/tts-auth";
 import "./sentence-coach.css";
 
@@ -76,7 +79,7 @@ export function SentenceCoach({
   onClose: () => void;
   onPlayingChange?: (playing: boolean) => void;
 }) {
-  const coachFn = useServerFn(coachSentence);
+  const coachFn = useEmithServerFn(coachSentence);
   const [style, setStyle] = useState<CoachStyle>("casual");
   const [slots, setSlots] = useState<Partial<Record<CoachStyle, Slot>>>(() => {
     const kept: Partial<Record<CoachStyle, Slot>> = {};
@@ -183,6 +186,20 @@ export function SentenceCoach({
     [lang, onPlayingChange, playing, stop],
   );
 
+  // The learner's Emith requests, read again after every answer (useEmithServerFn).
+  const requests = useGroqRequests().data;
+  const counted =
+    !!requests && !requests.unlimited && requests.limit !== null && requests.left !== null;
+  const left = counted ? Math.max(0, requests.left ?? 0) : null;
+  const out = groqRequestLevel(requests) === "out";
+  const leftText = (n: number) => {
+    if (n <= 0) return "ما ضل ولا طلب";
+    if (n === 1) return "باقيلك طلب واحد";
+    if (n === 2) return "باقيلك طلبين";
+    const number = n.toLocaleString("ar-JO");
+    return n <= 10 ? `باقيلك ${number} طلبات` : `باقيلك ${number} طلب`;
+  };
+
   const casual = slots.casual;
   const first = casual?.state === "ready" ? casual.answer : null;
   const current = slots[style];
@@ -276,10 +293,19 @@ export function SentenceCoach({
 
         <div className="sc-way" role="tabpanel" aria-busy={current?.state === "loading"}>
           {!current ? (
-            <button type="button" className="sc-ask" onClick={() => ask(style)}>
-              اطلع الطريقة {COACH_STYLE_LABELS[style] === "رسمي" ? "الرسمية" : "العامّية"}
-              <small>طلب واحد من إيمث</small>
-            </button>
+            out ? (
+              <div className="sc-ask is-out" role="note">
+                خلصت طلبات إيمث لهالشهر
+                <Link to="/pricing" className="sc-ask-link">
+                  كبّر باقتك
+                </Link>
+              </div>
+            ) : (
+              <button type="button" className="sc-ask" onClick={() => ask(style)}>
+                اطلع الطريقة {COACH_STYLE_LABELS[style] === "رسمي" ? "الرسمية" : "العامّية"}
+                <small>طلب واحد من إيمث{left !== null ? ` · ${leftText(left)}` : ""}</small>
+              </button>
+            )
           ) : current.state === "loading" ? (
             <div className="sc-wait" role="status">
               <i />
@@ -303,6 +329,11 @@ export function SentenceCoach({
             </div>
           )}
         </div>
+        {left !== null && (
+          <p className="sc-left" aria-live="polite">
+            {leftText(left)} من إيمث هالشهر
+          </p>
+        )}
       </section>
     </div>
   );
