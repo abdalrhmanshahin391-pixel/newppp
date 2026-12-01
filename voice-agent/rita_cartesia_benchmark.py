@@ -244,7 +244,7 @@ async def _soniox_transcribe_pcm(
     ):
         await websocket.send_json(
             {
-                "model": "stt-rt-v5",
+                "model": "stt-rt-v6",
                 "audio_format": "pcm_s16le",
                 "sample_rate": SAMPLE_RATE,
                 "num_channels": 1,

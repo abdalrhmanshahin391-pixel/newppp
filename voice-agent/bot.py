@@ -1,6 +1,6 @@
 """Uzyra Realtime Voice Engine v3 production worker.
 
-Daily WebRTC -> Soniox stt-rt-v5 -> Smart Turn v3 ->
+Daily WebRTC -> Soniox stt-rt-v6 -> Smart Turn v3 ->
 Groq openai/gpt-oss-120b -> Cartesia Sonic 3.6 TTS -> Daily WebRTC.
 
 No legacy provider is configured. Provider failures surface as real errors so
@@ -70,6 +70,7 @@ from rita_turn_ledger import TurnLedger, build_id, fixed_prompt_hash
 from rita_target_language import (
     parse_target_language,
     stt_language_codes,
+    stt_speech_context,
     target_language_prompt,
 )
 from rita_turn_policy import (
@@ -84,7 +85,9 @@ from rita_sheet import MARKER_LINE, RitaSheetSplitter
 
 load_dotenv(override=False)
 
-STT_MODEL = "stt-rt-v5"
+# Soniox v6 (Nov 2026): API-compatible with v5, stronger on accents and on switching language
+# inside a sentence (Arabic, English and German in one call).
+STT_MODEL = "stt-rt-v6"
 LLM_MODEL = "openai/gpt-oss-120b"
 # The reply and the model's short reasoning share this budget. Keep enough headroom
 # for reasoning without encouraging the tutor to continue offering examples after
@@ -439,7 +442,11 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     latency = RitaLatencyRecorder(session_id, str(body.get("traceId") or ""))
     latency.session_mark("worker_session_started")
     state = RitaSessionState(
-        active_language=str(body.get("language", "automatic")),
+        # A free conversation always answers in the language the learner speaks, as a person would;
+        # the site's «يوزرا بتشرح بـ» choice is for lessons and books only.
+        active_language=(
+            "automatic" if is_free_talk(body) else str(body.get("language", "automatic"))
+        ),
         active_dialect=str(body.get("dialect", "ar-JO")),
     )
     target = parse_target_language(body)
@@ -476,15 +483,11 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             context=SonioxContextObject(
                 general=[
                     SonioxContextGeneralItem(key="product", value="Uzyra language tutor"),
-                    SonioxContextGeneralItem(key="dialect", value="Jordanian Arabic ar-JO"),
+                    SonioxContextGeneralItem(key="languages", value=stt_speech_context(target)[0]),
                     SonioxContextGeneralItem(
                         key="mode", value=str(body.get("mode", "free_conversation"))
                     ),
-                    SonioxContextGeneralItem(
-                        key="speech",
-                        value="Jordanian Arabic with frequent short commands and English or German "
-                        "words, sometimes written in Arabic letters",
-                    ),
+                    SonioxContextGeneralItem(key="speech", value=stt_speech_context(target)[1]),
                 ],
                 terms=[
                     "Uzyra",
@@ -498,9 +501,9 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                     "استنى",
                     "لحظة",
                     "أمم",
-                    "نوب",
-                    "أوكي",
-                    "ستوب",
+                    "nope",
+                    "okay",
+                    "stop",
                     "مش عارف",
                     "قصدي",
                     *lesson_terms(body),
@@ -788,7 +791,10 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 state.learning_count = None
             return
         if getattr(msg, "type", "") == "rita-settings":
-            # "Uzyra explains in" was changed on the website during the conversation.
+            # "Uzyra explains in" was changed on the website during the conversation. A free
+            # conversation has no such choice: it follows the language the learner speaks.
+            if is_free_talk(body):
+                return
             value = (getattr(msg, "data", None) or {}).get("explanationLanguage")
             if state.set_site_language(value):
                 logger.info(
