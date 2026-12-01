@@ -96,28 +96,6 @@ function fileKey(file: File) {
   return `${file.name}:${file.size}:${file.lastModified}`;
 }
 
-/** Lightweight page count without rendering or extracting page images. */
-export async function getPdfPageCount(file: File): Promise<number> {
-  // pdf.js document opening can hang on iPad/Safari for some Canva/iLovePDF files.
-  // pdf-lib is usually faster for page count only, and we still use pdf.js later
-  // for the actual per-page text extraction.
-  try {
-    const { PDFDocument, ParseSpeeds } = await import("pdf-lib");
-    const buf = await file.arrayBuffer();
-    const doc = await PDFDocument.load(buf, {
-      ignoreEncryption: true,
-      parseSpeed: ParseSpeeds.Fastest,
-      updateMetadata: false,
-    } as any);
-    const count = doc.getPageCount();
-    if (count > 0) return count;
-  } catch {
-    // Fall back to pdf.js below.
-  }
-  const doc = await loadPdfForText(file);
-  return Number(doc.numPages || 0);
-}
-
 function shouldDisablePdfWorker() {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent || "";
@@ -175,47 +153,6 @@ export async function loadPdfForRender(file: File): Promise<any> {
       ...options,
       disableWorker: true,
     }, 45_000, "PDF fallback open");
-  }
-  cachedDoc = { key, doc };
-  return doc;
-}
-
-/** Image-mode loader: prefer the PDF.js WORKER (off the main thread) even on iPad.
- *  Rendering equation/diagram pages on the main thread can hang Safari forever,
- *  so we try the worker first and only fall back to main-thread if it fails. */
-export async function loadPdfForRenderPreferWorker(file: File): Promise<any> {
-  ensureWorker();
-  const key = `${fileKey(file)}:prefer-worker`;
-  if (cachedDoc && cachedDoc.key === key) return cachedDoc.doc;
-  const buf = await file.arrayBuffer();
-  const options = {
-    stopAtErrors: false,
-    isEvalSupported: false,
-    useSystemFonts: true,
-    disableFontFace: true,
-  };
-  let doc: any;
-  let workerError: unknown;
-  try {
-    // Do not let a broken Safari worker initialization consume the whole page
-    // timeout. If the worker does not open quickly, destroy it and immediately
-    // retry without a worker.
-    doc = await openPdfJsDocument(new Uint8Array(buf.slice(0)), {
-      ...options,
-      disableWorker: false,
-    }, 12_000, "PDF worker open");
-  } catch (error) {
-    workerError = error;
-    try {
-      doc = await openPdfJsDocument(new Uint8Array(buf.slice(0)), {
-        ...options,
-        disableWorker: true,
-      }, 35_000, "PDF main-thread open");
-    } catch (fallbackError: any) {
-      const first = workerError instanceof Error ? workerError.message : String(workerError || "worker failed");
-      const second = fallbackError?.message || String(fallbackError || "main-thread fallback failed");
-      throw new Error(`Image-mode PDF render setup failed. Worker: ${first}. Fallback: ${second}`.slice(0, 500));
-    }
   }
   cachedDoc = { key, doc };
   return doc;
@@ -377,26 +314,6 @@ export async function loadPdfForText(file: File): Promise<any> {
   return loadPdfForRender(file);
 }
 
-
-/** Extract pure selectable text from the requested page range using the cached full pdfjs doc.
- *  Reusing the doc across chunks means the first page pays the parse cost and every later chunk
- *  is just per-page text extraction — no pdf-lib slicing, no re-parsing. */
-export async function getPdfPageTexts(file: File, pageFrom: number, pageTo: number): Promise<string[]> {
-  const doc = await loadPdfForRender(file);
-  const total = Number(doc.numPages || 0);
-  const from = Math.max(1, Math.min(total || pageFrom, pageFrom));
-  const to = Math.max(from, Math.min(total || pageTo, pageTo));
-  const texts: string[] = [];
-  for (let i = from; i <= to; i++) {
-    texts.push(await getPageText(doc, i));
-  }
-  return texts;
-}
-
-export function clearPdfRenderCache() {
-  cachedDoc = null;
-}
-
 /** Same as getPageText but says why a page gave nothing, instead of hiding the error. */
 export async function getPageTextDetailed(
   doc: any,
@@ -443,23 +360,6 @@ export async function getPageTextDetailed(
 /** Extract the plain text of a single page via pdfjs (no OCR). Returns "" on failure. */
 export async function getPageText(doc: any, pageNumber: number): Promise<string> {
   return (await getPageTextDetailed(doc, pageNumber)).text;
-}
-
-/** Rough estimate of how many MCQs are on a page using text markers.
- *  Returns 0 if the page seems scanned/empty so callers know to use vision. */
-export function estimateQuestionsInText(text: string): { expected: number; scanned: boolean } {
-  const t = text || "";
-  if (t.trim().length < 30) return { expected: 0, scanned: true };
-  const answers = (t.match(/\b(?:Ans|Answer)\s*[\.:：]?/gi) || []).length;
-  const options = (t.match(/(?:^|\n|\s)[A-D]\s*[\).:]/g) || []).length;
-  const numbered = (t.match(/(?:^|\n|\s)(\d{1,3})\s*[\).]/g) || []).length;
-  const qmarks = (t.match(/\?/g) || []).length;
-  // Numbered table-of-contents pages can look like questions. Only trust numbering
-  // when answer markers/options/question marks say this is real exam content.
-  if (answers === 0 && options < 4 && qmarks === 0) return { expected: 0, scanned: false };
-  // Pick the highest reasonable signal, capped at 40 per chunk.
-  const expected = Math.min(40, Math.max(answers, Math.min(numbered, Math.ceil(options / 4)), Math.ceil(qmarks * 0.6)));
-  return { expected, scanned: false };
 }
 
 /**

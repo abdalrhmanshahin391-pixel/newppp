@@ -139,7 +139,26 @@ and summaries (a shared link asks the visitor to sign in first).
   page, then sign-in or sign-up) and brings them back to the same address, search included, after
   signing in. There is no separate sign-in screen for these pages; the visitor sees a quiet
   placeholder for a moment, and the redirect replaces the page in history so Back does not loop.
-  (The older study surfaces keep their own `RequireAuth` panel.)
+  `RequireAuth` is the same gate under its old name, and a page that used to draw its own «Sign in
+  to …» card renders `SignInRedirect` there instead. The site has one sign-in: the pages at
+  `/start`, `/login`, `/register`, `/forgot-password` and `/reset-password`, never a second panel,
+  card or window.
+- **Their look (Nov 2026, `AuthFrame` in `src/components/auth/AuthPage.tsx`, `auth.css`):** the home
+  page's language: the shared top bar (Home on the welcome page, Back on the forms), the home
+  hero's field of black marks behind the whole page, Google Sans Flex. The welcome page is a
+  centred hero: «[cube] Welcome to Uzyra», the headline in light 450 rising word by word, a black
+  «Get started →» pill and a white «I already have an account» pill (stacked on phones), and the
+  terms line. Every form (sign in, sign up, reset, new password) sits in one white card (28px
+  corners, hairline, soft shadow) that starts with the cube: a muted hint, a 32px light title, soft
+  grey fields that turn white with a black edge while typing, a black pill for the action, a white
+  one for Google, links underlined in grey. Sign-up keeps its three short steps with a thin black
+  progress line. Problems are a soft red note (username ideas as pills). No blue rings, no ink
+  frames.
+- **No profile step:** there is no «let's set up your profile» page after sign-up. A new account
+  gets its name and username when it is made (the `handle_new_user` trigger); the rest is in
+  Settings. Old links to `/welcome` go straight on to where they were heading.
+- **No install prompt:** the account menu has no «Install app» item and no «Keep Uzyra one tap
+  away» sheet.
 - **Check:** `scripts/check-guest-routes.mjs` fails CI when a route is neither on its short public
   list nor guarded.
 
@@ -231,13 +250,42 @@ every element's computed colours (`scripts/check-header-menus.mjs`), so a colour
 
 ## Conversation history
 
-The conversation page prioritizes resuming a saved conversation. Use a compact title and new-chat
-action, title search, ordering and a remembered list/cards toggle. Rows use a quiet message icon,
-title, last-activity date, message count and an always-visible action menu suitable for touch.
-Pinned conversations precede recent history. Rename and pin are owner-controlled account data.
-Deletion requires a named confirmation with saved-message consequences. Exports live in a submenu.
-Admin review tools sit in a closed disclosure, with no instructional panel on this page.
-Use the existing white, ink and blue tokens, bilingual labels, logical spacing and 44px targets.
+«My conversations» (`/rita-conversations`) speaks the home page's language since Nov 2026
+(`ConversationLibrary.tsx`, `conversation-labels.ts`, styles in `conversations.css`, all under `.cv`;
+menus and windows in a portal carry `.cv` too). It looks like `/spaces` and `/books`: Google Sans
+Flex at 450–500, ink and white with neutral greys, round pills, 20–28px corners. The page is for
+picking a conversation up again.
+
+- **Top:** `PageHero` («[cube] My conversations», «Pick up where you left off.» / «كمّل من وين
+  وقفت.», one muted line) with a black 50px «+ New conversation» pill under it. «← Uzyra» is a
+  quiet pill pinned over the hero's top corner (the arrow turns in Arabic).
+- **Admin tools** (admins only): a closed grey pill under the hero; the dashed admin strip opens
+  under it.
+- **Head:** «Your conversations» (32px/450, 26 on phones) with the count in mono. Beside it a grey
+  search pill (✕ to clear), the order as a pill switch (Recent / Oldest / A–Z) and a two-icon pill
+  switch for list or cards (remembered per person). On phones the search takes a row, the switches
+  share the next one.
+- **Groups:** pinned first, then «Today», «This week», «Earlier» (only in the Recent order; the
+  other orders are one run under «All conversations», unnamed when nothing is pinned). Each title
+  is 14px muted with its count, on a hairline.
+- **A conversation:** a 44px grey rounded square with a voice-wave icon, the title (one line,
+  `dir="auto"` but on the list's side), then the time today or «28 Nov» (the year only before this
+  one) · the message count (Arabic: «رسالة وحدة», «رسالتين», 3–10 «رسائل», 11+ «رسالة», Latin digits).
+  On the other side a quiet round «⋯» and an arrow that turns ink on hover. The title is the link
+  and covers the whole row; the menu and the admin's tools sit above it. As a list the row lights
+  up grey under the pointer; as cards they are white, 24px corners, the title in two lines at 19px
+  and the arrow in a grey circle in the bottom corner (3 a row at 1280, 2 at 768, 1 on phones).
+  A conversation with no messages has a dashed white square and a «Not started» / «ما بلّشت» chip; an
+  untouched «New conversation» title shows as «محادثة جديدة» in Arabic.
+- **States:** grey bones while loading; nothing yet shows Uzyra's cube, «Your first conversation
+  starts here» and a black «Start a conversation»; a search with no match says so with «Clear
+  search»; a failed load is a soft red line with «Try again». Admins see the review count as a
+  small grey chip under each conversation.
+- **Reading one:** a 680px window with 28px corners (a sheet from the bottom on phones): the title,
+  date and count, ✕; your lines in black bubbles at the end, Uzyra's in grey at the start.
+- **Rename and delete:** a 28px-corner window with the ✕ at the end of the title's line, white
+  «Cancel» and a black «Save name» or red «Delete» pill (stacked, full width, on phones). Deleting
+  names the conversation and says its saved messages go too. Exports stay in the menu's submenu.
 
 ## Settings workspace
 
@@ -541,6 +589,26 @@ it fades in once loaded; a photo that fails shows the initial. A chevron sits be
 short 22px line separates it from the tools before it.
 
 
+## Uzyra's board (`StudyWhiteboard`, «اشرحلي» on the lesson page)
+
+Since Nov 2026 the board is one full-screen sheet on a soft light-blue sky (a radial gradient, lighter
+in the middle), drawn by hand (`board-sketch.ts`): straight strokes bow a little, gentle point lists
+(waves, arcs) are drawn as smooth curves, ellipses overshoot where they close, and a circled word sits
+in a hand-drawn rounded box. Ink is dark slate `#3a404d`, what matters is blue `#2747c9`; Arabic words
+are weight 400. Each section's title is a quiet centred line above its drawing; past sections are
+dimmed (60%). The selected text is one quiet italic line at the top («من الفقرة …»).
+The pen starts at once and keeps its own quick pace (about a quarter of a second a stroke, 1.2–3.5 s
+for a section); the voice plays alongside and never holds the pen back. Pausing stops both.
+- Top left: Uzyra's cube in a white ring with a soft blue glow (thinking while the board is being made,
+  speaking while the voice plays), then round dark 46px buttons: play/pause, «نص الشرح» (the words
+  as a white subtitle above the question bar; on by itself when there is no voice), and «نزّل السبورة
+  كصورة» (the open section as a PNG on the same sky, with its title; the SVG if the browser refuses).
+  The voice note («جارٍ تحضير الصوت…») sits after them in a soft pill. Top right: a round dark ✕.
+- Bottom: a 60px round dark microphone (hands-free «تمام») and a dark pill «اطرح سؤالًا متابعًا…» with a
+  white round send button; focusing it pauses the voice. «تمام، كمّلي ←» is a white pill just above,
+  with the previous section beside it; status and errors are dark pills there too. No camera button:
+  the board takes no photos.
+
 ## Checkout (`/checkout`): two halves, look only
 
 Since Nov 2026 the checkout is drawn in two halves like a hosted card checkout, in the home page's
@@ -566,6 +634,61 @@ practise.»; /games: «Play with words.». The section rail and the section titl
 (rail 15px/500 with the black pill for the open section; titles 30px/450). The game cards keep their
 own colours, drawings and buttons. Reduced motion: the field is drawn once and the words show at once.
 
+## Classrooms and study groups (`/spaces`, `/spaces/:id`, `/join/:code`)
+
+Since Nov 2026 these pages speak the home page's language (`src/components/spaces/`, styles in
+`spaces.css`, all under `.sp`): Google Sans Flex at 450–500, ink and white with neutral greys,
+round pills, 20–32px corners. A space's own colour (apricot, sky, lilac, mint, coral, lime) appears
+only in its **mark**, a rounded square with its emoji and a faint dot texture (like an app icon),
+and as a soft light behind its header. No coloured banners.
+
+- **`/spaces`:** `PageHero` (the home field of marks, «[cube] Classrooms & groups», «Study
+  together, in one room.») with the **join bar** under it: one wide pill that takes a bare code or
+  a whole invite link, a Paste button and a black «Join» pill, and says plainly what is wrong.
+  Then two **start cards** side by side: an ink one for a classroom (a room of seats with a board;
+  hovering fills the seats, one seat is Uzyra's blue) and a grey one for a study group (three
+  people and a dashed «+» that make room on hover); the whole card is the button. «Your spaces»
+  has a filter pill (All / Classrooms / Study groups, with counts), a search above six spaces, and
+  white cards: mark, kind and role chips, the name (two lines at most), the line about it, then
+  members and decks with an arrow. Loading shows grey bones; nothing yet shows Uzyra's cube with
+  both ways to start. «How it works» is three numbered steps on a hairline, not cards.
+- **Making one:** a window (a sheet on phones): the kind as a two-way switch, a live preview of
+  the card, then name (counter), a line about it (optional), sixteen emojis and six colours. The
+  name field gets the focus.
+- **A space (`/spaces/:id`):** an ink header card with the field of marks in white and the light
+  in its colour: «← All spaces», the mark (84px), kind and your role, the name (up to 60px, 450),
+  the line about it, then the first faces with «+N», the member count, and three numbers (decks,
+  question sets, announcements). Actions on the right: white «Invite» (copies the link, or opens
+  the phone's share sheet), «Add deck», and «⋯» (copy link, settings, leave; on phones «Add deck»
+  moves into it). Under it the sections as pills that stay under the top bar (black for the open
+  one, counts in mono): Overview, Decks, Question sets, Members, Announcements, Chat (when on) and
+  Settings (owners). `?tab=` opens a section directly; opening one while scrolled brings it up.
+- **Overview:** the pinned announcement, the latest four decks, recent activity (decks added,
+  posts, people joining, when it was made; built from what the page already loads), and beside
+  them the invite panel for owners (the code large in mono, Copy link, Share, «Make a new link»
+  with a warning), the people with their roles, and «About» (kind, started, chat, who adds decks,
+  who posts).
+- **Decks:** folders as a title on a hairline (rename and delete for owners, «Add here»), decks as
+  white tiles (cover mark, title, cards and who added it, rating, black «Study»; «⋯» to move it to
+  a folder or take it out). An empty folder is a dashed «Add the first deck» target. New folders
+  are made in a row on the page, not in a browser prompt.
+- **Members:** grouped (Owner, Co-owners, Members), a search above eight people, one row each
+  (picture, @name, name, when they joined, role chip, «⋯» for owners: co-owner / member / remove).
+- **Announcements:** a writing box with your picture (Ctrl/⌘ + Enter posts), then posts on
+  hairlines, pinned first on a light grey band; owners pin and delete.
+- **Chat:** a messenger: yours on the right in ink, others grey on the left with picture and name,
+  grouped by day and by person (five minutes), times under each group; it follows new messages at
+  the bottom and offers «N new messages» when you scrolled up. Enter sends, Shift + Enter breaks.
+- **Settings:** name and look (the same fields as making one, Save and Undo), the invite panel,
+  how it works (a switch for chat, two-way choices for who adds decks and who posts), and delete
+  (owner) or leave (co-owner). Members leave from «⋯» in the header.
+- **`/join/:code`:** one ink card centred: the mark, «You're invited to a classroom», the name, the
+  line about it, the member count and a white «Join classroom» pill; a broken link says so and
+  points back. Signed out, every one of these pages goes to the site's sign-in and comes back.
+- **Rules:** every destructive action asks first in the page's own window (never the browser's);
+  every failure is said in a toast and keeps what was typed; red only for removing and deleting;
+  windows are one level; reduced motion stills the hovers, the bones and the field.
+
 ## Pricing (`/pricing`): four monthly plans
 
 Since Nov 2026 the page sells four monthly plans beside the free one: Uzyra $23, Plus $30, Pro $40
@@ -576,14 +699,39 @@ day (`free_talk_seconds`, `free_talk_period = 'daily'`) and Groq AI requests a m
 - A one-line lead under «Plans and pricing»; the billing switch only when there is a choice.
 - Five cards, one row on wide screens (2 or 3 columns below that, one on phones). Each card: name,
   price, tagline, then two figure tiles (white 6% fill, 16px corners, 22px figure and a 13px
-  label): «30 min / of calls every day» and «1,000 / Groq AI requests a month», then the four
+  label): «30 min / of calls every day» and «1,000 / Emith requests a month», then the four
   services with checks and the pill. The popular plan has a thin white ring.
-- «Compare plans»: Calls with Uzyra (every day, in a month at most, the three call kinds) and Groq
-  AI requests (a month, what they cover), scrolling sideways on phones.
+- «Compare plans»: Calls with Uzyra (every day, in a month at most, the three call kinds) and Emith
+  requests (a month, what they cover), scrolling sideways on phones.
 - «How we count»: two cards, call minutes and Groq requests, each with three examples.
 - «What you can do with Uzyra»: four tiles (free conversation, path lessons by voice, book study,
   path exercises), then the questions.
 The older 3-month plans are hidden, not deleted.
+
+Public pages never name the AI providers behind Uzyra (Groq, Soniox, Gemini and the like): the
+request allowance is called **Emith requests** («Emith requests a month», «What is an Emith
+request?»), after Uzyra's study partner. The provider names stay in code and the admin only.
+
+Besides the monthly number, Emith requests have a speed limit for each account: **15 in any
+minute and 250 in any hour** (`groq_request_take_for`, 20261130090000). It is checked in the
+database under a per-account lock, so requests sent together cannot pass it; a request turned away
+for speed is not counted against the month, and the learner reads «طلبات كثير بوقت قصير. استنى …
+وجرّب كمان مرة» with the wait. The credits card says «Up to 15 a minute and 250 an hour». Admins
+have no limit on either, and on call time. The card's voice time is read with the learner's own
+sign-in (`free_talk_budget_mine`), like the Emith number, so it does not depend on the server key;
+the card is titled «Admin» for admins.
+
+**Books Reader** (`books_reader`, $17 a month, 10,000 Groq requests, no calls) is not a fifth card
+in that row: it sits under the row in a wide card of its own (`BooksReaderCard`,
+`books-reader-card.css`). It keeps the page's language (24px corners, 16px figure tiles, the pill,
+the grotesk) but inverts it, so readers see at once that it is a different thing: an ink card
+(`--pro-ink`) with the home page's faint dot field fading in from the end side and a soft blue
+light, a «For readers» pill, the name, two tiles at white 8% («10,000 / Emith requests a month»,
+«Reading / no voice calls in this plan»), four reading services in two columns. The side holds a
+small shelf of nine books in white and greys with one in the brand blue (it lifts on hover; the
+last book leans), the price and a white pill. Under 860px everything stacks. It has its own column
+in «Compare plans» (dashes for the call rows). At checkout it shows its price and requests, and
+«Books» in place of call minutes; the plan switcher there lists only the plans with calls.
 
 The blog, home and inner pages share the blog header's white surface, 60px height, 16px wordmark
 and 14px grotesk type. Library, Pricing and Resources share the same spacing and text weight
@@ -735,9 +883,17 @@ One main action per panel, hierarchy by weight instead of by frame:
 - **Panels are grey** (`#f4f4f8`, no border): the session panel (`LaunchPanel`, `GameSetup`) and the daily panel.
   Ink borders (1.5px on the calm scale) are for things you press: buttons, mode tabs, subject rows, menus. The page board itself has no frame
   (`StudyLayout framed={false}`); other study pages keep the framed board.
-- **Session panel:** one solid blue button on top ("Smart review · N" when cards are due, "Study mode" when nothing is due),
-  with a one-line hint under it, then two compact outline buttons side by side. The daily panel only shows its own
-  "Review everything due" button when something is ticked, so the same action is never offered twice.
+- **`/study` itself (Nov 2026, the home page's look, `flashcards-page.css`):** «[cube] Flashcards», a light
+  headline «Your flashcards.» (Google Sans Flex 450) and a muted lead; one toolbar under it: a «Study | Edit»
+  switch (black pill for the open one) and the actions as hairline pills (Remove in red); then the list and one
+  session card (white, 24px corners, soft shadow): «N cards ready», From and Flagged, an «All cards | Flagged»
+  switch, and one black «Study · N cards» button (56px), with the ticked sub-subjects as pills under it. On the
+  owner's request there is no Smart review, no Shuffle, no «Due now» and no daily panel (cards due, daily goal,
+  next 30 days, schedule, progress) on this page. The search is a soft grey pill and «New» a black one. With
+  no subjects, a dashed card with the cube and «Make your first subject». Under 1024px the session card sits
+  above the list; on phones the actions scroll sideways in one row.
+- **Session panel elsewhere** (`LaunchPanel`): one solid blue button on top ("Smart review · N" when cards are due,
+  "Study mode" when nothing is due), with a one-line hint under it, then two compact outline buttons side by side.
 - **Subject rows** (`SubjectBoard`, `PickerBoard`): tick box 24px drawn, 44px hit area; the name may wrap to two lines (never
   cut to a few letters); count under the name; one "..." menu per row (rename, add sub-subject, move up/down, remove...).
   Move up/down is the touch way to reorder (native drag does nothing on iPad); the drag handle only shows with a mouse.
@@ -749,6 +905,31 @@ One main action per panel, hierarchy by weight instead of by frame:
 - **Card player:** progress bar and "1 / 6" at the top, the side label ("Question" / "Answer") is a readable chip, the hint
   text follows the device ("Tap the card to flip, swipe to move" on touch; Space and arrows with a mouse), 56px controls.
 - Every control is at least 44px, every text at least 12px and 4.5:1 (muted text is `#4b4a5c`, not the old light greys).
+
+## Lecture Lab (`/study/lectures`, `/new`, `/run`)
+
+Since Nov 2026 in the flashcards page's look: the same `fc-` classes (`flashcards-page.css`) plus
+`lecture-lab.css` (`ll-`) for what only Lecture Lab has.
+
+- **`/study/lectures`:** «[cube] Lecture Lab», the light headline «One lecture in. A quiz out.»
+  and a muted line; a toolbar with one black «New lecture quiz» pill and the counts («3 subjects ·
+  12 lectures») on the other side; the unframed subject list; and one session card: «N questions
+  ready» counts only the chosen pool, rows for Lectures, Weak spots and Flagged (of the ticked
+  lectures), «Which questions» (All | Weak spots | Flagged) and «How» (Study | Session | Timed) as
+  two three-way switches with a one-line note on the mode, «Exam time» as − / minutes / + (only for
+  Timed), one black start button that names what starts («Study · 15 questions», «Start exam · 20
+  min»), and the ticked sub-subjects as one-line pills. An empty pool says so instead of starting.
+  With no subjects there is no session card: a dashed card with the cube, the three first steps on
+  hairlines and «Make your first subject».
+- **`/new`:** the same head («← [cube] Lecture Lab» goes back), «New lecture quiz.», then three
+  numbered steps on hairlines (no framed boxes): where it goes (the list), the lecture (PDF | Paste
+  text switch, a dashed 24px drop zone that turns solid with the file's name, a soft grey title
+  field), and the shape (question counts and difficulty as pills, black when chosen, the key-points
+  tick). One black «Make the quiz» button.
+- **`/run`:** the question player is unchanged; the end shows «[cube] Exam complete», the score
+  large and light, «Retry weak spots» (black) and «Back to Lecture Lab», then «What you missed»
+  on hairlines (the right answer in green with a tick) and the key points on grey panels. An empty
+  pool is the dashed cube card.
 
 ## Pairs (`/study/pairs`)
 
@@ -889,6 +1070,29 @@ Pages with fixed pixel sizes (`text-[44px]`, `clamp(...)`) are brought onto this
 at a time (flashcards first, then the study tools, the German Lab, account / pricing, admin).
 
 ## Library (`/books`, `/admin/books`)
+
+**The home page's look (Nov 2026, `library-look.css`, everything under `.lb`).** This sits on top
+of the rules below and replaces their look where they differ:
+- **Top:** `PageHero` (the home field of marks, «[cube] Library», «Read real books at your level.»
+  word by word, the lead). Under it the search is one white pill with a soft shadow: the field,
+  «/», a round «Filter» pill (an icon on phones) and a black «Search» pill. Under that a strip in
+  mono numbers: books, languages and the levels on offer (from the library's own counts; hidden
+  until known).
+- **Ways in:** the category pills stay under the top bar while the page scrolls (a white, blurred
+  band); the chosen one is black; counts are mono.
+- **Book of the week:** a black card (32px corners): the home field of marks in white gathered
+  round the book, a soft light behind it, the book floating and leaning toward the pointer (not on
+  touch), a line of light down the cover once when the card is first seen; a translucent «Book of
+  the week · category» tag, the title light and large in white, chips as outlined pills (the level
+  white), and a white «Open the book →» pill.
+- **Shelves:** a 26px light title, the count in a grey mono pill, «See all» as a hairline pill; the
+  row fades at its edges and, with a mouse, has round arrows that move it a screen at a time (each
+  only while there is more that way); the books stand on a glass rail (a hairline with a soft
+  reflection) and lift and turn a little on hover. Shelves rise in as they reach the screen.
+- **Lists, buttons and empty states:** pills everywhere (black for the action), mono page numbers,
+  a dashed white card for «nothing here».
+- **The book's window:** white with a hairline and 28px corners over a blurred backdrop, the title
+  light and large, chips as pills, a black «Start reading».
 
 **Learning language:** the discover shelves show the books in the learner's learning language
 (`discoverIn` in `library-language.ts`; empty shelves drop out), under a line «كتب بالألمانية» with
@@ -1145,9 +1349,9 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
     bar when it is wider than 680px, and under the contents' title. From the reader's own pace in
     this browser: the last 10 pages read for 2 s to 5 min each, shown after 3.
   - **The panel** (one button, first among the bar's tools; «الفهرس والبحث» with the list icon, or
-    «بحث وعلامات» with a magnifier when the PDF has no outline) holds three tabs under its title:
-    «الفهرس | بحث | العلامات» (2px ink underline on the chosen one, muted others, a grey count
-    pill on «العلامات»). It opens on the contents, else on search.
+    «بحث وعلامات» with a magnifier when the PDF has no outline) holds four tabs under its title:
+    «الفهرس | بحث | العلامات | دفتري» (2px ink underline on the chosen one, muted others, a grey
+    count pill on «العلامات» and «دفتري»). It opens on the contents, else on search.
   - **Search:** a 42px field (1.5px line, accent when focused, 16px text), whole words on Enter.
     Rows: the page's 160px picture at 32×42 (3px corners, hairline), «صفحة n» bold 13px and two
     muted lines around the match with the word in ink bold. «جاري البحث…», «ما لقيت «…» بهالكتاب.»,
@@ -1159,6 +1363,49 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
     the page for 3.5s; marked pages are 5px accent dots (white ring) on the progress line; the
     «العلامات» tab lists them (picture, «صفحة n», the chapter) with ✕ to remove. Hidden before the
     database has bookmarks. Below 640px the bar drops the word «صفحة».
+  - **Highlights and notes («ظلّل»):** through the circle, never a bar over the selection. With a
+    page selection the book wheel has a fourth slice, «ظلّل» (highlighter, yellow light, on the
+    left), after ترجملي · معنى ونطق · فلاش كاردز; it is dimmed on a selection in Uzyra's answers.
+    It opens a second ring the way «لغة الشرح» does: أصفر · أخضر · أزرق · وردي (the highlighter
+    icon in each colour; the colour of the highlight the selection sits in is checked) ·
+    «ملاحظة» · «امسح» (dimmed when nothing selected is highlighted) · «رجوع». A colour saves at
+    once and clears the selection. A highlight is one band per line under the words, 3px corners,
+    padded 14% of the line height sideways, multiplied into the picture so the print stays black:
+    yellow `rgb(250 204 21 / .42)`, green `rgb(52 199 120 / .3)`, blue `rgb(60 130 246 / .27)`,
+    pink `rgb(236 72 153 / .24)`; it fades in from 96% width (260ms). Highlighting over or next to
+    highlights joins them into one (their notes joined); inside one, a colour changes it in place.
+    A note is a 26px white mark (8px corners, hairline, note icon) in the page's outer margin by
+    the highlight's first line; it opens the note sheet. The sheet: on a phone from the bottom
+    (20px top corners, grab bar), on wider screens an 18px-corner card over the book's pane 84px
+    above the bottom; the words in the book's serif with a 3px colour bar, a 16px textarea (1.5px
+    line, ink when focused), four 22px colour dots (ink ring on the chosen) and «حفظ» (ink pill),
+    with a bin «امسح التظليل» for a saved highlight. Wiping says «انشال التظليل · تراجع». A
+    library book's highlights are on the reader's account (`book_highlights`, their own rows
+    only, at most 2000 per book); a private book's stay on the device, like its bookmarks.
+  - **«دفتري»:** the panel's fourth tab (grey count pill): «n تظليل · m ملاحظة» and «كل الكتب»
+    (underlined ink link, library books only), then the highlights in page order: a 3px colour
+    bar, the words in serif 14.5px (4 lines at most), the note muted under them, «ص n», and a pen
+    to open the note. Empty: «حدّد جملة، اكبس على الدائرة واختار «ظلّل»…». `/books/notebook` is
+    the same for every book, the book touched last first: a title in the site's display weight,
+    counts, sticky filter chips («الكل», «مع ملاحظة», the four colours) and per book its cover
+    (34×48), title, author («كتابك · على هالجهاز» for a private one) and count; a row opens the
+    book at its page.
+  - **«ترجم الصفحة»:** the whole page in Arabic for 10 Emith requests, however long it is (books
+    that are already right-to-left, and picture-only pages, have no button). A dark glass pill
+    floats at the top centre of the page area: a 26px blue (#3C82F6) circle with the languages
+    icon, «ترجم الصفحة» bold, and a muted «١٠ طلبات» chip. While it works the pill says «عم
+    تترجم…» with a spinner, and the page fades under frosted paper with shimmering right-aligned
+    lines under «يوزرا عم تترجم الصفحة…» (blue tint pill). Then the pill becomes «الأصل |
+    العربية», a white thumb sliding under the side shown (240ms), and the page turns into its
+    own Arabic page over the printed one: warm paper (#fffdf9), right to left in the site's
+    Arabic face, headings centred over a short blue rule, justified paragraphs with a first-line
+    indent, set-apart passages with a blue start bar on a faint blue tint, «صفحة n · ترجمة
+    يوزرا» small and grey at the foot; the blocks rise in 40ms apart. The text takes the largest
+    size that fits the page (parts of its width, 12px at least); past the smallest it scrolls
+    inside the page. Turning the page shows the next one as printed; a page translated before is
+    kept on the device (60 pages), so «العربية» comes back at once and costs nothing. A failure
+    says why in the ink note and puts the button back. The first-visit tip sits under the pill
+    and stays away while the Arabic shows.
   - **Back where you stopped:** opening at the saved page shows «رجعتك لصفحة n · من الأول» for 4s.
   - **Milestones:** the first time past 25/50/75% and the last page, the line swells once (400ms;
     none with reduced motion); the last page also says «خلّصت الكتاب 🎉».
@@ -1395,10 +1642,35 @@ lesson whose guide is not linked says "بدون دليل مربوط" and offers 
 until it is linked). The kind can be changed later in the lesson window, tab «الدراسة التفاعلية».
 
 The free conversation (`/rita-live` without a lesson) uses this same column as a full page
-(`.uz-rc-shell`): the site's top bar, a quiet row with «محادثاتي» (back) and whether the conversation is
-saved (12px #8B8D98, red with «أعد المحاولة» when it failed), then the column. Its intro adds «محادثة حرة»
-(22px bold), one 14px line and the "Uzyra explains in" choice under the cube. No voice orb; the orb
-stays only on spoken lessons with exercises (`/rita-live?lesson=`).
+(`.uz-rc-shell`), and since Nov 2026 in the home page's look (`FreeTalk.tsx`, `free-talk.css`, scoped
+to `.uz-rc-shell` / `.uz-rc-page`; lessons and books keep the plain column below). White page; under
+the site's top bar a row with «محادثاتي» (back), «● مباشر مع يوزرا» in the middle while connected (a
+30px white pill, its blue dot pinging; «عم نوصلك بيوزرا…» with a grey dot before Uzyra is ready; only
+«مباشر» under 440px) and whether the conversation is saved (red with «أعد المحاولة» when it failed).
+No voice orb; the orb stays only on spoken lessons with exercises (`/rita-live?lesson=`).
+
+- **Start screen:** the home hero's field of marks behind the top, its ring hugging Uzyra's cube
+  (`useDotField(…, around)`: the ring is measured against the cube, ×2.6) and fading out before the
+  controls. The cube large (88–140px, by the screen's width and height) inside a hairline orbit with
+  one ink mark riding it (24s a turn) and a soft shadow breathing under it; «◆ محادثة حرة» in a white
+  pill; the headline «احكي، ويوزرا بتسمعك.» (Google Sans Flex / Graphik Arabic 450, 30–56px) whose
+  words come in one after another; one muted line. Then "Uzyra
+  explains in" as one grey track with a black pill sliding under the choice (`ExplanationLanguageControl
+  variant="segmented"`, 340ms). On short screens the lead (≤720px tall) and the language's line
+  (phones) step aside; whatever is left scrolls, and the cube moves with it. A failed or starting call
+  says so right above the circle. There are no topic pills: the site has none, so do not add them back.
+- **Hold to start:** the circle is 92px and thin rings pulse out of it while it waits; held, they
+  close in on it with the fill (`HoldToStart rings`, the fill in `--fill`) and vanish when it is full.
+- **During the call:** before anything is said the empty page says «يوزرا بتستنّاك تحكي.» (or «لحظة، عم
+  نوصلك…»). Uzyra's text 15.5px at 1.9, her mark in a 28px black circle; the learner's words in black
+  bubbles (radius 22, the last corner 7) and what they are saying now as a white outlined bubble with
+  a blinking blue caret. Above the composer, Uzyra's cube (46px) with a halo that grows with the voice
+  and nine bars on each side (`CallStage`): blue while Uzyra speaks, ink while the learner speaks,
+  resting grey otherwise; what she is doing («بسمعك…», «بتحكي…») under it (not beside her answer).
+  The composer is a white 56px pill with the field and a black round send; under it the call's tools
+  on a black island: microphone (white circle with a red sign when off), stop Uzyra (while she
+  speaks), «كلماتي» with its count, and ending the call as a red circle. The cube follows its spot
+  when the composer or a line under it changes (`FlyingCube` watches the part it sits in).
 
 The study page's Uzyra column (`.uz-rc-*`, RitaRealtimeV3 in study mode) follows the ChatGPT / Claude
 chat pages, measured from the owner's reference and scaled ×0.82 so the column keeps that calm,
@@ -1548,6 +1820,61 @@ setting as the study page; reduced motion keeps the word still.
 - Mixed-direction text is grouped by language into `dir`/`lang` spans so Arabic never reorders neighbouring words.
 - No vendor names and no compliance claims on the page.
 
+## Motion is always on (owner's choice, Nov 2026)
+
+`src/lib/always-motion.ts` runs in `<head>` before the app: the device's "reduce motion" setting
+and Chrome's Data Saver no longer still the site. `matchMedia` answers "no" to reduced motion,
+`saveData` reads false, and every CSS `@media (prefers-reduced-motion: reduce)` block is removed
+(and "no-preference" blocks always apply), including stylesheets added later. The reduced-motion
+rules in this file and in the CSS stay written but no longer take effect on the site.
+
+## Speed: motion that stays light (Nov 2026)
+
+Measured on a phone profile (4x slower CPU, 4G), the home page scrolled at 6–8 frames a second
+with up to 350 GPU layers. The fixes keep every animation and its look; they make it cheaper:
+
+- **Typed headings** (`ag-motion.css`, `ultra-hero.css`, `emith-showcase.css`): each letter and its
+  caret appear with `visibility`, never `opacity`. An opacity animation held at its end
+  (`forwards`/`both`) keeps the element on its own GPU layer for good; one per letter was ~350
+  layers. A one-off entrance that ends on the element's own style uses `backwards`, not `both`
+  (the hero's cube). Exception: the hero lockup («Meet Uzyra Ultra») keeps `both`, because it is
+  the page's largest paint and Chrome dates a held animation from its start but one that lets go
+  from its end (LCP 0.7 s later). Checks test a typed letter with `visibility === "visible"`.
+  A typed letter turns visible through a delayed `visibility` transition (not a held animation), so
+  it ends visible from its own style even where an engine skips the effect (the WebKit check found the
+  library heading, inside a `content-visibility: auto` section, still hidden). The hero's own letters
+  still animate.
+- **No layer for idle things.** `will-change` only while something actually moves: the feature
+  circles get it only while their ripple runs (`.uz-fx-statement[data-live]`) and are moved with a
+  2D `translate()`, so off screen they are plain paint. No `translate3d` "to force the GPU".
+- **Scroll handlers** run only while their section is near the screen (an IntersectionObserver)
+  and at most once a frame (`requestAnimationFrame`); never a layout read on every scroll of the
+  whole page (`FeatureExplorer` drift, `IntroCard` catch-up).
+- **Animated canvases** (`src/lib/render-quality.ts`): phones draw at a pixel ratio of 1.5 at most
+  (tablets and computers 2); a frame pacer steps the resolution down (100% → 80% → 65%) while frames
+  keep being dropped and back up after six smooth seconds. A system cap (iOS Low Power Mode holds
+  animations at 30 fps) is not taken for slowness. Used by the home hero field, Emith's dashes, the
+  intro film and the page heroes' dot field. A new animated canvas uses it too.
+- **Looping animations** move `transform` or `opacity` only. Loading shimmers move a highlight
+  (`::after`) with `transform`, not `background-position` (which repaints every frame).
+- **Fonts** are served by the site itself (`src/assets/fonts`, hashed and cached for a year), not
+  Google Fonts: no stylesheet from another domain before the first paint and no extra connections.
+  The `@font-face` rules are Google's own (same files, weights and ranges), Latin and Latin
+  Extended only; a sign from another range (≈, arrows) shows in the next font of the stack. No font
+  preload except the Arabic regular face: on a slow connection a big preloaded font delays the CSS
+  and JavaScript the first paint needs. Licences: `public/fonts/google/`.
+- **Toasts load on demand** (`src/lib/toast.ts`): import `toast` from `@/lib/toast`, never from
+  `"sonner"`. Same calls (`toast.error(...)`, `toast(...)`); Sonner (33 KB) is fetched after the
+  page is up, and a toast made before the toaster is on the page waits and is shown, not lost.
+- **No Buffer polyfill in the browser** (`vite.config.ts`, `globals: { Buffer: false }`): it was
+  27 KB of every page's first script. Browser code checks `typeof Buffer` before using one.
+- **No page cross-fade.** A router view transition between pages was tried and removed (it made
+  navigation stall, commit b3fce6c); the thin line at the top is the navigation feedback.
+- **Selectors:** a full style update of the home page (2,900 elements) takes about 12 ms in the test
+  browser with the CPU not slowed. Rewriting `:is(...)` and `[class~=...]` selectors into plain
+  class lists measured no gain, so do not churn CSS for it. (The minifier wraps a selector list that
+  holds `:has()` in `:is()`.)
+
 ## Accessibility floor
 
 Contrast AA (4.5:1 text, 3:1 large text and UI), visible focus, keyboard-reachable controls,
@@ -1613,6 +1940,29 @@ tile holding the level in the display face, its name («مبتدئ · A1»…), 
 «قريباً» is a dashed white card. «انتقل إلى A2» and «متابعة» are black pills with an arrow; the
 bottom bar is white glass. Admins' delete is a small red-outline pill under the stop; + is an ink
 dashed circle. Reduced motion: the cube, halo and bars stand still.
+
+**Units (Nov 2026), after the big learning apps.** A level is shown one short unit at a time
+(`src/lib/rita-path-units.ts`): an admin's «بداية وحدة» stop starts and names a unit (title = its goal,
+e.g. «تعريف عن حالك»; learners see it as the unit's heading, never as a stop); without such stops a
+level is cut every 5 lessons, quizzes, films and files staying with the lesson before them.
+- Learners never see how many lessons a level holds: the hero names the unit («A1 · الوحدة 2» over
+  its title, or «الوحدة 2») with «خلّصت 2 من 5 بهالوحدة» and a 6px ink bar, then «كمّل · <lesson>» and
+  an outline «دليل الوحدة» pill. The level card (on unit 1 only) says what the level lets you do
+  («بآخرها بتعرّف عن حالك…») instead of a count; the finish says «خط النهاية».
+- Under the hero, 44px round pills for the units already open (done = black with ✓, the current
+  one ringed) and one dashed 🔒 pill after them; never the closed ones beyond.
+- The road ends at the next unit: a dashed card (three blurred stops, a black lock on its edge,
+  «الوحدة 3», its name or «الوحدة الجاية», «بتنفتح لما تخلّص هالوحدة»), or, once this unit is done, a
+  black card with a white «افتح الوحدة 3» pill. Moving between units: the road rises in (or drops in,
+  going back) in 600ms, the hero text fades up.
+- A unit finished since the last visit gets its moment once (per device, language and level): a
+  white card over a blurred page, Uzyra's cube hopping, a burst of ink and blue sparks, «خلّصت
+  الوحدة!» (or «خلّصت A1!»), and «افتح الوحدة n» / «انتقل إلى A2» with «بعدين».
+- «دليل الوحدة»: a side sheet (from the bottom on phones) with the level's goal and each lesson of the
+  unit with its own goals (from the lesson's objectives), done ones ticked.
+- «ارجع لدرسك»: a black pill above the bottom bar while the current lesson is out of sight.
+- «ترتيب حر» shows every unit under a heading card; editing shows the whole level with the unit
+  stops as black-ringed stops (tap to rename). Reduced motion: no road, hero, burst or sheet motion.
 
 ## Floating window (study page, `FloatingWindow`)
 
@@ -1686,6 +2036,42 @@ once; switching back is instant (the cards are kept for that selection). While c
 window shows what is being picked («بنطلّع الكلمات المهمة…») over three shimmering card shapes.
 A word or short phrase is one card either way: no switch. In books, cards now take a whole paragraph
 (up to 1500 characters, `canMakeCards`); the other options keep the 600-character limit.
+
+Since the end of Nov 2026 «كلمات مهمة» aims for the full count: about one card per four words, at
+least 2 and at most **10** (`TERM_CARDS`; four words or fewer is 1 card, a 28-word sentence gives 7,
+40 words or more give 10). The owner wants 7 to 10 from a long sentence when it has that many worth
+learning. The model is told to aim for that many (counting phrasal verbs, fixed expressions and words
+used together, not only single hard words), to give fewer only when the text really has fewer, and
+to take every front from the SELECTED TEXT (the page or lesson around it is only for the meaning).
+When the word cards come back two or more short of the count (from a selection that can give 4 or
+more), the model is asked once more, with the cards already made, for others from the selection;
+both batches are cleaned together (`makeCards`), within the same 38-second budget (no second ask
+with under 10 seconds left). «جمل كاملة» still gives one card per sentence, up to 8. A changed
+form keeps its dictionary form in brackets on the back («بيناقش (discuss)»). The check that
+drops made-up cards (`cleanCards`) joins words a PDF broke at a line end («dis- cusses»), and for
+word cards accepts another form of a word in the text (discuss / discusses, Kind / Kinder) and up to
+two words inside an expression («pick it up» for «pick up»); the same word in two forms is one card.
+Word cards are checked against the selection only, in books and in lessons (a word from the lines
+around it is dropped), come back in the order of the text, and their note under the meaning is built
+by the app from the selection: three words on each side, «…» where it is cut («…is the most famous
+book on politics…»), nothing when the word is the whole selection. Above the cards (and questions)
+a quiet «من:» line shows the selection itself, two lines at most, so it is clear what they came
+from. The front's small label says what it holds: «كلمة», «تعبير» (two to five words) or «جملة».
+Sentence cards still have to be copied exactly.
+
+**The deck (Nov 2026, the home page's look).** The practice window uses the home page's type and
+colours (`--st-font`: Uzyra Arabic, Google Sans Flex; ink `#121212`, muted `#5f5f67`, hairline
+`#e4e4e7`, soft grey `#f4f4f5`; weights 450/500). The «كلمات مهمة | جمل كاملة» switch is a grey pill
+track with a black pill under the chosen side, like /study's «Study | Edit». The cards (`.st-deck`
+in `study-practice.css`): a thin black progress line on grey with a muted «X / N» (screen readers
+hear «البطاقة X من N»), then one card that flips in 3D (`rotateY`, 0.6s strong ease-out): the front
+is white with a hairline, 24px corners and a soft shadow (like the /study session card), a muted
+«كلمة», the word large and light (450, -0.02em) and «اضغط لتشوف المعنى»; the back is the home
+page's black card with «المعنى», the meaning in white and the text it came from in a dark grey chip.
+Under it: round 48px buttons, back with a hairline and forward in black, around ink dots (the
+current one an 18px pill). «احفظ البطاقات» is a soft grey pill. Tap or Enter/Space flips
+(`aria-pressed`), a horizontal swipe over 48px changes card, the arrow keys move in reading order
+(RTL). With reduced motion the faces swap with no turn.
 
 ## Saving practice (lessons and books)
 

@@ -5,6 +5,8 @@ export type FreeTalkBudget = {
   enabled: boolean;
   unlimited: boolean;
   remainingSeconds: number | null;
+  /** What is free now (an open call's reservation excluded). */
+  availableSeconds: number | null;
   limitSeconds: number | null;
   period: string;
   resetsAt: string | null;
@@ -27,13 +29,138 @@ export class FreeTalkError extends Error {
 export async function voiceRpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabaseAdmin.rpc(name, args);
   if (error) {
-    const code = /free_talk_[a-z_]+/.exec(error.message)?.[0] ?? "free_talk_unavailable";
+    const code =
+      error.code === "P0001" && /^(?:free_talk|voice_board)_[a-z_]+$/.test(error.message)
+        ? error.message
+        : "free_talk_unavailable";
+    // An unexpected failure (a missing function, a connection problem) is logged with its cause,
+    // so «time unavailable» can be traced; a known refusal is ordinary.
+    if (code === "free_talk_unavailable")
+      console.error("Uzyra voice time call failed", {
+        name,
+        code: error.code,
+        message: error.message,
+      });
     throw new FreeTalkError(code);
   }
   return data as T;
 }
 export const freeTalkBudget = (userId: string) =>
   voiceRpc<FreeTalkBudget>("free_talk_budget", { p_user: userId });
+
+/** Admins have no voice limit, even when the voice-time functions in the database fail. */
+export async function isVoiceAdmin(userId: string) {
+  try {
+    const { data } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    return !!data;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether the learner is an admin, read with their own sign-in (no service key needed). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function isAdminByOwnClient(supabase: any, userId: string): Promise<boolean> {
+  try {
+    const { data } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    return !!data;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The budget for the top bar: an admin whose budget can't be read still sees "unlimited". The
+ * admin check also tries the learner's own sign-in, so it holds when the service key fails.
+ */
+export async function freeTalkBudgetForPage(
+  userId: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ownClient?: any,
+): Promise<FreeTalkBudget> {
+  try {
+    return await freeTalkBudget(userId);
+  } catch (error) {
+    const admin =
+      (await isVoiceAdmin(userId)) ||
+      (ownClient ? await isAdminByOwnClient(ownClient, userId) : false);
+    if (!admin) throw error;
+    return {
+      enabled: true,
+      unlimited: true,
+      remainingSeconds: null,
+      availableSeconds: null,
+      limitSeconds: null,
+      period: "admin",
+      resetsAt: null,
+      serverNow: new Date().toISOString(),
+      activeSessionId: null,
+      activeDeadline: null,
+    };
+  }
+}
+
+/**
+ * What the whiteboard may do with its voice before it starts a step:
+ * - "on": speak (and charge each clip);
+ * - "call": a call is open and holds the time, so the board is silent (nothing charged);
+ * - "none": the plan has no voice time, so the board is silent (nothing charged);
+ * - "over": the time is used up, the board stops ("خلص وقتك ولا يمكنك الإكمال");
+ * - "off": the time could not be read, so the board is silent rather than speaking unpaid.
+ */
+export type BoardVoice = "on" | "call" | "none" | "over" | "off";
+
+export async function boardVoice(userId: string): Promise<BoardVoice> {
+  if (await isVoiceAdmin(userId)) return "on";
+  try {
+    const budget = await freeTalkBudget(userId);
+    if (budget.unlimited) return "on";
+    if (!budget.limitSeconds) return "none";
+    if ((budget.availableSeconds ?? 0) > 0) return "on";
+    return budget.activeSessionId ? "call" : "over";
+  } catch {
+    return "off";
+  }
+}
+
+export type BoardCharge = {
+  charged: boolean;
+  repeat?: boolean;
+  unlimited?: boolean;
+  leftMs?: number;
+  reason?: "exhausted" | "call" | "none";
+};
+
+/** Take one clip's exact length (ms) from the learner's voice time; `ref` makes it happen once. */
+export async function chargeBoardVoice(
+  userId: string,
+  milliseconds: number,
+  ref: string,
+): Promise<BoardCharge> {
+  try {
+    return await rawBoardCharge(userId, milliseconds, ref);
+  } catch (error) {
+    // An admin's clip is never held back by a failing charge.
+    if (await isVoiceAdmin(userId)) return { charged: true, unlimited: true };
+    throw error;
+  }
+}
+const rawBoardCharge = (userId: string, milliseconds: number, ref: string) =>
+  voiceRpc<BoardCharge>("voice_board_charge", {
+    p_user: userId,
+    p_ms: milliseconds,
+    p_ref: ref,
+  });
 /**
  * Reserve call time from the learner's voice budget. Every call takes from the same budget (free
  * conversation, path lessons and book study); only a free conversation also needs free talk

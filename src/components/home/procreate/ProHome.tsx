@@ -28,7 +28,7 @@ export function ProHome() {
       <noscript>
         <style>
           {
-            ".rita-reveal{opacity:1!important;transform:none!important}.uz-ag-ch,.uz-ag-letter,.library-shelves .bk-item,.uz-fx-me,.uz-fx-her-wrap,.uz-fx-wordlist li{opacity:1!important;translate:none!important;transform:none!important}"
+            ".rita-reveal{opacity:1!important;transform:none!important}.uz-ag-ch{visibility:visible!important}.uz-ag-letter,.library-shelves .bk-item,.uz-fx-me,.uz-fx-her-wrap,.uz-fx-wordlist li{opacity:1!important;translate:none!important;transform:none!important}"
           }
         </style>
       </noscript>

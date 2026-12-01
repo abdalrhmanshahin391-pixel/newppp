@@ -25,7 +25,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { SiteHeader } from "@/components/SiteHeader";
 import { AuthorChip } from "@/components/share/DeckCard";
 import { QuestionSetRating } from "@/components/share/QuestionSetRating";

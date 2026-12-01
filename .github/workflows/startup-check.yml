@@ -19,6 +19,14 @@ on:
       - "src/components/home/procreate/FeatureExplorer.tsx"
       - "src/components/home/procreate/feature-explorer*"
       - "src/components/home/procreate/ag-*"
+      - "src/components/home/procreate/UltraHero.tsx"
+      - "src/components/home/procreate/ultra-hero.css"
+      - "src/components/page-hero/useDotField.ts"
+      - "src/lib/render-quality*"
+      - "src/lib/toast*"
+      - "src/components/DeferredOverlays.tsx"
+      - "vite.config.ts"
+      - "src/assets/fonts/**"
       - "src/components/home/procreate/AppWindow.tsx"
       - "src/components/home/procreate/LibraryShelves.tsx"
       - "src/components/home/procreate/book-window.css"
@@ -58,7 +66,6 @@ on:
       - "src/hooks/usePresence.ts"
       - "src/components/rita-live/VoiceOrb.tsx"
       - "src/lib/site-bootstrap*"
-      - "src/lib/startup-cache*"
       - "src/lib/ui-language*"
       - ".github/workflows/startup-check.yml"
   workflow_dispatch:
@@ -76,7 +83,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: Locale rendering and cache lifecycle regressions
-        run: bun test src/lib/ui-language.test.ts src/lib/startup-cache.test.ts src/components/LanguageProvider.test.tsx src/components/SiteFooterView.test.tsx src/lib/learn-home.test.ts src/lib/learning-language.test.ts
+        run: bun test src/lib/ui-language.test.ts src/components/LanguageProvider.test.tsx src/components/SiteFooterView.test.tsx src/lib/learn-home.test.ts src/lib/learning-language.test.ts
       - run: bunx tsc --noEmit
       - name: Temporary question preview state and existing study regressions
         run: bun test src/components/rita-study/question-preview.test.ts src/components/rita-study/window-geometry.test.ts src/lib/study/study-practice.test.ts
@@ -92,6 +99,10 @@ jobs:
         run: node --test src/components/home/procreate/intro-film.test.ts
       - name: Home feature section (ripple, drift, letter timing)
         run: node --test src/components/home/procreate/feature-explorer.test.ts
+      - name: Animated canvases (phone pixel ratio, frame pacer)
+        run: node --test src/lib/render-quality.test.ts
+      - name: Toasts load on demand and wait for the toaster
+        run: node --test src/lib/toast.test.ts
       - name: Learning sections in Chromium and WebKit
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1

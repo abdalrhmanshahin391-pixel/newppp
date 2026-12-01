@@ -92,7 +92,7 @@ const result = await build({
               const narration=data.question?"لأنّ الفاعل مفرد.":"لما نحكي عن شخص واحد، منضيف حرف إس للفعل بالمضارع البسيط.";
               const audio = data.index===0 && !data.question ? new Promise(done=>{window.qaReleaseVoice=()=>done("/api/german/tts?old")}) : Promise.resolve(location.search.includes("silent")?null:"/api/german/tts");
               const step=readBoardReply({title,narration,rows:[{text:"look",result:"looks",circle:"result"}, "She looks after her little brother.", {bad:true}]},title);
-              return {ok:true,previewStep:Promise.resolve(step),completion:window.qaHoldBoard?new Promise(resolve=>{window.qaFinishBoard=()=>{window.qaHoldBoard=false;resolve({ok:true,step,audio})}}):Promise.resolve({ok:true,step,audio})};
+              return {ok:true,previewStep:Promise.resolve(step),completion:window.qaHoldBoard?new Promise(resolve=>{window.qaFinishBoard=()=>{window.qaHoldBoard=false;resolve({ok:true,step,audio,voice:Promise.resolve("on")})}}):Promise.resolve({ok:true,step,audio,voice:Promise.resolve("on")})};
             }`,
             };
           const names = [
@@ -175,6 +175,19 @@ const server = createServer(async (req, res) => {
     res.setHeader("Content-Type", "text/css");
     return res.end(css);
   }
+  // The site's own Latin fonts: the stylesheet asks for them at /assets/fonts/ (src/assets/fonts).
+  if (url.pathname.startsWith("/assets/fonts/")) {
+    const name = url.pathname.slice("/assets/fonts/".length);
+    try {
+      if (!/^[\w.-]+\.woff2$/.test(name)) throw new Error("not a font");
+      const body = await readFile(resolve(root, "src/assets/fonts", name));
+      res.setHeader("Content-Type", "font/woff2");
+      return res.end(body);
+    } catch {
+      res.statusCode = 404;
+      return res.end();
+    }
+  }
   if (
     url.pathname.startsWith("/fonts/") ||
     url.pathname.startsWith("/images/") ||
@@ -202,7 +215,9 @@ const server = createServer(async (req, res) => {
     '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/client.css"></head><body><div style="height:44px;display:flex;align-items:center;gap:10px;padding:4px 12px;background:#eef2fa;font:12px sans-serif" dir="rtl"><span>فحص محلي بردود تجريبية</span><button onclick="qaSelect(\'looks after\')">تحديد عبارة</button><button onclick="qaSelect(\'With he, she and it, the present simple verb changes its ending. The ending depends on the last letters of the verb.\')">تحديد قاعدة</button><button onclick="qaSelect(\'She is reading a book.\')">حدّد جملة</button><button onclick="qaSelect(\'studies\')">حدّد studies</button></div><div id="app" style="height:calc(100vh - 44px)"></div><script src="/client.js"></script></body></html>',
   );
 });
-await new Promise((done) => server.listen(process.argv.includes("--serve") ? 4178 : 0, "127.0.0.1", done));
+await new Promise((done) =>
+  server.listen(process.argv.includes("--serve") ? 4178 : 0, "127.0.0.1", done),
+);
 const origin = "http://127.0.0.1:" + server.address().port;
 if (process.argv.includes("--serve")) {
   console.log("Study help preview: " + origin + "/preview");
@@ -298,7 +313,9 @@ if (process.argv.includes("--check")) {
         ],
       );
       // The existing explain wedge now opens the board. The quote survives the ring gesture.
-      await page.evaluate(() => { window.qaHoldBoard = true; });
+      await page.evaluate(() => {
+        window.qaHoldBoard = true;
+      });
       const explain = await page.locator('[data-service="explain"] .st-wedge-in').boundingBox();
       await page.mouse.click(explain.x + explain.width / 2, explain.y + explain.height / 2);
       const board = page.getByRole("region", { name: "سبورة يوزرا" });
@@ -316,8 +333,8 @@ if (process.argv.includes("--check")) {
       assert.equal(await board.locator('audio[src*="?old"]').count(), 0);
       assert.equal(await board.locator(".wb-drawing").count(), 2);
       assert.equal(Math.round((await board.boundingBox()).width), width);
-      await board.getByRole("button", { name: "اسأل عن هذه الخطوة" }).click();
-      await board.locator("#wb-ask").fill("ليش أضفنا s؟");
+      // The question bar is always there under the board (the hand-drawn look, Nov 2026).
+      await board.getByRole("textbox", { name: "اسأل عن هذه الخطوة" }).fill("ليش أضفنا s؟");
       await page.evaluate(() => {
         window.qaBoardFail = true;
       });
@@ -352,21 +369,27 @@ if (process.argv.includes("--check")) {
       await selectPhrase(page);
       await menu(page);
       await choose(page, "فلاش كاردز", true);
-      await page.locator(".st-practice-front").waitFor();
-      assert.equal(await page.locator(".st-practice-front").innerText(), "looks after");
-      assert.equal(await page.locator("#study-card-answer").isVisible(), false);
-      await page.getByRole("button", { name: "اكشف الإجابة", exact: true }).click();
-      assert.match(await page.locator("#study-card-answer").innerText(), /يعتني/);
-      await page.getByRole("button", { name: "التالية", exact: true }).click();
-      assert.equal(await page.locator(".st-practice-front").innerText(), "works");
-      assert.equal(await page.locator("#study-card-answer").isVisible(), false);
+      // The deck: the card shows the word, a tap turns it to the meaning, «next» shows the next
+      // word on its front again.
+      await page.locator(".st-face-front b").waitFor();
+      assert.equal(await page.locator(".st-face-front b").textContent(), "looks after");
+      assert.equal(await page.locator(".st-flip").getAttribute("aria-pressed"), "false");
+      await page.locator(".st-flip").click();
+      assert.equal(await page.locator(".st-flip").getAttribute("aria-pressed"), "true");
+      // With reduced motion the faces swap by visibility (after the site's 0.01ms transition).
+      await page.locator(".st-face-back b").waitFor({ state: "visible" });
+      assert.match(await page.locator(".st-face-back b").innerText(), /يعتني/);
+      await page.getByRole("button", { name: "البطاقة التالية", exact: true }).click();
+      await page.locator(".st-face-front b").waitFor({ state: "visible" });
+      assert.equal(await page.locator(".st-face-front b").textContent(), "works");
+      assert.equal(await page.locator(".st-flip").getAttribute("aria-pressed"), "false");
       // Practice opens in the floating window; its X hides it into the circle and «آخر تدريب»
       // brings it back where it was.
       await page.locator(".fw.is-practice .fw-x").click();
       await page.locator(".fw.is-practice").waitFor({ state: "hidden" });
       await page.getByRole("button", { name: "آخر تدريب", exact: true }).click();
       await page.locator(".fw.is-practice").waitFor();
-      assert.equal(await page.locator(".st-practice-front").innerText(), "works");
+      assert.equal(await page.locator(".st-face-front b").textContent(), "works");
       await page.locator(".fw.is-practice .fw-x").click();
       await page.locator(".fw.is-practice").waitFor({ state: "hidden" });
       await selectPhrase(page);
@@ -626,7 +649,7 @@ if (process.argv.includes("--check")) {
     await failure.getByRole("alert").waitFor();
     await failure.evaluate(() => history.replaceState(null, "", "/preview"));
     await failure.getByRole("button", { name: "جرّب مرة ثانية", exact: true }).click();
-    await failure.locator(".st-practice-front").waitFor();
+    await failure.locator(".st-face-front b").waitFor();
     await failure.close();
     await writeFile(resolve(out, `${engine}-checks.json`), JSON.stringify(findings, null, 2));
     console.log(`${engine}: eight wheel slices, cards, answers, reopen and retry passed`);

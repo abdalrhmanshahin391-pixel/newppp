@@ -5,7 +5,7 @@ import { Lock, ShieldCheck, Send, LifeBuoy, KeyRound, Loader2 } from "lucide-rea
 import { SiteHeader } from "@/components/SiteHeader";
 import { getLockInfo, redeemUnlockCode } from "@/lib/devices.functions";
 import { getOrCreateDeviceId } from "@/lib/device-id";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/locked")({
   head: () => ({

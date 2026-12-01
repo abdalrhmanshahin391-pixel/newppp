@@ -2,7 +2,6 @@
 // per device: explanations live in localStorage, audio in Cache Storage, and
 // both are also kept in memory for the current page.
 import {
-  PRONOUNCE_STYLES,
   normalizePhrase,
   type PhraseExplanation,
   type PronounceStyle,
@@ -170,8 +169,6 @@ export async function getPhraseAudio(
   inFlight.set(key, job);
   return job;
 }
-
-export const ALL_STYLES = PRONOUNCE_STYLES;
 
 // ---------- playback: one voice at a time ----------
 

@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { voiceSecondsLeft, voiceTimeLabel, type VoiceTimeSnapshot } from "./free-talk-time.ts";
+import {
+  voiceSecondsLeft,
+  voiceSnapshotFromReservation,
+  voiceTimeLabel,
+  type VoiceTimeSnapshot,
+} from "./free-talk-time.ts";
 const snapshot: VoiceTimeSnapshot = {
   remainingSeconds: 600,
   unlimited: false,
@@ -38,4 +43,27 @@ test("clock display preserves hours and zero", () => {
   assert.equal(voiceTimeLabel(36000), "10:00:00");
   assert.equal(voiceTimeLabel(0), "00:00:00");
   assert.equal(voiceTimeLabel(null), "∞");
+});
+
+test("an accepted reservation supplies the live countdown without reading the balance again", () => {
+  const reserved = {
+    ...snapshot,
+    sessionId: "session",
+    deadline: "2026-11-18T00:10:00Z",
+    reservedSeconds: 600,
+    availableSeconds: 600,
+    roomName: "worker-only",
+  };
+  const current = voiceSnapshotFromReservation(reserved, Date.parse("2026-11-18T00:00:07Z"));
+  assert.equal(current.activeSessionId, "session");
+  assert.equal(current.activeDeadline, reserved.deadline);
+  assert.equal(current.availableSeconds, 0);
+  assert.equal(voiceSecondsLeft(current, 2000), 591);
+  assert.equal("roomName" in current, false);
+  const unlimited = voiceSnapshotFromReservation({
+    ...reserved,
+    unlimited: true,
+    availableSeconds: null,
+  });
+  assert.equal(voiceSecondsLeft(unlimited, 0), null);
 });

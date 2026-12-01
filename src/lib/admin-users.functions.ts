@@ -120,43 +120,6 @@ export const adminListUsersAndDevices = createServerFn({ method: "GET" })
     },
   );
 
-export const adminSetDeviceLimit = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: { userId: string; limit: number | null }) => {
-    // null = follow the site-wide default limit
-    const n = d.limit == null ? null : Math.max(0, Math.min(999, Math.floor(d.limit)));
-    return { userId: d.userId, limit: n };
-  })
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/legacy-client.server");
-    const { error } = await supabaseAdmin.from("profiles").update({ device_limit: data.limit }).eq("id", data.userId);
-    if (error) throw new Error(error.message);
-    return { ok: true, limit: data.limit };
-  });
-
-export const adminRevokeDevice = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: { deviceRowId: string }) => d)
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/legacy-client.server");
-    const { error } = await supabaseAdmin.from("user_devices").delete().eq("id", data.deviceRowId);
-    if (error) throw new Error(error.message);
-    return { ok: true };
-  });
-
-export const adminResetUserDevices = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: { userId: string }) => d)
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/legacy-client.server");
-    const { error } = await supabaseAdmin.from("user_devices").delete().eq("user_id", data.userId);
-    if (error) throw new Error(error.message);
-    return { ok: true };
-  });
-
 export const adminSetUserPhone = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { userId: string; phone: string }) => {

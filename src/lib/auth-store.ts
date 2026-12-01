@@ -71,6 +71,26 @@ async function loadExtras(uid: string) {
   } catch {
     // An account request must never prevent the public page from painting.
   }
+  // When the roles table gives nothing (its read rule or rights can differ between databases),
+  // ask the database itself: has_role() checks the same table on the server's side.
+  if (!roles || roles.length === 0) {
+    try {
+      const asked = await Promise.all(
+        (["admin", "committee", "committee_head", "golden"] as const).map(async (role) => {
+          const { data } = await (
+            supabase.rpc as unknown as (
+              fn: string,
+              args: Record<string, unknown>,
+            ) => PromiseLike<{ data: unknown }>
+          )("has_role", { _user_id: uid, _role: role });
+          return data === true ? { role } : null;
+        }),
+      );
+      roles = asked.filter(Boolean) as { role: string }[];
+    } catch {
+      // Same as above: never block the page on this.
+    }
+  }
   // A newer auth event may have landed while we were fetching.
   if (snapshot.user?.id !== uid) return;
 
@@ -177,30 +197,6 @@ function hasStoredSession(): boolean {
     /* storage blocked */
   }
   return false;
-}
-
-/**
- * Resolve as soon as the shared auth store knows who the visitor is (session
- * *and* profile/roles). Used by the OAuth callback so it can hand off the
- * instant the session lands instead of polling on a fixed cadence.
- */
-export function waitForAuthSettled(timeoutMs = 8000): Promise<AuthSnapshot> {
-  start();
-  if (!snapshot.loading) return Promise.resolve(snapshot);
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      unsub();
-      resolve(snapshot);
-    };
-    const timer = setTimeout(finish, timeoutMs);
-    const unsub = subscribeAuth(() => {
-      if (!snapshot.loading) finish();
-    });
-  });
 }
 
 export function subscribeAuth(cb: () => void) {

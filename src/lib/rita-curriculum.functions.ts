@@ -36,9 +36,7 @@ import {
 
 import { SlideDeckSchema, type Slide } from "@/lib/rita-slides";
 import {
-  LessonContentSchema,
   contentProblems,
-  findItem,
   parseLessonContent,
   type LessonContent,
 } from "@/lib/rita-lesson-content";
@@ -1116,39 +1114,6 @@ export const adminSetLessonStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Moves a lesson one step up or down in the learners' path (atomic swap). */
-export const adminMoveLesson = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
-    parseWith(z.object({ lessonId: uuid, direction: z.enum(["up", "down"]) }), data),
-  )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const db = context.supabase;
-    const { data: rows, error } = await db
-      .from("rita_lessons")
-      .select("id, path_order")
-      .eq("status", "published")
-      .not("path_order", "is", null)
-      .order("path_order");
-    fail(error, "path");
-    const list = (rows ?? []) as { id: string; path_order: number }[];
-    const index = list.findIndex((row) => row.id === data.lessonId);
-    const swapWith = data.direction === "up" ? index - 1 : index + 1;
-    if (index < 0 || swapWith < 0 || swapWith >= list.length) return { ok: true };
-    const a = list[index];
-    const b = list[swapWith];
-    // One atomic call: both positions change together or not at all.
-    const { error: rpcError } = await db.rpc("rita_set_lesson_path_orders", {
-      p_orders: [
-        { id: a.id, path_order: Number(b.path_order) },
-        { id: b.id, path_order: Number(a.path_order) },
-      ],
-    });
-    fail(rpcError, "move lesson");
-    return { ok: true };
-  });
-
 /** Asks the AI to rewrite one objective (same id, new wording). */
 export const adminRegenerateObjective = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -1219,112 +1184,6 @@ export const adminGenerateLessonImage = createServerFn({ method: "POST" })
   });
 
 export type SlidesResult = { slides: Slide[]; source: "ai" | "manual"; model: string | null };
-
-async function saveDeck(
-  db: AuthContext["supabase"],
-  input: {
-    lessonId: string;
-    slides: Slide[];
-    source: "ai" | "manual";
-    model: string | null;
-    userId: string;
-  },
-): Promise<SlidesResult> {
-  // A freshly written AI deck has not been reviewed, so it stops being shared.
-  const unshare = input.source === "ai" && (await hasSlidesShared(db));
-  const { error } = await db.from("rita_lesson_slides").upsert(
-    {
-      lesson_id: input.lessonId,
-      slides: input.slides,
-      source: input.source,
-      model: input.model,
-      created_by: input.userId,
-      ...(unshare ? { shared: false } : {}),
-    },
-    { onConflict: "lesson_id" },
-  );
-  fail(error, "save slides");
-  return { slides: input.slides, source: input.source, model: input.model };
-}
-
-/** Writes a slide deck for one lesson from its own pages. Replaces any earlier deck. */
-export const adminGenerateSlides = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => parseWith(z.object({ lessonId: uuid }), data))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const db = context.supabase;
-    if (!(await hasSlidesTable(db))) {
-      throw new Error(
-        "Could not find the table rita_lesson_slides: apply migration 20261017120000.",
-      );
-    }
-    const { data: lesson, error } = await db
-      .from("rita_lessons")
-      .select(LESSON_COLUMNS)
-      .eq("id", data.lessonId)
-      .single();
-    fail(error, "lesson");
-    const row = lesson as unknown as LessonRow;
-    const book = await loadBook(db, row.curriculum_id);
-    const pageProblem = checkLessonPages(book, row.source_from_page, row.source_to_page);
-    if (pageProblem) throw new Error(pageProblem);
-    const { text, missing } = await pageText(db, book.id, row.source_from_page, row.source_to_page);
-    if (missing.length > 0) {
-      throw new Error(
-        `These pages have no text yet: ${missing.join(", ")}. Read the scanned pages first.`,
-      );
-    }
-    const { generateSlides } = await ai();
-    const { slides, model } = await generateSlides({
-      kind: book.kind,
-      bookTitle: book.title,
-      lessonTitle: row.title,
-      topic: row.topic,
-      objectives: row.objectives,
-      from: row.source_from_page,
-      to: row.source_to_page,
-      pageText: text,
-    });
-    return saveDeck(db, { lessonId: row.id, slides, source: "ai", model, userId: context.userId });
-  });
-
-/** Saves a hand-edited deck. Source pages must stay inside the lesson's pages. */
-export const adminSaveSlides = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
-    parseWith(z.object({ lessonId: uuid, slides: SlideDeckSchema }), data),
-  )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const db = context.supabase;
-    if (!(await hasSlidesTable(db))) {
-      throw new Error(
-        "Could not find the table rita_lesson_slides: apply migration 20261017120000.",
-      );
-    }
-    const { data: lesson, error } = await db
-      .from("rita_lessons")
-      .select("id, source_from_page, source_to_page")
-      .eq("id", data.lessonId)
-      .single();
-    fail(error, "lesson");
-    const from = Number(lesson.source_from_page);
-    const to = Number(lesson.source_to_page);
-    const outside = data.slides.findIndex(
-      (slide) => slide.source_page !== null && (slide.source_page < from || slide.source_page > to),
-    );
-    if (outside >= 0) {
-      throw new Error(`slide ${outside + 1}: page is outside the lesson pages (${from}-${to})`);
-    }
-    return saveDeck(db, {
-      lessonId: data.lessonId,
-      slides: data.slides,
-      source: "manual",
-      model: null,
-      userId: context.userId,
-    });
-  });
 
 // ---------- admin: lesson resources ----------
 
@@ -1541,29 +1400,6 @@ async function lessonResourcesFor(ctx: AuthContext, lessonId: string): Promise<L
     return [];
   }
 }
-
-/** Shows a lesson's slides to learners, or hides them again. Only a saved deck can be shared. */
-export const adminSetSlidesShared = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
-    parseWith(z.object({ lessonId: uuid, shared: z.boolean() }), data),
-  )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const db = context.supabase;
-    if (!(await hasSlidesShared(db))) {
-      throw new Error("Could not find the column shared: apply migration 20261017200000.");
-    }
-    const { data: updated, error } = await db
-      .from("rita_lesson_slides")
-      .update({ shared: data.shared })
-      .eq("lesson_id", data.lessonId)
-      .select("lesson_id")
-      .maybeSingle();
-    fail(error, "share slides");
-    if (!updated) throw new Error("Save the slides first, then share them.");
-    return { lessonId: data.lessonId, shared: data.shared };
-  });
 
 const AUTO_IMAGE_COOLDOWN_MS = 10 * 60 * 1000;
 
@@ -2339,14 +2175,6 @@ async function lessonWithPages(ctx: AuthContext, lessonId: string) {
   return { row, book, text };
 }
 
-export const adminLessonExercises = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => parseWith(z.object({ lessonId: uuid }), data))
-  .handler(async ({ data, context }): Promise<ExercisesView> => {
-    await assertAdmin(context);
-    return readExercises(context.supabase, data.lessonId);
-  });
-
 /**
  * Writes the exercises for a lesson from its pages, then has them checked a second time by a
  * separate review. The result is a draft: nothing reaches learners until an admin publishes it.
@@ -2393,90 +2221,6 @@ export const adminGenerateExercises = createServerFn({ method: "POST" })
       warnings,
       version: current.version || 1,
     });
-    return readExercises(context.supabase, data.lessonId);
-  });
-
-/** Saves hand edits as a draft. Content that fails the code checks is refused with the reasons. */
-export const adminSaveExercises = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
-    parseWith(z.object({ lessonId: uuid, content: z.unknown() }), data),
-  )
-  .handler(async ({ data, context }): Promise<ExercisesView> => {
-    await assertAdmin(context);
-    const parsed = LessonContentSchema.safeParse(data.content);
-    if (!parsed.success) throw new Error(describeSchemaError(parsed.error));
-    const problems = contentProblems(parsed.data);
-    if (problems.length) throw new Error(problems.slice(0, 5).join(" "));
-    await writeExercises(context.supabase, data.lessonId, {
-      content: parsed.data,
-      status: "draft",
-    });
-    return readExercises(context.supabase, data.lessonId);
-  });
-
-/** One new question in place of one item (same kind and skill), saved as a draft. */
-export const adminRegenerateExercise = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
-    parseWith(z.object({ lessonId: uuid, itemId: z.string().max(48) }), data),
-  )
-  .handler(async ({ data, context }): Promise<ExercisesView> => {
-    await assertAdmin(context);
-    const current = await readExercises(context.supabase, data.lessonId);
-    if (!current.content) throw new Error("Generate the exercises first.");
-    const found = findItem(current.content, data.itemId);
-    if (!found) throw new Error("That question was not found.");
-    const { text } = await lessonWithPages(context, data.lessonId);
-    const { regenerateExerciseItem } = await ai();
-    const { item } = await regenerateExerciseItem({
-      section: found.section,
-      item: found.item,
-      pageText: text,
-    });
-    const content: LessonContent = {
-      ...current.content,
-      sections: current.content.sections.map((section) =>
-        section.id !== found.section.id
-          ? section
-          : {
-              ...section,
-              [found.bank]: section[found.bank].map((old) => (old.id === item.id ? item : old)),
-            },
-      ),
-    };
-    await writeExercises(context.supabase, data.lessonId, {
-      content,
-      status: "draft",
-      warnings: current.warnings.filter((warning) => !warning.startsWith(`${item.id}:`)),
-    });
-    return readExercises(context.supabase, data.lessonId);
-  });
-
-/**
- * Publishes the exercises (learners get them on their next attempt; an attempt in progress keeps
- * its own copy) or takes them back to a draft (learners get the spoken lesson again).
- */
-export const adminPublishExercises = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) =>
-    parseWith(z.object({ lessonId: uuid, publish: z.boolean() }), data),
-  )
-  .handler(async ({ data, context }): Promise<ExercisesView> => {
-    await assertAdmin(context);
-    const current = await readExercises(context.supabase, data.lessonId);
-    if (!current.content) throw new Error("Generate the exercises first.");
-    if (data.publish) {
-      if (current.problems.length) {
-        throw new Error(`Fix these first: ${current.problems.slice(0, 3).join(" ")}`);
-      }
-      await writeExercises(context.supabase, data.lessonId, {
-        status: "published",
-        version: current.status === "published" ? current.version : current.version + 1,
-      });
-    } else {
-      await writeExercises(context.supabase, data.lessonId, { status: "draft" });
-    }
     return readExercises(context.supabase, data.lessonId);
   });
 
@@ -2529,38 +2273,4 @@ export const adminLessonEngineCheck = createServerFn({ method: "POST" })
       serverKey,
       serverKeyMessage,
     };
-  });
-
-/** Every lesson's exercise status for one book, in one request (the review list needs it). */
-export const adminExercisesSummary = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => parseWith(z.object({ curriculumId: uuid }), data))
-  .handler(async ({ data, context }): Promise<ExercisesSummary> => {
-    await assertAdmin(context);
-    const { data: lessons, error } = await context.supabase
-      .from("rita_lessons")
-      .select("id")
-      .eq("curriculum_id", data.curriculumId);
-    fail(error, "lessons");
-    const ids = (lessons ?? []).map((row) => String(row.id));
-    if (!ids.length) return { ready: true, byLesson: {} };
-    const db = context.supabase;
-    const { data: rows, error: contentError } = await db
-      .from("rita_lesson_contents")
-      .select("lesson_id, content, status, warnings")
-      .in("lesson_id", ids);
-    if (contentError) {
-      if (isMissingSchemaError(contentError)) return { ready: false, byLesson: {} };
-      fail(contentError, "exercises");
-    }
-    const byLesson: ExercisesSummary["byLesson"] = {};
-    for (const row of rows ?? []) {
-      const content = parseLessonContent(row.content);
-      byLesson[String(row.lesson_id)] = {
-        status: row.status === "published" ? "published" : "draft",
-        warnings: Array.isArray(row.warnings) ? row.warnings.length : 0,
-        problems: content ? contentProblems(content).length : 1,
-      };
-    }
-    return { ready: true, byLesson };
   });

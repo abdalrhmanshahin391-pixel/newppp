@@ -1,4 +1,5 @@
 import { useEffect, useState, type ComponentType } from "react";
+import { toasterReady } from "@/lib/toast";
 
 /**
  * Floating extras (announcements, sign-in sheet, toasts)
@@ -22,7 +23,12 @@ export function DeferredOverlays() {
       });
       if (!banner || !ritax || !auth || !toaster) return;
       if (cancelled) return;
-      const Toasts = () => <toaster.Toaster richColors position="top-right" />;
+      // Toasts made before the toaster was on the page wait in src/lib/toast.ts; this effect
+      // runs after the toaster's own (children first), so they are shown once it listens.
+      const Toasts = () => {
+        useEffect(() => toasterReady(), []);
+        return <toaster.Toaster richColors position="top-right" />;
+      };
       const activeParts = [
         banner.PaymentTestModeBanner,
         ritax.RitaXAnnouncements,
@@ -32,12 +38,18 @@ export function DeferredOverlays() {
       setParts(activeParts);
     };
 
-    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
-      .requestIdleCallback;
-    const id = idle ? idle(() => void load(), { timeout: 1200 }) : window.setTimeout(() => void load(), 200);
+    const idle = (
+      window as unknown as {
+        requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      }
+    ).requestIdleCallback;
+    const id = idle
+      ? idle(() => void load(), { timeout: 1200 })
+      : window.setTimeout(() => void load(), 200);
     return () => {
       cancelled = true;
-      const cancelIdle = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+      const cancelIdle = (window as unknown as { cancelIdleCallback?: (id: number) => void })
+        .cancelIdleCallback;
       if (idle && cancelIdle) cancelIdle(id as number);
       else window.clearTimeout(id as number);
     };

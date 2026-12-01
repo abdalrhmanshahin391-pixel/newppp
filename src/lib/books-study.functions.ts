@@ -12,10 +12,8 @@ import { limitMessage } from "@/lib/study/study-limits";
 import { TEXT_ACTIONS } from "@/lib/study/study-request.functions";
 import {
   askPracticeModel,
-  cardsSystemPrompt,
-  cleanCards,
   cleanMcqs,
-  maxCards,
+  makeCards,
   mcqCount,
   mcqSystemPrompt,
   NO_CARDS_TEXT,
@@ -67,10 +65,13 @@ type BookData = z.infer<typeof BookInput>;
 type Failure = { ok: false; code: string; message: string; retryAfter?: number };
 
 /** This month's Groq requests are used up: the practice window says so, with no retry. */
-async function groqUsedUp(context: { supabase: any }): Promise<Failure | null> {
-  const { takeGroqRequest, GROQ_REQUESTS_USED_TEXT } = await import("@/lib/groq-requests.server");
-  if (await takeGroqRequest(context.supabase)) return null;
-  return { ok: false, code: "groq_requests_used", message: GROQ_REQUESTS_USED_TEXT };
+async function groqUsedUp(context: { supabase: any; userId?: string }): Promise<Failure | null> {
+  const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
+  const taken = await takeGroqRequestFor(context);
+  if (taken.ok) return null;
+  return taken.reason === "used"
+    ? { ok: false, code: "groq_requests_used", message: taken.message }
+    : { ok: false, code: "failed", message: taken.message };
 }
 export type BookTextResult = { ok: true; quote: string; text: string } | Failure;
 export type BookCardsResult = { ok: true; cards: StudyCard[] } | Failure;
@@ -258,9 +259,9 @@ export const bookStudyText = createServerFn({ method: "POST" })
     const { resolveRitaV3Key } = await import("@/lib/rita-v3.server");
     const key = await resolveRitaV3Key("groq", "GROQ_API_KEY");
     if (!key) return { ok: false, code: "failed", message: "يوزرا مش متاحة هلأ. جرّب كمان شوي." };
-    const { takeGroqRequest, GROQ_REQUESTS_USED_TEXT } = await import("@/lib/groq-requests.server");
-    if (!(await takeGroqRequest(context.supabase)))
-      return { ok: false, code: "failed", message: GROQ_REQUESTS_USED_TEXT };
+    const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
+    const taken = await takeGroqRequestFor(context);
+    if (!taken.ok) return { ok: false, code: "failed", message: taken.message };
     try {
       const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -313,13 +314,20 @@ async function practiceKey(): Promise<string | null> {
 const NO_KEY = { ok: false, code: "no_key", message: PRACTICE_FAILURE_TEXT.no_key } as const;
 
 /** One JSON answer from the same model as the lessons' flashcards and questions. */
-async function askModel(key: string, system: string, user: string, maxTokens: number) {
+async function askModel(
+  key: string,
+  system: string,
+  user: string,
+  maxTokens: number,
+  budgetMs?: number,
+) {
   return askPracticeModel({
     fetch: (input, init) => fetch(input, init),
     key,
     system,
     user,
     maxTokens,
+    ...(budgetMs ? { budgetMs } : {}),
   });
 }
 
@@ -334,19 +342,18 @@ export const bookMakeCards = createServerFn({ method: "POST" })
     if ("result" in outcome) return outcome.result;
     const usedUp = await groqUsedUp(context);
     if (usedUp) return usedUp;
-    const style = data.style;
-    const limit = maxCards(outcome.quote, style);
-    const asked = await askModel(
-      key,
-      cardsSystemPrompt(limit, style),
-      practiceUserMessage(outcome.quote, outcome.context),
-      3500,
-    );
-    if (!asked.ok)
-      return { ok: false, code: asked.reason, message: PRACTICE_FAILURE_TEXT[asked.reason] };
-    const cards = cleanCards(asked.reply, outcome.quote, limit, style);
-    if (!cards.length) return { ok: false, code: "no_cards", message: NO_CARDS_TEXT };
-    return { ok: true, cards };
+    const made = await makeCards({
+      ask: (system, user, budgetMs) => askModel(key, system, user, 3500, budgetMs),
+      quote: outcome.quote,
+      context: outcome.context,
+      // Cards come from the selection only.
+      checkText: outcome.quote,
+      style: data.style,
+    });
+    if (!made.ok)
+      return { ok: false, code: made.reason, message: PRACTICE_FAILURE_TEXT[made.reason] };
+    if (!made.cards.length) return { ok: false, code: "no_cards", message: NO_CARDS_TEXT };
+    return { ok: true, cards: made.cards };
   });
 
 /** Questions with four options and one right answer, about the selection. */

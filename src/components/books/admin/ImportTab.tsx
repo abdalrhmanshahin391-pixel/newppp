@@ -4,7 +4,7 @@
 // and the list of old files that could not be removed yet.
 import { useMemo, useRef, useState } from "react";
 import { FileUp, Loader2, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import {
   guessMapping,
   IMPORT_FIELD_LABELS,
@@ -36,6 +36,8 @@ import {
   type Run,
 } from "./admin-ui";
 
+import { StarterBookFiles } from "./StarterBookFiles";
+
 type OnDuplicate = "skip" | "update" | "create";
 
 const ACTION_WORDS: Record<ImportRowResult["action"], string> = {
@@ -64,6 +66,7 @@ export function ImportTab({
 }) {
   return (
     <div className="space-y-12">
+      <StarterBookFiles books={library.books} />
       <Importer library={library} run={run} />
       <Quality books={library.books} onEdit={onEdit} />
       <Trash library={library} busy={busy} run={run} />

@@ -61,8 +61,14 @@ The books come **without files**. Readers see «الملف لسا مش جاهز�
    finishes. «ابدأ القراءة» then opens the site's reader.
 
 PDFs for the 19 public-domain books were made from the Standard Ebooks single-page HTML (printed
-with Chromium to A5, 10 pt) and are handed over separately, named `<slug>.pdf`. They are not kept
-in the repository (about 18 MB).
+with Chromium to A5, 10 pt): the whole book each, 16 MB together. They are served by the site from
+`public/starter-books/<slug>.pdf` (list: `src/lib/starter-book-files.ts`).
+
+**All at once:** Admin → Books → «استيراد» → **«ارفع ملفات الكتب المجانية»**. It puts each file on
+its book (found by title and author), one after another, through the same upload as the button
+above, with a line per book («جاهز», «بدون ملف», «مش بالمكتبة», «ما زبط»). A book that already has
+a file, an archived book, or one not in the library is left alone, so pressing it again never
+doubles a file. Keep the page open until it finishes. «The Book of Five Rings» has no file.
 
 ## Adding more books later
 

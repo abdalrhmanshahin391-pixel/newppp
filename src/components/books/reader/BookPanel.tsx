@@ -7,16 +7,20 @@
 // - Search: whole words, Arabic or English, on Enter (books_search_pages: up to 50 pages, each
 //   with a line around the match). Going to a result marks the word on its page.
 // - Bookmarks: the reader's marked pages, in page order, each removable.
+// - «دفتري»: the reader's highlights and notes in this book, in page order; a row goes to its
+//   page, its pen opens the note. «كل الكتب» opens the notebook of every book.
 // Results and bookmarks show the page's 160 px picture at 40 px when the book has it.
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ListTree, Search, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ListTree, NotebookPen, PenLine, Search, X } from "lucide-react";
+import { inBookOrder, type Highlight } from "@/lib/book-highlights";
 import type { BookManifest, PageHit } from "@/lib/book-reader-data";
 import { searchBookPages, signPagePaths, snippetParts } from "@/lib/book-reader-data";
 import { chapterAt, outlineIndexAt, tierPath } from "@/lib/books-reader";
 
 const PANEL = 340;
-type Tab = "contents" | "search" | "marks";
+type Tab = "contents" | "search" | "marks" | "notes";
 type Found =
   | { state: "idle" }
   | { state: "loading"; query: string }
@@ -38,6 +42,12 @@ type Props = {
   onUnmark: (page: number) => void;
   /** A private book searches its own pages on the device (else the library's search). */
   search?: (query: string, signal?: AbortSignal) => Promise<PageHit[]>;
+  /** The reader's highlights in this book, or null before the database has them. */
+  highlights: Highlight[] | null;
+  /** Opens a highlight's note (on its page). */
+  onNote: (highlight: Highlight) => void;
+  /** Library books link to the notebook of every book (a private book's stay on its own). */
+  notebookLink?: boolean;
 };
 
 /** Moves the focus between the buttons of a list with ↑ / ↓. */
@@ -62,6 +72,9 @@ export function BookPanel({
   bookmarks,
   onUnmark,
   search: searchPages,
+  highlights,
+  onNote,
+  notebookLink = false,
 }: Props) {
   const outline = useMemo(() => manifest?.outline ?? [], [manifest]);
   const hasContents = outline.length > 0;
@@ -190,7 +203,9 @@ export function BookPanel({
     ...(hasContents ? ([["contents", "الفهرس"]] as [Tab, string][]) : []),
     ["search", "بحث"],
     ["marks", "العلامات"],
+    ["notes", "دفتري"],
   ];
+  const notes = useMemo(() => (highlights ? inBookOrder(highlights) : null), [highlights]);
   const label = hasContents ? "الفهرس والبحث" : "بحث وعلامات";
 
   return (
@@ -259,6 +274,9 @@ export function BookPanel({
                 {name}
                 {id === "marks" && bookmarks && bookmarks.length > 0 && (
                   <span className="bkr-tab-count">{bookmarks.length}</span>
+                )}
+                {id === "notes" && notes && notes.length > 0 && (
+                  <span className="bkr-tab-count">{notes.length}</span>
                 )}
               </button>
             ))}
@@ -412,6 +430,61 @@ export function BookPanel({
                     );
                   })}
                 </ol>
+              ))}
+
+            {tab === "notes" &&
+              (notes === null ? (
+                <p className="bkr-panel-note">دفتري بيشتغل بعد تحديث قاعدة البيانات.</p>
+              ) : !notes.length ? (
+                <div className="bkr-nb-empty">
+                  <NotebookPen size={22} aria-hidden="true" />
+                  <p>حدّد جملة، اكبس على الدائرة واختار «ظلّل». تظليلاتك وملاحظاتك بتتجمّع هون.</p>
+                </div>
+              ) : (
+                <>
+                  <div className="bkr-nb-head">
+                    <span>
+                      {notes.length} تظليل · {notes.filter((h) => h.note).length} ملاحظة
+                    </span>
+                    {notebookLink && (
+                      <Link to="/books/notebook" onClick={() => setOpen(false)}>
+                        كل الكتب
+                      </Link>
+                    )}
+                  </div>
+                  <ol className="bkr-nb">
+                    {notes.map((h) => (
+                      <li key={h.id} className="bkr-nb-row" data-color={h.color}>
+                        <button type="button" data-row="" onClick={() => go(h.page)}>
+                          <span className="bkr-nb-bar" aria-hidden="true" />
+                          <span className="bkr-nb-text">
+                            <span className="bkr-nb-quote" dir="auto">
+                              {h.quote}
+                            </span>
+                            {h.note && (
+                              <span className="bkr-nb-note" dir="auto">
+                                {h.note}
+                              </span>
+                            )}
+                          </span>
+                          <span className="bkr-nb-page">ص {h.page}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="bkr-icon"
+                          aria-label={h.note ? "عدّل الملاحظة" : "اكتب ملاحظة"}
+                          title={h.note ? "عدّل الملاحظة" : "اكتب ملاحظة"}
+                          onClick={() => {
+                            setOpen(false);
+                            onNote(h);
+                          }}
+                        >
+                          <PenLine size={15} aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </>
               ))}
           </div>
         </Dialog.Content>

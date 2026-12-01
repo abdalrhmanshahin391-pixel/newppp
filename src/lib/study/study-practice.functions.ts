@@ -8,10 +8,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/legacy-auth-middlew
 import { resolveRequest } from "./study-request.functions";
 import {
   askPracticeModel,
-  cardsSystemPrompt,
-  cleanCards,
   cleanMcqs,
-  maxCards,
+  makeCards,
   mcqCount,
   mcqSystemPrompt,
   NO_CARDS_TEXT,
@@ -38,10 +36,13 @@ const PracticeInput = z.object({
 type Failure = { ok: false; code: string; message: string; retryAfter?: number };
 
 /** This month's Groq requests are used up: the practice window says so, with no retry. */
-async function groqUsedUp(context: { supabase: any }): Promise<Failure | null> {
-  const { takeGroqRequest, GROQ_REQUESTS_USED_TEXT } = await import("@/lib/groq-requests.server");
-  if (await takeGroqRequest(context.supabase)) return null;
-  return { ok: false, code: "groq_requests_used", message: GROQ_REQUESTS_USED_TEXT };
+async function groqUsedUp(context: { supabase: any; userId?: string }): Promise<Failure | null> {
+  const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
+  const taken = await takeGroqRequestFor(context);
+  if (taken.ok) return null;
+  return taken.reason === "used"
+    ? { ok: false, code: "groq_requests_used", message: taken.message }
+    : { ok: false, code: "failed", message: taken.message };
 }
 export type CardsResult = { ok: true; cards: StudyCard[] } | Failure;
 export type McqResult = { ok: true; questions: StudyMcq[] } | Failure;
@@ -70,7 +71,13 @@ async function practiceKey(): Promise<string | null> {
 const NO_KEY: Failure = { ok: false, code: "no_key", message: PRACTICE_FAILURE_TEXT.no_key };
 
 /** One JSON answer from the same model as Uzyra's written answers (see askPracticeModel). */
-async function askModel(key: string, system: string, user: string, maxTokens: number) {
+async function askModel(
+  key: string,
+  system: string,
+  user: string,
+  maxTokens: number,
+  budgetMs?: number,
+) {
   // Wrapped: the platform's fetch must be called on its own, not as a method of another object.
   return askPracticeModel({
     fetch: (input, init) => fetch(input, init),
@@ -78,6 +85,7 @@ async function askModel(key: string, system: string, user: string, maxTokens: nu
     system,
     user,
     maxTokens,
+    ...(budgetMs ? { budgetMs } : {}),
   });
 }
 
@@ -98,18 +106,19 @@ export const studyMakeCards = createServerFn({ method: "POST" })
     if (usedUp) return usedUp;
     const { quote, context: lessonContext } = outcome.resolved;
     const style = data.style;
-    const limit = maxCards(quote, style);
-    const asked = await askModel(
-      key,
-      cardsSystemPrompt(limit, style),
-      practiceUserMessage(quote, lessonContext),
-      3500,
-    );
-    if (!asked.ok)
-      return { ok: false, code: asked.reason, message: PRACTICE_FAILURE_TEXT[asked.reason] };
-    const cards = cleanCards(asked.reply, `${quote}\n${lessonContext}`, limit, style);
-    if (!cards.length) return { ok: false, code: "no_cards", message: NO_CARDS_TEXT };
-    return { ok: true, cards };
+    const made = await makeCards({
+      ask: (system, user, budgetMs) => askModel(key, system, user, 3500, budgetMs),
+      quote,
+      context: lessonContext,
+      // Word cards come from the selection only; a sentence card may also be an example sentence
+      // of a selected rule, from the lines around it.
+      checkText: style === "terms" ? quote : `${quote}\n${lessonContext}`,
+      style,
+    });
+    if (!made.ok)
+      return { ok: false, code: made.reason, message: PRACTICE_FAILURE_TEXT[made.reason] };
+    if (!made.cards.length) return { ok: false, code: "no_cards", message: NO_CARDS_TEXT };
+    return { ok: true, cards: made.cards };
   });
 
 /** Questions with four options and one right answer, from the selection. */

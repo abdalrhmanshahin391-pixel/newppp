@@ -8,7 +8,7 @@
  * the fix, so they cannot go stale.
  */
 import type { ReplayRun } from "./rita-replay.ts";
-import { CRITERIA, CRITERION_IDS } from "./rita-tutor-contract.ts";
+import { CRITERION_IDS } from "./rita-tutor-contract.ts";
 
 /** A build with fewer reviewed replies than this is shown with a "small sample" warning. */
 export const SMALL_SAMPLE = 30;
@@ -163,10 +163,6 @@ export function healthByBuild(rows: QualityReview[]): BuildHealth[] {
     });
   }
   return out.sort((a, b) => (a.firstSeen ?? "").localeCompare(b.firstSeen ?? ""));
-}
-
-export function criterionText(id: string) {
-  return CRITERIA.find((criterion) => criterion.id === id)?.text ?? id;
 }
 
 /** A change between two numbers, with whether it is good news (`lowerIsBetter` flips the sign). */

@@ -44,7 +44,7 @@ export function BookRitaColumn({
   const chatting = answers.length > 0;
   const busy = thinking || answers.some((answer) => answer.state === "loading");
   const last = answers[answers.length - 1];
-  useDotField(column, canvas, "#121117", chatting ? "still" : "rest");
+  useDotField(column, canvas, "#121117", undefined, chatting ? "still" : "rest");
   const words = TITLE.split(" ");
   return (
     <main

@@ -3,7 +3,7 @@ import { useWorkspaceTask, useWorkspaceGuard } from "./admin/WorkspaceGuard";
 import { PathQuiz } from "./PathQuiz";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ExternalLink, FileText, Link2, Loader2, Trash2, Upload, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/legacy-client";
 import {

@@ -84,6 +84,19 @@ const server = createServer(async (req, res) => {
     res.setHeader("Content-Type", types[extname(asset.path)] || "application/octet-stream");
     return res.end(asset.contents);
   }
+  // The site's own Latin fonts: the stylesheet asks for them at /assets/fonts/ (src/assets/fonts).
+  if (url.pathname.startsWith("/assets/fonts/")) {
+    const name = url.pathname.slice("/assets/fonts/".length);
+    try {
+      if (!/^[\w.-]+\.woff2$/.test(name)) throw new Error("not a font");
+      const body = await readFile(resolve(root, "src/assets/fonts", name));
+      res.setHeader("Content-Type", "font/woff2");
+      return res.end(body);
+    } catch {
+      res.statusCode = 404;
+      return res.end();
+    }
+  }
   if (["/fonts/", "/home/", "/book-covers/", "/media/"].some((p) => url.pathname.startsWith(p))) {
     const base = resolve(root, "public");
     const path = resolve(base, "." + url.pathname);
@@ -135,7 +148,7 @@ const circles = (page) =>
   });
 const typed = (page) =>
   page.locator(".uz-fx-said .uz-ag-ch").evaluateAll((els) => {
-    const shown = els.filter((el) => getComputedStyle(el).opacity === "1").length;
+    const shown = els.filter((el) => getComputedStyle(el).visibility === "visible").length;
     return { shown, total: els.length };
   });
 const letters = (page, n) =>
@@ -351,7 +364,7 @@ try {
     await page.waitForTimeout(1600);
     const libTyped = await page
       .locator(".uz-lib-title .uz-ag-ch")
-      .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === "1"));
+      .evaluateAll((els) => els.every((el) => getComputedStyle(el).visibility === "visible"));
     assert.ok(libTyped, "library heading typed");
     await scrollTo(page, ".library-shelves", 0.3);
     await page.waitForTimeout(1800);
@@ -407,7 +420,7 @@ try {
           img.hasAttribute("data-on"),
         );
         const typed = [...document.querySelectorAll(".uz-emith-ch")].every(
-          (el) => getComputedStyle(el).opacity === "1",
+          (el) => getComputedStyle(el).visibility === "visible",
         );
         const img = document.querySelector(".uz-emith-float img[data-on]");
         return { lit, blue, sum, on, typed, loaded: img.complete && img.naturalWidth > 0 };
@@ -477,7 +490,7 @@ try {
   await page.waitForTimeout(3400);
   const emithCalm = await page.evaluate(() => ({
     typed: [...document.querySelectorAll(".uz-emith-ch")].every(
-      (el) => getComputedStyle(el).opacity === "1",
+      (el) => getComputedStyle(el).visibility === "visible",
     ),
     pose: [...document.querySelectorAll(".uz-emith-float img")].findIndex((img) =>
       img.hasAttribute("data-on"),

@@ -2,6 +2,7 @@ import { useVoiceTime } from "@/hooks/useVoiceTime";
 import { voiceTimeLabel } from "@/lib/free-talk-time";
 import { useUiLanguage } from "@/components/language/useUiLanguage";
 import { VoiceTime } from "./VoiceTime";
+import { EmithRequests } from "./EmithRequests";
 import { useCallback, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Clock3, Infinity as InfinityIcon } from "lucide-react";
@@ -110,8 +111,10 @@ export function CreditsMeter({
             ? a
             : b,
         );
+  // A plan with no call time shows no clock (nothing to run out of).
+  const noTime = !!voice.data && !voice.data.unlimited && !voice.data.limitSeconds;
   const level: Level =
-    voice.seconds !== undefined && voice.seconds !== null
+    voice.seconds !== undefined && voice.seconds !== null && !noTime
       ? voice.seconds === 0
         ? "out"
         : voice.seconds <= 300
@@ -120,20 +123,24 @@ export function CreditsMeter({
       : tightest
         ? levelOf(tightest.limit, tightest.used)
         : "ok";
-  const short = voice.isError
-    ? "—"
-    : voice.seconds === undefined
-      ? "…"
-      : voiceTimeLabel(voice.seconds);
+  const short =
+    voice.isError || noTime
+      ? "—"
+      : voice.seconds === undefined
+        ? "…"
+        : voiceTimeLabel(voice.seconds);
 
   const body = (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="rh-card-title">{data ? `${plan.planName} plan` : "Credits"}</p>
+        <p className="rh-card-title">
+          {!data ? "Credits" : plan.isAdmin ? "Admin" : `${plan.planName} plan`}
+        </p>
         {unlimitedAll && <span className="rh-badge">All tools open</span>}
       </div>
 
       <VoiceTime />
+      <EmithRequests />
       {offerName && (
         <div className="rh-offer">
           <p className="font-bold">{offerName} is active</p>

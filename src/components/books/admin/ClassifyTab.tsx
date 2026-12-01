@@ -2,7 +2,7 @@
 // books is deleted only after its books move to another one) and tags (free words for search).
 import { useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { CATEGORY_ICON } from "@/components/books/BookObject";
 import { CATEGORY_COLORS, type Book, type BookCategory, type BookTag } from "@/lib/books";
 import {

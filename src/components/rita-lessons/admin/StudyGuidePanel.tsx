@@ -4,7 +4,7 @@ import { KIND_TEXT } from "@/lib/study/lesson-maker";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, ExternalLink, Eye, Link2, Link2Off, Loader2, Sparkles } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { adminGuideUrl, adminRenderGuide, adminWriteGuide } from "@/lib/guides/guides.functions";
 import { describeGuideError } from "@/lib/guides/guide-record";
 import {

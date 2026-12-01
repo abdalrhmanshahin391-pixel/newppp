@@ -193,38 +193,6 @@ export type PoolStatusRow = {
   lastErrorAt: number;
 };
 
-export function getPoolStatus(pool: GeminiPool, allowTextOnly = true): PoolStatusRow[] {
-  const models = fallbackOrder(pool, allowTextOnly);
-  const out: PoolStatusRow[] = [];
-  const now = Date.now();
-  pool.keys.forEach((key, i) => {
-    for (const model of models) {
-      const b = getBucket(key, model);
-      const lim = limitFor(pool, model);
-      out.push({
-        keyLabel: `Key ${i + 1}`,
-        model,
-        modelLabel: lim.label,
-        minuteUsed: b.minuteWindow.length,
-        minuteLimit: lim.rpm,
-        dailyUsed: b.dayCount,
-        dailyLimit: lim.rpd,
-        inFlight: b.inFlight,
-        maxConcurrent: lim.maxConcurrent,
-        nextSlotInMs: nextSlotMs(pool, key, model),
-        cooldownMs: Math.max(0, b.cooldownUntil - now),
-        exhaustedToday: b.dayCount >= lim.rpd || b.dailyExhaustedUntil > now,
-        unavailable: b.unavailableUntil > now,
-        unavailableMs: Math.max(0, b.unavailableUntil - now),
-        smoothPacing: lim.smoothPacing,
-        lastError: b.lastError,
-        lastErrorAt: b.lastErrorAt,
-      });
-    }
-  });
-  return out;
-}
-
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 type CallOpts = {
@@ -410,64 +378,6 @@ export async function callGeminiJSON(opts: CallOpts): Promise<string> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Batch API helper
-//
-// Google's Batch endpoint (`:batchGenerateContent`) does NOT accept moving
-// aliases such as `gemini-flash-lite-latest` — it rejects them up front with
-// 400 FAILED_PRECONDITION. Interactive generateContent calls DO accept the
-// alias, so we keep the two names apart: aliases for live calls, concrete
-// versioned ids for batch submits.
-const BATCH_ALIAS_MAP: Record<string, string> = {
-  "gemini-flash-lite-latest": "gemini-2.5-flash-lite",
-  "gemini-2.5-flash-lite": "gemini-2.5-flash-lite",
-  "gemini-1.5-flash-latest": "gemini-1.5-flash-002",
-  "gemini-2.0-flash-lite": "gemini-2.0-flash-lite-001",
-  "gemini-2.0-flash": "gemini-2.0-flash-001",
-};
-
-/** Concrete versioned model id to use on the Batch endpoint. */
-export function batchModelFor(model: string): string {
-  return BATCH_ALIAS_MAP[model] ?? model;
-}
-
 export type BatchSubmitResult =
   | { ok: true; json: any; modelUsed: string }
   | { ok: false; status: number; message: string };
-
-/**
- * Submit a batch job, trying the versioned model first and falling back once to
- * the name we were given if Google answers FAILED_PRECONDITION.
- */
-export async function submitGeminiBatch(opts: {
-  apiKey: string;
-  model: string;
-  body: unknown;
-}): Promise<BatchSubmitResult> {
-  const primary = batchModelFor(opts.model);
-  const candidates = primary === opts.model ? [primary] : [primary, opts.model];
-
-  let lastStatus = 0;
-  let lastBody = "";
-  for (const model of candidates) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:batchGenerateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": opts.apiKey },
-        body: JSON.stringify(opts.body),
-      },
-    );
-    const json = await res.json().catch(() => ({}) as any);
-    if (res.ok) return { ok: true, json, modelUsed: model };
-    lastStatus = res.status;
-    lastBody = JSON.stringify(json).slice(0, 300);
-    const precondition = res.status === 400 && lastBody.includes("FAILED_PRECONDITION");
-    if (!precondition) break;
-  }
-
-  const message = lastBody.includes("FAILED_PRECONDITION")
-    ? `Batch submit rejected (${lastStatus}): Google refused the batch job. Batch mode needs a Gemini API key on a billing-enabled Google Cloud project — check billing for this key, then retry. Raw: ${lastBody}`
-    : `Batch submit failed (${lastStatus}): ${lastBody}`;
-  return { ok: false, status: lastStatus, message };
-}

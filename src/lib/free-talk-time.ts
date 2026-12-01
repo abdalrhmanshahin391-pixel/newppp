@@ -28,7 +28,40 @@ export function voiceTimeLabel(seconds: number | null) {
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
 }
-export function publishVoiceTime(snapshot?: VoiceTimeSnapshot) {
-  if (typeof window !== "undefined")
-    window.dispatchEvent(new CustomEvent("uzyra-voice-time", { detail: snapshot }));
+
+/** Reflect the active lease returned by the reservation, without a second database lookup. */
+export function voiceSnapshotFromReservation(
+  reservation: VoiceTimeSnapshot & {
+    availableSeconds: number | null;
+    reservedSeconds: number;
+    deadline: string;
+    sessionId: string;
+  },
+  now = Date.now(),
+): VoiceTimeSnapshot & { availableSeconds: number | null } {
+  const {
+    sessionId,
+    deadline,
+    reservedSeconds,
+    availableSeconds,
+    unlimited,
+    enabled,
+    limitSeconds,
+    period,
+    resetsAt,
+  } = reservation;
+  const available = unlimited ? null : Math.max(0, (availableSeconds ?? 0) - reservedSeconds);
+  const activeSeconds = Math.max(0, Math.floor((Date.parse(deadline) - now) / 1000));
+  return {
+    unlimited,
+    enabled,
+    limitSeconds,
+    period,
+    resetsAt,
+    availableSeconds: available,
+    remainingSeconds: available === null ? null : available + activeSeconds,
+    activeSessionId: sessionId,
+    activeDeadline: deadline,
+    serverNow: new Date(now).toISOString(),
+  };
 }

@@ -31,6 +31,7 @@ import {
   type BrowseState,
 } from "@/lib/books";
 import type { ImportRow } from "@/lib/books-import";
+import { isSiteBookFile } from "@/lib/starter-book-files";
 
 export const COVERS_BUCKET = "book-covers";
 export const FILES_BUCKET = "book-files";
@@ -470,6 +471,8 @@ export function libraryAt(library: Library, at: Date): Library {
 
 /** A signed link to the book's file; the reader asks for one that lasts a long reading session. */
 export async function bookFileLink(path: string, seconds = 600): Promise<string> {
+  // A starter book's file is served by the site itself (public/starter-books).
+  if (isSiteBookFile(path)) return new URL(path, window.location.origin).href;
   const { data, error } = await supabase.storage.from(FILES_BUCKET).createSignedUrl(path, seconds);
   if (error || !data?.signedUrl) throw new Error("ما قدرنا نفتح الكتاب. جرّب مرة ثانية.");
   return data.signedUrl;

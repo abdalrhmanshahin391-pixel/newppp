@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
+import { basePixelRatio, canvasPixelRatio, FramePacer } from "@/lib/render-quality";
 import "./emith-showcase.css";
 
 /** Emith's poses (cut from her sprite sheet), in the order she plays them. */
@@ -110,6 +111,9 @@ export function EmithShowcase() {
 
     let width = 0;
     let height = 0;
+    // Fewer pixels on phones, and fewer still while frames are being dropped (see render-quality).
+    const base = basePixelRatio();
+    const pacer = new FramePacer();
     let dpr = 1;
     let centre = { x: 0, y: 0, ring: 200 };
     // The words' box: dashes behind it are dimmed so the text stays easy to read.
@@ -135,7 +139,7 @@ export function EmithShowcase() {
       const fig = figureEl.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = canvasPixelRatio(base, pacer.scale);
       canvasEl.width = Math.round(width * dpr);
       canvasEl.height = Math.round(height * dpr);
       centre = {
@@ -220,6 +224,12 @@ export function EmithShowcase() {
     let onScreen = false;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      // A new resolution only resizes the canvas: the dashes keep where they are.
+      if (last && pacer.sample(now - last)) {
+        dpr = canvasPixelRatio(base, pacer.scale);
+        canvasEl.width = Math.round(width * dpr);
+        canvasEl.height = Math.round(height * dpr);
+      }
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now;
       draw(dt);

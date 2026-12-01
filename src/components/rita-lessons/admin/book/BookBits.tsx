@@ -2,10 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import {
-  BOOK_STEPS,
   READINESS_LABEL,
-  STEP_LABEL,
-  type BookStep,
   type LessonReadiness,
 } from "@/lib/rita-book-flow";
 import { KIND_TEXT, STEP_TEXT, type LessonKind, type pipelineView } from "@/lib/study/lesson-maker";
@@ -15,33 +12,6 @@ export function KindBadge({ kind }: { kind: "grammar" | "vocabulary" }) {
     <span className="rounded-full border border-[var(--pp-line)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--pp-muted)]">
       {kind === "vocabulary" ? "كلمات" : "قواعد"}
     </span>
-  );
-}
-
-/** Four small steps under a book: read, lessons, review, publish. */
-export function StepDots({
-  done,
-  current,
-}: {
-  done: Record<BookStep, boolean>;
-  current: BookStep;
-}) {
-  return (
-    <ol className="rita-stepper" aria-label="مراحل الكتاب">
-      {BOOK_STEPS.map((step) => (
-        <li
-          key={step}
-          className="rita-step"
-          data-done={done[step]}
-          aria-current={step === current && !done[step] ? "step" : undefined}
-        >
-          <span className="inline-flex items-center gap-1">
-            {done[step] && <Check size={13} aria-hidden="true" />}
-            {STEP_LABEL[step]}
-          </span>
-        </li>
-      ))}
-    </ol>
   );
 }
 

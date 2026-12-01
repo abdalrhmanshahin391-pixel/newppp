@@ -265,16 +265,6 @@ export function taughtCursorAfterPublish(
   return Math.min(cursor.read_cursor, Math.max(cursor.taught_cursor, lessonToPage));
 }
 
-export function cursorLabelAr(cursor: CurriculumCursor): string {
-  if (!cursor.page_count) return "لم تُرفع صفحات بعد";
-  return `قُرئ حتى ص${cursor.read_cursor} من ${cursor.page_count}، والدروس تغطي حتى ص${cursor.taught_cursor}`;
-}
-
-export function percentOf(part: number, whole: number): number {
-  if (whole <= 0) return 0;
-  return Math.max(0, Math.min(100, Math.round((part / whole) * 100)));
-}
-
 /** Joins page text for the AI with page markers, trimmed to the size limits. */
 export function buildWindowText(
   pages: { page_no: number; text: string }[],

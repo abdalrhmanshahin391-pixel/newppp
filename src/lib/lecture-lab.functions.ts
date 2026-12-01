@@ -231,34 +231,6 @@ export const lqRemove = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const lqRename = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z
-      .object({
-        kind: z.enum(["subject", "subtopic", "lecture"]),
-        id: z.string().uuid(),
-        name: z.string().trim().min(1).max(160),
-      })
-      .parse(d),
-  )
-  .handler(async ({ data, context }) => {
-    const supabase = (context as any).supabase;
-    const userId = (context as any).userId as string;
-    const table =
-      data.kind === "subject" ? "lq_subjects" : data.kind === "subtopic" ? "lq_subtopics" : "lq_lectures";
-    const patch = data.kind === "lecture" ? { title: data.name } : { name: data.name };
-    const { data: rows, error } = await supabase
-      .from(table)
-      .update(patch)
-      .eq("id", data.id)
-      .eq("user_id", userId)
-      .select("id");
-    if (error) throw error;
-    if (!(rows ?? []).length) throw new Error(READ_ONLY);
-    return { ok: true };
-  });
-
 // ---------------- generation ----------------
 
 function jsonFrom(text: string): any | null {
@@ -304,32 +276,6 @@ async function askGateway(t: ChatTarget, system: string, user: string) {
   const json: any = await res.json();
   return jsonFrom(json?.choices?.[0]?.message?.content ?? "");
 }
-
-/** Read a PDF into plain text, server-side. */
-export const lqExtractPdf = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ pdfBase64: z.string().min(20).max(16_000_000) }).parse(d))
-  .handler(async ({ data, context }) => {
-    const userId = (context as any).userId as string;
-    const { assertFeature } = await import("@/lib/quota.server");
-    await assertFeature(userId, "feature_lecture_qgen");
-    const { extractText, getDocumentProxy } = await import("unpdf");
-    const bin = Uint8Array.from(atob(data.pdfBase64), (c) => c.charCodeAt(0));
-    const doc = await getDocumentProxy(bin);
-    let pages: string[] = [];
-    try {
-      const r: any = await extractText(doc, { mergePages: false } as any);
-      const arr = Array.isArray(r?.text) ? r.text : [String(r?.text ?? "")];
-      pages = arr.map((s: any) => String(s || "").replace(/\s+\n/g, "\n").trim());
-    } catch {
-      pages = [];
-    }
-    const text = pages.join("\n\n").trim();
-    if (text.length < 200) {
-      throw new Error("We could not read enough text from that PDF. It may be a scan — paste the text instead.");
-    }
-    return { text: text.slice(0, 400_000), pages: pages.length };
-  });
 
 const DIFFICULTY_HINT: Record<string, string> = {
   easy: "Keep them straightforward recall checks a student can answer right after the lecture.",

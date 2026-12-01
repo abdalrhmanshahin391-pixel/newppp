@@ -22,11 +22,11 @@ import { LearningLanguageScope } from "@/components/language/LearningLanguageSco
 import { SiteFooter } from "@/components/SiteFooter";
 import { LanguageSplash } from "@/components/language/LanguageSplash";
 import { useAuth } from "@/hooks/useAuth";
-import { needsOnboarding } from "@/lib/onboarding";
 import { setAuthNavigator } from "@/lib/auth-dialog";
 import { DeferredOverlays } from "@/components/DeferredOverlays";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { ACTUAL_SIGNIN_EVENT } from "@/lib/actual-signin";
+import { alwaysMotionBootScript } from "@/lib/always-motion";
 
 // A stale deployment can make a lazy-loaded chunk unavailable. Retry once, then
 // stop with a readable page. The old pageshow handler cleared this guard on the
@@ -139,8 +139,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: "https://cdn.paddle.com" },
       // The site's Arabic face (regular), so Arabic text does not first show in the system font.
       {
@@ -149,15 +147,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         type: "font/woff2",
         href: "/fonts/arabic/graphik-arabic-400.woff2",
         crossOrigin: "anonymous",
-      },
-      {
-        rel: "preload",
-        as: "style",
-        href: "https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter+Tight:wght@400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=Outfit:wght@600&family=Google+Sans+Flex:opsz,wght@6..144,400..500&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter+Tight:wght@400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=Outfit:wght@600&family=Google+Sans+Flex:opsz,wght@6..144,400..500&display=swap",
       },
 
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
@@ -263,13 +252,9 @@ function RootShell({ children }: { children: ReactNode }) {
     >
       <head>
         <HeadContent />
+        {/* Before the app: motion stays on whatever the device asks (see always-motion.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: alwaysMotionBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: recoveryBootScript }} />
-        <noscript>
-          <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter+Tight:wght@400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=Outfit:wght@600&family=Google+Sans+Flex:opsz,wght@6..144,400..500&display=swap"
-          />
-        </noscript>
       </head>
       <body suppressHydrationWarning>
         {children}
@@ -396,7 +381,6 @@ function RootComponent() {
           <PresenceTracker />
           <LearningLanguageScope />
           <DeviceTracker />
-          <OnboardingGate />
           <AnnouncementBar />
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <NavigationBar />
@@ -434,44 +418,6 @@ function NavigationBar() {
 
 function PresenceTracker() {
   usePresence();
-  return null;
-}
-
-/**
- * Accounts can land without a username, real
- * name or phone. Send them through /welcome once, from anywhere in the app,
- * so the state can never linger half-finished.
- */
-const ONBOARDING_EXEMPT = [
-  "/welcome",
-  "/auth",
-  "/start",
-  "/login",
-  "/register",
-  "/forgot-password",
-  "/reset-password",
-  "/locked",
-];
-
-function OnboardingGate() {
-  const { user, profile, loading } = useAuth();
-  const location = useRouterState({ select: (s) => s.location });
-  const router = useRouter();
-
-  useEffect(() => {
-    if (loading || !user) return;
-    const pathname = location.pathname;
-    if (ONBOARDING_EXEMPT.some((p) => pathname === p || pathname.startsWith(p + "/"))) return;
-    const provider =
-      (user.app_metadata?.provider as string | undefined) ??
-      (user.identities?.[0]?.provider as string | undefined);
-    if (!needsOnboarding(user.id, profile, provider)) return;
-    const next = pathname + (location.searchStr ?? "");
-    const q = next && next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
-    // Navigate in-app: a hard reload here threw away the freshly booted app.
-    void router.navigate({ href: `/welcome${q}`, replace: true });
-  }, [loading, user, profile, location, router]);
-
   return null;
 }
 

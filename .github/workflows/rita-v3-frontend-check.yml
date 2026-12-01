@@ -19,7 +19,6 @@ on:
       - "src/lib/voice-line-files.test.ts"
       - "public/sounds/uzyra/**"
       - "src/components/rita/RitaRealtimeV3.tsx"
-      - "src/components/rita-hub/RitaHub.tsx"
       - "src/lib/rita-conversation*"
       - "src/lib/rita-v3-heard*"
       - "src/routes/api/rita-v3/session/**"
@@ -80,12 +79,15 @@ on:
       - "src/lib/rita-tutor-contract.ts"
       - "src/routes/api/rita-v3/review.ts"
       - "src/lib/books*"
+      - "src/lib/starter-book-files*"
+      - "public/starter-books/**"
       - "src/lib/user-books*"
       - "src/lib/recent-reads*"
       - "src/components/books/**"
       - "src/routes/books.tsx"
       - "src/routes/admin.books.tsx"
       - "src/routes/books_.$bookId.read.tsx"
+      - "src/routes/books_.notebook.tsx"
       - "src/lib/book-*"
       - "src/lib/pdf-page-render.ts"
       - "src/lib/pdf-stream-polyfills*"
@@ -138,12 +140,16 @@ jobs:
           node --test src/lib/rita-image-request.test.ts
           node --test src/lib/learn-home.test.ts
           node --test src/lib/rita-path-levels.test.ts
+          node --test src/lib/rita-path-units.test.ts
           node --test src/lib/film-clips.test.ts
           node --test src/lib/rita-lesson-board.test.ts
           node --test src/lib/books.test.ts
           node --test src/lib/books-import.test.ts
           node --test src/lib/books-starter.test.ts
+          node --test src/lib/starter-book-files.test.ts
           node --test src/lib/books-reader.test.ts
+          node --test src/lib/book-highlights.test.ts
+          node --test src/lib/book-page-translation.test.ts
           node --test src/lib/user-books.test.ts
           node --test src/lib/recent-reads.test.ts
           node --test src/lib/pdf-stream-polyfills.test.ts

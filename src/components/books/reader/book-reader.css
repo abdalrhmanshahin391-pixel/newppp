@@ -699,6 +699,67 @@
   color: transparent;
 }
 
+/* The reader's highlights: bands under the words, multiplied into the page picture like a real
+   highlighter (the printed words stay black), in four soft colours. */
+.bkr-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bkr-marks i {
+  position: absolute;
+  border-radius: 3px;
+  background: rgb(250 204 21 / 0.42);
+  mix-blend-mode: multiply;
+  animation: bkr-mark-in 260ms cubic-bezier(0.23, 1, 0.32, 1);
+  transform-origin: left center;
+  transition: background-color 200ms ease;
+}
+.bkr-marks i[data-color="green"] {
+  background: rgb(52 199 120 / 0.3);
+}
+.bkr-marks i[data-color="blue"] {
+  background: rgb(60 130 246 / 0.27);
+}
+.bkr-marks i[data-color="pink"] {
+  background: rgb(236 72 153 / 0.24);
+}
+@keyframes bkr-mark-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.96);
+  }
+}
+.bkr-pin {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--pp-line, #dcdce5);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--pp-ink, #121117);
+  box-shadow: 0 2px 6px -2px rgb(18 17 23 / 0.2);
+  transform: translateY(-50%);
+  transition: transform 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.bkr-pin[data-side="right"] {
+  right: 0.8%;
+}
+.bkr-pin[data-side="left"] {
+  left: 0.8%;
+}
+.bkr-pin:active {
+  transform: translateY(-50%) scale(0.94);
+}
+.bkr-pin:focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: 2px;
+}
+
 /* A short note over the page (a bookmark saved, with «تراجع»). */
 .bkr-note {
   position: absolute;
@@ -893,6 +954,291 @@
   overflow: visible;
 }
 
+/* «دفتري»: each highlight with its colour as a thin bar, its words in the book's own type, and
+   its note under them. */
+.bkr-nb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 4px;
+  color: var(--pp-muted);
+  font-size: 12.5px;
+}
+.bkr-nb-head a {
+  color: var(--pp-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--pp-line);
+  text-underline-offset: 3px;
+}
+.bkr-nb-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 24px;
+  color: var(--pp-muted);
+  font-size: 13.5px;
+  line-height: 1.7;
+  text-align: center;
+}
+.bkr-nb {
+  margin: 0;
+  padding: 2px 6px 10px;
+  list-style: none;
+}
+.bkr-nb-row {
+  --c: rgb(240 196 30);
+  display: flex;
+  align-items: flex-start;
+}
+.bkr-nb-row[data-color="green"] {
+  --c: rgb(52 189 116);
+}
+.bkr-nb-row[data-color="blue"] {
+  --c: rgb(60 130 246);
+}
+.bkr-nb-row[data-color="pink"] {
+  --c: rgb(232 98 160);
+}
+.bkr-nb-row + .bkr-nb-row {
+  border-top: 1px solid var(--pp-grey);
+}
+.bkr-nb-row [data-row] {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 10px;
+  color: var(--pp-ink);
+  text-align: start;
+}
+.bkr-nb-row [data-row][aria-current="true"] {
+  background: var(--pp-grey);
+}
+.bkr-nb-row [data-row]:focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bkr-nb-row [data-row]:hover {
+    background: var(--pp-grey);
+  }
+}
+.bkr-nb-row > .bkr-icon {
+  margin-top: 6px;
+}
+.bkr-nb-bar {
+  flex: none;
+  width: 3px;
+  align-self: stretch;
+  border-radius: 3px;
+  background: var(--c);
+}
+.bkr-nb-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+.bkr-nb-quote {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.bkr-nb-note {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--pp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.bkr-nb-page {
+  flex: none;
+  padding-top: 2px;
+  color: var(--pp-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A highlight's note: a sheet from the bottom on a phone, a card above the bar on wider screens. */
+.bkr-hn-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(14 17 22 / 0.22);
+  animation: bkr-fade-in 220ms ease-out;
+}
+.bkr-hn {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 61;
+  display: flex;
+  max-height: 80dvh;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px 18px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(14 17 22 / 0.06),
+    0 -18px 48px -20px rgb(14 17 22 / 0.35);
+  animation: bkr-sheet-in 240ms cubic-bezier(0.32, 0.72, 0, 1);
+  outline: none;
+}
+@media (min-width: 600px) {
+  .bkr-hn {
+    bottom: 84px;
+    width: min(480px, calc(100vw - 32px));
+    margin-inline: auto;
+    padding-bottom: 16px;
+    border-radius: 18px;
+    box-shadow:
+      0 0 0 1px rgb(14 17 22 / 0.08),
+      0 24px 60px -20px rgb(14 17 22 / 0.45);
+    transform-origin: bottom center;
+    animation: bkr-toc-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .bkr-hn-grab {
+    display: none;
+  }
+}
+.bkr-hn-grab {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto -4px;
+  border-radius: 4px;
+  background: var(--pp-line);
+}
+.bkr-hn-quote {
+  --c: rgb(240 196 30);
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--c);
+  color: var(--pp-ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  transition: border-color 160ms ease;
+}
+.bkr-hn-quote[data-color="green"] {
+  --c: rgb(52 189 116);
+}
+.bkr-hn-quote[data-color="blue"] {
+  --c: rgb(60 130 246);
+}
+.bkr-hn-quote[data-color="pink"] {
+  --c: rgb(232 98 160);
+}
+.bkr-hn-text {
+  width: 100%;
+  min-height: 104px;
+  resize: none;
+  padding: 12px 14px;
+  border: 1.5px solid var(--pp-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--pp-ink);
+  /* 16px stops iPhone Safari from zooming the page when the field is tapped. */
+  font-size: 16px;
+  line-height: 1.6;
+  outline: none;
+}
+.bkr-hn-text:focus {
+  border-color: var(--pp-ink);
+}
+.bkr-hn-text::placeholder {
+  color: var(--pp-muted);
+}
+.bkr-hn-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bkr-hn-colors {
+  display: flex;
+  gap: 4px;
+}
+.bkr-hn-dot {
+  --c: rgb(243 205 71);
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.bkr-hn-dot::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgb(14 17 22 / 0.08);
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bkr-hn-dot[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 2px solid var(--pp-ink);
+  border-radius: 50%;
+}
+.bkr-hn-dot:active::before {
+  transform: scale(0.9);
+}
+.bkr-hn-dot:focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: 1px;
+}
+.bkr-hn-dot[data-color="green"] {
+  --c: rgb(76 195 134);
+}
+.bkr-hn-dot[data-color="blue"] {
+  --c: rgb(91 149 248);
+}
+.bkr-hn-dot[data-color="pink"] {
+  --c: rgb(236 127 179);
+}
+.bkr-hn-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bkr-hn-save {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--pp-ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform 120ms ease-out;
+}
+.bkr-hn-save:active {
+  transform: scale(0.97);
+}
+.bkr-hn-save:focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: 2px;
+}
+
 /* A narrow bar: the buttons keep their icons, the words go. */
 @container (max-width: 520px) {
   .bkr-label {
@@ -937,7 +1283,9 @@
   margin: 32px auto;
   border-radius: 6px;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(14 17 22 / 0.06), 0 8px 28px rgb(14 17 22 / 0.06);
+  box-shadow:
+    0 1px 2px rgb(14 17 22 / 0.06),
+    0 8px 28px rgb(14 17 22 / 0.06);
   animation: bkr-opening 1.6s ease-in-out infinite alternate;
 }
 @keyframes bkr-opening {
@@ -966,10 +1314,476 @@
   border-radius: 8px;
   background: rgb(14 17 22 / 0.86);
   color: #fff;
-  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    12px/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
   pointer-events: none;
   white-space: pre-wrap;
 }
+
+/* «دفتري» for every book (/books/notebook): one column, each book with its highlights. */
+.nbp {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 28px 16px 80px;
+}
+.nbp-head {
+  padding: 12px 4px 18px;
+}
+.nbp-kicker {
+  margin: 0 0 6px;
+  color: var(--pp-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.nbp-title {
+  margin: 0;
+  color: var(--pp-ink);
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.nbp-count {
+  margin: 10px 0 0;
+  color: var(--pp-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.nbp-filters {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -4px 8px;
+  padding: 10px 4px;
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nbp-filters button:not(.nbp-dot) {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--pp-line);
+  border-radius: 999px;
+  color: var(--pp-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+.nbp-filters button:not(.nbp-dot)[aria-pressed="true"] {
+  border-color: var(--pp-ink);
+  background: var(--pp-ink);
+  color: #fff;
+}
+.nbp-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--pp-line);
+}
+.nbp-dot {
+  --c: rgb(243 205 71);
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.nbp-dot::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgb(14 17 22 / 0.08);
+}
+.nbp-dot[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 2px solid var(--pp-ink);
+  border-radius: 50%;
+}
+.nbp-dot[data-color="green"] {
+  --c: rgb(76 195 134);
+}
+.nbp-dot[data-color="blue"] {
+  --c: rgb(91 149 248);
+}
+.nbp-dot[data-color="pink"] {
+  --c: rgb(236 127 179);
+}
+.nbp-filters button:focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: 2px;
+}
+.nbp-book {
+  margin-top: 18px;
+  padding: 6px 0 4px;
+  border-top: 1px solid var(--pp-line);
+}
+.nbp-book-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px 6px;
+}
+.nbp-cover {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 48px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--pp-grey);
+  color: var(--pp-muted);
+  box-shadow: 0 0 0 1px rgb(14 17 22 / 0.08);
+}
+.nbp-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nbp-book-name {
+  min-width: 0;
+  flex: 1;
+}
+.nbp-book-name h2 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--pp-ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nbp-book-name p {
+  margin: 2px 0 0;
+  color: var(--pp-muted);
+  font-size: 13px;
+}
+.nbp-book-count {
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--pp-grey);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  text-align: center;
+}
+.nbp-list {
+  padding-inline: 0;
+}
+.nbp-list .bkr-nb-quote {
+  font-size: 15.5px;
+  -webkit-line-clamp: 6;
+}
+.nbp-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 56px 20px;
+  color: var(--pp-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+}
+.nbp-empty p {
+  max-width: 380px;
+  margin: 0;
+}
+.nbp-empty-text {
+  padding: 40px 8px;
+  color: var(--pp-muted);
+  font-size: 15px;
+  text-align: center;
+}
+.nbp-go {
+  display: inline-flex;
+  height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--pp-ink);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.nbp-loading {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+}
+.nbp-loading span {
+  height: 72px;
+  border-radius: 14px;
+  background: var(--pp-grey);
+  animation: nbp-breathe 1.2s ease-in-out infinite alternate;
+}
+.nbp-loading span:nth-child(2) {
+  animation-delay: 150ms;
+}
+.nbp-loading span:nth-child(3) {
+  animation-delay: 300ms;
+}
+@keyframes nbp-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* «ترجم الصفحة»: a dark pill floating at the top of the page area — the page's whole text in Arabic
+   for 10 Emith requests. Once translated it becomes «الأصل | العربية», a white thumb sliding under
+   the side shown. */
+.bkr-trans {
+  position: absolute;
+  inset-inline: 0;
+  top: 12px;
+  z-index: 4;
+  width: fit-content;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.bkr-trans > * {
+  pointer-events: auto;
+}
+.bkr-trans-go,
+.bkr-trans-seg {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(14 17 22 / 0.86);
+  color: #fff;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.08) inset,
+    0 12px 30px -10px rgb(14 17 22 / 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  animation: bkr-trans-in 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bkr-trans-go {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bkr-trans-go:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.bkr-trans-go:disabled {
+  cursor: progress;
+}
+.bkr-trans-go:focus-visible,
+.bkr-trans-seg button:focus-visible {
+  outline: 2px solid #3c82f6;
+  outline-offset: 2px;
+}
+.bkr-trans-icon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 999px;
+  background: #3c82f6;
+  box-shadow: 0 0 0 4px rgb(60 130 246 / 0.22);
+}
+.bkr-trans-go small {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.72);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.bkr-trans-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+}
+.bkr-trans-seg button {
+  position: relative;
+  z-index: 1;
+  min-width: 76px;
+  min-height: 32px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: color 200ms ease;
+}
+.bkr-trans-seg button[aria-pressed="true"] {
+  color: #0e1116;
+}
+/* The thumb starts under the first button (on the right) and slides left to «العربية». */
+.bkr-trans-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(14 17 22 / 0.3);
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bkr-trans-seg[data-on="ar"] .bkr-trans-thumb {
+  transform: translateX(-100%);
+}
+/* The first-visit tip moves under the pill. */
+.bkr-trans ~ .bkr-tip {
+  top: 62px;
+}
+@keyframes bkr-trans-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+/* The page in Arabic: a page of its own over the printed one — paper, right to left, the site's
+   Arabic face, a heading centred over a short blue rule, justified paragraphs. Sizes follow the
+   page width (cqw), the largest that fits (BookPageView); past the smallest it scrolls. */
+.bkr-ar {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  /* The top clears the «الأصل | العربية» pill. */
+  padding: max(9cqw, 62px) 8cqw 4.5cqw;
+  background: #fffdf9;
+  color: #16181d;
+  font-family: var(--font-sans);
+  text-align: right;
+  animation: bkr-ar-in 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bkr-ar-body {
+  --ar-size: 3;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: max(12px, calc(var(--ar-size) * 1cqw));
+  line-height: 1.95;
+}
+.bkr-ar-body.is-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bkr-ar-body > * {
+  margin: 0 0 0.85em;
+  animation: bkr-ar-line 380ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms + 60ms);
+}
+.bkr-ar-paragraph {
+  text-align: justify;
+  text-indent: 1.4em;
+  text-wrap: pretty;
+}
+.bkr-ar-heading {
+  margin: 0.4em 0 1.1em;
+  font-size: 1.42em;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+.bkr-ar-heading::after {
+  display: block;
+  width: 2.2em;
+  height: 3px;
+  margin: 0.45em auto 0;
+  border-radius: 3px;
+  background: #3c82f6;
+  content: "";
+}
+.bkr-ar-quote {
+  padding: 0.5em 1em;
+  border-inline-start: 3px solid #3c82f6;
+  border-radius: 10px 2px 2px 10px;
+  background: rgb(60 130 246 / 0.06);
+  color: #343a46;
+}
+.bkr-ar-foot {
+  flex: none;
+  margin: 3cqw 0 0;
+  color: #8a8f99;
+  font-size: max(10px, 1.6cqw);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+/* While the page is translated: the printed page fades back under frosted glass, and soft lines
+   shimmer from right to left where the Arabic will be. */
+.bkr-ar.is-loading {
+  background: rgb(255 253 249 / 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.bkr-ar-wait {
+  width: fit-content;
+  margin: 0 auto 6cqw;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgb(60 130 246 / 0.1);
+  color: #2563eb;
+  font-size: max(12px, 2.1cqw);
+  font-weight: 700;
+}
+.bkr-ar-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.4cqw;
+}
+.bkr-ar-lines i {
+  position: relative;
+  display: block;
+  height: 1.7cqw;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(14 17 22 / 0.07);
+}
+.bkr-ar-lines i::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, transparent, rgb(255 255 255 / 0.85), transparent);
+  content: "";
+  transform: translateX(100%);
+  animation: bkr-ar-sheen 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.bkr-ar-lines b {
+  height: 1.2cqw;
+}
+@keyframes bkr-ar-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bkr-ar-line {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+@keyframes bkr-ar-sheen {
+  to {
+    transform: translateX(-100%);
 
 /* ==================================================================================================
    The home page's look for the reader (Nov 2026). Everything below is scoped to `.bkr-shell` (the

@@ -3,7 +3,7 @@ import { RequireSignIn } from "@/components/study/RequireSignIn";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookmarkPlus, ChevronLeft, ChevronRight, EyeOff, Layers, Loader2, Play, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { SiteHeader } from "@/components/SiteHeader";
 import { AuthorChip } from "@/components/share/DeckCard";
 import { DeckRating } from "@/components/share/DeckRating";

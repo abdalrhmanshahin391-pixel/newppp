@@ -31,7 +31,7 @@ import {
   adminResendConfirmation,
   type AdminUserRow,
 } from "@/lib/admin-users.functions";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { UserModerationDialog } from "@/components/admin/UserModerationDialog";
 import { UserEditDialog } from "@/components/admin/UserEditDialog";
 import { UsersPlanDirectory } from "@/components/admin/UsersPlanDirectory";

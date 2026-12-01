@@ -122,28 +122,3 @@ export function FlipCard({
     </div>
   );
 }
-
-export function FlipFace({ children, back = false }: { children: ReactNode; back?: boolean }) {
-  return (
-    <div
-      style={
-        {
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          backfaceVisibility: "hidden",
-          WebkitBackfaceVisibility: "hidden",
-          transform: back
-            ? "rotateY(180deg) translate3d(0, 0, 2px)"
-            : "rotateY(0deg) translate3d(0, 0, 2px)",
-          WebkitTransform: back
-            ? "rotateY(180deg) translate3d(0, 0, 2px)"
-            : "rotateY(0deg) translate3d(0, 0, 2px)",
-        } as CSSProperties
-      }
-    >
-      {children}
-    </div>
-  );
-}

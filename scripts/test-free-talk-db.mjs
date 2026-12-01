@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
-let db, parallel;
+let db, parallel, parallelBoard, parallelTake;
 const isolatedUrl = process.env.FREE_TALK_TEST_DATABASE_URL;
 if (isolatedUrl) {
   const url = new URL(isolatedUrl);
@@ -23,6 +23,10 @@ if (isolatedUrl) {
     },
   };
   parallel = (u, s) => pool.unsafe(`select public.free_talk_reserve('${id(u)}','${id(s)}')`);
+  parallelBoard = (u, ms, ref) =>
+    pool.unsafe(`select public.voice_board_charge('${id(u)}',${ms},'${ref}')->>'charged' as c`);
+  parallelTake = (u) =>
+    pool.unsafe(`select public.groq_request_take_for('${id(u)}')->>'used' as c`);
 } else {
   if (!process.env.PGLITE_MODULE)
     throw new Error(
@@ -227,6 +231,351 @@ try {
   await expect(
     `select not has_function_privilege('authenticated','public.groq_request_take_for(uuid)','EXECUTE') and has_function_privilege('authenticated','public.groq_request_take()','EXECUTE') and not has_table_privilege('authenticated','public.groq_request_usage','SELECT')`,
   );
+  // One voice time for calls and the whiteboard (20261127200000_voice_board_time.sql).
+  const board = await readFile(
+    new URL("../supabase/migrations/20261127200000_voice_board_time.sql", import.meta.url),
+    "utf8",
+  );
+  await db.exec(board);
+  await db.exec(board);
+  await expect("select enabled from public.free_talk_config");
+  await exec(
+    "update public.plans set free_talk_seconds=120,free_talk_period='daily' where slug='starter'",
+  );
+  for (const n of [100, 101, 102, 103])
+    await exec(`insert into auth.users values('${id(n)}',now())`);
+  for (const [s, u] of [
+    [201, 100],
+    [202, 101],
+    [203, 102],
+  ])
+    await exec(`insert into public.rita_v3_sessions values('${id(s)}','${id(u)}')`);
+  const charge = (u, ms, ref, field = "charged") =>
+    `select public.voice_board_charge('${id(u)}',${ms},'${ref}')->>'${field}'`;
+  const left = (u) => `select (public.free_talk_budget('${id(u)}')->>'remainingSeconds')::int`;
+  // A clip takes its exact length; the total counts up to the next second.
+  await expect(left(100), 120);
+  await expect(charge(100, 30500, "board-test-001", "leftMs"), "89500");
+  await expect(left(100), 89);
+  // The same clip is never charged twice, and another account cannot reuse its id.
+  await expect(charge(100, 30500, "board-test-001", "repeat"), "true");
+  await expect(
+    `select count(*)::int from public.voice_board_charges where user_id='${id(100)}'`,
+    1,
+  );
+  await denied(charge(101, 1000, "board-test-001"), "voice_board_invalid");
+  // Never below zero: a clip longer than what is left is refused, exactly the rest is fine.
+  await expect(charge(100, 89501, "board-test-002", "reason"), "exhausted");
+  await expect(charge(100, 89500, "board-test-003"), "true");
+  await expect(left(100), 0);
+  await expect(charge(100, 1, "board-test-004", "reason"), "exhausted");
+  await denied(`select public.free_talk_reserve('${id(100)}','${id(201)}')`, "free_talk_exhausted");
+  // An open call holds all the time; after it ends, the board gets only what the call left.
+  await expect(
+    `select (public.free_talk_reserve('${id(101)}','${id(202)}')->>'reservedSeconds')::int`,
+    120,
+  );
+  await expect(charge(101, 1000, "board-test-101", "reason"), "call");
+  await exec(
+    `select public.free_talk_claim('${id(202)}');select public.free_talk_bind('${id(202)}','call');`,
+  );
+  await exec(
+    `update public.free_talk_sessions set created_at=clock_timestamp()-interval '39.2 seconds' where id='${id(202)}'`,
+  );
+  await exec(`select public.free_talk_settle('${id(202)}')`);
+  await expect(`select charged_seconds from public.free_talk_sessions where id='${id(202)}'`, 40);
+  await expect(charge(101, 80000, "board-test-102", "leftMs"), "0");
+  await expect(charge(101, 1, "board-test-103", "reason"), "exhausted");
+  // Board first: a call then only gets the rest.
+  await exec(charge(102, 59001, "board-test-201"));
+  await expect(
+    `select (public.free_talk_reserve('${id(102)}','${id(203)}')->>'reservedSeconds')::int`,
+    60,
+  );
+  // Simultaneous clips cannot both take the last seconds.
+  const race = await Promise.allSettled(
+    [1, 2, 3].map((n) =>
+      parallelBoard
+        ? parallelBoard(103, 70000, `board-race-00${n}`)
+        : exec(charge(103, 70000, `board-race-00${n}`)),
+    ),
+  );
+  assert.equal(
+    race.filter(
+      (r) =>
+        r.status === "fulfilled" && Object.values(r.value.rows?.[0] ?? r.value[0])[0] === "true",
+    ).length,
+    1,
+  );
+  checks++;
+  await denied(charge(103, 0, "board-test-501"), "voice_board_invalid");
+  await denied(charge(103, 600001, "board-test-502"), "voice_board_invalid");
+  // Yesterday's clips do not count today.
+  await exec(
+    `update public.voice_board_charges set period_key='2000-01-01' where user_id='${id(100)}'`,
+  );
+  await expect(left(100), 120);
+  for (const role of ["anon", "authenticated"]) {
+    await exec("set role " + role);
+    await denied(charge(100, 10, "board-test-601"), "permission denied");
+    await denied("select * from public.voice_board_charges", "permission denied");
+    await exec("reset role");
+  }
+  // One plan rule for requests and voice time (20261128020000_groq_voice_plan_quotas.sql).
+  const quotas = await readFile(
+    new URL("../supabase/migrations/20261128020000_groq_voice_plan_quotas.sql", import.meta.url),
+    "utf8",
+  );
+  await db.exec(quotas);
+  await db.exec(quotas);
+  // Plans without a number get one; numbers already set are kept.
+  await expect("select max_groq_requests from public.plans where slug='pro'", 1000);
+  await expect("select max_groq_requests from public.plans where slug='starter'", 2);
+  await expect("select count(*)::int from public.plans where max_groq_requests is null", 0);
+  for (let n = 300; n <= 307; n++) await exec(`insert into auth.users values('${id(n)}',now())`);
+  await exec(`insert into public.user_roles values('${id(300)}','admin')`);
+  const take = (u, field = "used") =>
+    `select public.groq_request_take_for('${id(u)}')->>'${field}'`;
+  const status = (u, field = "used") =>
+    `select public.groq_request_status_for('${id(u)}')->>'${field}'`;
+  const plan = (u) => `select public.quota_plan_slug('${id(u)}')`;
+  // Admin: no limit on either, nothing counted.
+  await expect(take(300, "unlimited"), "true");
+  await expect(status(300, "unlimited"), "true");
+  await expect(`select count(*)::int from public.groq_request_usage where user_id='${id(300)}'`, 0);
+  await expect(`select public.free_talk_budget('${id(300)}')->>'unlimited'`, "true");
+  // A plan's number is exact, and reading what is left takes nothing.
+  await exec("update public.plans set max_groq_requests=3 where slug='starter'");
+  await expect(status(301), "0");
+  await expect(take(301, "left"), "2");
+  await exec(take(301));
+  await exec(take(301));
+  await denied(take(301), "groq_requests_used");
+  await expect(status(301), "3");
+  await expect(status(301), "3");
+  await expect(status(301, "left"), "0");
+  // A new month starts empty.
+  await exec(`update public.groq_request_usage set period='2000-01' where user_id='${id(301)}'`);
+  await expect(status(301), "0");
+  // A paid plan without proof gets the free plan for both (no voice error any more).
+  await exec(`insert into public.user_plans values('${id(302)}','pro')`);
+  await expect(plan(302), "starter");
+  await expect(status(302, "limit"), "3");
+  await expect(`select public.free_talk_budget('${id(302)}')->>'plan'`, "starter");
+  // Test payments never count; a live, active subscription does.
+  await exec(
+    `insert into public.subscriptions values('${id(302)}','pro','active',now()+interval '20 days','sandbox')`,
+  );
+  await expect(plan(302), "starter");
+  await exec(
+    `insert into public.subscriptions values('${id(302)}','pro','active',now()+interval '20 days','live')`,
+  );
+  await expect(plan(302), "pro");
+  await expect(take(302, "limit"), "1000");
+  await expect(`select public.free_talk_budget('${id(302)}')->>'plan'`, "pro");
+  const live302 = `update public.subscriptions set %s where user_id='${id(302)}' and environment='live'`;
+  // One day of grace for a late renewal message, not two.
+  await exec(live302.replace("%s", "current_period_end=now()-interval '12 hours'"));
+  await expect(plan(302), "pro");
+  await exec(live302.replace("%s", "current_period_end=now()-interval '2 days'"));
+  await expect(plan(302), "starter");
+  await exec(
+    live302.replace("%s", "current_period_end=now()+interval '20 days',status='past_due'"),
+  );
+  await expect(plan(302), "starter");
+  await exec(live302.replace("%s", "status='canceled'"));
+  await expect(plan(302), "starter");
+  await exec(live302.replace("%s", "status='trialing'"));
+  await expect(plan(302), "pro");
+  await exec(live302.replace("%s", "plan_slug='study'"));
+  await expect(plan(302), "starter");
+  // An admin grant counts while it is in force.
+  await exec(`insert into public.user_plans values('${id(303)}','ultimate')`);
+  await exec(
+    `insert into public.manual_plan_grants(user_id,plan_slug) values('${id(303)}','ultimate')`,
+  );
+  await expect(plan(303), "ultimate");
+  await exec(`update public.manual_plan_grants set revoked_at=now() where user_id='${id(303)}'`);
+  await expect(plan(303), "starter");
+  await exec(
+    `update public.manual_plan_grants set revoked_at=null,starts_at=now()-interval '1 day',expires_at=now()-interval '1 minute' where user_id='${id(303)}'`,
+  );
+  await expect(plan(303), "starter");
+  // A one-time purchase counts when it was live.
+  await exec(`insert into public.user_plans values('${id(304)}','boost')`);
+  await exec(`insert into public.plan_credit_grants values('${id(304)}','boost','sandbox')`);
+  await expect(plan(304), "starter");
+  await exec(`insert into public.plan_credit_grants values('${id(304)}','boost','live')`);
+  await expect(plan(304), "boost");
+  // A plan that no longer exists: the free plan. A plan with 0 requests: none.
+  await exec(`insert into public.user_plans values('${id(305)}','ghost')`);
+  await expect(plan(305), "starter");
+  await exec(
+    "insert into public.plans(slug,price_cents,max_groq_requests) values('zero',0,0) on conflict do nothing",
+  );
+  await exec(`insert into public.user_plans values('${id(306)}','zero')`);
+  await denied(take(306), "groq_requests_used");
+  // Fifty requests at the same moment never pass the number.
+  await exec("update public.plans set max_groq_requests=20 where slug='starter'");
+  const burst = await Promise.allSettled(
+    Array.from({ length: 50 }, () => (parallelTake ? parallelTake(307) : exec(take(307)))),
+  );
+  assert.equal(burst.filter((r) => r.status === "fulfilled").length, 20);
+  checks++;
+  await expect(`select used from public.groq_request_usage where user_id='${id(307)}'`, 20);
+  // Who may call what: learners only their own take and status.
+  await expect(
+    `select not has_function_privilege('authenticated','public.quota_plan_slug(uuid)','EXECUTE') and not has_function_privilege('authenticated','public.groq_request_status_for(uuid)','EXECUTE') and has_function_privilege('authenticated','public.groq_request_status()','EXECUTE') and not has_function_privilege('anon','public.groq_request_status()','EXECUTE') and has_function_privilege('authenticated','public.groq_request_take()','EXECUTE') and not has_function_privilege('authenticated','public.free_talk_budget(uuid)','EXECUTE')`,
+  );
+  for (const role of ["anon", "authenticated"]) {
+    await exec("set role " + role);
+    await denied(status(301), "permission denied");
+    await denied(plan(301), "permission denied");
+    await denied("select * from public.groq_request_usage", "permission denied");
+    await exec("reset role");
+  }
+  // Emith speed limit and the learner's own voice time (20261130090000_emith_rate_limit_own_budget.sql).
+  const speed = await readFile(
+    new URL(
+      "../supabase/migrations/20261130090000_emith_rate_limit_own_budget.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  await db.exec(speed);
+  await db.exec(speed);
+  checks++;
+  await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
+  for (let n = 400; n <= 404; n++) await exec(`insert into auth.users values('${id(n)}',now())`);
+  const used = (u) =>
+    `select coalesce((select used from public.groq_request_usage where user_id='${id(u)}'),0)`;
+  const logged = (u) =>
+    `select count(*)::int from public.groq_request_log where user_id='${id(u)}'`;
+  const slowWait = async (u) => {
+    try {
+      await exec(take(u));
+    } catch (e) {
+      assert.match(e.message, /groq_requests_slow_down/);
+      checks++;
+      return Number(e.detail);
+    }
+    throw new Error("expected groq_requests_slow_down");
+  };
+  // 15 in a minute pass; the 16th waits and is not counted against the month.
+  for (let i = 1; i <= 15; i++) await expect(take(400), String(i));
+  const wait = await slowWait(400);
+  assert.ok(wait >= 1 && wait <= 60, `minute wait ${wait}`);
+  checks++;
+  await expect(used(400), 15);
+  await expect(logged(400), 15);
+  // Once a minute has passed, it goes ahead again.
+  await exec(
+    `update public.groq_request_log set at=at-interval '61 seconds' where user_id='${id(400)}'`,
+  );
+  await expect(take(400), "16");
+  // 250 in an hour: the 251st waits even when the last minute was quiet.
+  await exec(
+    `insert into public.groq_request_log select '${id(401)}', now()-interval '30 minutes'+g*interval '1 second' from generate_series(1,249) g`,
+  );
+  await expect(take(401), "1");
+  const hourWait = await slowWait(401);
+  assert.ok(hourWait > 60 && hourWait <= 3600, `hour wait ${hourWait}`);
+  checks++;
+  // Requests older than an hour no longer count, and are cleared.
+  await exec(
+    `update public.groq_request_log set at=at-interval '2 hours' where user_id='${id(401)}'`,
+  );
+  await expect(take(401), "2");
+  await expect(logged(401), 1);
+  // Admins: no speed limit, nothing logged.
+  for (let i = 0; i < 40; i++) await expect(take(300, "unlimited"), "true");
+  await expect(logged(300), 0);
+  // Forty requests at the same moment: exactly fifteen pass.
+  const rush = await Promise.allSettled(
+    Array.from({ length: 40 }, () => (parallelTake ? parallelTake(402) : exec(take(402)))),
+  );
+  assert.equal(rush.filter((r) => r.status === "fulfilled").length, 15);
+  checks++;
+  await expect(used(402), 15);
+  // The month's number still wins when it is lower.
+  await exec("update public.plans set max_groq_requests=3 where slug='starter'");
+  for (let i = 1; i <= 3; i++) await expect(take(403), String(i));
+  await denied(take(403), "groq_requests_used");
+  await expect(logged(403), 3);
+  // Several requests at once: «ترجم الصفحة» is 10 (20261130190000_emith_request_amounts.sql).
+  const amounts = await readFile(
+    new URL("../supabase/migrations/20261130190000_emith_request_amounts.sql", import.meta.url),
+    "utf8",
+  );
+  await db.exec(amounts);
+  await db.exec(amounts);
+  checks++;
+  await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
+  for (let n = 410; n <= 413; n++) await exec(`insert into auth.users values('${id(n)}',now())`);
+  const many = (u, n, field = "used") =>
+    `select public.groq_request_take_for('${id(u)}', ${n})->>'${field}'`;
+  await expect(many(410, 10), "10");
+  await expect(used(410), 10);
+  await expect(logged(410), 10);
+  // Ten more would make 20 in a minute: refused whole, nothing counted, with a wait.
+  try {
+    await exec(many(410, 10));
+    throw new Error("expected groq_requests_slow_down");
+  } catch (e) {
+    assert.match(e.message, /groq_requests_slow_down/);
+    assert.ok(Number(e.detail) >= 1 && Number(e.detail) <= 60, `wait ${e.detail}`);
+    checks++;
+  }
+  await expect(used(410), 10);
+  await expect(logged(410), 10);
+  // Single requests still count one, and fit beside them.
+  for (let i = 11; i <= 15; i++) await expect(take(410), String(i));
+  await denied(take(410), "groq_requests_slow_down");
+  // The month's number: ten more do not fit in 12, so none is taken; one still does.
+  await exec("update public.plans set max_groq_requests=12 where slug='starter'");
+  await expect(many(411, 10), "10");
+  await exec(
+    `update public.groq_request_log set at=at-interval '61 seconds' where user_id='${id(411)}'`,
+  );
+  await denied(many(411, 10), "groq_requests_used");
+  await expect(used(411), 10);
+  await expect(logged(411), 10);
+  await expect(take(411), "11");
+  // Amounts from 1 to 20 only.
+  await denied(many(412, 0), "groq_requests_bad_amount");
+  await denied(many(412, 21), "groq_requests_bad_amount");
+  await expect(used(412), 0);
+  // Admins: unlimited, nothing logged.
+  await expect(many(300, 10, "unlimited"), "true");
+  await expect(logged(300), 0);
+  // Who may call what.
+  await expect(
+    `select has_function_privilege('authenticated','public.groq_request_take_many(integer)','EXECUTE') and not has_function_privilege('anon','public.groq_request_take_many(integer)','EXECUTE') and not has_function_privilege('authenticated','public.groq_request_take_for(uuid, integer)','EXECUTE') and not has_function_privilege('authenticated','public.groq_request_take_for(uuid)','EXECUTE')`,
+  );
+  await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
+  // Voice time with the learner's own sign-in: the same numbers as the server's reading.
+  await exec(
+    "create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$",
+  );
+  await exec("grant usage on schema auth to authenticated, anon");
+  await exec("grant execute on function auth.uid() to authenticated, anon");
+  await exec(`set request.jwt.claim.sub = '${id(404)}'`);
+  await expect(
+    `select public.free_talk_budget_mine() - 'serverNow' = public.free_talk_budget('${id(404)}') - 'serverNow'`,
+  );
+  await exec(`set request.jwt.claim.sub = '${id(300)}'`);
+  await expect("select public.free_talk_budget_mine()->>'unlimited'", "true");
+  await exec("set request.jwt.claim.sub = ''");
+  await denied("select public.free_talk_budget_mine()", "free_talk_signed_out");
+  // Who may call what.
+  await expect(
+    `select has_function_privilege('authenticated','public.free_talk_budget_mine()','EXECUTE') and not has_function_privilege('anon','public.free_talk_budget_mine()','EXECUTE') and not has_function_privilege('authenticated','public.groq_request_take_for(uuid)','EXECUTE') and not has_table_privilege('authenticated','public.groq_request_log','SELECT')`,
+  );
+  await exec("set role authenticated");
+  await exec(`set request.jwt.claim.sub = '${id(404)}'`);
+  await expect("select public.free_talk_budget_mine() ? 'limitSeconds'");
+  await denied("select * from public.groq_request_log", "permission denied");
+  await exec("reset role");
   console.log(
     `PASS: ${checks} database quota checks (${isolatedUrl ? "PostgreSQL with independent concurrent connections" : "isolated PGlite; parallel requests serialized by runtime"}).`,
   );

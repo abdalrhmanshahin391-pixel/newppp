@@ -1,7 +1,7 @@
 import { useWorkspaceTask } from "../WorkspaceGuard";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useLanguageRegistry } from "@/hooks/useLearningLanguage";
 import { CURRICULUM_WINDOW_PAGES, nextWindow, type LessonDraft } from "@/lib/rita-curriculum";
 import {
