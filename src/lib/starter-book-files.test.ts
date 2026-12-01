@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
-import { plainKey, STARTER_FILES, starterFileUrl, starterRows } from "./starter-book-files.ts";
+import {
+  isSiteBookFile,
+  plainKey,
+  STARTER_FILES,
+  starterFileUrl,
+  starterRows,
+} from "./starter-book-files.ts";
 
 const root = new URL("../../", import.meta.url);
 const data = JSON.parse(
@@ -52,4 +58,12 @@ test("books are found by title and author, ignoring case, accents and punctuatio
   assert.equal(by("jane-eyre").state, "ready", "already has a file: left alone");
   assert.equal(by("frankenstein").state, "missing", "archived books are left alone");
   assert.equal(by("treasure-island").state, "missing");
+});
+
+test("a starter book's own file opens from the site; anything else stays a storage path", () => {
+  for (const f of STARTER_FILES) assert.ok(isSiteBookFile(starterFileUrl(f.slug)), f.slug);
+  assert.equal(isSiteBookFile("abc/book.pdf"), false);
+  assert.equal(isSiteBookFile("/starter-books/../secret.pdf"), false);
+  assert.equal(isSiteBookFile("https://example.com/starter-books/x.pdf"), false);
+  assert.equal(isSiteBookFile(null), false);
 });

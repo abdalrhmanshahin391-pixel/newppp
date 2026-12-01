@@ -60,6 +60,11 @@ export const STARTER_FILES: readonly StarterFile[] = [
 
 export const starterFileUrl = (slug: string) => `/starter-books/${slug}.pdf`;
 
+/** A book file the site itself serves (a starter book's), opened without a signed link. */
+export function isSiteBookFile(path: string | null | undefined): boolean {
+  return /^\/starter-books\/[a-z0-9-]+\.pdf$/.test(path ?? "");
+}
+
 /** Title or author in a form that ignores case, accents and punctuation. */
 export function plainKey(text: string | null | undefined): string {
   return (text ?? "")
