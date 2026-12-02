@@ -18,7 +18,6 @@ import {
   languageFromId,
   languageItems,
   RING_ACTIONS,
-  RULE_NO_CARDS,
   WHEEL_COLORS,
   WHEEL_REASONS,
   type RadialItem,
@@ -108,13 +107,11 @@ const BUSY_REASON = "استنّى لحد ما يخلص تجهيز التدريب
  */
 function boardRing(options: {
   actions: StudyAction[];
-  kind?: string;
   live: boolean;
   making: boolean;
 }): RadialItem[] {
   const { actions, live, making } = options;
   const usable = actions.some((action) => action !== "report");
-  const ruleLike = options.kind === "rule" || options.kind === "arabic_only";
   return RING_ACTIONS.map((action) => {
     if (action === "explain")
       return {
@@ -136,9 +133,7 @@ function boardRing(options: {
           ? VOICE_REASON
           : fits && practice && making
             ? BUSY_REASON
-            : action === "make_cards" && ruleLike
-              ? RULE_NO_CARDS
-              : (WHEEL_REASONS[action] ?? "حدّد كلمة أو جملة"),
+            : (WHEEL_REASONS[action] ?? "حدّد كلمة أو جملة"),
     };
   });
 }
@@ -277,9 +272,11 @@ export function FreeTalkBoard({
     const section = pieces.find((piece) => piece.section)?.section ?? "";
     return { kind, section };
   }, [segments, selection]);
+  const eligible = selected ? availableActions(selected.kind) : [];
+  if (eligible.includes("make_mcq") && !eligible.includes("make_cards")) eligible.push("make_cards");
   const actions: StudyAction[] =
     selected && selection
-      ? availableActions(selected.kind).filter(
+      ? eligible.filter(
           (action) =>
             action !== "meaning" ||
             (/[A-Za-zÀ-ÿ]/.test(selection.exact) &&
@@ -489,14 +486,7 @@ export function FreeTalkBoard({
       return;
     }
     const action = id as StudyAction;
-    if (!actions.includes(action)) {
-      if (
-        action === "make_cards" &&
-        (selected?.kind === "rule" || selected?.kind === "arabic_only")
-      )
-        toast.message(RULE_NO_CARDS);
-      return;
-    }
+    if (!actions.includes(action)) return;
     if (action === "make_cards" || action === "make_mcq") return void practice(action);
     if (action === "meaning") {
       const resolved = resolveSelection(content, sel, "meaning");
@@ -709,7 +699,7 @@ export function FreeTalkBoard({
               items={
                 ringMode === "language"
                   ? languageItems(explanation.value)
-                  : boardRing({ actions, kind: selected?.kind, live, making: Boolean(making) })
+                  : boardRing({ actions, live, making: Boolean(making) })
               }
               quote={selection?.exact ?? ""}
               meta={[sectionLabel, selected?.kind ? KIND_LABEL[selected.kind] : ""]

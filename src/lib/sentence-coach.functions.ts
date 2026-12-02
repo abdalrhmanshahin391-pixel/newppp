@@ -69,7 +69,10 @@ export const coachSentence = createServerFn({ method: "POST" })
         return { ok: false, message: "يوزرا مشغولة شوي. جرّب كمان لحظات." };
       if (!response.ok) return { ok: false, message: LATE };
       const json = await response.json();
-      const answer = readCoachAnswer(String(json?.choices?.[0]?.message?.content ?? ""));
+      const answer = readCoachAnswer(
+        String(json?.choices?.[0]?.message?.content ?? ""),
+        data.learning ?? "en",
+      );
       return answer ? { ok: true, answer } : { ok: false, message: LATE };
     } catch {
       return { ok: false, message: LATE };

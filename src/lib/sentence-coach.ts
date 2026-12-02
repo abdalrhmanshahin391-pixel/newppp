@@ -62,7 +62,7 @@ export function coachPrompt(
     explanation === "en"
       ? "simple English"
       : "simple spoken Jordanian Arabic (شو، هيك، بدك), keeping grammar terms in English";
-  const name = coachLanguageName(learning);
+  const name = coachLanguageName(learning) ?? "English";
   const json =
     'Answer with JSON only: {"corrected": string|null, "why": string|null, "version": string, "note": string}';
   if (mark === "say") {
@@ -99,7 +99,7 @@ function clean(value: unknown, max: number): string | null {
 }
 
 /** The model's answer, checked; null when it is not usable. */
-export function readCoachAnswer(raw: string): CoachAnswer | null {
+export function readCoachAnswer(raw: string, learning = "en"): CoachAnswer | null {
   const json = raw.match(/\{[\s\S]*\}/)?.[0];
   if (!json) return null;
   try {
@@ -107,6 +107,11 @@ export function readCoachAnswer(raw: string): CoachAnswer | null {
     const version = clean(parsed.version, 400);
     if (!version) return null;
     const corrected = clean(parsed.corrected, 400);
+    if (
+      learning.split("-")[0] === "en" &&
+      [version, corrected].some((line) => line && /\p{Script=Arabic}/u.test(line))
+    )
+      return null;
     return {
       corrected,
       why: corrected ? clean(parsed.why, 500) : null,
@@ -119,8 +124,13 @@ export function readCoachAnswer(raw: string): CoachAnswer | null {
 }
 
 /** Where one answer is kept on this device. */
-export function coachKey(messageId: string, style: CoachStyle): string {
-  return `uzyra-coach:${messageId}:${style}`;
+export function coachKey(
+  messageId: string,
+  style: CoachStyle,
+  learning: string | null,
+  sentence: string,
+): string {
+  return `uzyra-coach:v2:${messageId}:${style}:${learning ?? "en"}:${sentence}`;
 }
 /** How many answers a device keeps (the oldest go first). */
 export const KEEP_COACH_ANSWERS = 200;

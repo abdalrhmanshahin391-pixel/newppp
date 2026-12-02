@@ -255,6 +255,13 @@ export function boardContent(sheet: string): GuideContent | null {
   if (!key) return null;
   if (cache.has(key)) return cache.get(key) ?? null;
   const read = readLines(key);
+  if (!read.sections.length && read.intro.length) {
+    read.sections.push({
+      kind: "rules",
+      heading: read.title || "Grammar",
+      items: read.intro.splice(0).map((rule) => ({ rule, examples: [] })),
+    });
+  }
   const sections = read.sections
     .map(guideSection)
     .filter((section): section is Record<string, unknown> => Boolean(section))

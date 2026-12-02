@@ -15,7 +15,7 @@ test("an Arabic line is said in the language being learned, never corrected", ()
   assert.match(prompt, /A learner of German said the line below in Arabic/);
   assert.match(prompt, /said fully in German/);
   assert.match(prompt, /"corrected" and "why" to null/);
-  assert.match(coachPrompt("slang", false, "ar", "say", null), /the language they are learning/);
+  assert.match(coachPrompt("slang", false, "ar", "say", null), /fully in English/);
 });
 
 test("the sentence is judged in the language being learned, and an unfinished one is finished", () => {
@@ -53,5 +53,6 @@ test("the answer is read and checked", () => {
 });
 
 test("each answer has its own place on the device", () => {
-  assert.equal(coachKey("m1", "slang"), "uzyra-coach:m1:slang");
+  assert.notEqual(coachKey("m1", "slang", "en", "Hi"), coachKey("m1", "slang", "de", "Hi"));
+  assert.equal(readCoachAnswer('{"version":"مرحبا"}', "en"), null);
 });

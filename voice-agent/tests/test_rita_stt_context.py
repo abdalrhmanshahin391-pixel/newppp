@@ -39,4 +39,7 @@ def test_free_conversation_answers_in_the_learners_language():
     assert "Explanations, meanings and corrections are in Arabic" not in prompt
     assert "[[OK]]" in prompt and "[[FIX]]" in prompt
     source = (ROOT / "bot.py").read_text(encoding="utf-8")
-    assert '"automatic" if is_free_talk(body) else' in source
+    assert 'call_language = "en" if english_practice else "automatic"' in source
+    english = free_talk_prompt({"code": "en", "name": "English", "speech_code": "en"})
+    assert "Reply in English, including to Arabic or mixed input" in english
+    assert "Lamine Yamal" in english

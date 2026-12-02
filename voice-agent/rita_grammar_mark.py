@@ -23,6 +23,8 @@ from pipecat.frames.frames import (
 )
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
+from pipecat.processors.frameworks.rtvi import RTVIServerMessageFrame
+
 MARKS = ("[[ok]]", "[[fix]]")
 _LEADING_MARK = re.compile(r"^\s*\[\[\s*(ok|fix)\s*\]\]\s*", re.IGNORECASE)
 
@@ -83,7 +85,12 @@ class RitaGrammarMarkStrip(FrameProcessor):
         if isinstance(frame, (LLMFullResponseStartFrame, InterruptionFrame)):
             self._strip.reset()
         elif isinstance(frame, LLMTextFrame):
+            previous = self._strip.mark
             speak = self._strip.feed(frame.text)
+            if self._strip.mark and previous is None:
+                await self.push_frame(RTVIServerMessageFrame(
+                    data={"type": "rita-grammar-mark", "mark": self._strip.mark}
+                ), direction)
             if not speak:
                 return
             frame.text = speak

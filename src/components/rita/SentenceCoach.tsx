@@ -93,7 +93,7 @@ export function SentenceCoach({
   const [slots, setSlots] = useState<Partial<Record<CoachStyle, Slot>>>(() => {
     const kept: Partial<Record<CoachStyle, Slot>> = {};
     for (const s of COACH_STYLES) {
-      const answer = readKept(coachKey(messageId, s));
+      const answer = readKept(coachKey(messageId, s, learning, sentence));
       if (answer) kept[s] = { state: "ready", answer };
     }
     return kept;
@@ -116,7 +116,7 @@ export function SentenceCoach({
         },
       }).then(
         (result) => {
-          if (result.ok) keep(coachKey(messageId, wanted), result.answer);
+          if (result.ok) keep(coachKey(messageId, wanted, learning, sentence), result.answer);
           else asked.current.delete(wanted);
           setSlots((was) => ({
             ...was,
@@ -269,11 +269,11 @@ export function SentenceCoach({
               </span>
             ) : shown === "fix" ? (
               <span className="sc-chip" data-mark="fix">
-                ? فيها غلطة
+                ✕ فيها غلطة
               </span>
             ) : say ? (
               <span className="sc-chip" data-mark="say">
-                ? كيف بتنقال {target}
+                كيف بتنقال {target}
               </span>
             ) : (
               "جملتك"

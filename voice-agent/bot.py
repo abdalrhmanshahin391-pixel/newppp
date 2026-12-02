@@ -448,15 +448,14 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         raise RuntimeError("Required Cartesia voice ID is missing")
     latency = RitaLatencyRecorder(session_id, str(body.get("traceId") or ""))
     latency.session_mark("worker_session_started")
+    target = parse_target_language(body)
+    free_conversation = is_free_talk(body)
+    english_practice = free_conversation and (not target or target["code"] == "en")
+    call_language = "en" if english_practice else "automatic"
     state = RitaSessionState(
-        # A free conversation always answers in the language the learner speaks, as a person would;
-        # the site's «يوزرا بتشرح بـ» choice is for lessons and books only.
-        active_language=(
-            "automatic" if is_free_talk(body) else str(body.get("language", "automatic"))
-        ),
+        active_language=call_language if free_conversation else str(body.get("language", "automatic")),
         active_dialect=str(body.get("dialect", "ar-JO")),
     )
-    target = parse_target_language(body)
     ledger = TurnLedger(session_id, learn_language=target["code"] if target else None)
     ledger_meta = {"prompt_hash": ""}
     logger.bind(session_id=session_id).info("Starting Uzyra v3 session build={}", build_id())
@@ -480,6 +479,11 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     )
     latency.session_mark("daily_transport_created")
 
+    languages, speech = stt_speech_context(target)
+    if english_practice:
+        languages = "English conversation with occasional Jordanian Arabic"
+        speech = ("Accented conversational English. Write English and names in Latin script, "
+                  "including names spoken across pauses. Transcribe actual Arabic in Arabic.")
     stt = SonioxSTTService(
         api_key=require_secret("SONIOX_API_KEY"),
         url=SONIOX_URL,
@@ -493,14 +497,15 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             context=SonioxContextObject(
                 general=[
                     SonioxContextGeneralItem(key="product", value="Uzyra language tutor"),
-                    SonioxContextGeneralItem(key="languages", value=stt_speech_context(target)[0]),
+                    SonioxContextGeneralItem(key="languages", value=languages),
                     SonioxContextGeneralItem(
                         key="mode", value=str(body.get("mode", "free_conversation"))
                     ),
-                    SonioxContextGeneralItem(key="speech", value=stt_speech_context(target)[1]),
+                    SonioxContextGeneralItem(key="speech", value=speech),
                 ],
                 terms=[
                     "Uzyra",
+                    *(["Lamine Yamal", "FC Barcelona"] if is_free_talk(body) else []),
                     "German Lab",
                     "Flashcards",
                     "Guten Morgen",

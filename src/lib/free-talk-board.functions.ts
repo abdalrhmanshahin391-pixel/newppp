@@ -83,7 +83,15 @@ export const boardMakeCards = createServerFn({ method: "POST" })
     const refused = await takeRequest(context);
     if (refused) return refused;
     const made = await makeCards({
-      ask: (system, user, budgetMs) => ask(key, system, user, 3500, budgetMs),
+      ask: (system, user, budgetMs) =>
+        ask(
+          key,
+          system +
+            "\nFor this grammar board a rule itself can be a card, even without examples. Copy the selected rule or key term on the front and explain its use on the back. For Arabic selections copy the selected Arabic phrase and give its equivalent or a usage example on the back.",
+          user,
+          3500,
+          budgetMs,
+        ),
       quote: data.quote,
       context: data.context,
       // Word cards come from the selection only; a sentence card may also be an example sentence
