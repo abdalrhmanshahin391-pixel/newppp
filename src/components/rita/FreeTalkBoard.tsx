@@ -273,7 +273,8 @@ export function FreeTalkBoard({
     return { kind, section };
   }, [segments, selection]);
   const eligible = selected ? availableActions(selected.kind) : [];
-  if (eligible.includes("make_mcq") && !eligible.includes("make_cards")) eligible.push("make_cards");
+  if (eligible.includes("make_mcq") && !eligible.includes("make_cards"))
+    eligible.push("make_cards");
   const actions: StudyAction[] =
     selected && selection
       ? eligible.filter(
