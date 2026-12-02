@@ -1,10 +1,12 @@
 // The free conversation's sentence panel: one answer (the correction with the casual way on the
-// first tap, or the slang / professional way when asked), one Emith request each. See
-// src/lib/sentence-coach.ts.
+// first tap, or the slang / professional way when asked; for an Arabic line, the way to say it in
+// the language being learned), one Emith request each. See src/lib/sentence-coach.ts.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/legacy-auth-middleware";
+import { LANGUAGE_CODE_PATTERN } from "@/lib/learning-language";
 import {
+  COACH_MARKS,
   COACH_MAX_CHARS,
   COACH_STYLES,
   coachPrompt,
@@ -16,8 +18,10 @@ const Input = z.object({
   sentence: z.string().trim().min(1).max(COACH_MAX_CHARS),
   style: z.enum(COACH_STYLES as [string, ...string[]]),
   first: z.boolean(),
-  mark: z.enum(["ok", "fix"]).nullable(),
+  mark: z.enum(COACH_MARKS).nullable(),
   explanation: z.enum(["ar", "en"]),
+  /** The language being learned ("en", "de"…); older pages do not send it. */
+  learning: z.string().regex(LANGUAGE_CODE_PATTERN).nullable().optional(),
 });
 
 export type CoachResult = { ok: true; answer: CoachAnswer } | { ok: false; message: string };
@@ -53,6 +57,7 @@ export const coachSentence = createServerFn({ method: "POST" })
                 data.first,
                 data.explanation,
                 data.mark,
+                data.learning ?? null,
               ),
             },
             { role: "user", content: `SENTENCE: ${data.sentence}` },

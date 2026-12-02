@@ -164,6 +164,27 @@ class RouterProcessorTests(unittest.TestCase):
         down, _ = asyncio.run(run_test(router, frames_to_send=[frame]))
         self.assertEqual([type(item).__name__ for item in down], ["LLMContextFrame"])
 
+    def test_free_talk_gets_the_pause_note_only_on_the_flagged_line(self):
+        from rita_pause_note import PAUSE_NOTE
+
+        state = RitaSessionState()
+        router = RitaTurnRouter(
+            state=state,
+            prepare_turn=lambda text: None,
+            language_of_turn=lambda: "ar",
+            mode=RouterMode.ON,
+            raw=True,
+        )
+        router.note_maybe_unfinished("إيه، كيف ممكن أحكي.")
+        flagged = context_with("إيه، كيف ممكن أحكي.")
+        down, _ = asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=flagged)]))
+        self.assertEqual([type(item).__name__ for item in down], ["LLMContextFrame"])
+        self.assertEqual(flagged.get_messages()[-1]["content"], f"إيه، كيف ممكن أحكي. {PAUSE_NOTE}")
+        # The flag is used once; another line never inherits it.
+        plain = context_with("I go to the gym.")
+        asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=plain)]))
+        self.assertEqual(plain.get_messages()[-1]["content"], "I go to the gym.")
+
     def test_a_context_that_does_not_end_with_a_user_message_passes(self):
         state = RitaSessionState()
         router = RitaTurnRouter(

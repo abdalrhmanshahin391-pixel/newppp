@@ -34,6 +34,7 @@ from pipecat.processors.frameworks.rtvi import RTVIServerMessageFrame
 
 from rita_dialogue_acts import Act, Awaiting, Question, Reading, classify, clarify_choice
 from rita_lesson_voice import LessonVoice
+from rita_pause_note import same_line, with_pause_note
 from rita_dialect import greeting_for, is_greeting
 from rita_state import RitaSessionState
 from rita_ui_commands import UiAction, UiCommand, read_ui_command
@@ -195,6 +196,12 @@ class RitaTurnRouter(FrameProcessor):
         self.last_routed_context_size = 0
         #: what the router did with the last committed turn (pass, speak, stop, hold, ui)
         self.last_action: str | None = None
+        #: free talk: the committed line that may be unfinished, waiting for its context frame
+        self._pause_line: str | None = None
+
+    def note_maybe_unfinished(self, line: str) -> None:
+        """Free talk: the next context frame with this line gets the hidden pause note."""
+        self._pause_line = line
 
     async def _send_lesson_signal(self, route, text: str) -> None:
         """Tells the website what the turn meant for the lesson; the website's engine decides."""
@@ -235,6 +242,10 @@ class RitaTurnRouter(FrameProcessor):
             self.last_routed_context_size = len(frame.context.get_messages())
             if self._raw:
                 self._prepare_turn(text)  # the state and the voice's language only; no prompt
+                pause_line, self._pause_line = self._pause_line, None
+                if same_line(pause_line, text):
+                    # The model reads the note; the page and the history on the site never see it.
+                    frame.context.get_messages()[-1]["content"] = with_pause_note(text)
                 self.last_action = "pass"
                 await self.push_frame(frame, direction)
                 return

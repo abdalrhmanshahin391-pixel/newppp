@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { coachKey, coachPrompt, readCoachAnswer } from "./sentence-coach.ts";
+import { coachKey, coachLanguageName, coachPrompt, readCoachAnswer } from "./sentence-coach.ts";
 
 test("the first answer asks for the correction, later ones only for the style", () => {
   assert.match(coachPrompt("casual", true, "ar", "fix"), /corrected sentence/);
@@ -8,6 +8,21 @@ test("the first answer asks for the correction, later ones only for the style", 
   assert.match(coachPrompt("casual", true, "en", "ok"), /judged correct/);
   assert.match(coachPrompt("slang", false, "ar", "fix"), /"corrected" and "why" to null/);
   assert.match(coachPrompt("professional", false, "ar", null), /professional and polite/);
+});
+
+test("an Arabic line is said in the language being learned, never corrected", () => {
+  const prompt = coachPrompt("casual", true, "ar", "say", "de");
+  assert.match(prompt, /A learner of German said the line below in Arabic/);
+  assert.match(prompt, /said fully in German/);
+  assert.match(prompt, /"corrected" and "why" to null/);
+  assert.match(coachPrompt("slang", false, "ar", "say", null), /the language they are learning/);
+});
+
+test("the sentence is judged in the language being learned, and an unfinished one is finished", () => {
+  assert.match(coachPrompt("casual", true, "ar", null, "en"), /in English, the language they are/);
+  assert.match(coachPrompt("casual", true, "ar", "fix", "en"), /stops before it is finished/);
+  assert.equal(coachLanguageName("de"), "German");
+  assert.equal(coachLanguageName(null), null);
 });
 
 test("the answer is read and checked", () => {
