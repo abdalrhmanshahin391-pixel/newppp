@@ -177,12 +177,19 @@ class RouterProcessorTests(unittest.TestCase):
         )
         router.note_maybe_unfinished("إيه، كيف ممكن أحكي.")
         flagged = context_with("إيه، كيف ممكن أحكي.")
-        down, _ = asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=flagged)]))
-        self.assertEqual([type(item).__name__ for item in down], ["LLMContextFrame"])
-        self.assertEqual(flagged.get_messages()[-1]["content"], f"إيه، كيف ممكن أحكي. {PAUSE_NOTE}")
-        # The flag is used once; another line never inherits it.
+        # The next turn in the same run: the flag is used once, another line never inherits it.
+        # (One run_test per router: a processor is not started twice.)
         plain = context_with("I go to the gym.")
-        asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=plain)]))
+        down, _ = asyncio.run(
+            run_test(
+                router,
+                frames_to_send=[LLMContextFrame(context=flagged), LLMContextFrame(context=plain)],
+            )
+        )
+        self.assertEqual(
+            [type(item).__name__ for item in down], ["LLMContextFrame", "LLMContextFrame"]
+        )
+        self.assertEqual(flagged.get_messages()[-1]["content"], f"إيه، كيف ممكن أحكي. {PAUSE_NOTE}")
         self.assertEqual(plain.get_messages()[-1]["content"], "I go to the gym.")
 
     def test_a_context_that_does_not_end_with_a_user_message_passes(self):
