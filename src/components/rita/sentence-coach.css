@@ -47,8 +47,9 @@
   background: #fdf0dc;
   color: #b45309;
 }
-.sc-mark[data-mark="ask"] {
-  font-size: 13.5px;
+.sc-mark[data-mark="fix"] {
+  background: #fce8e7;
+  color: #a52c24;
 }
 @keyframes sc-mark-in {
   from {

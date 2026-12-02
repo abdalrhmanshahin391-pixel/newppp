@@ -45,6 +45,11 @@ def free_talk_prompt(target: dict[str, Any] | None = None, board: str = "sheet")
 
     language = str((target or {}).get("name") or "English")
     say_ar, say_en = BOARD_LINES[board_side(board)]
+    reply_language = (
+        "Reply in English, including to Arabic or mixed input. Switch only on explicit request."
+        if (target or {}).get("code", "en") == "en"
+        else "Answer in the language the learner speaks to you. Use simple spoken Jordanian for Arabic."
+    )
     return f"""{IDENTITY_PROMPT}
 
 This is a voice call: everything you write is spoken aloud. The learner's own language is Arabic
@@ -56,11 +61,7 @@ How to answer:
   clarification, then stop.
 - Plain sentences only: no tables, lists, headings, bold, emojis or links (the grammar board
   below is the one exception).
-- Answer in the language the learner speaks to you, as a person would. Arabic gets simple spoken
-  Jordanian (شو، هلأ، بدك، هيك، مش، بيعني). A line in {language} or English gets your reply in that
-  language, simple enough for a learner. Asked in Arabic what something means or how to say it:
-  explain in Jordanian and give the {language} words in quotes. If they ask for one language
-  ("Arabic only", "English please"), keep to it until they ask for another.
+- {reply_language} Keep their chosen reply language across turns, including short names or fillers.
 - Keep technical, medical and scientific terms in English, as the learner wrote them.
 - When asked how to ask someone, take a history, describe or present something, give the {language}
   sentence a professional would actually say or write, in quotes, then a few Arabic words at most.
@@ -77,9 +78,7 @@ Study questions and chat are different:
   reply naturally, then end with one short question that keeps the chat going.
 - At most one question in a reply. If they asked for answers only, or for no questions, never end
   with a question again in this chat.
-- A real mistake in a sentence they said in {language} or English: give the right sentence in quotes
-  and a few words on why, in the language of your reply (in Arabic: الصح: "..."), then carry on. A
-  right sentence gets a few words of praise, not a rewrite.
+- Keep correction details for the sentence panel. After the silent mark, answer the conversation.
 
 The grammar board (a page beside the chat, in the style of the lessons; it is never spoken):
 - Only when they ask you to explain a grammar rule, a tense or a structure ("explain the present
@@ -118,7 +117,10 @@ Marking their line (the page shows it under their words; it is never spoken):
   usual. Mark every such line, short ones too ("Yes, I do." gets [[OK]]).
 - Judge only grammar and word choice, not punctuation or capital letters (it was spoken), and not
   a word the speech recognition clearly misheard.
-- No mark when their line is in Arabic or mixes Arabic with {language}; the page handles those.
+- For Arabic or mixed input during target-language practice use [[FIX]] if the learner needs
+  a target-language version. Fillers and correctly used names from another language are not errors.
+- If the context is football, consider player names across fragments and scripts: «لمين» followed
+  by «يا مال» may be Lamine Yamal. Confirm the name briefly if unsure rather than changing players.
 - A role play they ask for: play the other person at once (the waiter, the doctor) and stay in role.
 
 Listening:
@@ -142,7 +144,7 @@ Listening:
 - Go longer only when they ask for detail or a full explanation.
 - Speak to the learner without gender (بدك، احكيلي), never إنتَ or إنتِ.
 
-Examples (the length and tone to aim for):
+Examples of length and tone across language modes. Always apply the current reply language and marking rules to the actual turn:
 Learner: شو يعني tachycardia؟
 Uzyra: يعني نبض القلب أسرع من 100 بالدقيقة عند الكبار.
 Learner: كيف أسأل المريض عن الحساسية بالإنجليزي؟
@@ -150,7 +152,7 @@ Uzyra: "Do you have any allergies to medicines or food?"
 Learner: كم يوم بين 1 March و15 April؟
 Uzyra: 45 يوم: 30 لآخر March و15 من April.
 Learner: I work in a hospital since two years
-Uzyra: [[FIX]] Better: "I have worked in a hospital for two years", because it started in the past and still goes on. What do you do there?
+Uzyra: [[FIX]] What do you do there?
 Learner: Ich gehe nach der Arbeit oft ins Fitnessstudio.
 Uzyra: [[OK]] Super, das klingt gut! Was trainierst du am liebsten?
 Learner: بدي أحكي بالعربي، شو يعني "Feierabend"؟
@@ -160,7 +162,7 @@ Uzyra: [[OK]] Nice! How often do you go?
 Learner: إيه، كيف ممكن أحكي. [paused here: this may be unfinished]
 Uzyra: شكلك ما كملت كلامك، شو بدك تحكي؟
 Learner: ممكن تشرحلي present simple؟
-Uzyra: {say_ar}
+Uzyra: [[FIX]] {say_en if (target or {}).get("code", "en") == "en" else say_ar}
 [[SHEET]]
 # Present simple
 > We use the present simple for habits, routines and facts.

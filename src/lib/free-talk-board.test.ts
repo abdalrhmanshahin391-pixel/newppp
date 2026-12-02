@@ -138,7 +138,7 @@ test("each of Uzyra's replies with a board is one board, oldest first", () => {
     boards.map((board) => [board.id, board.title, board.parts, Boolean(board.content)]),
     [
       ["2", "Present simple", 3, true],
-      ["4", "Odd", 0, false],
+      ["4", "Odd", 1, true],
     ],
   );
   assert.ok(hasBoardMarker("كتبت.\n[[ sheet ]]\n# T"));

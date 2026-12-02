@@ -172,14 +172,14 @@ function YouBubble({
       }}
     >
       {body}
-      {mark && (
+      {(mark === "ok" || mark === "fix") && (
         <span
           className="sc-mark"
-          data-mark={mark === "ok" ? "ok" : "ask"}
+          data-mark={mark}
           data-fresh={fresh && mark === "ok" ? "" : undefined}
           aria-hidden="true"
         >
-          {mark === "ok" ? <Check size={13} strokeWidth={3.2} /> : "?"}
+          {mark === "ok" ? <Check size={13} strokeWidth={3.2} /> : <X size={13} strokeWidth={3.2} />}
         </span>
       )}
     </div>
@@ -640,18 +640,14 @@ export function RitaRealtimeV3({
   // The reply's [[OK]] / [[FIX]] mark, read once from the start of the model's text: it goes under
   // the learner's sentence it answers and is saved with that sentence. A right one gets the check
   // with its little pop and the soft ding; a reply without a mark leaves «?» on the line.
-  const readReplyMark = useCallback(() => {
+  const readReplyMark = useCallback((reported?: GrammarMark) => {
+    if (markRead.current) return;
     const text = replyAccumulator.current.generatedText;
-    const { mark } = readGrammarMark(text);
-    if (!mark) {
-      const head = text.replace(/\s+/g, "").toLowerCase();
-      // Still arriving ("[[O"): wait for the next piece.
-      if (head.length < 7 && ("[[ok]]".startsWith(head) || "[[fix]]".startsWith(head))) return;
-    }
-    markRead.current = true;
+    const mark = reported ?? readGrammarMark(text).mark;
     const id = markTarget.current;
-    if (id) setMarkWaiting((was) => (was === id ? null : was));
     if (!mark || !id || lessonId || studyLessonId) return;
+    markRead.current = true;
+    setMarkWaiting((was) => (was === id ? null : was));
     saveMark(id, mark);
     if (mark === "ok" && !sample) {
       setFreshChecks((was) => new Set(was).add(id));
@@ -1723,7 +1719,13 @@ export function RitaRealtimeV3({
                 text?: string;
                 act?: string;
                 wordCount?: number;
+                mark?: unknown;
               } | null;
+              if (message?.type === "rita-grammar-mark") {
+                const mark = asGrammarMark(message.mark);
+                if (mark) readReplyMark(mark);
+                return;
+              }
               if (message?.type === "rita-spoken-text") {
                 const text = String(message.text ?? "").trim();
                 if (!text) return;
@@ -2253,7 +2255,7 @@ export function RitaRealtimeV3({
   const learningCode = getActiveLanguage();
 
   if (study || freeTalk) {
-    const turns = groupTurns(messages).filter((message) => message.id !== "welcome");
+    const turns = (freeTalk ? messages : groupTurns(messages)).filter((message) => message.id !== "welcome");
     const chatting = active || starting || turns.length > 0;
     const stateWord = voiceStateWord(historyLoading ? "connecting" : connectionPhase, mood, muted);
     const lastTurn = turns[turns.length - 1];
@@ -2659,9 +2661,9 @@ export function RitaRealtimeV3({
                 messageId={message.id}
                 sentence={message.text}
                 mark={message.grammar ?? null}
-                say={shownMark(message.grammar, line, learningCode, false) === "say"}
-                explanation={explanation.value === "en" ? "en" : "ar"}
-                learning={learningCode}
+                say={shownMark(null, line, learningCode, false) === "say"}
+                explanation={!learningCode || learningCode === "en" || explanation.value === "en" ? "en" : "ar"}
+                learning={learningCode ?? "en"}
                 onClose={() => setCoachFor(null)}
                 onVerdict={(mark) => saveMark(message.id, mark)}
                 onPlayingChange={phrasePlaying}
