@@ -24,7 +24,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { isGermanItem, type LearningItem, type SaveTarget } from "@/lib/rita-learning";
 import { hasRitaLanguageLearningIntent } from "@/lib/rita-learning-intent";
 import { stripModelNotes } from "@/lib/rita-model-notes";
-import { asGrammarMark, readGrammarMark, type GrammarMark } from "@/lib/rita-grammar-mark";
+import {
+  asGrammarMark,
+  readGrammarMark,
+  shownMark,
+  type GrammarMark,
+  type ShownMark,
+} from "@/lib/rita-grammar-mark";
+import { playMarkSound, warmMarkSound } from "./mark-sound";
 import { SentenceCoach } from "@/components/rita/SentenceCoach";
 import { matchSubject, subjectOptions } from "@/lib/rita-learning-tree";
 import {
@@ -88,6 +95,8 @@ type Persona = "kind" | "direct" | "playful" | "strict";
 /** In a lesson Uzyra opens the lesson herself as soon as the call starts, so nobody has to say hello. */
 /** A request from the study circle is posted as "[label] «quote»"; this is its label. */
 const REQUEST_LINE = /^\[([^\]]{1,40})\]\s*([\s\S]*)$/;
+// How long a learner line waits for the reply that carries its mark before it shows «?».
+const MARK_WAIT_MS = 12_000;
 
 function requestLabel(message: { role: string; text: string } | undefined): string {
   return message?.role === "you" ? (REQUEST_LINE.exec(message.text)?.[1] ?? "") : "";
@@ -96,11 +105,15 @@ function requestLabel(message: { role: string; text: string } | undefined): stri
 /** The learner's words in a soft grey bubble; a circle request shows its label as a small tag. */
 function YouBubble({
   text,
-  grammar,
+  mark,
+  fresh = false,
   onOpen,
 }: {
   text: string;
-  grammar?: GrammarMark | null;
+  /** The free conversation's badge: a green check, or «?» (rita-grammar-mark.ts). */
+  mark?: ShownMark | null;
+  /** The check has just arrived: it pops in with its ring (sentence-coach.css). */
+  fresh?: boolean;
   /** The free conversation: a tap opens the sentence panel (SentenceCoach.tsx). */
   onOpen?: () => void;
 }) {
@@ -118,11 +131,15 @@ function YouBubble({
       role="button"
       tabIndex={0}
       aria-label={
-        grammar === "ok"
+        mark === "ok"
           ? "جملتك صح. اكبس لتشوف طرق ثانية تحكيها"
-          : grammar === "fix"
+          : mark === "fix"
             ? "جملتك فيها غلطة. اكبس لتشوف الصح"
-            : "اكبس لتشوف طرق ثانية تحكي جملتك"
+            : mark === "say"
+              ? "اكبس لتشوف كيف بتنقال جملتك باللغة اللي بتتعلمها"
+              : mark === "check"
+                ? "اكبس لتتأكد من جملتك"
+                : "اكبس لتشوف طرق ثانية تحكي جملتك"
       }
       onClick={(event) => {
         if (document.getSelection()?.toString()) return; // a selection, not a tap
@@ -137,9 +154,14 @@ function YouBubble({
       }}
     >
       {body}
-      {grammar && (
-        <span className="sc-mark" data-mark={grammar} aria-hidden="true">
-          {grammar === "ok" ? <Check size={13} strokeWidth={3.2} /> : "!"}
+      {mark && (
+        <span
+          className="sc-mark"
+          data-mark={mark === "ok" ? "ok" : "ask"}
+          data-fresh={fresh && mark === "ok" ? "" : undefined}
+          aria-hidden="true"
+        >
+          {mark === "ok" ? <Check size={13} strokeWidth={3.2} /> : "?"}
         </span>
       )}
     </div>
@@ -297,6 +319,13 @@ export function RitaRealtimeV3({
   const grammarUnsaved = useRef(false);
   // The sentence panel (SentenceCoach.tsx) for one learner message.
   const [coachFor, setCoachFor] = useState<string | null>(null);
+  // The learner line whose reply (and so its mark) has not started yet: no badge until it does,
+  // or until MARK_WAIT_MS pass without one (an interrupted reply); then it shows «?».
+  const [markWaiting, setMarkWaiting] = useState<string | null>(null);
+  const markWaitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Checks that arrived during this visit: they popped in with the soft ding. The set only grows,
+  // so a badge never loses its animation and plays it again.
+  const [freshChecks, setFreshChecks] = useState<ReadonlySet<string>>(() => new Set());
   const lastReplyMessageId = useRef("");
   // The worker's turn record for each reply, kept so a report carries it (newest ~60 replies).
   const ledgerByReply = useRef(new Map<string, Record<string, unknown>>());
@@ -529,8 +558,53 @@ export function RitaRealtimeV3({
     [lessonId, studyLessonId, user],
   );
 
+  // The learner's newest line waits for the reply that carries its mark (no badge meanwhile).
+  const waitForMark = useCallback((id: string) => {
+    setMarkWaiting(id);
+    if (markWaitTimer.current) clearTimeout(markWaitTimer.current);
+    markWaitTimer.current = setTimeout(
+      () => setMarkWaiting((was) => (was === id ? null : was)),
+      MARK_WAIT_MS,
+    );
+  }, []);
+  useEffect(
+    () => () => {
+      if (markWaitTimer.current) clearTimeout(markWaitTimer.current);
+    },
+    [],
+  );
+
+  // A mark on a learner line: shown, and saved with it (a line from before this visit is updated).
+  const saveMark = useCallback(
+    (id: string, mark: GrammarMark) => {
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === id && message.role === "you" ? { ...message, grammar: mark } : message,
+        ),
+      );
+      const write = learnerWrites.current.get(id);
+      if (write) {
+        void persistConversationMessage({ ...write, grammar: mark });
+        return;
+      }
+      if (!user || grammarUnsaved.current || lessonId || studyLessonId) return;
+      void supabase
+        .from("rita_free_conversation_messages")
+        .update({ grammar: mark })
+        .eq("client_message_id", id)
+        .eq("user_id", user.id)
+        .eq("role", "user")
+        .then(
+          () => undefined,
+          () => undefined, // the mark shows for this visit; the next tap judges it again
+        );
+    },
+    [lessonId, persistConversationMessage, studyLessonId, user],
+  );
+
   // The reply's [[OK]] / [[FIX]] mark, read once from the start of the model's text: it goes under
-  // the learner's sentence it answers and is saved with that sentence.
+  // the learner's sentence it answers and is saved with that sentence. A right one gets the check
+  // with its little pop and the soft ding; a reply without a mark leaves «?» on the line.
   const readReplyMark = useCallback(() => {
     const text = replyAccumulator.current.generatedText;
     const { mark } = readGrammarMark(text);
@@ -538,20 +612,17 @@ export function RitaRealtimeV3({
       const head = text.replace(/\s+/g, "").toLowerCase();
       // Still arriving ("[[O"): wait for the next piece.
       if (head.length < 7 && ("[[ok]]".startsWith(head) || "[[fix]]".startsWith(head))) return;
-      markRead.current = true;
-      return;
     }
     markRead.current = true;
     const id = markTarget.current;
-    if (!id || lessonId || studyLessonId) return;
-    setMessages((current) =>
-      current.map((message) =>
-        message.id === id && message.role === "you" ? { ...message, grammar: mark } : message,
-      ),
-    );
-    const write = learnerWrites.current.get(id);
-    if (write) void persistConversationMessage({ ...write, grammar: mark });
-  }, [lessonId, persistConversationMessage, studyLessonId]);
+    if (id) setMarkWaiting((was) => (was === id ? null : was));
+    if (!mark || !id || lessonId || studyLessonId) return;
+    saveMark(id, mark);
+    if (mark === "ok" && !sample) {
+      setFreshChecks((was) => new Set(was).add(id));
+      playMarkSound();
+    }
+  }, [lessonId, sample, saveMark, studyLessonId]);
 
   const retryFailedWrites = useCallback(async () => {
     const writes = [...failedWrites.current.values()];
@@ -1306,6 +1377,7 @@ export function RitaRealtimeV3({
     };
     // First thing inside the tap: unlock audio and start the real click-to-ready timer.
     unlockBotAudio();
+    if (!study && !lessonId && !sample) warmMarkSound(); // the ding under a right sentence
     sessionStartedAt.current = performance.now();
     voiceDeadlineAt.current = 0;
     voiceTimeEnds.current = false;
@@ -1640,6 +1712,7 @@ export function RitaRealtimeV3({
               currentTurnHasFinalTranscript.current = true;
               const message = { id: turn.id, role: "you" as const, text: turnText };
               lastLearnerMessageId.current = message.id;
+              waitForMark(message.id);
               const createdAt = turn.createdAt;
               setMessages((current) => upsertDraftReply(current, message));
               void persistConversationMessage({
@@ -1975,6 +2048,7 @@ export function RitaRealtimeV3({
     lastUserText.current = text;
     const message = { id: crypto.randomUUID(), role: "you" as const, text };
     lastLearnerMessageId.current = message.id;
+    waitForMark(message.id);
     setMessages((current) => [...current, message]);
     void persistConversationMessage({
       client_message_id: message.id,
@@ -2016,6 +2090,8 @@ export function RitaRealtimeV3({
   // bubbles, Uzyra's cube with her voice beside it and the call's tools on a black island. The big
   // voice orb is only for spoken lessons now.
   const freeTalk = freeTalkPage;
+  // The language being learned: an Arabic line is shown in it, and the panel speaks it.
+  const learningCode = getActiveLanguage();
 
   if (study || freeTalk) {
     const turns = groupTurns(messages).filter((message) => message.id !== "welcome");
@@ -2148,7 +2224,17 @@ export function RitaRealtimeV3({
                   <YouBubble
                     key={message.id}
                     text={message.text}
-                    grammar={freeTalk ? message.grammar : null}
+                    mark={
+                      freeTalk
+                        ? shownMark(
+                            message.grammar,
+                            REQUEST_LINE.exec(message.text)?.[2] ?? message.text,
+                            learningCode,
+                            markWaiting === message.id,
+                          )
+                        : null
+                    }
+                    fresh={freshChecks.has(message.id)}
                     onOpen={
                       freeTalk && message.id !== "welcome"
                         ? () => setCoachFor(message.id)
@@ -2374,15 +2460,18 @@ export function RitaRealtimeV3({
           (() => {
             const message = messages.find((m) => m.id === coachFor && m.role === "you");
             if (!message) return null;
+            const line = REQUEST_LINE.exec(message.text)?.[2] ?? message.text;
             return (
               <SentenceCoach
                 key={message.id}
                 messageId={message.id}
                 sentence={message.text}
                 mark={message.grammar ?? null}
+                say={shownMark(message.grammar, line, learningCode, false) === "say"}
                 explanation={explanation.value === "en" ? "en" : "ar"}
-                learning={getActiveLanguage()}
+                learning={learningCode}
                 onClose={() => setCoachFor(null)}
+                onVerdict={(mark) => saveMark(message.id, mark)}
                 onPlayingChange={phrasePlaying}
               />
             );

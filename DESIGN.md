@@ -2170,18 +2170,31 @@ selection wins: selecting in the guide clears the left one, and the other way ro
 
 In a free conversation Uzyra starts each reply to a sentence in the language being learned with a
 hidden `[[OK]]` or `[[FIX]]` (`voice-agent/rita_grammar_mark.py` keeps it from the voice;
-`src/lib/rita-grammar-mark.ts` reads it). It costs nothing more: it comes with the reply. The
-learner's black bubble gets a 22px round badge on its lower edge at the outer end, with a 2.5px white
-ring: a green check on #e7f6ec (right) or a bold amber «!» on #fdf0dc (a mistake; amber, not red,
-so it never feels like a failure). Arabic, mixed and one-word lines get no badge. The badge pops in
-(scale .7 → 1, 220ms) and is saved with the message (`grammar` column), so it shows again in old
-conversations.
+`src/lib/rita-grammar-mark.ts` reads it). It costs nothing more: it comes with the reply. Since
+Dec 2026 every learner line gets a badge once Uzyra's reply starts (none while the line waits, at
+most 12 s). The badge is 22px and round, on the bubble's lower edge at the outer end, with a 2.5px
+white ring. It has two looks only:
+- A green check on #e7f6ec: the sentence is right.
+- A bold amber «?» on #fdf0dc for everything else (amber, not red, so it never feels like a
+  failure). It covers a mistake or an unfinished sentence (`[[FIX]]`), an Arabic or mixed line
+  (the panel shows how to say it in the language being learned), and a line Uzyra did not mark
+  (the panel judges it, and that answer becomes its saved mark).
+
+A check that arrives during the call pops in: scale .3 → 1 with a small overshoot (460ms,
+`cubic-bezier(.34,1.56,.64,1)`), the tick draws itself (300ms, from 150ms), and a 2px green ring
+goes out once to 1.9× and fades (620ms). With it plays a soft «ding»: two quiet sine notes a fifth
+apart, going up (A5 then E6, about a quarter second, peak gain .04; `mark-sound.ts`, Web Audio, no
+file, and it never changes the phone's audio session). Checks in old conversations and every «?»
+only fade in (scale .7 → 1, 220ms). Reduced motion: a plain 200ms fade for all of them. Only
+`ok`/`fix` are saved (`grammar` column); «?» for Arabic and unmarked lines comes from the line.
 
 Any learner bubble in a free conversation is a button. A tap opens the sentence panel: a bottom
 sheet on phones and a centred 560px card from 700px wide, over a 32% ink scrim. It rises 24px in
 260ms on the drawer curve. Inside, in order:
-- A status chip («جملتك صح» green / «! فيها غلطة» amber).
-- The sentence as Uzyra heard it, on #f4f4f5, with «هيك سمعتك يوزرا.» under it.
+- A status chip («جملتك صح» green / «? فيها غلطة» amber / «? كيف بتنقال بالإنجليزي» amber for an
+  Arabic line).
+- The sentence as Uzyra heard it, on #f4f4f5, with «هيك سمعتك يوزرا.» under it (no voice button
+  on an Arabic line: the phrase voice speaks the language being learned).
 - When it was marked: «الصح», the corrected sentence on #fffaf0 with an amber start edge, and the
   reason in one or two lines.
 - «كيف بتنحكى»: a three-part rail «عادي | عامّي | رسمي» with a white thumb that slides (240ms). The

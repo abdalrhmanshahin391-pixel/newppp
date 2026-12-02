@@ -1,6 +1,6 @@
 /* The free conversation's sentence marks and panel (SentenceCoach.tsx). Black and white like the
    free conversation; the blue accent (#3C82F6) only for the chosen tab and the voice buttons; a
-   green check and an amber «!» for the marks. */
+   green check and an amber «?» for the marks. */
 
 /* ---- the mark under the learner's sentence ------------------------------------------------- */
 .uz-rc-you.is-coachable {
@@ -40,15 +40,78 @@
   background: #e7f6ec;
   color: #15803d;
 }
-.sc-mark[data-mark="fix"],
-.sc-chip[data-mark="fix"] {
+/* «?»: a mistake, an Arabic line to say in the new language, or a line to check. */
+.sc-mark[data-mark="ask"],
+.sc-chip[data-mark="fix"],
+.sc-chip[data-mark="say"] {
   background: #fdf0dc;
   color: #b45309;
+}
+.sc-mark[data-mark="ask"] {
+  font-size: 13.5px;
 }
 @keyframes sc-mark-in {
   from {
     opacity: 0;
     transform: scale(0.7);
+  }
+}
+
+/* A check that has just arrived: the badge pops (a small overshoot), the tick draws itself, and a
+   soft green ring goes out once. History checks only fade in. */
+.sc-mark[data-fresh] {
+  animation: sc-ok-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.sc-mark[data-fresh] svg path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: -24; /* drawn from the short stroke, as a hand writes it */
+  animation: sc-ok-draw 300ms 150ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.sc-mark[data-fresh]::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px #22c55e;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: sc-ok-ring 620ms 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes sc-ok-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes sc-ok-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sc-ok-ring {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-mark,
+  .sc-mark[data-fresh] {
+    animation: sc-fade 200ms ease-out;
+  }
+  .sc-mark[data-fresh] svg path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .sc-mark[data-fresh]::after {
+    display: none;
   }
 }
 

@@ -57,6 +57,7 @@ from rita_interruption import RitaUserTurnStartStrategy, gate_mode
 from rita_grammar_mark import RitaGrammarMarkStrip
 from rita_groq_llm import RitaGroqLLMService
 from rita_latency import RitaLatencyObserver, RitaLatencyRecorder
+from rita_pause_note import maybe_unfinished
 from rita_ready_gate import ReadyGate, install_ready_gate
 from rita_lesson_voice import LessonVoice, clean_say, lesson_engine_enabled, lesson_engine_section
 from rita_study_voice import (
@@ -882,15 +883,17 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
 
     @user_aggregator.event_handler("on_user_turn_stopped")
     async def on_user_turn_stopped(aggregator, strategy, message):
+        stop_path = getattr(strategy, "last_stop_path", None) if strategy is not None else "timeout"
+        if raw_chat and maybe_unfinished(stop_path):
+            # The words looked finished but the voice did not: the free-talk model may ask.
+            router.note_maybe_unfinished(message.content)
         latency.mark("turn_committed")
         for record in ledger.unanswered_before(latency.turn, ledger_state()):
             asyncio.create_task(send_ledger(record))
         ledger.user_turn_committed(
             latency.turn,
             {
-                "stop": getattr(strategy, "last_stop_path", None)
-                if strategy is not None
-                else "timeout",
+                "stop": stop_path,
                 "wait_ms": getattr(strategy, "last_wait_ms", None) if strategy is not None else None,
                 "resumed": (getattr(strategy, "last_resume_count", 0) or None)
                 if strategy is not None

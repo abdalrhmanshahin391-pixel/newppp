@@ -1,6 +1,8 @@
 // The free conversation's sentence panel (Dec 2026): a tap on the learner's own sentence. On the
-// first open it shows the correction (when Uzyra marked it «!») and the casual way to say it; the
-// slang and professional ways come only when their tab is tapped. Each answer is one Emith
+// first open it shows the correction (when there is a mistake) and the casual way to say it; the
+// slang and professional ways come only when their tab is tapped. An Arabic or mixed line («say»)
+// shows how it is said in the language being learned. A line Uzyra did not mark is judged here,
+// and that judgement becomes its mark (onVerdict). Each answer is one Emith
 // request and is kept on the device (src/lib/sentence-coach.ts), so opening it again is free.
 // Every way can be heard with the site's phrase voice.
 import { useEmithServerFn } from "@/hooks/useEmithServerFn";
@@ -15,8 +17,9 @@ import {
   type CoachAnswer,
   type CoachStyle,
 } from "@/lib/sentence-coach";
-import type { GrammarMark } from "@/lib/rita-grammar-mark";
+import { verdictOf, type GrammarMark } from "@/lib/rita-grammar-mark";
 import { guessPhraseLang } from "@/lib/rita-phrase";
+import { LANGUAGE_CODE_PATTERN } from "@/lib/learning-language";
 import { getPhraseAudio, playPhraseUrl, stopPhraseAudio } from "@/lib/phrase-cache";
 import { Link } from "@tanstack/react-router";
 import { useGroqRequests } from "@/hooks/useGroqRequests";
@@ -64,15 +67,21 @@ export function SentenceCoach({
   messageId,
   sentence,
   mark,
+  say = false,
   explanation,
   learning,
   onClose,
+  onVerdict,
   onPlayingChange,
 }: {
   messageId: string;
   /** The learner's sentence, as Uzyra heard it. */
   sentence: string;
   mark: GrammarMark | null;
+  /** Said in Arabic (or mixing Arabic in): shown in the language being learned. */
+  say?: boolean;
+  /** A line with no mark: the first answer's judgement, to show and save under the line. */
+  onVerdict?: (mark: GrammarMark) => void;
   explanation: "ar" | "en";
   /** The language being learned ("en", "de"…), for the voice. */
   learning: string | null;
@@ -97,7 +106,14 @@ export function SentenceCoach({
       asked.current.add(wanted);
       setSlots((was) => ({ ...was, [wanted]: { state: "loading" } }));
       coachFn({
-        data: { sentence, style: wanted, first: wanted === "casual", mark, explanation },
+        data: {
+          sentence,
+          style: wanted,
+          first: wanted === "casual",
+          mark: say ? "say" : mark,
+          explanation,
+          learning: learning && LANGUAGE_CODE_PATTERN.test(learning) ? learning : null,
+        },
       }).then(
         (result) => {
           if (result.ok) keep(coachKey(messageId, wanted), result.answer);
@@ -118,7 +134,7 @@ export function SentenceCoach({
         },
       );
     },
-    [coachFn, explanation, mark, messageId, sentence],
+    [coachFn, explanation, learning, mark, messageId, say, sentence],
   );
 
   // The first open asks for the correction and the casual way (once; kept answers cost nothing).
@@ -204,6 +220,18 @@ export function SentenceCoach({
   const first = casual?.state === "ready" ? casual.answer : null;
   const current = slots[style];
 
+  // A line Uzyra left unmarked takes the panel's judgement (once; a kept answer counts too).
+  const judged = useRef(false);
+  const verdict = !say && !mark && first ? verdictOf(first.corrected) : null;
+  useEffect(() => {
+    if (!verdict || judged.current) return;
+    judged.current = true;
+    onVerdict?.(verdict);
+  }, [onVerdict, verdict]);
+  const shown = say ? null : (mark ?? verdict);
+  const target =
+    learning === "en" ? "بالإنجليزي" : learning === "de" ? "بالألماني" : "باللغة اللي بتتعلمها";
+
   const sayButton = (text: string) => (
     <button
       type="button"
@@ -235,13 +263,17 @@ export function SentenceCoach({
         <span className="sc-grip" aria-hidden="true" />
         <header className="sc-head">
           <p className="sc-kicker">
-            {mark === "ok" ? (
+            {shown === "ok" ? (
               <span className="sc-chip" data-mark="ok">
                 <Check size={12} strokeWidth={3} aria-hidden="true" /> جملتك صح
               </span>
-            ) : mark === "fix" ? (
+            ) : shown === "fix" ? (
               <span className="sc-chip" data-mark="fix">
-                ! فيها غلطة
+                ? فيها غلطة
+              </span>
+            ) : say ? (
+              <span className="sc-chip" data-mark="say">
+                ? كيف بتنقال {target}
               </span>
             ) : (
               "جملتك"
@@ -254,7 +286,8 @@ export function SentenceCoach({
 
         <div className="sc-heard" dir="auto">
           <p>{sentence}</p>
-          {sayButton(sentence)}
+          {/* The phrase voice speaks the language being learned, not Arabic. */}
+          {!say && sayButton(sentence)}
         </div>
         <p className="sc-hint">هيك سمعتك يوزرا.</p>
 
