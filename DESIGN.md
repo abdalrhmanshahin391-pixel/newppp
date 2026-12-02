@@ -694,18 +694,29 @@ and as a soft light behind its header. No coloured banners.
 Since Nov 2026 the page sells four monthly plans beside the free one: Uzyra $23, Plus $30, Pro $40
 and Max $50 (`plans.billing_months = 1`). Plans differ only in two allowances: minutes of calls a
 day (`free_talk_seconds`, `free_talk_period = 'daily'`) and Groq AI requests a month
-(`max_groq_requests`); every plan has every service. The page keeps its dark style (grotesk,
-`--pro-card` cards, 24px corners, white pill):
-- A one-line lead under «Plans and pricing»; the billing switch only when there is a choice.
-- Five cards, one row on wide screens (2 or 3 columns below that, one on phones). Each card: name,
-  price, tagline, then two figure tiles (white 6% fill, 16px corners, 22px figure and a 13px
-  label): «30 min / of calls every day» and «1,000 / Emith requests a month», then the four
-  services with checks and the pill. The popular plan has a thin white ring.
-- «Compare plans»: Calls with Uzyra (every day, in a month at most, the three call kinds) and Emith
-  requests (a month, what they cover), scrolling sideways on phones.
-- «How we count»: two cards, call minutes and Groq requests, each with three examples.
-- «What you can do with Uzyra»: four tiles (free conversation, path lessons by voice, book study,
-  path exercises), then the questions.
+(`max_groq_requests`); every plan has every service. Since Dec 2026 the page has its own look
+(`src/components/pricing/pricing.css`, `.pr-*`): a white page, ink grotesk, white cards on a
+hairline, and the brand blue (#3C82F6) only for «Popular» and the short bars under the figures.
+The plans are written in English, so `<main>` is `dir="ltr" lang="en"`: on the Arabic site the
+prices and full stops no longer turn around.
+- **Top:** «Plans and pricing» centred (38–60px, 450, −0.04em), the one-line lead under it, and the
+  billing switch (grey track, white thumb) only when there is a choice.
+- **Cards:** five in one row from 1180px (three from 940px, two from 640px, one on phones), white,
+  24px corners, a hairline. Each: name (and «Your plan» or a blue «Popular» pill), the price at
+  44px with «/month», the tagline, a hairline, then the two figures («30 min / of calls every day»,
+  «1,000 / Emith requests a month»), each over a 4px bar showing it against the biggest plan in the
+  row (blue fill, grows in on load), then the pill. The popular plan (`highlight`) is the one ink
+  card, lifted 10px on wide screens, with a white pill. Mouse hover lifts a card 4px; the cards
+  rise in one after another (60ms apart) when the page opens. Offers keep the corner ribbon and the
+  struck-through old price. While loading, five shimmering card shapes.
+- **Every plan includes:** the four services are said once, in a grey strip under the row (blue
+  checks), not repeated in every card.
+- **Compare plans:** the plan names in 14px over the columns. On wide screens they stay under the
+  site's bar while the table scrolls by; on narrow ones the table scrolls sideways, the row labels
+  stay put, and the names repeat over each group. The popular column has a 4% ink tint and a blue
+  dot by its name; rows tint on hover; «—» is light grey.
+- **How we count** and **What you can do with Uzyra:** white cards on a hairline with the icon in a
+  40px rounded grey tile and blue checks; **Questions** sit in one white card.
 The older 3-month plans are hidden, not deleted.
 
 Public pages never name the AI providers behind Uzyra (Groq, Soniox, Gemini and the like): the
