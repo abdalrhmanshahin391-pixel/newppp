@@ -34,6 +34,11 @@ export type GuideHtmlOptions = {
    * script. Printing ignores it.
    */
   screen?: boolean;
+  /**
+   * On screen, the sheet and its parts come in one after another (the free conversation's board,
+   * just written). Off for the lessons and for printing; nothing moves with reduced motion.
+   */
+  reveal?: boolean;
 };
 
 /** Attributes naming a piece of the guide; nothing unless anchors are on and the piece has text. */
@@ -303,7 +308,10 @@ export function renderGuideHtml(content: GuideContent, options: GuideHtmlOptions
   const policy = options.screen
     ? `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src ${escapeHtml(fontOrigin(base))}; img-src data:">`
     : "";
-  const styles = css(base, escapeCssString(footer)) + (options.screen ? SCREEN_CSS : "");
+  const styles =
+    css(base, escapeCssString(footer)) +
+    (options.screen ? SCREEN_CSS : "") +
+    (options.screen && options.reveal ? REVEAL_CSS : "");
   // Slides, like the pages of a book: printed, each starts a new page; on screen the study page
   // shows one at a time (SLIDE_CSS). The intro opens the first slide, the reminders close the last.
   const slides = guideSlides(content);
@@ -385,6 +393,19 @@ section.block:has(table.matrix){overflow-x:auto}
 table.matrix{min-width:500px}
 }
 @media screen and (prefers-reduced-motion:reduce){.st-flash{animation:none;outline:2px solid #2b6df0}}`;
+
+/** The board's arrival: the sheet rises, then its parts settle in order (transform and opacity). */
+const REVEAL_CSS = `
+@media screen and (prefers-reduced-motion:no-preference){
+.sheet{animation:rv-sheet 420ms cubic-bezier(.22,1,.36,1) both}
+.head,.intro,section.block,.callout,.ar{animation:rv-in 460ms cubic-bezier(.22,1,.36,1) both}
+.intro{animation-delay:70ms}
+${[1, 2, 3, 4].map((n) => `section.block:nth-of-type(${n}){animation-delay:${70 + n * 70}ms}`).join("\n")}
+.callout{animation-delay:400ms}
+.ar{animation-delay:460ms}
+@keyframes rv-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes rv-sheet{from{opacity:0;transform:translateY(12px) scale(.985)}}
+}`;
 
 function escapeCssString(value: string): string {
   return value

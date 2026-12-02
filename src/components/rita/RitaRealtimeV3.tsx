@@ -3,7 +3,15 @@ import {VoiceTimeOver} from "@/components/rita/VoiceTimeOver";
 import { useServerFn } from "@tanstack/react-start";
 import { myFreeTalkBudget } from "@/lib/free-talk.functions";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   ArrowUp,
   AudioLines,
@@ -12,6 +20,7 @@ import {
   Loader2,
   Mic,
   MicOff,
+  PenLine,
   PhoneOff,
   Send,
   Sparkles,
@@ -32,6 +41,9 @@ import {
   type ShownMark,
 } from "@/lib/rita-grammar-mark";
 import { playMarkSound, warmMarkSound } from "./mark-sound";
+import { BoardCard, FreeTalkBoard, useBoardSide } from "./FreeTalkBoard";
+import { boardsFrom, hasBoardMarker } from "@/lib/free-talk-board";
+import { splitSheet } from "@/lib/rita-sheet";
 import { SentenceCoach } from "@/components/rita/SentenceCoach";
 import { matchSubject, subjectOptions } from "@/lib/rita-learning-tree";
 import {
@@ -97,6 +109,12 @@ type Persona = "kind" | "direct" | "playful" | "strict";
 const REQUEST_LINE = /^\[([^\]]{1,40})\]\s*([\s\S]*)$/;
 // How long a learner line waits for the reply that carries its mark before it shows «?».
 const MARK_WAIT_MS = 12_000;
+// The grammar board beside the chat: its share of the width by default, the limits of the
+// divider, and where the learner's choice is kept.
+const BOARD_SHARE = 42;
+const BOARD_SHARE_MIN = 28;
+const BOARD_SHARE_MAX = 62;
+const BOARD_SHARE_KEY = "uzyra-board-share";
 
 function requestLabel(message: { role: string; text: string } | undefined): string {
   return message?.role === "you" ? (REQUEST_LINE.exec(message.text)?.[1] ?? "") : "";
@@ -326,6 +344,23 @@ export function RitaRealtimeV3({
   // Checks that arrived during this visit: they popped in with the soft ding. The set only grows,
   // so a badge never loses its animation and plays it again.
   const [freshChecks, setFreshChecks] = useState<ReadonlySet<string>>(() => new Set());
+  // The grammar board (FreeTalkBoard.tsx): the reply Uzyra is writing a board in right now, the
+  // board on screen, and on a phone whether its sheet is open.
+  const [writingBoard, setWritingBoard] = useState<string | null>(null);
+  const writingBoardRef = useRef<string | null>(null);
+  const writingBoardTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [activeBoard, setActiveBoard] = useState<string | null>(null);
+  const [boardOpen, setBoardOpen] = useState(false);
+  const boardSide = useBoardSide();
+  const boardSideRef = useRef(boardSide);
+  boardSideRef.current = boardSide;
+  // The board's share of the width beside the chat, as the learner left the divider (percent).
+  const [boardShare, setBoardShare] = useState(BOARD_SHARE);
+  const stageRow = useRef<HTMLDivElement | null>(null);
+  // A reply whose line was said while its board was still being written: kept whole until the
+  // model's text ends (finishBoard), so the rest of the board never becomes a reply of its own.
+  const boardCommit = useRef<{ interrupted: boolean } | null>(null);
+  const commitReplyRef = useRef<((interrupted?: boolean) => void) | null>(null);
   const lastReplyMessageId = useRef("");
   // The worker's turn record for each reply, kept so a report carries it (newest ~60 replies).
   const ledgerByReply = useRef(new Map<string, Record<string, unknown>>());
@@ -623,6 +658,49 @@ export function RitaRealtimeV3({
       playMarkSound();
     }
   }, [lessonId, sample, saveMark, studyLessonId]);
+
+  // The grammar board: a reply that reaches its [[SHEET]] line is writing one; when the model's text
+  // ends it is done and shown (on a phone its sheet is already open). A reply that never says it
+  // ended still gives its board back after a while.
+  const finishBoard = useCallback(() => {
+    if (writingBoardTimer.current) clearTimeout(writingBoardTimer.current);
+    writingBoardTimer.current = null;
+    const id = writingBoardRef.current;
+    writingBoardRef.current = null;
+    if (id) {
+      setWritingBoard(null);
+      setActiveBoard(id);
+    }
+    const pending = boardCommit.current;
+    boardCommit.current = null;
+    if (pending) commitReplyRef.current?.(pending.interrupted);
+  }, []);
+  const startBoard = useCallback(
+    (id: string) => {
+      if (writingBoardRef.current === id) return;
+      writingBoardRef.current = id;
+      setWritingBoard(id);
+      setActiveBoard(id);
+      if (boardSideRef.current === "sheet") setBoardOpen(true);
+      if (writingBoardTimer.current) clearTimeout(writingBoardTimer.current);
+      writingBoardTimer.current = setTimeout(finishBoard, 30_000);
+    },
+    [finishBoard],
+  );
+  useEffect(
+    () => () => {
+      if (writingBoardTimer.current) clearTimeout(writingBoardTimer.current);
+    },
+    [],
+  );
+  useEffect(() => {
+    try {
+      const saved = Number(window.localStorage.getItem(BOARD_SHARE_KEY));
+      if (saved >= BOARD_SHARE_MIN && saved <= BOARD_SHARE_MAX) setBoardShare(saved);
+    } catch {
+      /* the default width */
+    }
+  }, []);
 
   const retryFailedWrites = useCallback(async () => {
     const writes = [...failedWrites.current.values()];
@@ -1151,6 +1229,12 @@ export function RitaRealtimeV3({
       botAudioPlaying.current = false;
       replyAccumulator.current.clear();
       pendingScriptedReply.current = "";
+      // A board still being written stays as far as it got (the reply above saved it).
+      boardCommit.current = null;
+      if (writingBoardTimer.current) clearTimeout(writingBoardTimer.current);
+      writingBoardTimer.current = null;
+      writingBoardRef.current = null;
+      setWritingBoard(null);
       setSoundBlocked(false);
       activeRef.current = false;
       mutedRef.current = false;
@@ -1448,6 +1532,7 @@ export function RitaRealtimeV3({
         if (!wasCommand && reply) void runExtraction(asked || lastUserText.current, reply);
         if (interrupted) void metric("interrupted");
       };
+      commitReplyRef.current = commitHeardReply;
       const beginScriptedReply = (text: string) => {
         const clean = stripModelNotes(text).trim();
         if (!clean) return;
@@ -1728,6 +1813,8 @@ export function RitaRealtimeV3({
               void metric("transcript_final");
             },
             onBotLlmStarted: () => {
+              // A board reply still waiting for its end is kept before the next reply starts.
+              if (boardCommit.current || writingBoardRef.current) finishBoard();
               markTarget.current = lastLearnerMessageId.current;
               lastLearnerMessageId.current = "";
               markRead.current = false;
@@ -1758,7 +1845,18 @@ export function RitaRealtimeV3({
                 setMessages((current) =>
                   upsertDraftReply(current, { id, role: "rita", text: draftText }),
                 );
+                // The free conversation: the reply has reached its board (FreeTalkBoard.tsx).
+                if (
+                  !study &&
+                  !lessonId &&
+                  !sample &&
+                  hasBoardMarker(replyAccumulator.current.generatedText)
+                )
+                  startBoard(id);
               }
+            },
+            onBotLlmStopped: () => {
+              if (writingBoardRef.current || boardCommit.current) finishBoard();
             },
             onBotOutput: (data) => {
               if (data.will_be_spoken === false) return;
@@ -1829,7 +1927,14 @@ export function RitaRealtimeV3({
                 interruptCandidateAt.current,
                 performance.now(),
               );
-              commitHeardReply(interrupted);
+              if (writingBoardRef.current && !interrupted) {
+                // Her line is said, the board is still being written: the reply is kept whole
+                // when the model's text ends (finishBoard).
+                boardCommit.current = { interrupted };
+              } else {
+                if (writingBoardRef.current) finishBoard();
+                commitHeardReply(interrupted);
+              }
               const scripted = pendingScriptedReply.current;
               pendingScriptedReply.current = "";
               if (scripted) beginScriptedReply(scripted);
@@ -1919,6 +2024,8 @@ export function RitaRealtimeV3({
           ...(exercises && sample ? { sample } : {}),
           // Preview mode: the worker's brief is built fresh, and nothing is saved.
           ...(lessonId && preview ? { preview: true } : {}),
+          // The free conversation's grammar board: beside the chat, or in a sheet (phones).
+          ...(freeTalkCall ? { board: boardSideRef.current } : {}),
         },
         // A cold agent has taken 88s to join Daily. This prevents a false
         // failure while startup and turn latency remain separately measured.
@@ -2064,6 +2171,58 @@ export function RitaRealtimeV3({
   }
 
   const freeTalkPage = !study && !lessonId && !sample;
+  // The grammar board: every reply of Uzyra's with a board, oldest first (the one being written
+  // shows as writing until its text ends).
+  const boards = useMemo(
+    () =>
+      freeTalkPage ? boardsFrom(messages.filter((message) => message.id !== writingBoard)) : [],
+    [freeTalkPage, messages, writingBoard],
+  );
+  const boardById = useMemo(() => new Map(boards.map((board) => [board.id, board])), [boards]);
+
+  /** Drags the divider between the chat and the board (the board is on the right). */
+  function dragBoard(event: ReactPointerEvent<HTMLDivElement>) {
+    const row = stageRow.current;
+    if (!row || event.button > 0) return;
+    event.preventDefault();
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    handle.dataset.dragging = "";
+    const rect = row.getBoundingClientRect();
+    let share = boardShare;
+    const move = (next: PointerEvent) => {
+      share = Math.round(
+        Math.min(
+          BOARD_SHARE_MAX,
+          Math.max(BOARD_SHARE_MIN, ((rect.right - next.clientX) / rect.width) * 100),
+        ),
+      );
+      setBoardShare(share);
+    };
+    const up = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      handle.removeEventListener("pointercancel", up);
+      delete handle.dataset.dragging;
+      try {
+        window.localStorage.setItem(BOARD_SHARE_KEY, String(share));
+      } catch {
+        /* this visit only */
+      }
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
+  }
+  function nudgeBoard(step: number) {
+    const share = Math.min(BOARD_SHARE_MAX, Math.max(BOARD_SHARE_MIN, boardShare + step));
+    setBoardShare(share);
+    try {
+      window.localStorage.setItem(BOARD_SHARE_KEY, String(share));
+    } catch {
+      /* this visit only */
+    }
+  }
 
   if (loading || !user) {
     return (
@@ -2225,7 +2384,8 @@ export function RitaRealtimeV3({
                     key={message.id}
                     text={message.text}
                     mark={
-                      freeTalk
+                      // A request from the board's circle ("[ليش هيك؟] «…»") is not their sentence.
+                      freeTalk && !REQUEST_LINE.test(message.text)
                         ? shownMark(
                             message.grammar,
                             REQUEST_LINE.exec(message.text)?.[2] ?? message.text,
@@ -2236,7 +2396,7 @@ export function RitaRealtimeV3({
                     }
                     fresh={freshChecks.has(message.id)}
                     onOpen={
-                      freeTalk && message.id !== "welcome"
+                      freeTalk && message.id !== "welcome" && !REQUEST_LINE.test(message.text)
                         ? () => setCoachFor(message.id)
                         : undefined
                     }
@@ -2253,13 +2413,33 @@ export function RitaRealtimeV3({
                       {requestLabel(turns[index - 1]) && (
                         <span className="ft-reply-tag">{requestLabel(turns[index - 1])}</span>
                       )}
-                      <div data-reply-text="">
-                        <ChatText
-                          text={message.text}
-                          onPhrase={openPhrase}
-                          interruptedAt={message.interruptedAt}
-                        />
-                      </div>
+                      {(() => {
+                        // A grammar rule is written on the board: here only her line and a card.
+                        const board = splitSheet(message.text);
+                        const onBoard = Boolean(board.sheet) || writingBoard === message.id;
+                        return (
+                          <>
+                            <div data-reply-text="">
+                              <ChatText
+                                text={onBoard ? board.speech.trim() : message.text}
+                                onPhrase={openPhrase}
+                                interruptedAt={message.interruptedAt}
+                              />
+                            </div>
+                            {onBoard && (
+                              <BoardCard
+                                board={boardById.get(message.id)}
+                                writing={writingBoard === message.id}
+                                side={boardSide}
+                                onOpen={() => {
+                                  setActiveBoard(message.id);
+                                  if (boardSide === "sheet") setBoardOpen(true);
+                                }}
+                              />
+                            )}
+                          </>
+                        );
+                      })()}
                       {canReport(message) && (
                         <div className="ft-reply-tools">
                           <ReplyReport
@@ -2410,6 +2590,18 @@ export function RitaRealtimeV3({
                 {micButton}
                 {stopButton}
                 {wordsButton}
+                {boardSide === "sheet" && (
+                  <button
+                    type="button"
+                    onClick={() => setBoardOpen(true)}
+                    className="uz-rc-icon ft-island-board"
+                    data-new={writingBoard ? "" : undefined}
+                    aria-label="افتح اللوح"
+                    title="اللوح"
+                  >
+                    <PenLine size={16} aria-hidden="true" />
+                  </button>
+                )}
                 {endButton}
               </div>
             </form>
@@ -2490,21 +2682,95 @@ export function RitaRealtimeV3({
       </Column>
     );
     if (study) return column;
+    // The grammar board (FreeTalkBoard.tsx): beside the chat on a wide screen once the call starts
+    // (or when the conversation has boards), in a sheet from below on a phone.
+    const sideBoard = boardSide === "side" && (active || starting || boards.length > 0);
+    const board = (
+      <FreeTalkBoard
+        boards={boards}
+        writing={Boolean(writingBoard)}
+        activeId={activeBoard}
+        onActive={setActiveBoard}
+        side={boardSide}
+        live={active && readyForSpeech}
+        onAsk={(text) => void sendLine(text)}
+        learning={learningCode}
+        phrasePlaying={phrasePlaying}
+        onWord={(item) => tray.add([item], item.term)}
+        onClose={boardSide === "sheet" ? () => setBoardOpen(false) : undefined}
+        footer={
+          boardSide === "sheet" && active ? (
+            <div className="ft-board-call">
+              <i aria-hidden="true" />
+              {stateWord}
+              <button type="button" onClick={() => setBoardOpen(false)}>
+                رجوع للمحادثة
+              </button>
+            </div>
+          ) : null
+        }
+      />
+    );
     // The free conversation fills the page under the site's top bar: a quiet row with the way back,
-    // then the chat column. Whether it is live shows under Uzyra's cube; saving shows only when it
-    // fails (above the message field).
+    // then the chat column (the board beside it). Whether it is live shows under Uzyra's cube;
+    // saving shows only when it fails (above the message field). The chat keeps its place in the
+    // page whether the board shows or not, so the call's audio is never mounted again.
     return (
       <main className="edith-premium uz-rc-shell">
         <div className="rita-cream edith-light edith-premium">
           <ProHeader variant="solid" tone="light" />
         </div>
-        <div className="uz-rc-top" dir="rtl">
-          <Link to="/rita-conversations" className="uz-rc-back">
-            <ArrowLeft size={16} aria-hidden="true" />
-            محادثاتي
-          </Link>
+        <div
+          ref={stageRow}
+          className="ft-stage-row"
+          style={{ ["--ft-board-width" as string]: `${boardShare}%` }}
+        >
+          <div className="ft-chat-side">
+            <div className="uz-rc-top" dir="rtl">
+              <Link to="/rita-conversations" className="uz-rc-back">
+                <ArrowLeft size={16} aria-hidden="true" />
+                محادثاتي
+              </Link>
+            </div>
+            {column}
+          </div>
+          {sideBoard && (
+            <>
+              <div
+                className="ft-board-divider"
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="غيّر عرض اللوح"
+                aria-valuemin={BOARD_SHARE_MIN}
+                aria-valuemax={BOARD_SHARE_MAX}
+                aria-valuenow={boardShare}
+                tabIndex={0}
+                onPointerDown={dragBoard}
+                onKeyDown={(event) => {
+                  // The board is on the right: left makes it wider.
+                  if (event.key === "ArrowLeft") nudgeBoard(3);
+                  else if (event.key === "ArrowRight") nudgeBoard(-3);
+                  else return;
+                  event.preventDefault();
+                }}
+              >
+                <span aria-hidden="true" />
+              </div>
+              <aside className="ft-board-side" aria-label="اللوح">
+                {board}
+              </aside>
+            </>
+          )}
         </div>
-        {column}
+        {boardSide === "sheet" && boardOpen && (
+          <>
+            <div className="ft-board-scrim" onClick={() => setBoardOpen(false)} />
+            <section className="ft-board-drawer" role="dialog" aria-modal="true" aria-label="اللوح">
+              <span className="ft-board-grip" aria-hidden="true" />
+              {board}
+            </section>
+          </>
+        )}
       </main>
     );
   }

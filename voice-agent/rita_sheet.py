@@ -29,8 +29,9 @@ from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 MARKER = "[[sheet]]"
 #: How the marker is written into saved text and Uzyra's memory.
 MARKER_LINE = "[[SHEET]]"
-#: A sheet longer than this is cut (the model was told to keep it short).
-MAX_SHEET_CHARS = 2400
+#: A sheet longer than this is cut (the model was told to keep it short). A free conversation's
+#: grammar board (four short sections) stays well under it.
+MAX_SHEET_CHARS = 3200
 
 
 def _held_prefix(text: str) -> int:
