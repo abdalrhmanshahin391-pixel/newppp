@@ -44,7 +44,8 @@ MAX_SENTENCES = 3
 #: "I did not understand": one plain sentence with one example.
 MAX_WORDS_SIMPLIFY = 30
 MAX_SENTENCES_SIMPLIFY = 3
-MAX_SHEET_LINES = 12
+#: The free conversation's grammar board: a title, a line on what it is, 2 to 4 short sections.
+MAX_SHEET_LINES = 26
 #: A correction line, in Arabic or English ("الصح: …", "صح: …", "The correct sentence is …").
 CORRECTION = re.compile(
     r"(?:الصح|الصحيح|صح)\s*[:：]|correct (?:sentence|form|way)|you should say|should be",

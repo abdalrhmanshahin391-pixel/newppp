@@ -52,7 +52,12 @@ from brand_identity import FREE_CONVERSATION_OPENER, IDENTITY_PROMPT
 from rita_cartesia_tts import RitaCartesiaTTSService
 from uzyra_voice import VOICE_ID as UZYRA_VOICE_ID
 from rita_dialect import RitaSpeechCleaner
-from rita_free_talk_prompt import FREE_TALK_PROMPT, FREE_TALK_SETTINGS, free_talk_prompt
+from rita_free_talk_prompt import (
+    BOARD_LOOK,
+    FREE_TALK_PROMPT,
+    FREE_TALK_SETTINGS,
+    free_talk_prompt,
+)
 from rita_interruption import RitaUserTurnStartStrategy, gate_mode
 from rita_grammar_mark import RitaGrammarMarkStrip
 from rita_groq_llm import RitaGroqLLMService
@@ -404,7 +409,8 @@ def first_messages(
     (a spoken answer, the fact first) and no opener, then the chat's earlier messages, if any."""
 
     if is_free_talk(body):
-        prompt = free_talk_prompt(parse_target_language(body))
+        # `board`: where the page shows the grammar board ("side" or "sheet"), for her one line.
+        prompt = free_talk_prompt(parse_target_language(body), board=str(body.get("board", "")))
         return [{"role": "system", "content": prompt}, *saved_history]
     messages = [{"role": "system", "content": system_prompt()}, *saved_history]
     if not saved_history:
@@ -681,12 +687,17 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             ]
         )
 
-    # The written part of a long answer (after [[SHEET]]) is shown on the page, never spoken.
+    # The written part of a long answer (after [[SHEET]]) is shown on the page, never spoken. In a
+    # free conversation it is the grammar board, beside the chat or in a sheet, not below.
     sheet_splitter = RitaSheetSplitter(
-        look_below=lambda: {
-            "en": "Have a look below.",
-            "de": "Schau unten.",
-        }.get(state.reply_language() or "ar", "شوف الشرح تحت.")
+        look_below=lambda: (
+            BOARD_LOOK.get(state.reply_language() or "ar", BOARD_LOOK["ar"])
+            if raw_chat
+            else {
+                "en": "Have a look below.",
+                "de": "Schau unten.",
+            }.get(state.reply_language() or "ar", "شوف الشرح تحت.")
+        )
     )
 
     pipeline = Pipeline(

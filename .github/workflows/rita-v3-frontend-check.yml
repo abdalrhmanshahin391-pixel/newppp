@@ -9,6 +9,7 @@ on:
       - "src/lib/rita-learning*"
       - "src/lib/rita-grammar-mark*"
       - "src/lib/sentence-coach*"
+      - "src/lib/free-talk-board*"
       - "src/lib/language-scope.ts"
       - "src/lib/use-flashcards.ts"
       - "src/lib/use-study-subjects.ts"
@@ -154,6 +155,7 @@ jobs:
           node --test src/lib/book-page-translation.test.ts
           node --test src/lib/rita-grammar-mark.test.ts
           node --test src/lib/sentence-coach.test.ts
+          node --test src/lib/free-talk-board.test.ts
           node --test src/lib/user-books.test.ts
           node --test src/lib/recent-reads.test.ts
           node --test src/lib/pdf-stream-polyfills.test.ts

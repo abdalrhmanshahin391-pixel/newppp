@@ -48,11 +48,13 @@ export const GuideFrame = forwardRef<
   {
     content: GuideContent;
     title: string;
+    /** The free conversation's board, just written: its parts come in one after another. */
+    reveal?: boolean;
     onLoad?: (doc: Document) => void;
     /** Called (at most once per frame) when the reading place changes, with the sheet's y in view. */
     onScroll?: (readingY: number) => void;
   }
->(function GuideFrame({ content, title, onLoad, onScroll }, ref) {
+>(function GuideFrame({ content, title, reveal: arrive = false, onLoad, onScroll }, ref) {
   const scroller = useRef<HTMLDivElement | null>(null);
   const stage = useRef<HTMLDivElement | null>(null);
   const frame = useRef<HTMLIFrameElement | null>(null);
@@ -73,9 +75,10 @@ export const GuideFrame = forwardRef<
       anchors: true,
       screen: true,
       draft: false,
+      reveal: arrive,
       fontBase: `${origin}/fonts/guides/`,
     });
-  }, [content]);
+  }, [arrive, content]);
 
   /** Where the sheet starts inside the scrolling box (it is centred when narrower). */
   const offsetX = () => {

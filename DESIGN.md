@@ -2214,6 +2214,51 @@ the pricing page; kept answers still open. Across the site, every call that take
 goes through `useEmithServerFn`, so the Emith counter (wherever it shows) is read again as soon as
 the call ends. The voice-time counter still changes only on a reload.
 
+## The grammar board (free conversation, `FreeTalkBoard`)
+
+Since Dec 2026, a grammar rule asked for in a free conversation is not written in the chat. Uzyra
+says one line («هيني كتبتلك القاعدة على اليمين.», or «…على اللوح.» on a phone) and writes the rule
+on the board after `[[SHEET]]`, in a few plain lines (`voice-agent/rita_free_talk_prompt.py`). The
+page turns those lines into a lesson guide (`src/lib/free-talk-board.ts`) and draws it with the
+lessons' own template (`GuideFrame`): the same title in capitals with the Uzyra mark, coloured pill
+heads (+ green, − red, ? blue; other heads grey, green, blue in turn), the blue usage card, rules
+with italic examples, the grey «Watch out» box and the Arabic note. A board that cannot be laid out
+as a guide still shows, as Uzyra's plain sheet (`RitaSheet`). Only grammar rules go to the board;
+meanings, corrections and chat stay in the chat.
+
+Where it is:
+- From 900px wide: beside the chat on the right, as in the lessons, with a 1px divider and the
+  lessons' grip. It slides in (28px, 420ms) when the call starts, or when the conversation already
+  has boards. Default 42% of the width (28–62%, at least 340px, the chat keeps 380px). Drag the
+  divider or use the arrow keys when it is focused; the width is kept per browser.
+- Below 900px: a sheet from below (88% of the height, 22px corners, 32% ink scrim). It opens by
+  itself as Uzyra starts writing; a pen button in the call's island opens it (a pulsing blue dot
+  while she writes). At its foot a black pill shows the call's state and «رجوع للمحادثة».
+- The chat keeps the same place in the page with or without the board, so the call's audio element
+  is never mounted again.
+
+The board's states:
+- Empty (call started, nothing asked yet): a white ruled page with the Uzyra mark, a pen in a blue
+  tile, «هون بتنكتب القواعد», one line on how it works, and three rules to ask for in the language
+  being learned (white pills; a tap sends the line to Uzyra; dimmed with no call).
+- Writing: a «عم تكتب…» tab with a pulsing dot, and a page whose lines draw themselves in.
+- Written: the guide on the grey page, rising 12px and its parts settling in order (the guide's
+  `reveal` option; nothing moves with reduced motion). Each rule of the call is a tab (ink when
+  chosen); a «PDF» button prints it in the lessons' print layout.
+
+In the chat, Uzyra's reply shows her line and a card instead of the rule: a small page thumbnail,
+the title in capitals, how many parts, and «على اللوح ←» (wide) or «افتح اللوح» (phone). A tap shows
+that rule on the board.
+
+The study circle (Emith) works on the board as in the lessons, in the board's bottom-left corner:
+the same wheel, the same eight places and colours. The lessons' whiteboard place (top) is
+«جرّبها بصوتك» here: Uzyra asks for a sentence of the learner's own with the selected part, and
+their answer gets its mark. «معنى ونطق» opens the word window; «فلاش كاردز» and «تمارين» open the
+practice window (one Emith request each, as in the lessons). «بالعربي», «ليش هيك؟», «فكّك الجملة»,
+«انتبه للغلطة» and «جرّبها بصوتك» are answered aloud in the call: the request is sent as the
+learner's line («[ليش هيك؟] «works»», shown with its tag, never marked) and they are dimmed with no
+call. The language choice of the wheel names the language to explain in.
+
 ## Curriculum editing on the lesson path
 
 **Since Nov 2026:** the path's admin pill is «مصنع الدروس» and opens `/admin/curricula` as a page; a

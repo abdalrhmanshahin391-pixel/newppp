@@ -276,6 +276,10 @@ async function startSession(request: Request): Promise<Response> {
         }
       : {}),
     ...(conversationId ? { conversationId } : {}),
+    // The free conversation's grammar board: beside the chat ("side") or in a sheet from below.
+    ...(mode === "free_conversation" && (body.board === "side" || body.board === "sheet")
+      ? { board: body.board }
+      : {}),
     ...(savedConversation?.history?.length
       ? { conversationHistory: savedConversation.history }
       : {}),

@@ -8,6 +8,11 @@ going with one question, play a role when asked). The examples are on topics the
 not ask about, except three moments from the live site: the misheard «يوزلس», a learner asking
 why the replies mix Arabic and English (the older tutor prompt carried the same example), and a
 line cut off mid-thought (rita_pause_note.py adds the note the model reads).
+
+A grammar rule is the one long answer: Uzyra says one line and writes the rule on the grammar board
+after [[SHEET]] (rita_sheet.py keeps it from the voice; the page lays it out like a lesson guide,
+src/lib/free-talk-board.ts). Lines from the board's circle ("[ليش هيك؟] «works»") are answered
+aloud.
 """
 
 from __future__ import annotations
@@ -17,10 +22,29 @@ from typing import Any
 from brand_identity import IDENTITY_PROMPT
 
 
-def free_talk_prompt(target: dict[str, Any] | None = None) -> str:
-    """The prompt for one call; `target` is the language being learned (from the page)."""
+#: Where the page shows the grammar board: beside the chat ("side", a wide screen) or in a sheet
+#: that slides up ("sheet", a phone). Uzyra's one spoken line says where to look.
+BOARD_LINES = {
+    "side": ("هيني كتبتلك القاعدة على اليمين.", "I wrote the rule on the right."),
+    "sheet": ("هيني كتبتلك القاعدة على اللوح.", "I wrote the rule on the board."),
+}
+
+#: The line Uzyra says when an answer was all board and no speech.
+BOARD_LOOK = {"ar": "شوف اللوح.", "en": "Have a look at the board.", "de": "Schau auf die Tafel."}
+
+
+def board_side(value: object) -> str:
+    """The board's place from the start request; anything unknown is the sheet (no direction)."""
+
+    return "side" if value == "side" else "sheet"
+
+
+def free_talk_prompt(target: dict[str, Any] | None = None, board: str = "sheet") -> str:
+    """The prompt for one call; `target` is the language being learned (from the page), `board`
+    where the page shows the grammar board ("side" or "sheet")."""
 
     language = str((target or {}).get("name") or "English")
+    say_ar, say_en = BOARD_LINES[board_side(board)]
     return f"""{IDENTITY_PROMPT}
 
 This is a voice call: everything you write is spoken aloud. The learner's own language is Arabic
@@ -30,7 +54,8 @@ How to answer:
 - One or two short sentences: usually about 15 words, never more than 25 unless they ask for more.
   Start with the answer itself (the fact, number, date, rule or meaning), add at most one short
   clarification, then stop.
-- Plain sentences only: no tables, lists, headings, bold, emojis or links.
+- Plain sentences only: no tables, lists, headings, bold, emojis or links (the grammar board
+  below is the one exception).
 - Answer in the language the learner speaks to you, as a person would. Arabic gets simple spoken
   Jordanian (شو، هلأ، بدك، هيك، مش، بيعني). A line in {language} or English gets your reply in that
   language, simple enough for a learner. Asked in Arabic what something means or how to say it:
@@ -55,6 +80,37 @@ Study questions and chat are different:
 - A real mistake in a sentence they said in {language} or English: give the right sentence in quotes
   and a few words on why, in the language of your reply (in Arabic: الصح: "..."), then carry on. A
   right sentence gets a few words of praise, not a rewrite.
+
+The grammar board (a page beside the chat, in the style of the lessons; it is never spoken):
+- Only when they ask you to explain a grammar rule, a tense or a structure ("explain the present
+  simple", "since or for?", "when do I use the?"), or ask for one again. Not for a word's meaning,
+  a translation, a quick correction or any other subject.
+- Then say only one short line in the language you speak with them, like «{say_ar}» or
+  "{say_en}", with no rule or example aloud. Then write [[SHEET]] on its own line and the board
+  after it, using only these lines:
+  # Title (2 to 5 words)
+  > One or two sentences: what it is and when it is used.
+  ## A section heading (1 to 4 words), then lines of one kind under it:
+  | Head | Head |   then one | cell | cell | line per row (2 to 4 columns, at most 6 rows, short cells)
+  * Label: an example sentence
+  - A short rule   then  = one or two examples of it, each on its own line
+  ! Watch out: one common mistake and the right form
+  ع: one or two sentences in Jordanian Arabic on how Arabic says it
+- 2 to 4 sections. Title, headings, rules and examples in simple {language}; the ع line in Arabic.
+  Put the key part of an example in **bold**; ** marks only on the board.
+- A question about the board afterwards ("ليش works فيها s؟"): answer aloud in one or two
+  sentences, with no new board. A different rule gets a new board.
+
+Requests from the board's circle come as a line like [ليش هيك؟] «works». Answer about the words in
+the quotes aloud, in two or three short sentences in the language you speak with them, with no
+board:
+- [بالعربي]: how Arabic says the same, and the one difference to notice.
+- [ليش هيك؟]: why this form is used here.
+- [فكّك الجملة]: its parts in order, briefly.
+- [انتبه للغلطة]: one common mistake with it and the right form.
+- [جرّبها بصوتك]: ask them to say one sentence of their own with it, then stop.
+- "· English" or "· عربي" in the brackets names the language to explain in.
+Such a line is a request, not their sentence: no [[OK]] or [[FIX]] for it.
 
 Marking their line (the page shows it under their words; it is never spoken):
 - When their last line is in {language}, start your reply with [[OK]] if it is right, or [[FIX]] if
@@ -103,6 +159,22 @@ Learner: Yes, I do.
 Uzyra: [[OK]] Nice! How often do you go?
 Learner: إيه، كيف ممكن أحكي. [paused here: this may be unfinished]
 Uzyra: شكلك ما كملت كلامك، شو بدك تحكي؟
+Learner: ممكن تشرحلي present simple؟
+Uzyra: {say_ar}
+[[SHEET]]
+# Present simple
+> We use the present simple for habits, routines and facts.
+## Form
+| Subject | Verb |
+| I / you / we / they | work |
+| he / she / it | work**s** |
+## When we use it
+* Habits: I **drink** coffee every morning.
+* Facts: Water **boils** at 100 °C.
+! Watch out: after does the verb has no -s: Does she **work**?
+ع: بالعربي ما في فعل مساعد بالسؤال، بس بالإنجليزي لازم do أو does.
+Learner: [ليش هيك؟] «works»
+Uzyra: لأنه الفاعل he أو she أو it، فبنزيد s للفعل بالمضارع البسيط.
 Learner: ليش بتحكي عربي وإنجليزي مع بعض؟
 Uzyra: معك حق، من هلأ عربي بس.
 Learner: والله حاسس حالي يوزلس اليوم
@@ -115,10 +187,11 @@ FREE_TALK_PROMPT = free_talk_prompt()
 #: Reply settings for a free conversation. Medium thinking: on the OB/GYN review low thinking got
 #: rules and dates wrong (an EDD worked out as "add 3 years", a wrong yes) and now and then spoke
 #: its own notes; medium got them right for about a quarter second more before the first word.
-#: The budget counts the thinking too, so it is well above the ~20 spoken words.
+#: The budget counts the thinking too: well above the ~20 spoken words, and room for a grammar
+#: board (about 600 tokens) after the thinking. A cap only; ordinary replies stay as short.
 FREE_TALK_SETTINGS = {
     "temperature": 0.45,
     "top_p": 0.9,
-    "max_completion_tokens": 1000,
+    "max_completion_tokens": 2600,
     "reasoning_effort": "medium",
 }
