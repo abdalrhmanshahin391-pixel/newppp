@@ -132,8 +132,9 @@ export function voiceErrorMessage(error: unknown, arabic: boolean): string {
 
 export function voiceStateWord(phase: VoicePhase, mood: string, muted: boolean): string {
   if (phase === "failed") return "الاتصال متوقّف";
-  if (phase === "connecting") return "بتجهّز الاتصال…";
-  if (phase === "waiting") return "بانتظار خدمة الصوت…";
+  if (phase === "connecting") return "عم نوصلك بيوزرا…";
+  // Connected, Uzyra not listening yet (her bot-ready waits until she can hear).
+  if (phase === "waiting") return "يوزرا عم تتجهّز…";
   if (phase === "ended") return "انتهت المكالمة";
   if (phase === "idle") return "ابدأ مع يوزرا";
   if (mood === "talking" || mood === "laughing") return "بتحكي…";

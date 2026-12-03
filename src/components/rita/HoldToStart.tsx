@@ -11,6 +11,8 @@ import {
 const FILL_MS = 950;
 /** Letting go early drains it back this fast (per full circle). */
 const DRAIN_MS = 420;
+/** Held this far, the learner means it: `onWarm` gets the call ready while the circle fills. */
+const WARM_AT = 0.45;
 
 /**
  * Starting a call with Uzyra: a black circle with the Uzyra mark that has to be held. While it is
@@ -25,11 +27,14 @@ const DRAIN_MS = 420;
  */
 export function HoldToStart({
   onStart,
+  onWarm,
   disabled = false,
   label,
   rings = false,
 }: {
   onStart: () => void;
+  /** Halfway through a hold: work the call needs that is harmless if the learner lets go. */
+  onWarm?: () => void;
   disabled?: boolean;
   /** The words under the circle ("اضغط مطوّلاً لتبدأ"). */
   label: string;
@@ -44,6 +49,7 @@ export function HoldToStart({
   const last = useRef(0);
   const [done, setDone] = useState(false);
   const still = useRef(false);
+  const warmed = useRef(false);
   useEffect(() => {
     still.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
@@ -68,6 +74,10 @@ export function HoldToStart({
         ? Math.min(1, fill.current + step / FILL_MS)
         : Math.max(0, fill.current - step / DRAIN_MS);
       paint(next);
+      if (holding.current && next >= WARM_AT && !warmed.current) {
+        warmed.current = true;
+        onWarm?.();
+      }
       if (next >= 1 && holding.current) {
         holding.current = false;
         holdDoneSound();
@@ -82,7 +92,7 @@ export function HoldToStart({
       if (next > 0 || holding.current) frame.current = requestAnimationFrame(tick);
       else last.current = 0;
     },
-    [onStart],
+    [onStart, onWarm],
   );
 
   const press = () => {
@@ -90,6 +100,7 @@ export function HoldToStart({
     // A press is the one moment Safari lets sound start.
     unlockSound();
     holding.current = true;
+    warmed.current = false;
     cancelAnimationFrame(frame.current);
     last.current = 0;
     frame.current = requestAnimationFrame(tick);
