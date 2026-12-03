@@ -2232,8 +2232,12 @@ page turns those lines into a lesson guide (`src/lib/free-talk-board.ts`) and dr
 lessons' own template (`GuideFrame`): the same title in capitals with the Uzyra mark, coloured pill
 heads (+ green, − red, ? blue; other heads grey, green, blue in turn), the blue usage card, rules
 with italic examples, the grey «Watch out» box and the Arabic note. A board that cannot be laid out
-as a guide still shows, as Uzyra's plain sheet (`RitaSheet`). Only grammar rules go to the board;
-meanings, corrections and chat stay in the chat.
+as a guide still shows, as Uzyra's plain sheet (`RitaSheet`). Grammar rules and sets of words go
+to the board: a word list (about four words or more: words on a topic, terms, useful phrases) or
+example sentences for several words is written there without being asked, as a table | Arabic |
+the word | with the word in bold (8 rows a table, then a second one), and Uzyra says «هيني كتبتلك
+الكلمات على اليمين.» / "I wrote the words on the right." (Dec 2026: a learner had to say "put it on
+the right"). A word's meaning, a translation, corrections and chat stay in the chat.
 
 Where it is:
 - From 900px wide: beside the chat on the right, as in the lessons, with a 1px divider and the
@@ -2248,8 +2252,9 @@ Where it is:
 
 The board's states:
 - Empty (call started, nothing asked yet): a white ruled page with the Uzyra mark, a pen in a blue
-  tile, «هون بتنكتب القواعد», one line on how it works, and three rules to ask for in the language
-  being learned (white pills; a tap sends the line to Uzyra; dimmed with no call).
+  tile, «هون بتنكتب القواعد والكلمات», one line on how it works (any part of it, or of the chat,
+  goes to Emith), and three things to ask for in the language being learned: two rules and a word
+  list («كلمات عن المطبخ») (white pills; a tap sends the line to Uzyra; dimmed with no call).
 - Writing: a «عم تكتب…» tab with a pulsing dot, and a page whose lines draw themselves in.
 - Written: the guide on the grey page, rising 12px and its parts settling in order (the guide's
   `reveal` option; nothing moves with reduced motion). Each rule of the call is a tab (ink when
@@ -2259,10 +2264,29 @@ In the chat, Uzyra's reply shows her line and a card instead of the rule: a smal
 the title in capitals, how many parts, and «على اللوح ←» (wide) or «افتح اللوح» (phone). A tap shows
 that rule on the board.
 
-The study circle (Emith) works on the board as in the lessons, in the board's bottom-left corner:
-the same wheel, the same eight places and colours. The lessons' whiteboard place (top) is
-«جرّبها بصوتك» here: Uzyra asks for a sentence of the learner's own with the selected part, and
-their answer gets its mark. «معنى ونطق» opens the word window; «فلاش كاردز» and «تمارين» open the
+The study circle (Emith, `FreeTalkEmith`) is there from the moment the call opens, and on a saved
+conversation, not only once a board is written (Dec 2026). On a wide screen it floats over the chat
+and the board, as in the lessons: first at the bottom of the board's side, just past the divider. On
+a phone, and on a wide screen with no board yet, it floats over the chat, in the bottom corner on
+the learner's side above the message field (the conversation keeps 112px at its end, so the newest
+line is never under it); while the board's sheet is open it sits on the board, in its bottom-left
+corner. Each place keeps where the learner left it.
+
+It works on what is selected on the board or in the chat: any part of one line, Uzyra's or the
+learner's (hold and drag, a pen or a mouse, as on the board; a double tap on Uzyra's line takes the
+sentence). A chat selection glows in the board's blue (brighter on the learner's black bubble). The
+newest selection wins; one over two lines makes the wheel say «حدّد من رسالة وحدة.». The wheel's
+quote card says where it is from («من المحادثة · عبارة», «القسم 1 · خلايا من جدول»).
+
+The board takes a whole table (its head and every row), several rows or a whole part, up to 1,200
+characters: «تمارين», «فلاش كاردز», «بالعربي», «انتبه للغلطة» and «جرّبها بصوتك» work on it, the
+quote card shows it row by row («Word – Use – Example · the – specific – …»), and the practice gets
+it one row per line. Only a bigger selection is «التحديد كبير: حدّد جدول أو جزء واحد.» (before,
+a table's head and three rows were already too big and every slice stayed dimmed).
+
+The wheel is the lessons' wheel: the same eight places and colours. The lessons' whiteboard place
+(top) is «جرّبها بصوتك» here: Uzyra asks for a sentence of the learner's own with the selected part,
+and their answer gets its mark. «معنى ونطق» opens the word window; «فلاش كاردز» and «تمارين» open the
 practice window (one Emith request each, as in the lessons). «بالعربي», «ليش هيك؟», «فكّك الجملة»,
 «انتبه للغلطة» and «جرّبها بصوتك» are answered aloud in the call: the request is sent as the
 learner's line («[ليش هيك؟] «works»», shown with its tag, never marked) and they are dimmed with no

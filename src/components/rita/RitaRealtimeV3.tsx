@@ -41,7 +41,8 @@ import {
   type ShownMark,
 } from "@/lib/rita-grammar-mark";
 import { playMarkSound, warmMarkSound } from "./mark-sound";
-import { BoardCard, FreeTalkBoard, useBoardSide } from "./FreeTalkBoard";
+import { BoardCard, FreeTalkBoard, useBoardSide, type BoardHandle } from "./FreeTalkBoard";
+import { FreeTalkEmith, type BoardPick } from "./FreeTalkEmith";
 import { boardsFrom, hasBoardMarker } from "@/lib/free-talk-board";
 import { splitSheet } from "@/lib/rita-sheet";
 import { SentenceCoach } from "@/components/rita/SentenceCoach";
@@ -126,6 +127,7 @@ function YouBubble({
   mark,
   fresh = false,
   onOpen,
+  line = false,
 }: {
   text: string;
   /** The free conversation's badge: a green check, or «?» (rita-grammar-mark.ts). */
@@ -134,12 +136,15 @@ function YouBubble({
   fresh?: boolean;
   /** The free conversation: a tap opens the sentence panel (SentenceCoach.tsx). */
   onOpen?: () => void;
+  /** The free conversation: the words can be selected for the study circle (FreeTalkEmith.tsx). */
+  line?: boolean;
 }) {
   const request = REQUEST_LINE.exec(text);
+  const words = <ChatText text={request ? request[2]! : text} />;
   const body = (
     <>
       {request && <span className="uz-rc-tag">{request[1]}</span>}
-      <ChatText text={request ? request[2]! : text} />
+      {line ? <div data-chat-line="you">{words}</div> : words}
     </>
   );
   if (!onOpen) return <div className="uz-rc-you uz-msg-in">{body}</div>;
@@ -357,6 +362,19 @@ export function RitaRealtimeV3({
   // The board's share of the width beside the chat, as the learner left the divider (percent).
   const [boardShare, setBoardShare] = useState(BOARD_SHARE);
   const stageRow = useRef<HTMLDivElement | null>(null);
+  // The study circle (FreeTalkEmith.tsx): the board's selection, the board (to clear it), whether
+  // the circle's wheel is using a selection, and the places the circle floats over: the whole call
+  // (a wide screen), the chat, or the board's open sheet (a phone).
+  const [boardPick, setBoardPick] = useState<BoardPick | null>(null);
+  const boardHandle = useRef<BoardHandle | null>(null);
+  const emithHold = useRef(false);
+  const [stageEl, setStageEl] = useState<HTMLDivElement | null>(null);
+  const [chatArea, setChatArea] = useState<HTMLDivElement | null>(null);
+  const [drawerWork, setDrawerWork] = useState<HTMLDivElement | null>(null);
+  const placeStage = useCallback((node: HTMLDivElement | null) => {
+    stageRow.current = node;
+    setStageEl(node);
+  }, []);
   // A reply whose line was said while its board was still being written: kept whole until the
   // model's text ends (finishBoard), so the rest of the board never becomes a reply of its own.
   const boardCommit = useRef<{ interrupted: boolean } | null>(null);
@@ -2405,6 +2423,9 @@ export function RitaRealtimeV3({
         {chatting ? (
           <StickyScroll
             follow={`${turns.length}:${lastTurn?.text.length ?? 0}:${caption.length}:${error}`}
+            // The free conversation's study circle draws a chat selection's glow over the area
+            // around the scroll, and on a phone floats in it above the message field.
+            area={freeTalk ? setChatArea : undefined}
           >
             <div className="uz-rc-chat">
               {active && soundBlocked && (
@@ -2437,6 +2458,7 @@ export function RitaRealtimeV3({
                         : null
                     }
                     fresh={freshChecks.has(message.id)}
+                    line={freeTalk}
                     onOpen={
                       freeTalk && message.id !== "welcome" && !REQUEST_LINE.test(message.text)
                         ? () => setCoachFor(message.id)
@@ -2461,7 +2483,7 @@ export function RitaRealtimeV3({
                         const onBoard = Boolean(board.sheet) || writingBoard === message.id;
                         return (
                           <>
-                            <div data-reply-text="">
+                            <div data-reply-text="" data-chat-line="rita">
                               <ChatText
                                 text={onBoard ? board.speech.trim() : message.text}
                                 onPhrase={openPhrase}
@@ -2736,6 +2758,7 @@ export function RitaRealtimeV3({
     const sideBoard = boardSide === "side" && (callOpen || boards.length > 0);
     const board = (
       <FreeTalkBoard
+        ref={boardHandle}
         boards={boards}
         writing={Boolean(writingBoard)}
         activeId={activeBoard}
@@ -2744,8 +2767,9 @@ export function RitaRealtimeV3({
         live={active && readyForSpeech}
         onAsk={(text) => void sendLine(text)}
         learning={learningCode}
-        phrasePlaying={phrasePlaying}
-        onWord={(item) => tray.add([item], item.term)}
+        onSelection={setBoardPick}
+        holdRef={emithHold}
+        workRef={boardSide === "sheet" ? setDrawerWork : undefined}
         onClose={boardSide === "sheet" ? () => setBoardOpen(false) : undefined}
         footer={
           boardSide === "sheet" && active ? (
@@ -2770,7 +2794,7 @@ export function RitaRealtimeV3({
           <ProHeader variant="solid" tone="light" />
         </div>
         <div
-          ref={stageRow}
+          ref={placeStage}
           className="ft-stage-row"
           style={{ ["--ft-board-width" as string]: `${boardShare}%` }}
         >
@@ -2819,6 +2843,23 @@ export function RitaRealtimeV3({
               {board}
             </section>
           </>
+        )}
+        {/* The study circle, from the moment the call opens (and on a saved conversation): over the
+            chat and the board on a wide screen; over the chat alone (a phone, or no board yet), or
+            on the board's open sheet. */}
+        {chatting && (
+          <FreeTalkEmith
+            host={sideBoard ? stageEl : boardOpen && drawerWork ? drawerWork : chatArea}
+            place={sideBoard ? "stage" : boardOpen && drawerWork ? "sheet" : "chat"}
+            chat={chatArea}
+            boardPick={boardPick}
+            onClearBoard={() => boardHandle.current?.clearSelection()}
+            holdRef={emithHold}
+            live={callOpen}
+            onAsk={(text) => void sendLine(text)}
+            phrasePlaying={phrasePlaying}
+            onWord={(item) => tray.add([item], item.term)}
+          />
         )}
       </main>
     );

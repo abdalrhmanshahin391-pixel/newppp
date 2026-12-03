@@ -5713,6 +5713,14 @@ html.rita-app,
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* A still box around the scroll for what is drawn over the conversation (StickyScroll's `area`). */
+.uz-rc-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
 /* The conversation, in the manner of the ChatGPT and Claude chat pages (measured from the owner's
    reference and scaled ×0.82 so the column keeps that "large screen" calm): Rita writes without a
    bubble under a quiet line with her mark; the learner's words sit in a soft grey bubble on the

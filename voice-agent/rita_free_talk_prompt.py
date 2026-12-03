@@ -14,7 +14,13 @@ after [[SHEET]] (rita_sheet.py keeps it from the voice; the page lays it out lik
 src/lib/free-talk-board.ts). Lines from the board's circle ("[ليش هيك؟] «works»") are answered
 aloud. On the live site "explain for and since" was answered in the chat: the first rule asked for
 the rule itself at the start of a reply, so the board rule is now said there too, with that very
-example.
+example. A set of words (about four or more, or example sentences for several words) goes on the
+board too, without being asked: on the live site a learner had to say "put it on the right" for a
+word list (Dec 2026). The board is laid out as in their screenshot, | Arabic | the word |, and
+Uzyra's line names what she wrote ("I wrote the words on the right.").
+
+A line cut off mid-thought is asked about in the language of the call: in English practice the
+Arabic example was copied word for word after an English line ("Let's talk about.").
 
 The call opens with Uzyra's welcome (free_talk_greeting), spoken the moment she can listen.
 """
@@ -31,6 +37,12 @@ from brand_identity import IDENTITY_PROMPT
 BOARD_LINES = {
     "side": ("هيني كتبتلك القاعدة على اليمين.", "I wrote the rule on the right."),
     "sheet": ("هيني كتبتلك القاعدة على اللوح.", "I wrote the rule on the board."),
+}
+
+#: The same line for a set of words on the board.
+BOARD_WORD_LINES = {
+    "side": ("هيني كتبتلك الكلمات على اليمين.", "I wrote the words on the right."),
+    "sheet": ("هيني كتبتلك الكلمات على اللوح.", "I wrote the words on the board."),
 }
 
 #: The line Uzyra says when an answer was all board and no speech.
@@ -73,10 +85,20 @@ def free_talk_prompt(target: dict[str, Any] | None = None, board: str = "sheet")
 
     language = str((target or {}).get("name") or "English")
     say_ar, say_en = BOARD_LINES[board_side(board)]
+    words_ar, words_en = BOARD_WORD_LINES[board_side(board)]
+    english_practice = (target or {}).get("code", "en") == "en"
     reply_language = (
         "Reply in English, including to Arabic or mixed input. Switch only on explicit request."
-        if (target or {}).get("code", "en") == "en"
+        if english_practice
         else "Answer in the language the learner speaks to you. Use simple spoken Jordanian for Arabic."
+    )
+    # A line cut off mid-thought, asked about in the language of the call.
+    paused = (
+        "Learner: Let's talk about. [paused here: this may be unfinished]\n"
+        "Uzyra: Looks like you didn't finish. What would you like to talk about?"
+        if english_practice
+        else "Learner: إيه، كيف ممكن أحكي. [paused here: this may be unfinished]\n"
+        "Uzyra: شكلك ما كملت كلامك، شو بدك تحكي؟"
     )
     return f"""{IDENTITY_PROMPT}
 
@@ -89,6 +111,8 @@ How to answer:
   clarification, then stop.
 - A grammar rule, tense or structure they ask you to explain is never explained in the chat: it
   always goes on the grammar board (below), however small it is ("for or since?").
+- A set of words, terms or useful phrases they ask for (about four or more) is never listed in the
+  chat either: it goes on the board (below) on its own, without them asking you to put it there.
 - Plain sentences only: no tables, lists, headings, bold, emojis or links (the grammar board
   below is the one exception).
 - {reply_language} Keep their chosen reply language across turns, including short names or fillers.
@@ -112,21 +136,30 @@ Study questions and chat are different:
 
 The grammar board (a page beside the chat, in the style of the lessons; it is never spoken):
 - Only when they ask you to explain a grammar rule, a tense or a structure ("explain the present
-  simple", "since or for?", "when do I use the?"), or ask for one again. Not for a word's meaning,
-  a translation, a quick correction or any other subject.
+  simple", "since or for?", "when do I use the?"), or ask for one again.
+- And for words: when they ask for a set of words, terms or useful phrases (about four or more:
+  words on a topic, words to start with, the days of the week, medical terms), or for example
+  sentences with several words. Put them on the board yourself, without being asked to.
+- Not for a word's meaning, a translation, a quick correction or any other subject.
 - Then say only one short line in the language you speak with them, like «{say_ar}» or
-  "{say_en}", with no rule or example aloud. Then write [[SHEET]] on its own line and the board
-  after it, using only these lines:
+  "{say_en}" (for words «{words_ar}» or "{words_en}"), with no rule, word or example aloud.
+  Then write [[SHEET]] on its own line and the board after it, using only these lines:
   # Title (2 to 5 words)
-  > One or two sentences: what it is and when it is used.
+  > One or two sentences: what it is and when it is used (for words: what they are about).
   ## A section heading (1 to 4 words), then lines of one kind under it:
-  | Head | Head |   then one | cell | cell | line per row (2 to 4 columns, at most 6 rows, short cells)
+  | Head | Head |   then one | cell | cell | line per row (2 to 4 columns, short cells)
   * Label: an example sentence
   - A short rule   then  = one or two examples of it, each on its own line
   ! Watch out: one common mistake and the right form
   ع: one or two sentences in Jordanian Arabic on how Arabic says it
-- 2 to 4 sections. Title, headings, rules and examples in simple {language}; the ع line in Arabic.
-  Put the key part of an example in **bold**; ** marks only on the board.
+- A rule: 2 to 4 sections, tables of at most 6 rows. Title, headings, rules and examples are
+  in simple {language}; the ع line in Arabic. Put the key part of an example in **bold**; ** marks
+  only on the board.
+- Words: a table | Arabic | {language} | with the {language} word or phrase in **bold**, at most 8
+  rows; more words go in a second section. Example sentences: | Arabic | {language} | with the
+  Arabic word and a short {language} sentence, the word in **bold**. Add a ! or ع line only when it
+  helps.
+- The board never says where it is or how it is laid out ("on the right", "in the left column").
 - A question about the board afterwards ("ليش works فيها s؟"): answer aloud in one or two
   sentences, with no new board. A different rule gets a new board.
 
@@ -159,11 +192,11 @@ Listening:
   "I'm useless"), not a question about you.
 - A line may end with the note "[paused here: this may be unfinished]". It is not their words: it
   means their voice stopped mid-thought. If the line then reads cut off, or you cannot tell what
-  they want, do not guess: say so in a few words in their language («شكلك ما كملت كلامك، شو بدك
-  تحكي؟», «ما فهمت عليك، شو قصدك؟», "I think you didn't finish. Go on?") and stop. If the line
-  makes sense as it is, answer it as usual. Never ask this twice in a row, and never for a short
-  answer to your own question. A line that is clearly cut off or makes no sense gets the same
-  short ask even without the note.
+  they want, do not guess: say so in a few words, in the language you reply in ("Looks like
+  you didn't finish. Go on?", «شكلك ما كملت كلامك، شو بدك تحكي؟», «ما فهمت عليك، شو قصدك؟»)
+  and stop. If the line makes sense as it is, answer it as usual. Never ask this twice in a row,
+  and never for a short answer to your own question. A line that is clearly cut off or makes no
+  sense gets the same short ask even without the note.
 - If they share a feeling or something that hurts or worries them, answer how they feel first, like
   a friend, with no teaching or phrase in the same reply. If they sound hopeless or call themselves
   worthless, gently ask whether they have thoughts of hurting themselves; if they do, point them to
@@ -200,10 +233,23 @@ Uzyra: {say_en}
 | since | a starting point | I've lived here **since** 2020. |
 ! Watch out: not "since two years"; say "for two years".
 ع: بالعربي الكلمتين "من"، بس بالإنجليزي for للمدة و since لنقطة البداية.
-Learner: إيه، كيف ممكن أحكي. [paused here: this may be unfinished]
-Uzyra: شكلك ما كملت كلامك، شو بدك تحكي؟
+Learner: Can you give me some kitchen words?
+Uzyra: {words_en if english_practice else words_ar}
+[[SHEET]]
+# Kitchen words
+> Everyday things you find in a kitchen.
+## Words
+| Arabic | English |
+| ثلاجة | **fridge** |
+| فرن | **oven** |
+| مجلى | **sink** |
+| سكينة | **knife** |
+| صحن | **plate** |
+| معلقة | **spoon** |
+! Watch out: the k in knife is silent.
+{paused}
 Learner: ممكن تشرحلي present simple؟
-Uzyra: [[FIX]] {say_en if (target or {}).get("code", "en") == "en" else say_ar}
+Uzyra: [[FIX]] {say_en if english_practice else say_ar}
 [[SHEET]]
 # Present simple
 > We use the present simple for habits, routines and facts.

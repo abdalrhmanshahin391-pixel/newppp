@@ -1,6 +1,6 @@
-// The free conversation's grammar board (Dec 2026). When the learner asks for a grammar rule, Uzyra
-// says one line and writes the rule after [[SHEET]] in a few simple lines
-// (voice-agent/rita_free_talk_prompt.py):
+// The free conversation's grammar board (Dec 2026). When the learner asks for a grammar rule or a set
+// of words, Uzyra says one line and writes it after [[SHEET]] in a few simple lines
+// (voice-agent/rita_free_talk_prompt.py; a word list is a table | Arabic | the word |):
 //   # Title                      > what it is and when it is used
 //   ## Section heading           | head | head |  then  | cell | cell |  per row
 //   * Label: an example          - a short rule   then  = an example of it
@@ -333,13 +333,13 @@ export function hasBoardMarker(text: string): boolean {
   return /\[\[\s*sheet\s*\]\]/i.test(text);
 }
 
-/** What the empty board offers to ask for, in the language being learned. */
+/** What the empty board offers to ask for, in the language being learned: two rules and words. */
 export function boardSuggestions(learning: string | null): string[] {
   if (learning === "de")
-    return ["اشرحلي Akkusativ", "der, die, das: كيف بعرف؟", "متى بستخدم Perfekt؟"];
+    return ["اشرحلي Akkusativ", "der, die, das: كيف بعرف؟", "كلمات ألماني عن المطبخ"];
   if (learning === "en" || !learning)
-    return ["اشرحلي present simple", "الفرق بين since و for", "متى بستخدم the؟"];
-  return ["اشرحلي أهم قاعدة للمبتدئين", "كيف بسأل سؤال؟", "كيف بحكي عن الماضي؟"];
+    return ["اشرحلي present simple", "الفرق بين since و for", "كلمات عن المطبخ"];
+  return ["اشرحلي أهم قاعدة للمبتدئين", "كيف بسأل سؤال؟", "كلمات للمبتدئين"];
 }
 
 /**

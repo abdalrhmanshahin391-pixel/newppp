@@ -1,7 +1,8 @@
 // A selection in Uzyra's own answers (the left column). Only the text of one answer counts (each is
 // marked data-reply-text); the learner's words, buttons and the report link do not. The selected
 // text and the answer are read the same way (every text piece joined with a space), so the server
-// can check that the one is inside the other.
+// can check that the one is inside the other. The free conversation reads its chat the same way,
+// with its own mark on every line, the learner's too (data-chat-line, FreeTalkEmith.tsx).
 
 export type ReplySelection = {
   /** What the learner selected, spaces folded. */
@@ -16,9 +17,9 @@ export type ReplySelectionRead = ReplySelection | { problem: string } | null;
 
 const ANSWER = "[data-reply-text]";
 
-function answerOf(node: Node | null): Element | null {
+function answerOf(node: Node | null, scope: string): Element | null {
   const element = node instanceof Element ? node : (node?.parentElement ?? null);
-  return element?.closest(ANSWER) ?? null;
+  return element?.closest(scope) ?? null;
 }
 
 /** The text of the part of `scope` inside `range` (all of it without a range). */
@@ -46,15 +47,21 @@ function textIn(scope: Element, range: Range | null): string {
 /**
  * The selection when it is in Uzyra's answers inside `root`; a problem when it is there but not
  * usable (two answers, or the learner's own words with it); null when it is not in `root`.
+ * `scope` names the lines that count (Uzyra's answers by default), `problem` what to say when a
+ * selection runs over two of them.
  */
-export function readReplySelection(root: Element): ReplySelectionRead {
+export function readReplySelection(
+  root: Element,
+  options: { scope?: string; problem?: string } = {},
+): ReplySelectionRead {
+  const scope = options.scope ?? ANSWER;
   const selection = root.ownerDocument.getSelection();
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
   const range = selection.getRangeAt(0);
   if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) return null;
-  const start = answerOf(range.startContainer);
-  const end = answerOf(range.endContainer);
-  if (!start || start !== end) return { problem: "حدّد من رد واحد ليوزرا." };
+  const start = answerOf(range.startContainer, scope);
+  const end = answerOf(range.endContainer, scope);
+  if (!start || start !== end) return { problem: options.problem ?? "حدّد من رد واحد ليوزرا." };
   const exact = textIn(start, range);
   if (!exact) return null;
   return {

@@ -5,6 +5,7 @@
 
 /* ── The page: the chat and the board side by side ─────────────────────────────────────────── */
 .ft-stage-row {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
@@ -81,6 +82,36 @@
   box-shadow:
     0 0 0 1.5px #121212,
     0 0 0 4px #3c82f6;
+}
+
+/* ── The study circle (FreeTalkEmith.tsx) ──────────────────────────────────────────────────── */
+/* It floats in a lane of its own over the call: the whole stage on a wide screen, the chat above the
+   message field on a phone, or the board's open sheet. The lane lets the pointer through to the
+   chat and the board; the circle, its windows and the word window take it (the wheel and the
+   window's side tab say for themselves when they do). */
+.ft-emith-lane {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.ft-emith-lane > :is(.st-orb, .fw, .fw-edge-zone, .fw-dots-wrap, .st-meaning) {
+  pointer-events: auto;
+}
+/* Over the chat: clear of the message field, which comes 32px up over the conversation's end, and
+   the conversation ends above the circle, so the newest line is never under it. */
+.ft-emith-lane[data-place="chat"] {
+  bottom: 40px;
+}
+.uz-rc-area:has(> .ft-emith-lane[data-place="chat"]) .uz-rc-chat {
+  padding-bottom: 112px;
+}
+/* On a phone it is always there: the room is kept from the first paint, so the conversation's first
+   scroll to its end already counts it. */
+@media (max-width: 899.98px) {
+  .uz-rc-page .uz-rc-area .uz-rc-chat {
+    padding-bottom: 112px;
+  }
 }
 
 /* ── A phone: the board slides up as a sheet over the chat ─────────────────────────────────── */

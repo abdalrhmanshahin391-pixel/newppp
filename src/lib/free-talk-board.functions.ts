@@ -1,12 +1,13 @@
-// The free conversation's grammar board: flashcards and four-option questions from what the learner
-// selected on it (the study circle, Emith), one Emith request each, as in the lessons. The board is
-// the learner's own conversation (Uzyra wrote it in their call), so the selection and the lines
-// around it come from the page, capped in length; the checks on what comes back are the lessons'
+// The free conversation's study circle (Emith): flashcards and four-option questions from what the
+// learner selected on the grammar board or in the chat, one Emith request each, as in the lessons.
+// Both are the learner's own conversation (Uzyra wrote the board in their call), so the selection
+// and the lines around it come from the page, capped in length (a whole table of the board fits,
+// laid out in rows: free-talk-emith.ts); the checks on what comes back are the lessons'
 // (study-practice.ts). Nothing is stored.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/legacy-auth-middleware";
-import { MAX_SELECTION_CHARS } from "@/lib/study/study-limits";
+import { MAX_PRACTICE_QUOTE } from "@/lib/free-talk-emith";
 import { MAX_CONTEXT_CHARS } from "@/lib/study/study-resolve";
 import {
   askPracticeModel,
@@ -23,9 +24,9 @@ import {
 } from "@/lib/study/study-practice";
 
 const BoardInput = z.object({
-  /** What was selected on the board. */
-  quote: z.string().trim().min(1).max(MAX_SELECTION_CHARS),
-  /** The board's lines around it (its title, section, row or item), as the lessons send them. */
+  /** What was selected on the board or in the chat (a table's rows one per line). */
+  quote: z.string().trim().min(1).max(MAX_PRACTICE_QUOTE),
+  /** The lines around it (the board's title, section and row; the chat's line and the one before). */
   context: z.string().max(MAX_CONTEXT_CHARS).default(""),
   /** Flashcards only: the selection's important words, or its whole sentences. */
   style: z.enum(["terms", "sentences"]).optional(),

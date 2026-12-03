@@ -488,6 +488,39 @@ main.uz-rc-shell .uz-rc-back {
     opacity: 0;
   }
 }
+/* A selection in the chat for the study circle (FreeTalkEmith.tsx): the board's blue, since the
+   whole wheel works on it; brighter on the learner's black bubble. */
+.uz-rc-shell [data-chat-line]::selection,
+.uz-rc-shell [data-chat-line] ::selection {
+  background: rgb(43 109 240 / 0.16);
+}
+.uz-rc-shell .uz-rc-you [data-chat-line]::selection,
+.uz-rc-shell .uz-rc-you [data-chat-line] ::selection {
+  background: rgb(110 168 255 / 0.42);
+}
+.uz-rc-shell ::highlight(ft-sel-chat) {
+  background-color: rgb(43 109 240 / 0.16);
+}
+.uz-rc-shell .uz-rc-you ::highlight(ft-sel-chat) {
+  background-color: rgb(110 168 255 / 0.42);
+  color: #fff;
+}
+.uz-rc-shell [data-tech-selecting] [data-chat-line] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Selecting in the learner's bubble is not a press: it keeps still under the finger. */
+.uz-rc-shell [data-tech-selecting] .uz-rc-you.is-coachable:active {
+  transform: none;
+}
+/* Its glowing word boxes, in the same blue (tech-select.ts draws them in the layer the lessons use
+   for Uzyra's answers, dark red there). */
+.uz-rc-shell .st-selection-fx[data-tone="reply"] {
+  --sel-stroke: #2b6df0;
+  --sel-fill: rgb(43 109 240 / 0.09);
+  --sel-glow: rgb(61 139 255 / 0.8);
+}
 /* The dock sits a little over the end of the conversation, which fades out under it. */
 .uz-rc-page .uz-rc-dock {
   position: relative;
