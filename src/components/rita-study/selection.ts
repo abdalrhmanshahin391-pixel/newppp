@@ -3,7 +3,7 @@
 import { normalizeStudyText } from "@/lib/guides/guide-blocks";
 
 export type PageSelection = {
-  /** The named pieces (data-seg) the selection touches, in page order, at most 12. */
+  /** The named pieces (data-seg) the selection touches, in page order (at most 12 in a lesson). */
   segIds: string[];
   /** The selected text inside each of those pieces, in the same order. */
   parts: string[];
@@ -24,7 +24,12 @@ function overlapText(doc: Document, range: Range, element: Element): string {
   return piece.collapsed ? "" : piece.toString();
 }
 
-export function readSelection(doc: Document): PageSelection | null {
+/**
+ * The learner's selection in a guide. `maxPieces`: how many named pieces a selection may touch
+ * (one more is read, so that a bigger one is known to be too big): 12 in a lesson; the free
+ * conversation's board takes a whole table (free-talk-emith.ts).
+ */
+export function readSelection(doc: Document, maxPieces = 12): PageSelection | null {
   const selection = doc.getSelection();
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
   const range = selection.getRangeAt(0);
@@ -39,7 +44,7 @@ export function readSelection(doc: Document): PageSelection | null {
       segIds.push(id);
       parts.push(part);
     }
-    if (segIds.length > 12) break;
+    if (segIds.length > maxPieces) break;
   }
   // Each piece's own text, joined with a space: table cells next to each other never run together
   // ("most verbs" + "add -s"), which a plain range text would do.

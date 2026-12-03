@@ -93,9 +93,19 @@ export function FlyingCube({ chatting, children }: { chatting: boolean; children
 
 /**
  * The scrolling conversation. It follows new words to the bottom while the learner is already
- * near the bottom, and leaves them alone when they scrolled up to read.
+ * near the bottom, and leaves them alone when they scrolled up to read. With `area` it sits in a
+ * still box of its own (`.uz-rc-area`) that things drawn over the conversation are placed in (the
+ * free conversation's study circle, FreeTalkEmith.tsx).
  */
-export function StickyScroll({ follow, children }: { follow: string; children: ReactNode }) {
+export function StickyScroll({
+  follow,
+  children,
+  area,
+}: {
+  follow: string;
+  children: ReactNode;
+  area?: (node: HTMLDivElement | null) => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
 
@@ -114,9 +124,15 @@ export function StickyScroll({ follow, children }: { follow: string; children: R
     if (el && pinned.current) el.scrollTop = el.scrollHeight;
   }, [follow]);
 
-  return (
+  const scroll = (
     <div ref={box} className="uz-rc-scroll">
       {children}
+    </div>
+  );
+  if (!area) return scroll;
+  return (
+    <div ref={area} className="uz-rc-area">
+      {scroll}
     </div>
   );
 }

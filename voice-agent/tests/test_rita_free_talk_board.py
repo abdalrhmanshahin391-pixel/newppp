@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rita_free_talk_prompt import (  # noqa: E402
     BOARD_LINES,
     BOARD_LOOK,
+    BOARD_WORD_LINES,
     FREE_TALK_SETTINGS,
     board_side,
     free_talk_prompt,
@@ -40,6 +41,28 @@ def test_only_a_grammar_rule_gets_a_board_written_in_its_lines():
     assert "in simple German" in prompt
     # The example shows the whole shape once.
     assert "[[SHEET]]\n# Present simple\n> We use" in prompt
+
+
+def test_a_set_of_words_goes_on_the_board_without_being_asked():
+    # On the live site a word list stayed in the chat until the learner said "put it on the right".
+    prompt = free_talk_prompt(ENGLISH, "side")
+    board = prompt[prompt.index("The grammar board") : prompt.index("Requests from the board")]
+    assert "about four or more" in board
+    assert "Put them on the board yourself, without being asked to." in board
+    assert "Not for a word's meaning" in board
+    # Laid out as in the learner's screenshot, and her line names what she wrote.
+    assert "| Arabic | English | with the English word or phrase in **bold**, at most 8" in board
+    assert '«هيني كتبتلك الكلمات على اليمين.» or "I wrote the words on the right."' in board
+    assert "The board never says where it is or how it is laid out" in board
+    assert (
+        "Learner: Can you give me some kitchen words?\nUzyra: I wrote the words on the right.\n"
+        "[[SHEET]]\n# Kitchen words\n> Everyday things you find in a kitchen.\n## Words\n"
+        "| Arabic | English |\n| ثلاجة | **fridge** |"
+    ) in prompt
+    german = free_talk_prompt({"code": "de", "name": "German", "speech_code": "de"}, "sheet")
+    assert "Uzyra: هيني كتبتلك الكلمات على اللوح.\n[[SHEET]]" in german
+    assert "| Arabic | German |" in german
+    assert set(BOARD_WORD_LINES) == {"side", "sheet"}
 
 
 def test_the_circle_is_answered_aloud_and_never_marked():

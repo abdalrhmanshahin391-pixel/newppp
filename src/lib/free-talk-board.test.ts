@@ -156,4 +156,6 @@ test("the circle's voice slices reach Uzyra as a request line", () => {
   assert.ok(circleLine("try_aloud", "a ".repeat(400)).length < 340);
   assert.equal(boardSuggestions("de")[0], "اشرحلي Akkusativ");
   assert.equal(boardSuggestions(null).length, 3);
+  // Words go on the board too: the empty board offers a word list to ask for.
+  assert.equal(boardSuggestions("en")[2], "كلمات عن المطبخ");
 });

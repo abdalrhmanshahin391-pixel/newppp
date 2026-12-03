@@ -40,6 +40,19 @@ def test_the_free_talk_prompt_explains_the_note_and_marks_every_line():
     assert "Never ask this twice in a row" in prompt
 
 
+def test_a_cut_off_line_is_asked_about_in_the_language_of_the_call():
+    # In English practice the Arabic example was copied after an English line ("Let's talk about.").
+    english = free_talk_prompt({"code": "en", "name": "English", "speech_code": "en"})
+    assert "in the language you reply in" in english
+    assert (
+        "Learner: Let's talk about. [paused here: this may be unfinished]\n"
+        "Uzyra: Looks like you didn't finish. What would you like to talk about?"
+    ) in english
+    assert "Uzyra: شكلك ما كملت كلامك، شو بدك تحكي؟" not in english
+    german = free_talk_prompt({"code": "de", "name": "German", "speech_code": "de"})
+    assert "Uzyra: شكلك ما كملت كلامك، شو بدك تحكي؟" in german
+
+
 def test_the_call_sends_the_note_only_in_free_talk():
     source = (ROOT / "bot.py").read_text(encoding="utf-8")
     assert "if raw_chat and maybe_unfinished(stop_path):" in source
