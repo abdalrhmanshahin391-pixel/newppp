@@ -58,3 +58,63 @@ def test_every_ready_request_is_answered_and_details_pass_through():
         assert rtvi.sent == [None, {"library": "x"}]
 
     run(scenario())
+
+
+def test_ready_means_the_learners_audio_is_arriving():
+    gate = ReadyGate(timeout_secs=1, audio_secs=0.25)
+
+    async def scenario():
+        gate.heard(1.0)  # before the pipeline has started: not counted
+        assert not gate.learner_audio.is_set()
+        gate.pipeline_started.set()
+        for _ in range(12):  # 12 frames of 20 ms: not yet a quarter second
+            gate.heard(0.02)
+        assert not gate.learner_audio.is_set()
+        gate.heard(0.02)
+        assert gate.learner_audio.is_set()
+
+    run(scenario())
+
+
+def test_the_audio_opens_before_bot_ready_and_the_greeting_follows_once():
+    async def scenario():
+        order: list[str] = []
+        gate = ReadyGate(timeout_secs=1)
+
+        class RTVI:
+            async def set_bot_ready(self, about=None) -> None:
+                order.append(f"ready open={gate.open}")
+
+        async def greet() -> None:
+            order.append("greet")
+
+        rtvi = RTVI()
+        install_ready_gate(rtvi, gate, None, greet)
+        gate.pipeline_started.set()
+        gate.heard(1.0)
+        assert not gate.open
+        await rtvi.set_bot_ready()
+        await rtvi.set_bot_ready()
+        assert order == ["ready open=True", "greet", "ready open=True"]
+
+    run(scenario())
+
+
+def test_a_microphone_that_never_arrives_still_opens_the_call():
+    async def scenario():
+        gate, greeted = ReadyGate(timeout_secs=0.05), []
+
+        class RTVI:
+            async def set_bot_ready(self, about=None) -> None:
+                pass
+
+        async def greet() -> None:
+            greeted.append(True)
+
+        rtvi = RTVI()
+        install_ready_gate(rtvi, gate, None, greet)
+        gate.pipeline_started.set()
+        await rtvi.set_bot_ready()
+        assert gate.open and greeted == [True]
+
+    run(scenario())

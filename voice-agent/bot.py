@@ -56,12 +56,14 @@ from rita_free_talk_prompt import (
     BOARD_LOOK,
     FREE_TALK_PROMPT,
     FREE_TALK_SETTINGS,
+    free_talk_greeting,
     free_talk_prompt,
 )
 from rita_interruption import RitaUserTurnStartStrategy, gate_mode
 from rita_grammar_mark import RitaGrammarMarkStrip
 from rita_groq_llm import RitaGroqLLMService
 from rita_latency import RitaLatencyObserver, RitaLatencyRecorder
+from rita_listen_gate import RitaListenGate
 from rita_pause_note import maybe_unfinished
 from rita_ready_gate import ReadyGate, install_ready_gate
 from rita_lesson_voice import LessonVoice, clean_say, lesson_engine_enabled, lesson_engine_section
@@ -705,9 +707,15 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         )
     )
 
+    # «بسمعك» only once Uzyra can hear: bot-ready waits until every service has started (Soniox's
+    # socket is open) and the learner's audio is arriving; until then that audio is counted and
+    # dropped (rita_ready_gate.py, rita_listen_gate.py).
+    ready_gate = ReadyGate()
+
     pipeline = Pipeline(
         [
             transport.input(),
+            RitaListenGate(ready_gate),
             stt,
             user_aggregator,
             router,
@@ -773,10 +781,6 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         ],
     )
 
-    # «بسمعك» only once Uzyra can hear: bot-ready waits until every service has started (Soniox's
-    # socket is open) and the learner's microphone is being captured (rita_ready_gate.py).
-    ready_gate = ReadyGate()
-
     def ready_released(ready: bool, waited_ms: float, missing: list[str]) -> None:
         latency.session_mark("bot_ready_released", waited_ms=waited_ms, complete=ready)
         if not ready:
@@ -784,7 +788,16 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 "Uzyra bot-ready sent before the pipeline was fully listening"
             )
 
-    install_ready_gate(task.rtvi, ready_gate, ready_released)
+    async def greet_learner() -> None:
+        # A free conversation opens with Uzyra's welcome, said the moment she can listen (in
+        # Arabic, with its own voice settings; the learner's first turn sets them again).
+        if not free_conversation:
+            return
+        latency.session_mark("greeting_queued")
+        tts.set_turn_language("ar")
+        await say_line(free_talk_greeting(target, resumed=bool(saved_history)))
+
+    install_ready_gate(task.rtvi, ready_gate, ready_released, greet_learner)
 
     @task.event_handler("on_pipeline_started")
     async def on_pipeline_started(task, frame):
@@ -793,7 +806,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
 
     @task.rtvi.event_handler("on_client_ready")
     async def on_client_ready(rtvi):
-        # In a lesson Uzyra speaks first; in a free conversation she waits for the learner.
+        # A lesson opens with the lesson; a free conversation with her welcome (greet_learner).
         if opens_lesson(body) and not saved_history:
             logger.info("Uzyra opens the lesson")
             await task.queue_frames([LLMRunFrame()])
@@ -1009,8 +1022,8 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     async def on_first_participant_joined(transport, participant):
         latency.session_mark("daily_participant_joined")
         await transport.capture_participant_audio(participant["id"], sample_rate=16_000)
+        # The ready gate waits for the audio itself to arrive (RitaListenGate counts it).
         latency.session_mark("daily_audio_capture_started")
-        ready_gate.learner_audio.set()
 
     @transport.event_handler("on_participant_left")
     async def on_participant_left(transport, participant, reason):

@@ -12,7 +12,11 @@ line cut off mid-thought (rita_pause_note.py adds the note the model reads).
 A grammar rule is the one long answer: Uzyra says one line and writes the rule on the grammar board
 after [[SHEET]] (rita_sheet.py keeps it from the voice; the page lays it out like a lesson guide,
 src/lib/free-talk-board.ts). Lines from the board's circle ("[ليش هيك؟] «works»") are answered
-aloud.
+aloud. On the live site "explain for and since" was answered in the chat: the first rule asked for
+the rule itself at the start of a reply, so the board rule is now said there too, with that very
+example.
+
+The call opens with Uzyra's welcome (free_talk_greeting), spoken the moment she can listen.
 """
 
 from __future__ import annotations
@@ -31,6 +35,30 @@ BOARD_LINES = {
 
 #: The line Uzyra says when an answer was all board and no speech.
 BOARD_LOOK = {"ar": "شوف اللوح.", "en": "Have a look at the board.", "de": "Schau auf die Tafel."}
+
+
+#: «معلّمتك …»: the language Uzyra teaches, as a Jordanian says it.
+TEACHES = {
+    "en": "للإنجليزي",
+    "de": "للألماني",
+    "fr": "للفرنسي",
+    "es": "للإسباني",
+    "it": "للإيطالي",
+    "tr": "للتركي",
+}
+
+#: Said when a conversation the learner already had goes on.
+WELCOME_BACK = "أهلاً من جديد! نكمّل من وين وقفنا، ولا بدك نحكي عن إشي جديد؟"
+
+
+def free_talk_greeting(target: dict[str, Any] | None = None, resumed: bool = False) -> str:
+    """Uzyra's first words in a free conversation, the moment she can listen (bot.py)."""
+
+    if resumed:
+        return WELCOME_BACK
+    subject = TEACHES.get(str((target or {}).get("code") or "en"))
+    teacher = f"معلّمتك {subject}" if subject else "معلّمتك"
+    return f"أهلاً وسهلاً! أنا يوزرا، {teacher}. عن شو بدك نحكي اليوم؟"
 
 
 def board_side(value: object) -> str:
@@ -57,8 +85,10 @@ This is a voice call: everything you write is spoken aloud. The learner's own la
 
 How to answer:
 - One or two short sentences: usually about 15 words, never more than 25 unless they ask for more.
-  Start with the answer itself (the fact, number, date, rule or meaning), add at most one short
+  Start with the answer itself (the fact, number, date or meaning), add at most one short
   clarification, then stop.
+- A grammar rule, tense or structure they ask you to explain is never explained in the chat: it
+  always goes on the grammar board (below), however small it is ("for or since?").
 - Plain sentences only: no tables, lists, headings, bold, emojis or links (the grammar board
   below is the one exception).
 - {reply_language} Keep their chosen reply language across turns, including short names or fillers.
@@ -159,6 +189,17 @@ Learner: بدي أحكي بالعربي، شو يعني "Feierabend"؟
 Uzyra: يعني وقت ما يخلص الدوام، لما تروّح من الشغل.
 Learner: Yes, I do.
 Uzyra: [[OK]] Nice! How often do you go?
+Learner: Can you explain for and since?
+Uzyra: {say_en}
+[[SHEET]]
+# For and since
+> We use for and since with the present perfect to say how long.
+## Use
+| Word | With | Example |
+| for | a length of time | I've lived here **for** two years. |
+| since | a starting point | I've lived here **since** 2020. |
+! Watch out: not "since two years"; say "for two years".
+ع: بالعربي الكلمتين "من"، بس بالإنجليزي for للمدة و since لنقطة البداية.
 Learner: إيه، كيف ممكن أحكي. [paused here: this may be unfinished]
 Uzyra: شكلك ما كملت كلامك، شو بدك تحكي؟
 Learner: ممكن تشرحلي present simple؟

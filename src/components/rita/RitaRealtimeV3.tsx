@@ -379,6 +379,8 @@ export function RitaRealtimeV3({
   const firstLlmTokenRecorded = useRef(false);
   const firstPartialRecorded = useRef(false);
   const firstRemoteAudioRecorded = useRef(false);
+  // Uzyra's first sound in this call (in a free conversation, her welcome) has been timed.
+  const firstBotAudioRecorded = useRef(false);
   const interruptCandidateAt = useRef(0);
   const turnId = useRef("");
   const botReadyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -510,8 +512,8 @@ export function RitaRealtimeV3({
       }
     } else if (phraseMuted.current) {
       phraseMuted.current = false;
-      if (activeRef.current && botReady.current && !mutedRef.current)
-        client.current?.enableMic(true);
+      // On from the moment the call connects: the worker drops what it hears before it listens.
+      if (activeRef.current && !mutedRef.current) client.current?.enableMic(true);
     }
   }, []);
   useEffect(() => {
@@ -1142,23 +1144,35 @@ export function RitaRealtimeV3({
     return () => window.clearTimeout(timer);
   }, [lessonId, studyLessonId]);
 
+  // The conversation row being made: halfway through the start circle's hold it is begun
+  // (HoldToStart's onWarm) and the call's start waits for the same one, so it is never made twice.
+  const conversationCreating = useRef<Promise<string> | null>(null);
   const ensureFreeConversation = useCallback(async () => {
     if (lessonId || studyLessonId) return "";
     if (activeConversationId.current) return activeConversationId.current;
     if (!user) throw new Error("Please sign in before starting Uzyra.");
-    const { data, error: createError } = await supabase
-      .from("rita_free_conversations")
-      .insert({
-        user_id: user.id,
-        title: "New conversation",
-        // The conversation belongs to the language being learned now (on a migrated database).
-        ...(dbLanguage() ? { learning_language: dbLanguage() } : {}),
-      })
-      .select("id")
-      .single();
-    if (createError || !data?.id) throw new Error("conversation_create_failed");
-    activeConversationId.current = String(data.id);
-    return activeConversationId.current;
+    if (conversationCreating.current) return conversationCreating.current;
+    const creating = (async () => {
+      const { data, error: createError } = await supabase
+        .from("rita_free_conversations")
+        .insert({
+          user_id: user.id,
+          title: "New conversation",
+          // The conversation belongs to the language being learned now (on a migrated database).
+          ...(dbLanguage() ? { learning_language: dbLanguage() } : {}),
+        })
+        .select("id")
+        .single();
+      if (createError || !data?.id) throw new Error("conversation_create_failed");
+      activeConversationId.current = String(data.id);
+      return activeConversationId.current;
+    })();
+    conversationCreating.current = creating;
+    try {
+      return await creating;
+    } finally {
+      conversationCreating.current = null;
+    }
   }, [lessonId, studyLessonId, user]);
 
   const endLesson = useCallback(
@@ -1472,9 +1486,21 @@ export function RitaRealtimeV3({
     setConnectionPhase("connecting");
     setStatus("Connecting Uzyra…");
     try {
-      // The conversation row and the voice libraries at the same time.
+      // The conversation row and the voice libraries at the same time. The row is usually
+      // already made, or being made, from halfway through the hold (HoldToStart's onWarm).
+      const conversationWas = activeConversationId.current
+        ? "ready"
+        : conversationCreating.current
+          ? "during_hold"
+          : "at_start";
       const [currentConversationId, [{ PipecatClient }, { DailyTransport }]] = await Promise.all([
-        ensureFreeConversation(),
+        ensureFreeConversation().then((id) => {
+          if (id && isCurrent())
+            void metric("conversation_ready", performance.now() - sessionStartedAt.current, {
+              made: conversationWas,
+            });
+          return id;
+        }),
         Promise.all([import("@pipecat-ai/client-js"), import("@pipecat-ai/daily-transport")]),
       ]);
       if (!isCurrent()) return;
@@ -1489,6 +1515,10 @@ export function RitaRealtimeV3({
       botReady.current = false;
       botReadyAt.current = 0;
       botReadyMetricRecorded.current = false;
+      firstBotAudioRecorded.current = false;
+      // A new call starts from nothing the learner said: Uzyra's welcome is not an answer to the
+      // last call's question (no word extraction for it).
+      lastUserText.current = "";
       void metric("start_clicked");
       const commitHeardReply = (interrupted = false) => {
         // Generated/TTS text is not evidence that interrupted audio was heard.
@@ -1545,7 +1575,10 @@ export function RitaRealtimeV3({
         setMessages((current) => upsertDraftReply(current, { id, role: "rita", text: clean }));
       };
       const transport = new DailyTransport({
-        bufferLocalAudioUntilBotReady: true,
+        // The microphone streams from the moment the call connects; the worker counts that audio
+        // to know it can hear, and drops it until it says it is listening (rita_listen_gate.py).
+        // Buffering it here would send it all at once at bot-ready, as if just said.
+        bufferLocalAudioUntilBotReady: false,
         inputSettings: {
           audio: {
             settings: {
@@ -1603,9 +1636,10 @@ export function RitaRealtimeV3({
               activeRef.current = true;
               botReady.current = false;
               setReadyForSpeech(false);
-              // Safari receives microphone permission from the Start tap, then we close
-              // the gate until the worker explicitly says it is ready for real speech.
-              client.current?.enableMic(false);
+              // The microphone stays on from here. Turning it on only at bot-ready took a second
+              // or two to reach Uzyra while the page already said «بسمعك…», and its first noise
+              // was sometimes read as a word. The worker drops this audio until it listens.
+              client.current?.enableMic(!mutedRef.current && !phraseMuted.current);
               setActive(true);
               setConnectionPhase("waiting");
               setStatus("Audio connected; waiting for Uzyra…");
@@ -1906,13 +1940,18 @@ export function RitaRealtimeV3({
             },
             onRemoteAudioLevel: (level, participant) => {
               if (!participant.local) orbLevels.current.output = level;
-              if (
-                participant.local ||
-                !botSpeaking.current ||
-                level < 0.02 ||
-                firstRemoteAudioRecorded.current
-              )
-                return;
+              if (participant.local || !botSpeaking.current || level < 0.02) return;
+              if (!firstBotAudioRecorded.current) {
+                // From the end of the hold to Uzyra's first sound: the whole wait the learner had.
+                firstBotAudioRecorded.current = true;
+                const now = performance.now();
+                void metric("first_bot_audio", now - sessionStartedAt.current, {
+                  afterBotReadyMs: botReadyAt.current
+                    ? Math.round(now - botReadyAt.current)
+                    : undefined,
+                });
+              }
+              if (firstRemoteAudioRecorded.current) return;
               firstRemoteAudioRecorded.current = true;
               if (speechEndedAt.current) {
                 void metric("first_remote_audio_level", performance.now() - speechEndedAt.current, {
@@ -2256,7 +2295,12 @@ export function RitaRealtimeV3({
 
   if (study || freeTalk) {
     const turns = (freeTalk ? messages : groupTurns(messages)).filter((message) => message.id !== "welcome");
-    const chatting = active || starting || turns.length > 0;
+    // The free conversation opens only when Uzyra can hear (the worker's bot-ready comes once the
+    // learner's audio reaches it): until then the start screen stays, its circle turning.
+    const callOpen = active && readyForSpeech;
+    const chatting = freeTalk
+      ? callOpen || turns.length > 0
+      : active || starting || turns.length > 0;
     const stateWord = voiceStateWord(historyLoading ? "connecting" : connectionPhase, mood, muted);
     const lastTurn = turns[turns.length - 1];
     // The composer's pieces: the study column lays them out in one grey field, the free
@@ -2368,16 +2412,12 @@ export function RitaRealtimeV3({
                   اكبس لتشغيل الصوت
                 </button>
               )}
-              {/* A free conversation waits for the learner to speak first: until anything is
-                  said, the empty page says so (or that the call is still connecting). */}
-              {freeTalk && turns.length === 0 && !caption && (active || starting) && (
-                <div className="ft-empty">
-                  <p className="ft-empty-title">
-                    {connectionPhase === "ready" ? "يوزرا بتستنّاك تحكي." : "لحظة، عم نوصلك…"}
-                  </p>
-                  {connectionPhase === "ready" && (
-                    <p className="ft-empty-text">احكي أول جملة بصوتك، أو اكتبها تحت.</p>
-                  )}
+              {/* Uzyra opens the call with her welcome. Only if it has not come after a few
+                  seconds does the empty page invite the first line (the line fades in late). */}
+              {freeTalk && turns.length === 0 && !caption && callOpen && (
+                <div className="ft-empty is-late">
+                  <p className="ft-empty-title">يوزرا بتستنّاك تحكي.</p>
+                  <p className="ft-empty-text">احكي أول جملة بصوتك، أو اكتبها تحت.</p>
                 </div>
               )}
               {turns.map((message, index) =>
@@ -2518,8 +2558,8 @@ export function RitaRealtimeV3({
         <div className="uz-rc-dock">
           {freeTalk && chatting ? (
             // While the call runs, the cube and what she is doing sit inside the card with the
-            // message field (below); after it, they stay here over the circle that starts again.
-            !active && (
+            // message field (below); before it opens and after it, they stay here over the circle.
+            !callOpen && (
               <div className="ft-console-status">
                 <CallStage levelsRef={orbLevels} live={connectionPhase === "ready"} />
                 <p className="uz-rc-word is-small">{stateWord}</p>
@@ -2549,9 +2589,10 @@ export function RitaRealtimeV3({
               )}
             </>
           )}
-          {!active ? (
-            starting ? (
-              // The circle has filled: a thin ring turns while the call connects.
+          {!(freeTalk ? callOpen : active) ? (
+            starting || active ? (
+              // The circle has filled: a thin ring turns while the call connects (in a free
+              // conversation, until Uzyra can hear).
               <div className="uz-rc-connecting" role="status" aria-label="جاري الاتصال">
                 <span className="uz-rc-spinner" aria-hidden="true" />
               </div>
@@ -2559,6 +2600,12 @@ export function RitaRealtimeV3({
               // Before the call there is no message field: the call starts by holding the circle.
               <HoldToStart
                 onStart={() => void startLesson()}
+                // Halfway through the hold the learner means it: the conversation row (a database
+                // round trip the start waits for) is made while the circle fills. No voice time
+                // is taken before the hold is complete.
+                onWarm={
+                  freeTalk ? () => void ensureFreeConversation().catch(() => undefined) : undefined
+                }
                 disabled={historyLoading}
                 rings={freeTalk}
                 label={
@@ -2686,7 +2733,7 @@ export function RitaRealtimeV3({
     if (study) return column;
     // The grammar board (FreeTalkBoard.tsx): beside the chat on a wide screen once the call starts
     // (or when the conversation has boards), in a sheet from below on a phone.
-    const sideBoard = boardSide === "side" && (active || starting || boards.length > 0);
+    const sideBoard = boardSide === "side" && (callOpen || boards.length > 0);
     const board = (
       <FreeTalkBoard
         boards={boards}

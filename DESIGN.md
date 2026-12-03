@@ -1662,9 +1662,17 @@ fails (see "During the call"). No voice orb; the orb stays only on spoken lesson
   says so right above the circle. There are no topic pills: the site has none, so do not add them back.
 - **Hold to start:** the circle is 92px and thin rings pulse out of it while it waits; held, they
   close in on it with the fill (`HoldToStart rings`, the fill in `--fill`) and vanish when it is full.
-- **During the call (Dec 2026):** before anything is said the empty page says «يوزرا بتستنّاك تحكي.»
-  (or «لحظة، عم نوصلك…»). The column is 720px wide with 28px between turns; it fades in under the
-  row with the way back (a 24px mask) and fades out under the dock.
+- **Opening the call (Dec 2026):** the call opens only when Uzyra can hear. Until her bot-ready
+  comes (the worker sends it once the learner's audio is reaching it, `rita_listen_gate.py`), the
+  start screen stays: the thin ring turns where the circle was, with «عم نوصلك بيوزرا…» and then
+  «يوزرا عم تتجهّز…» above it; no chat, field, island or board yet. Then the cube flies to the
+  console, the dock rises in, the board slides in on a wide screen, and Uzyra says her welcome
+  («أهلاً وسهلاً! أنا يوزرا، معلّمتك للإنجليزي. عن شو بدك نحكي اليوم؟», or «أهلاً من جديد! …» in a
+  conversation that goes on), which is her first line in the chat. Only if no welcome came after
+  2.6s does the empty page say «يوزرا بتستنّاك تحكي.» (it fades in late). The microphone is on from
+  the moment the call connects; what it hears before Uzyra listens is dropped by the worker.
+- **During the call (Dec 2026):** the column is 720px wide with 28px between turns; it fades in
+  under the row with the way back (a 24px mask) and fades out under the dock.
   - **Uzyra's answers** (`.ft-reply`): no bubble and no «يوزرا» line repeated on every answer. Her
     mark in a 24px black circle (22px on phones) sits beside the first line on the page's start side,
     then the text, 16.5px at 1.9 (16px on phones). The request it answers, if any, is a small grey
@@ -2181,8 +2189,9 @@ white ring. It has two looks only:
   (the panel judges it, and that answer becomes its saved mark).
 
 A check that arrives during the call pops in: scale .3 → 1 with a small overshoot (460ms,
-`cubic-bezier(.34,1.56,.64,1)`), the tick draws itself (300ms, from 150ms), and a 2px green ring
-goes out once to 1.9× and fades (620ms). With it plays a soft «ding»: two quiet sine notes a fifth
+`cubic-bezier(.34,1.56,.64,1)`), the tick draws itself (300ms, from 150ms; it is hidden only
+inside that animation, so where the animation does not run the tick simply shows, never an empty
+circle), and a 2px green ring goes out once to 1.9× and fades (620ms). With it plays a soft «ding»: two quiet sine notes a fifth
 apart, going up (A5 then E6, about a quarter second, peak gain .04; `mark-sound.ts`, Web Audio, no
 file, and it never changes the phone's audio session). Checks in old conversations and every «?»
 only fade in (scale .7 → 1, 220ms). Reduced motion: a plain 200ms fade for all of them. Only

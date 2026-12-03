@@ -355,6 +355,10 @@ main.uz-rc-shell .uz-rc-back {
   color: var(--ft-muted);
   font-size: 15px;
 }
+/* The call opens with Uzyra's welcome; this line shows only if it has not come by then. */
+.ft-empty.is-late {
+  animation-delay: 2600ms;
+}
 .uz-rc-page .uz-rc-rita {
   color: #1d1d1f;
   font-size: 15.5px;
