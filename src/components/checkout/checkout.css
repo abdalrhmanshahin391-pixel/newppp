@@ -235,6 +235,12 @@
   font-size: 13px;
   line-height: 1.35;
 }
+/* A top-up: how long its requests last, under the figures. */
+.co-sum .co-keep {
+  padding: 12px 20px 14px;
+  border-top: 1px solid var(--co-dark-line);
+  font-size: 13px;
+}
 
 .co-lines {
   display: grid;
@@ -746,6 +752,28 @@
 }
 .co-paybtn:hover {
   background: #000;
+}
+.co-paybtn:disabled {
+  background: #d4d4d8;
+  color: #71717a !important;
+  cursor: not-allowed;
+}
+/* A top-up asked for on a free plan: top-ups are for subscribers (first thing in the form). */
+.co-only {
+  margin: 0 0 24px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+}
+.co-only a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .co-paybtn:focus-visible,
 .co-apple:focus-visible,

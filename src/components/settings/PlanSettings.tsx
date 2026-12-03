@@ -13,6 +13,9 @@ import {
 import type { SettingsData } from "./settings-data";
 import { useVoiceTime } from "@/hooks/useVoiceTime";
 import { useGroqRequests } from "@/hooks/useGroqRequests";
+import { useEmithPack } from "@/hooks/useEmithPack";
+import { boughtLeft, groqRequestLevel } from "@/lib/groq-requests";
+import { isPaidPlan, packPrice } from "@/lib/emith-packs";
 import { voiceTimeLabel } from "@/lib/free-talk-time";
 import { SettingsFailure, SettingsLoading, SettingsNotice, SettingsRow } from "./SettingsControls";
 
@@ -74,6 +77,7 @@ export function PlanSettings({
           </SettingsRow>
         </>
       )}
+      <EmithTopUpRow lang={lang} paid={isPaidPlan(plan)} />
       <SettingsRow label={t(lang, "Included features", "مزايا الخطة")}>
         <ul className="settings-feature-list">
           {[
@@ -300,10 +304,73 @@ function PlanAllowances({
           <p className="settings-hint">
             {t(lang, `${format(r.used ?? 0)} used`, `${format(r.used ?? 0)} مستخدم`)} ·{" "}
             {t(lang, `${format(r.limit!)} a month`, `${format(r.limit!)} بالشهر`)}
+            {boughtLeft(r) > 0 &&
+              ` · ${t(lang, `${format(boughtLeft(r))} from top-ups`, `${format(boughtLeft(r))} مشحونة`)}`}
             {r.resetsAt && ` · ${t(lang, "Renews", "بتتجدد")} ${settingsDate(r.resetsAt, lang)}`}
           </p>
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * Emith top-ups on the plan page: what is left (the month's and bought ones), a warning at a fifth
+ * left, and the button. Top-ups are for subscribers; a free plan is pointed to the plans. Hidden for
+ * unlimited accounts and while no top-up is on sale.
+ */
+function EmithTopUpRow({ lang, paid }: { lang: SettingsLang; paid: boolean }) {
+  const requests = useGroqRequests();
+  const { pack } = useEmithPack();
+  const r = requests.data;
+  if (!pack || !r || r.unlimited || r.limit === null || r.left === null) return null;
+  const format = (n: number) => n.toLocaleString(lang === "ar" ? "ar-JO" : "en-US");
+  const price = packPrice(pack);
+  const level = groqRequestLevel(r);
+  const bought = boughtLeft(r);
+  return (
+    <SettingsRow
+      label={t(lang, "Emith top-up", "شحن طلبات Emith")}
+      hint={t(
+        lang,
+        `${format(pack.requests)} Emith requests for ${price}, used after your monthly ones. They don't expire while you're subscribed.`,
+        `${format(pack.requests)} طلب Emith بـ${price}، بتنصرف بعد طلبات الشهر وما بتنتهي طول ما اشتراكك شغال.`,
+      )}
+    >
+      <p>
+        {t(lang, `${format(r.left)} left this month`, `${format(r.left)} باقية هالشهر`)}
+        {bought > 0 &&
+          ` · ${t(lang, `${format(bought)} from top-ups`, `${format(bought)} مشحونة`)}`}
+      </p>
+      {level !== "ok" && (
+        <p className="settings-hint settings-danger-text">
+          {level === "out"
+            ? t(lang, "Your Emith requests are used up.", "خلصت طلبات Emith تبعتك.")
+            : t(lang, "You're running low on Emith requests.", "قرّبت تخلص طلبات Emith تبعتك.")}
+        </p>
+      )}
+      {paid ? (
+        <Link
+          to="/checkout"
+          search={{ pack: pack.slug } as never}
+          className="settings-button settings-button-primary settings-top-up"
+        >
+          {lang === "ar" ? (
+            <>
+              اشحن {pack.requests} طلب بـ<bdi dir="ltr">{price}</bdi>
+            </>
+          ) : (
+            `Top up ${pack.requests} for ${price}`
+          )}
+        </Link>
+      ) : (
+        <p className="settings-hint">
+          {t(lang, "Top-ups are for subscribers. ", "الشحن للمشتركين بس. ")}
+          <Link to="/pricing" className="settings-text-link">
+            {t(lang, "See the plans", "شوف الخطط")}
+          </Link>
+        </p>
+      )}
+    </SettingsRow>
   );
 }

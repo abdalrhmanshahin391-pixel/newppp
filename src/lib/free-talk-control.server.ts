@@ -1,6 +1,10 @@
 import { getServerRuntimeSecret } from "@/lib/config.server";
 import { voiceRpc } from "@/lib/free-talk.server";
+import { EMITH_BOARD_REQUESTS } from "@/lib/groq-requests";
 import { timingSafeEqual } from "node:crypto";
+
+/** A board's name from the worker: the call's own words, once per board. */
+const BOARD_REF = /^[A-Za-z0-9:_-]{8,120}$/;
 
 /** Trusted worker lifecycle, shared endpoint; a learner JWT never authorizes this branch. */
 export async function handleFreeTalkControl(request: Request): Promise<Response> {
@@ -34,6 +38,15 @@ export async function handleFreeTalkControl(request: Request): Promise<Response>
       return reply({ bound: await voiceRpc("free_talk_bind", { ...args, p_call: body.callId }) });
     if (body.action === "settle")
       return reply({ settled: await voiceRpc("free_talk_settle", args) });
+    // A board written in a free conversation: its Emith requests, taken once (the worker names it).
+    if (body.action === "board" && typeof body.ref === "string" && BOARD_REF.test(body.ref))
+      return reply({
+        board: await voiceRpc("emith_board_take", {
+          ...args,
+          p_ref: body.ref,
+          p_amount: EMITH_BOARD_REQUESTS,
+        }),
+      });
     return new Response("Bad request", { status: 400 });
   } catch {
     return Response.json({ code: "free_talk_control_rejected" }, { status: 409 });

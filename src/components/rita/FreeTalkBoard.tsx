@@ -90,6 +90,8 @@ export type BoardProps = {
   onClose?: () => void;
   /** Shown at the foot of the sheet (the call's state, the way back). */
   footer?: ReactNode;
+  /** Shown above the board's paper (Emith requests used up: no new boards in this call). */
+  notice?: ReactNode;
   /** The selection on the board (or null), for the study circle. */
   onSelection?: (pick: BoardPick | null) => void;
   /** True while the circle's wheel is using the selection: it stays if the page loses it. */
@@ -114,6 +116,7 @@ export const FreeTalkBoard = forwardRef<BoardHandle, BoardProps>(function FreeTa
     learning,
     onClose,
     footer,
+    notice,
     onSelection,
     holdRef,
     workRef,
@@ -253,6 +256,7 @@ export const FreeTalkBoard = forwardRef<BoardHandle, BoardProps>(function FreeTa
           </button>
         )}
       </header>
+      {notice}
 
       <div ref={workRef} className="ft-board-work">
         {writing ? (
