@@ -241,6 +241,18 @@ test("practice saves to Lecture Lab and the flashcards board, and the tray saves
       assert.equal(q.point_ref, "I am happy");
     }
 
+    // A subject alone is a valid destination for both kinds of practice.
+    await cards.getByRole("button", { name: /احفظ بمكان ثاني/ }).click();
+    await cards.locator("select").first().selectOption({ label: "Wörter" });
+    await cards.getByRole("button", { name: /احفظ 3 بطاقات/ }).click();
+    await cards.getByText(/انحفظ 3 بطاقات في «Wörter \/ عام»/).waitFor();
+    assert.equal(((await storage("rita_@de_fc_wörter_عام")) as unknown[]).length, 3);
+
+    await qs.getByRole("button", { name: /احفظ بمكان ثاني/ }).click();
+    await qs.locator("select").first().selectOption({ label: "English Grammar" });
+    await qs.getByRole("button", { name: /احفظ 2 أسئلة/ }).click();
+    await qs.getByText(/انحفظ 2 أسئلة في «English Grammar \/ عام»/).waitFor();
+
     // The card-style switch: two choices, the first chosen; the other asks for its cards.
     const styles = page.locator("#styles");
     const options = styles.locator(".st-styles-option");
