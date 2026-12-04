@@ -399,6 +399,10 @@ export function RitaRealtimeV3({
   const replyAccumulator = useRef(new RitaReplyAccumulator());
   const pendingScriptedReply = useRef("");
   const botSpeaking = useRef(false);
+  // Some of the current reply has been heard. Until then the learner's turn stays open: if they
+  // go on (they had only taken a breath), the worker drops the unheard reply and their words stay
+  // in the same bubble.
+  const replyHeard = useRef(false);
   const speechEndedAt = useRef(0);
   const sessionStartedAt = useRef(0);
   const transportConnectedAt = useRef(0);
@@ -1540,6 +1544,7 @@ export function RitaRealtimeV3({
       void metric("imports_ready", performance.now() - sessionStartedAt.current);
       replyAccumulator.current.clear();
       botSpeaking.current = false;
+      replyHeard.current = false;
       sessionId.current = "";
       metricSeq.current = 0;
       providerSessionId.current = "";
@@ -1592,11 +1597,27 @@ export function RitaRealtimeV3({
         if (interrupted) void metric("interrupted");
       };
       commitReplyRef.current = commitHeardReply;
+      // A reply none of which was heard: the learner went on, so the worker dropped it. Its draft
+      // (and a board it had started) leave the chat; nothing of it is saved.
+      const dropUnheardReply = () => {
+        const draftId = replyAccumulator.current.draftId;
+        replyAccumulator.current.clear();
+        if (draftId && writingBoardRef.current === draftId) {
+          if (writingBoardTimer.current) clearTimeout(writingBoardTimer.current);
+          writingBoardTimer.current = null;
+          writingBoardRef.current = null;
+          boardCommit.current = null;
+          setWritingBoard(null);
+          setActiveBoard((current) => (current === draftId ? null : current));
+        }
+        if (draftId) setMessages((current) => settleDraftReply(current, draftId, "", null));
+      };
       const beginScriptedReply = (text: string) => {
         const clean = stripModelNotes(text).trim();
         if (!clean) return;
         currentReplySource.current = "scripted";
         answeredUserMessageId.current = learnerTurn.current.id;
+        replyHeard.current = false;
         learnerTurn.current.replyStarted();
         replyAccumulator.current.clear();
         replyAccumulator.current.beginTts();
@@ -1760,6 +1781,9 @@ export function RitaRealtimeV3({
               cancelFiller();
               currentTurnHasFinalTranscript.current = false;
               firstPartialRecorded.current = false;
+              // The learner went on before any of Uzyra's reply was heard: it was only a pause.
+              // The worker drops that reply, so its draft goes too and the bubble stays theirs.
+              if (!botSpeaking.current && !replyHeard.current) dropUnheardReply();
               learnerTurn.current.speechStarted(crypto.randomUUID(), new Date().toISOString());
               if (botSpeaking.current) interruptCandidateAt.current = performance.now();
               turnId.current = crypto.randomUUID();
@@ -1904,7 +1928,8 @@ export function RitaRealtimeV3({
               markRead.current = false;
               currentReplySource.current = "voice";
               answeredUserMessageId.current = learnerTurn.current.id;
-              learnerTurn.current.replyStarted();
+              // The learner's turn closes when the reply is first heard (onBotStartedSpeaking).
+              replyHeard.current = false;
               pendingScriptedReply.current = "";
               replyAccumulator.current.beginLlm();
               llmStartedAt.current = performance.now();
@@ -1941,6 +1966,15 @@ export function RitaRealtimeV3({
             },
             onBotLlmStopped: () => {
               if (writingBoardRef.current || boardCommit.current) finishBoard();
+              // A reply with nothing to say: the line was cut off, so Uzyra waits for the rest.
+              if (
+                !botSpeaking.current &&
+                !pendingScriptedReply.current &&
+                !replyAccumulator.current.visibleText().trim()
+              ) {
+                setStatus("I’m listening…");
+                setMood("listening");
+              }
             },
             onBotOutput: (data) => {
               if (data.will_be_spoken === false) return;
@@ -1962,6 +1996,9 @@ export function RitaRealtimeV3({
             onBotStartedSpeaking: () => {
               cancelFiller();
               botSpeaking.current = true;
+              // She is heard: whatever the learner says next is a new turn.
+              replyHeard.current = true;
+              learnerTurn.current.replyStarted();
               void metric("bot_speaking_signal");
               setStatus("Uzyra is speaking — say stop or tap Stop");
               setMood("talking");

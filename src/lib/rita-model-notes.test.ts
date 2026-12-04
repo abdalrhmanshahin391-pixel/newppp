@@ -48,3 +48,10 @@ test("the written sheet keeps its layout; only the spoken part is cleaned", () =
     "Add -s.\n[[SHEET]]\n# Third person\n- work → **works**\n| a | b |",
   );
 });
+
+test("the model's [[WAIT]] (a line cut off, Uzyra keeps listening) is never shown", () => {
+  assert.equal(stripModelNotes("[[WAIT]]"), "");
+  assert.equal(stripModelNotes(" [[ wait ]] "), "");
+  // Only a leading mark: the same letters inside a reply are the reply.
+  assert.equal(stripModelNotes("[[OK]] Wait for me."), "Wait for me.");
+});

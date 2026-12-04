@@ -10,6 +10,7 @@ so genuine hesitation keeps the long safety net.
 from __future__ import annotations
 
 import re
+from enum import StrEnum
 
 from rita_dialogue_acts import Act, classify
 
@@ -93,6 +94,117 @@ SHORT_COMPLETE_PHRASES = frozenset(
         "wie geht es",
     }
 )
+
+
+# --------------------------------------------------------------------------- where a turn stops
+# Learners stop mid-sentence to breathe or to find the next word ("People are free to." … "vote").
+# Soniox closes a segment at every such pause and puts a full stop on it, so the words alone have to
+# show that the sentence is still open. These lists decide how long Uzyra waits (rita_turn_policy).
+
+#: Words a spoken sentence almost never ends on. Stopping on one means the learner is mid-sentence,
+#: whatever the voice sounds like.
+HANGING_WORDS = frozenset(
+    {
+        # English
+        "the", "a", "an", "of", "and", "or", "but", "because", "with", "my", "your", "our",
+        "their", "its", "very", "than", "if", "although", "unless", "whether", "into", "onto",
+        # Arabic
+        "و", "او", "أو", "ثم", "انو", "إنو", "أنو", "انه", "إنه", "أنه", "لأنو", "لانو", "لأنه",
+        "لانه", "لأن", "لان", "عشان", "علشان", "مشان", "اللي", "الي", "إللي", "إذا", "اذا", "لو",
+        "كإنو", "زي", "متل", "مثل", "على", "عن", "مع", "بين", "عند",
+        # German
+        "und", "dass", "weil", "der", "dem", "den", "des", "ein", "eine", "einen", "einem", "für",
+        "von", "obwohl",
+    }
+)
+
+#: Words a sentence can end on ("I like that.", "Yes, I want to.", «ما في.»), but that usually mean
+#: the learner stopped mid-sentence. They count only when the voice did not sound finished either
+#: (Smart Turn below SOFT_HANGING_MAX_PROBABILITY). Endings a learner often means as finished
+#: ("I think so.", "Thank you.", "I can.", «وأنا كمان.», «نحكي بعدين.», «عادي يعني.») are left out on
+#: purpose.
+SOFT_HANGING_WORDS = frozenset(
+    {
+        # English
+        "to", "that", "for", "from", "about", "like", "when", "while", "which", "who", "where",
+        "is", "are", "was", "were", "am", "be", "in", "on", "at", "by", "as", "then", "also",
+        "just", "really", "maybe", "i", "we", "they", "he", "she", "think",
+        # Arabic
+        "بس", "ما", "مش", "مو", "في", "من", "الى", "إلى", "بدي", "كان", "كانت", "هو", "هي",
+        "انا", "أنا", "احنا", "إحنا", "لما", "حتى",
+        # German
+        "die", "das", "mit", "zu", "aber", "oder", "wenn", "ich", "ist", "sind", "war", "habe",
+        "hat",
+    }
+)
+
+#: Below this, Smart Turn has not heard a finished voice; a soft word then counts as hanging.
+SOFT_HANGING_MAX_PROBABILITY = 0.7
+
+#: "I want to." / "I have to." / "I'd love to.": a whole answer, not a sentence cut off.
+_TO_AFTER = frozenset(
+    {
+        "want", "wants", "wanted", "have", "has", "had", "need", "needs", "love", "like", "going",
+        "used", "got", "try", "tried", "able", "ought", "hope", "plan", "planning", "would",
+        "wanna", "supposed",
+    }
+)
+#: "I know that." / "I love that.": "that" is the thing, not the start of a clause.
+_THAT_AFTER = frozenset(
+    {
+        "know", "knew", "like", "love", "hate", "did", "do", "does", "said", "say", "saw", "see",
+        "heard", "hear", "mean", "meant", "think", "thought", "remember", "need", "want", "liked",
+        "loved", "is", "was", "about", "of", "with", "for", "all", "just", "after", "before",
+    }
+)
+
+#: Sounds and words of someone still thinking or asking for a moment ("um", «أمم», «استنى»).
+#: A turn ending on one is never finished, however short it is.
+STILL_THINKING_WORDS = THINKING_SOUNDS | frozenset({"استنى", "استني", "لحظة"})
+
+#: A sentence has to have started before its end can hang: "To." or "The." alone are answers to an
+#: exercise, not a sentence cut off.
+MIN_HANGING_WORDS = 3
+
+
+class Ending(StrEnum):
+    """How a learner's turn stops, read from its words (and, for soft words, the voice)."""
+
+    #: it ends on a thinking sound ("um", «أمم») or «استنى»: the learner is still searching
+    THINKING = "thinking"
+    #: it stops in the middle of a sentence ("People are free to.", "The aspect that.")
+    HANGING = "hanging"
+    #: anything else: Smart Turn and the existing waits decide
+    OPEN = "open"
+
+
+def ending_of(text: str, voice_probability: float | None = None) -> Ending:
+    """Read where the learner's turn so far stops. `text` is the whole turn, all its segments.
+
+    `voice_probability` is Smart Turn's probability that the voice finished (None when unknown).
+    A question or an exclamation is never hanging: the recogniser heard it end.
+    """
+
+    cleaned = (text or "").strip()
+    words = _WORD.findall(cleaned)
+    if not words:
+        return Ending.OPEN
+    last = words[-1].casefold()
+    if last in STILL_THINKING_WORDS:
+        return Ending.THINKING
+    if cleaned.endswith(QUESTION_MARKS + ("!",)) or len(words) < MIN_HANGING_WORDS:
+        return Ending.OPEN
+    if last in HANGING_WORDS:
+        return Ending.HANGING
+    voice_unsure = voice_probability is None or voice_probability < SOFT_HANGING_MAX_PROBABILITY
+    if not voice_unsure:
+        return Ending.OPEN
+    before = words[-2].casefold()
+    if (last == "to" and before in _TO_AFTER) or (last == "that" and before in _THAT_AFTER):
+        return Ending.OPEN
+    if last in SOFT_HANGING_WORDS or cleaned.endswith(TRAILING_OFF):
+        return Ending.HANGING
+    return Ending.OPEN
 
 
 def looks_complete(text: str) -> bool:

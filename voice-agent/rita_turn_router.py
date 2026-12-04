@@ -34,7 +34,7 @@ from pipecat.processors.frameworks.rtvi import RTVIServerMessageFrame
 
 from rita_dialogue_acts import Act, Awaiting, Question, Reading, classify, clarify_choice
 from rita_lesson_voice import LessonVoice
-from rita_pause_note import same_line, with_pause_note
+from rita_pause_note import joined_line, same_line, with_long_pause_note, with_pause_note
 from rita_dialect import greeting_for, is_greeting
 from rita_state import RitaSessionState
 from rita_ui_commands import UiAction, UiCommand, read_ui_command
@@ -198,10 +198,38 @@ class RitaTurnRouter(FrameProcessor):
         self.last_action: str | None = None
         #: free talk: the committed line that may be unfinished, waiting for its context frame
         self._pause_line: str | None = None
+        #: free talk: that line stopped mid-sentence and stayed quiet (the long-pause note)
+        self._pause_long = False
+        #: free talk: the learner went on before Uzyra's answer was heard; join the next line
+        self._join_pending = False
+        #: free talk: the next context frame is Uzyra helping after a quiet spell, not a new turn
+        self._rerun_pending = False
 
-    def note_maybe_unfinished(self, line: str) -> None:
+    def note_maybe_unfinished(self, line: str, *, long_pause: bool = False) -> None:
         """Free talk: the next context frame with this line gets the hidden pause note."""
         self._pause_line = line
+        self._pause_long = long_pause
+
+    def join_next_with_previous(self) -> None:
+        """Free talk: the learner's next line continues the one before it (nothing was heard)."""
+        self._join_pending = True
+
+    def rerun_without_new_turn(self) -> None:
+        """Free talk: the next context frame repeats the last line (Uzyra helps after a quiet spell)."""
+        self._rerun_pending = True
+
+    def _join_lines(self, messages: list[dict], text: str) -> str:
+        """Join the learner's last two lines into one when nothing of Uzyra's came between them."""
+        self._join_pending = False
+        if len(messages) < 2:
+            return text
+        earlier = messages[-2]
+        if earlier.get("role") != "user" or not isinstance(earlier.get("content"), str):
+            return text
+        joined = joined_line(earlier["content"], text)
+        earlier["content"] = joined
+        messages.pop()
+        return joined
 
     async def _send_lesson_signal(self, route, text: str) -> None:
         """Tells the website what the turn meant for the lesson; the website's engine decides."""
@@ -241,11 +269,21 @@ class RitaTurnRouter(FrameProcessor):
                 return
             self.last_routed_context_size = len(frame.context.get_messages())
             if self._raw:
-                self._prepare_turn(text)  # the state and the voice's language only; no prompt
+                messages = frame.context.get_messages()
+                rerun, self._rerun_pending = self._rerun_pending, False
+                if not rerun:
+                    self._prepare_turn(text)  # the state and the voice's language only; no prompt
                 pause_line, self._pause_line = self._pause_line, None
-                if same_line(pause_line, text):
+                long_pause, self._pause_long = self._pause_long, False
+                noted = same_line(pause_line, text)
+                if self._join_pending and not rerun:
+                    # The learner went on before Uzyra's answer was heard: one line, as they said it.
+                    text = self._join_lines(messages, text)
+                if noted:
                     # The model reads the note; the page and the history on the site never see it.
-                    frame.context.get_messages()[-1]["content"] = with_pause_note(text)
+                    messages[-1]["content"] = (
+                        with_long_pause_note(text) if long_pause else with_pause_note(text)
+                    )
                 self.last_action = "pass"
                 await self.push_frame(frame, direction)
                 return

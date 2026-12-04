@@ -65,8 +65,9 @@ from rita_grammar_mark import RitaGrammarMarkStrip
 from rita_groq_llm import RitaGroqLLMService
 from rita_latency import RitaLatencyObserver, RitaLatencyRecorder
 from rita_listen_gate import RitaListenGate
-from rita_pause_note import maybe_unfinished
+from rita_pause_note import LONG_PAUSE_PATHS, maybe_unfinished, with_long_pause_note
 from rita_ready_gate import ReadyGate, install_ready_gate
+from rita_thinking_hold import RitaThinkingHold, thinking_hold_secs
 from rita_lesson_voice import LessonVoice, clean_say, lesson_engine_enabled, lesson_engine_section
 from rita_study_voice import (
     StudyVoice,
@@ -86,6 +87,8 @@ from rita_target_language import (
 from rita_turn_policy import (
     RitaBoundedTurnStopStrategy,
     bounded_commit_secs,
+    controller_timeout_secs,
+    patience_secs,
     period_commit_secs,
     unpunctuated_commit_secs,
 )
@@ -109,7 +112,14 @@ LLM_MAX_COMPLETION_TOKENS = int(os.getenv("RITA_LLM_MAX_COMPLETION_TOKENS", "900
 # about 40 explanation probes empty. Quick answers keep the small budget and low effort.
 LLM_EXPLAIN_MAX_COMPLETION_TOKENS = int(os.getenv("RITA_LLM_EXPLAIN_MAX_COMPLETION_TOKENS", "2000"))
 LLM_EXPLAIN_REASONING_EFFORT = os.getenv("RITA_LLM_EXPLAIN_REASONING_EFFORT", "medium")
+# A free-talk line the model reads as cut off gets [[WAIT]]: Uzyra stays quiet. If the learner is
+# still quiet this long afterwards, she helps them go on (kept between 2 and 6 s).
+try:
+    WAIT_HELP_SECS = min(6.0, max(2.0, float(os.getenv("RITA_WAIT_HELP_SECS", "3"))))
+except ValueError:
+    WAIT_HELP_SECS = 3.0
 TTS_PROVIDER = os.getenv("RITA_TTS_PROVIDER", "cartesia").strip().casefold()
+
 TTS_MODEL = "sonic-3.6"
 # Uzyra's voice (uzyra_voice.py: Huda since Dec 2026). Voice IDs are not credentials; the
 # Cartesia API key remains only in Modal's secret store. RITA_CARTESIA_VOICE_ID, when set in the
@@ -471,8 +481,13 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         "Uzyra voice voice_id={} default={}", TTS_VOICE_ID, TTS_VOICE_ID == UZYRA_VOICE_ID
     )
     router_state = router_mode()
+    # Patience: a turn that stops mid-sentence waits for the rest (rita_turn_policy.py); 0 = off.
+    patience = patience_secs(body)
+    hold_secs = thinking_hold_secs(body, patience)
     logger.bind(router=router_state.value, interrupt_gate=gate_mode()).info(
-        "Uzyra turn-taking configuration"
+        "Uzyra turn-taking configuration patience_secs={} thinking_hold_secs={}",
+        patience,
+        hold_secs,
     )
 
     transport = DailyTransport(
@@ -542,6 +557,8 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         api_key=require_secret("GROQ_API_KEY"),
         latency_recorder=latency,
         turn_options=None if raw_chat else (lambda: explain_options(state)),
+        # A free-talk line that reads cut off gets [[WAIT]]: Uzyra stays quiet and keeps listening.
+        on_wait=(lambda: on_model_wait()) if raw_chat and patience > 0 else None,
         settings=GroqLLMService.Settings(
             model=LLM_MODEL,
             temperature=FREE_TALK_SETTINGS["temperature"],
@@ -588,21 +605,22 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     )
     context = LLMContext(initial_messages)
     vad = SileroVADAnalyzer(params=VADParams(stop_secs=0.2))
+    stop_strategy = RitaBoundedTurnStopStrategy(
+        turn_analyzer=LocalSmartTurnAnalyzerV3(),
+        bounded_secs=bounded_commit_secs(body),
+        unpunctuated_secs=unpunctuated_commit_secs(body),
+        period_secs=period_commit_secs(body),
+        patience_secs=patience,
+    )
     user_aggregator, assistant_aggregator = LLMContextAggregatorPair(
         context,
         user_params=LLMUserAggregatorParams(
             user_turn_strategies=UserTurnStrategies(
                 start=[RitaUserTurnStartStrategy()],
-                stop=[
-                    RitaBoundedTurnStopStrategy(
-                        turn_analyzer=LocalSmartTurnAnalyzerV3(),
-                        bounded_secs=bounded_commit_secs(body),
-                        unpunctuated_secs=unpunctuated_commit_secs(body),
-                        period_secs=period_commit_secs(body),
-                    )
-                ]
+                stop=[stop_strategy],
             ),
-            user_turn_stop_timeout=1.5,
+            # With patience the strategy owns every wait; this timer is only an outer safety net.
+            user_turn_stop_timeout=controller_timeout_secs(patience),
             vad_analyzer=vad,
         ),
         assistant_params=LLMAssistantAggregatorParams(
@@ -700,6 +718,78 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             ]
         )
 
+    # Listening while thinking, and after [[WAIT]] (rita_thinking_hold.py, rita_wait_mark.py).
+    # `help`: the pending "still quiet" help; `helping`: that help is what the model is answering.
+    listening: dict[str, Any] = {"help": None, "helping": False}
+
+    def cancel_quiet_help() -> None:
+        pending, listening["help"] = listening["help"], None
+        if pending is not None and not pending.done():
+            pending.cancel()
+
+    async def on_learner_resumed() -> None:
+        """The learner went on before any of Uzyra's answer was heard: it was only a pause."""
+        cancel_quiet_help()
+        listening["helping"] = False
+        open_turn = ledger.newest_open_turn()
+        if open_turn:
+            ledger.note(open_turn, continued=True)
+        if raw_chat:
+            # Every free-talk turn goes to the model, so going on before her answer means the commit
+            # was early. (A lesson step can end without a word from her: no lesson rhythm is learned.)
+            stop_strategy.rhythm.cut_in()
+            router.join_next_with_previous()
+        logger.bind(session_id=session_id, turn_id=latency.turn).info(
+            "Uzyra kept listening: the learner went on before the answer was heard extra_ms={}",
+            round(stop_strategy.rhythm.extra * 1000),
+        )
+
+    async def on_reply_heard() -> None:
+        """Uzyra's answer became audible; a turn that needed no help counts as a clean one."""
+        if raw_chat and not listening["helping"]:
+            stop_strategy.rhythm.clean_turn()
+        listening["helping"] = False
+
+    async def help_after_quiet() -> None:
+        """After [[WAIT]] the learner stayed quiet: Uzyra helps them go on, once."""
+        try:
+            await asyncio.sleep(WAIT_HELP_SECS)
+        except asyncio.CancelledError:
+            return
+        listening["help"] = None
+        messages = context.get_messages()
+        last = messages[-1] if messages else None
+        if not last or last.get("role") != "user" or not isinstance(last.get("content"), str):
+            return
+        last["content"] = with_long_pause_note(last["content"])
+        listening["helping"] = True
+        router.rerun_without_new_turn()
+        logger.bind(session_id=session_id, turn_id=latency.turn).info(
+            "Uzyra helps after a quiet spell"
+        )
+        await task.queue_frames([LLMRunFrame()])
+
+    async def on_model_wait() -> None:
+        """The model read the learner's line as cut off: say nothing and keep listening."""
+        open_turn = ledger.newest_open_turn()
+        if open_turn:
+            ledger.note(open_turn, waited=True)
+        logger.bind(session_id=session_id, turn_id=latency.turn).info(
+            "Uzyra waits: the line reads unfinished helping={}", listening["helping"]
+        )
+        if listening["helping"]:
+            # Her help came back as [[WAIT]] too: stay quiet rather than ask again.
+            listening["helping"] = False
+            return
+        cancel_quiet_help()
+        listening["help"] = asyncio.create_task(help_after_quiet())
+
+    thinking_hold = RitaThinkingHold(
+        hold_secs=hold_secs,
+        on_resumed=on_learner_resumed if patience > 0 else None,
+        on_heard=on_reply_heard if patience > 0 else None,
+    )
+
     # Each board of a free conversation takes Emith requests, charged once it is written; with none
     # left, no new boards in this call (emith_boards.py).
     emith_boards = (
@@ -757,6 +847,8 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             RitaWordJoiner(),
             RitaSpeechCleaner(help_needed=state.help_needed, raw=raw_chat),
             tts,
+            # Holds Uzyra's first sound a moment if the learner starts again before it.
+            thinking_hold,
             transport.output(),
             assistant_aggregator,
         ]
@@ -941,15 +1033,22 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         except Exception as error:  # diagnostics must never disturb the conversation
             logger.warning("Uzyra turn ledger could not be sent error={}", type(error).__name__)
 
+    @user_aggregator.event_handler("on_user_turn_started")
+    async def on_user_turn_started(aggregator, strategy):
+        # The learner is talking again: no "still quiet" help over their words.
+        cancel_quiet_help()
+
     @user_aggregator.event_handler("on_user_turn_stopped")
     async def on_user_turn_stopped(aggregator, strategy, message):
         stop_path = getattr(strategy, "last_stop_path", None) if strategy is not None else "timeout"
         if raw_chat and maybe_unfinished(stop_path):
-            # The words looked finished but the voice did not: the free-talk model may ask.
-            router.note_maybe_unfinished(message.content)
+            # The words or the voice still sounded unfinished: the free-talk model reads a note and
+            # waits ([[WAIT]]) if the line is cut off; after the whole patience wait it helps.
+            router.note_maybe_unfinished(message.content, long_pause=stop_path in LONG_PAUSE_PATHS)
         latency.mark("turn_committed")
         for record in ledger.unanswered_before(latency.turn, ledger_state()):
             asyncio.create_task(send_ledger(record))
+        voice = getattr(strategy, "last_voice_probability", None) if strategy is not None else None
         ledger.user_turn_committed(
             latency.turn,
             {
@@ -959,6 +1058,11 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 if strategy is not None
                 else None,
                 "words": len(message.content.split()),
+                "end": getattr(strategy, "last_ending", None) if strategy is not None else None,
+                "eot": round(voice * 100) if isinstance(voice, (int, float)) else None,
+                "extra_ms": (getattr(strategy, "last_extra_ms", None) or None)
+                if strategy is not None
+                else None,
             },
         )
         # No strategy means the controller's inactivity timer ended the turn.

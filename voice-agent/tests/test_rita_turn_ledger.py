@@ -69,6 +69,18 @@ def test_a_turn_rita_never_answered_is_reported_when_the_next_one_arrives():
     assert ledger.has_open(2) and not ledger.has_open(1)
 
 
+def test_a_turn_she_waited_on_and_the_learner_continued_says_so():
+    ledger = TurnLedger(SESSION)
+    ledger.user_turn_committed(4, {"stop": "period", "end": "open", "eot": 41})
+    ledger.note(4, waited=True)
+    ledger.note(4, continued=True)
+    ledger.note(9, waited=True)  # a turn that is not open is left alone
+    [record] = ledger.unanswered_before(5)
+    assert record["waited"] is True and record["continued"] is True
+    assert record["answered"] is False
+    assert (record["end"], record["eot"]) == ("open", 41)
+
+
 def test_an_answer_with_no_committed_turn_is_ignored():
     assert TurnLedger(SESSION).assistant_turn_stopped(5, {"interrupted": False}) is None
 
