@@ -1,13 +1,7 @@
 import { BooksReaderCard } from "@/components/pricing/BooksReaderCard";
 import { EmithTopUpCard } from "@/components/pricing/EmithTopUpCard";
 import { listEmithPacks } from "@/lib/emith-packs.functions";
-import {
-  centsPerRequest,
-  isPaidPlan,
-  mainPack,
-  packPrice,
-  type EmithPack,
-} from "@/lib/emith-packs";
+import { isPaidPlan, mainPack, packPrice, type EmithPack } from "@/lib/emith-packs";
 import { EMITH_BOARD_REQUESTS } from "@/lib/groq-requests";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -504,15 +498,6 @@ function PricingPage() {
       : []),
     ...(hasPacks ? [{ k: "once" as const, label: "Pay once" }] : []),
   ];
-  const ownPlan = ladder.find((p) => p.slug === mine?.plan?.slug && isPaidPlan(p));
-  const firstPaid = ladder
-    .filter((p) => (p.price_cents ?? 0) > 0)
-    .sort((a, b) => (a.price_cents ?? 0) - (b.price_cents ?? 0))[0];
-  const basePlan = ownPlan ?? firstPaid;
-  const topUpBase =
-    basePlan && typeof basePlan.max_groq_requests === "number"
-      ? { name: basePlan.name, requests: basePlan.max_groq_requests }
-      : null;
   // The table's rows; the top-up row only while a top-up is on sale.
   const compare = COMPARE.map((group) => ({
     ...group,
@@ -754,10 +739,8 @@ function PricingPage() {
           <EmithTopUpCard
             requests={topUp.requests}
             price={packPrice(topUp)}
-            perRequest={centsPerRequest(topUp)}
             boards={Math.floor(topUp.requests / EMITH_BOARD_REQUESTS)}
-            base={topUpBase}
-            cta={subscriber === false ? "Choose a plan first" : `Top up for ${packPrice(topUp)}`}
+            cta={subscriber === false ? "Choose a plan first" : "Top up"}
             note={
               subscriber === false
                 ? "You're on the free plan: top-ups open with any paid plan."

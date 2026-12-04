@@ -742,20 +742,20 @@ the card is titled «Admin» for admins.
 
 **Emith top-up** (`EmithTopUpCard`, `emith-top-up-card.css`, Dec 2026): 250 Emith requests for $3,
 paid once, for subscribers (`emith_packs`; 20261204100000). It sits under the row (under Books
-Reader) in a wide card of the page's language (24px corners, 16px figure tiles, the pill, the
-grotesk) but in Uzyra's soft blue (a pale blue gradient, a faint blue dot field strongest at the end
-side, a white light behind Emith), so it reads as an add-on, not a plan: «Add-on» (white pill, blue
-text, a bolt) and «For subscribers» pills, «Top up Emith», one line («Ran out before the 1st? …
-used after your monthly ones and don't expire while you're subscribed.»), three white tiles
-(«250 / Emith requests», «1.2¢ / a request», «50 / boards in calls»), and a bar where the top-up
-lands in blue on top of a month's requests (the learner's own paid plan, else the first paid plan:
-«Uzyra: 500 a month» · «+250 top-up»); the blue part grows in once (900ms) when the bar comes into
-view. The side holds Emith from the home page's pixel-art sheet (the idea pose, floating 7px; she
-cheers on hover), «$3 once» and the ink pill «Top up for $3». Signed out, the pill goes to sign-up
-and then the checkout; on a free plan it reads «Choose a plan first» with a line under it and goes
-back up to the plans. Under 860px it stacks, Emith beside the price. Reduced motion: no float, no
-crossfade, the bar already full. Hidden on «Pay once», and while no top-up is on sale. A question
-«What if my Emith requests run out?» says calls go on without new boards, and how to top up.
+Reader), 44px down, drawn as a **ticket**: a grey body in the plans' card colour and a blue stub
+(#3b7cf5 to #2563eb), torn along a white dashed seam with two round notches (CSS mask), 24px
+corners. The body: «Add-on» (white pill, blue text, a bolt) and «For subscribers», «Emith top-up»
+(26 to 32px), one line («Used up your Emith requests before the 1st? Add 250 more in one go.») and
+three white fact pills with blue checks («250 Emith requests», «50 boards in calls», «Kept while
+you're subscribed»), on a faint blue dot field behind Emith. Emith (the home page's pixel-art idea
+pose, 212px) stands on the body's bottom edge at the start side and cheers on hover. The stub:
+«$3 once» (48px, white) and a white pill «Top up» whose arrow nudges on hover. Signed out, the pill
+goes to sign-up and then the checkout; on a free plan it reads «Choose a plan first» with a line in
+the body and goes back up to the plans. Under 900px the stub drops under the body (96px, price and
+pill in a row, the seam and notches across) and Emith (140px) peeks over the top end corner. Logical
+sides throughout, so it mirrors on right-to-left pages. Reduced motion: no fades. Hidden on «Pay
+once», and while no top-up is on sale. A question «What if my Emith requests run out?» says calls go
+on without new boards, and how to top up.
 
 **Books Reader** (`books_reader`, $17 a month, 10,000 Groq requests, no calls) is not a fifth card
 in that row: it sits under the row in a wide card of its own (`BooksReaderCard`,
