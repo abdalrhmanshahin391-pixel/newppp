@@ -17,3 +17,6 @@
 - [x] Recover the three saved homepage pictures and replace stale fallbacks
 - [x] Verify restored homepage images on fresh visits and reloads (all images loaded; no browser errors)
 - [ ] Authenticated homepage verification — blocked: no matching managed account/session; public artwork verified without login
+
+- [x] Apply uploaded Emith top-ups and call-board request accounting (Cloud-compatible plain account UUIDs and tool-managed transactions)
+- [x] Verify live plan limits, pack values and private access; 292 isolated PostgreSQL checks and 43 related regressions passed

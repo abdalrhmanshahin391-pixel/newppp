@@ -2115,6 +2115,118 @@ export type Database = {
         }
         Relationships: []
       }
+      emith_board_charges: {
+        Row: {
+          amount: number
+          created_at: string
+          ref: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          ref: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          ref?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      emith_bought_usage: {
+        Row: {
+          updated_at: string
+          used: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          updated_at?: string
+          used?: number
+          user_id: string
+        }
+        Update: {
+          updated_at?: string
+          used?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      emith_pack_purchases: {
+        Row: {
+          created_at: string
+          environment: string
+          id: string
+          pack_slug: string
+          requests: number
+          transaction_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          environment: string
+          id?: string
+          pack_slug: string
+          requests: number
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          environment?: string
+          id?: string
+          pack_slug?: string
+          requests?: number
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      emith_packs: {
+        Row: {
+          active: boolean
+          currency: string
+          name: string
+          paddle_price_once: string | null
+          price_cents: number
+          requests: number
+          slug: string
+          sort: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          currency?: string
+          name: string
+          paddle_price_once?: string | null
+          price_cents: number
+          requests: number
+          slug: string
+          sort?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          currency?: string
+          name?: string
+          paddle_price_once?: string | null
+          price_cents?: number
+          requests?: number
+          slug?: string
+          sort?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       flash_cards: {
         Row: {
           back: string
@@ -9119,6 +9231,20 @@ export type Database = {
       }
       effective_plan: { Args: { _user_id: string }; Returns: Json }
       effective_plan_slug: { Args: { _user_id: string }; Returns: string }
+      emith_board_take: {
+        Args: { p_amount: number; p_ref: string; p_session: string }
+        Returns: Json
+      }
+      emith_bought_left: { Args: { p_user: string }; Returns: number }
+      emith_pack_grant: {
+        Args: {
+          p_environment: string
+          p_pack: string
+          p_transaction: string
+          p_user: string
+        }
+        Returns: Json
+      }
       ensure_lq_default_bucket: {
         Args: Record<PropertyKey, never>
         Returns: Json

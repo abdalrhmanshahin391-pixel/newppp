@@ -1,3 +1,5 @@
+-- Cloud compatibility: plain user UUIDs; explicit grants immediately after table creation.
+-- Transaction boundaries are managed by the migration tool.
 -- Emith top-ups, and boards in calls counted as Emith requests (Dec 2026):
 -- * The call plans' Emith requests a month are halved: Uzyra 500, Plus 750, Pro 1,000, Max 1,500.
 --   Books Reader keeps 10,000 and the free plan 30.
@@ -12,7 +14,6 @@
 -- * groq_request_take_for(user, amount) takes from the month first, then from bought requests;
 --   groq_request_status_for(user) also says how many bought requests are left ('bought').
 -- Needs 20261130190000_emith_request_amounts.sql. Idempotent: safe to run more than once.
-begin;
 
 update public.plans set max_groq_requests = case slug
     when 'uzyra' then 500
@@ -34,9 +35,9 @@ create table if not exists public.emith_packs (
   sort integer not null default 0,
   updated_at timestamptz not null default clock_timestamp()
 );
+grant all on public.emith_packs to service_role;
 alter table public.emith_packs enable row level security;
 revoke all on public.emith_packs from public, anon, authenticated;
-grant all on public.emith_packs to service_role;
 insert into public.emith_packs (slug, name, requests, price_cents, currency, sort)
 values ('emith_250', 'Emith top-up', 250, 300, 'USD', 1)
 on conflict (slug) do nothing;
@@ -44,40 +45,40 @@ on conflict (slug) do nothing;
 -- Every top-up bought, once per payment.
 create table if not exists public.emith_pack_purchases (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null,
   pack_slug text not null,
   requests integer not null check (requests > 0),
   transaction_id text not null unique,
   environment text not null check (environment in ('live', 'sandbox')),
   created_at timestamptz not null default clock_timestamp()
 );
+grant all on public.emith_pack_purchases to service_role;
 create index if not exists emith_pack_purchases_user on public.emith_pack_purchases (user_id);
 alter table public.emith_pack_purchases enable row level security;
 revoke all on public.emith_pack_purchases from public, anon, authenticated;
-grant all on public.emith_pack_purchases to service_role;
 
 -- How many bought requests each learner has used (they never expire, so no month here).
 create table if not exists public.emith_bought_usage (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid primary key,
   used integer not null default 0 check (used >= 0),
   updated_at timestamptz not null default clock_timestamp()
 );
+grant all on public.emith_bought_usage to service_role;
 alter table public.emith_bought_usage enable row level security;
 revoke all on public.emith_bought_usage from public, anon, authenticated;
-grant all on public.emith_bought_usage to service_role;
 
 -- Every board charged, once each (the worker names each board).
 create table if not exists public.emith_board_charges (
   ref text primary key check (length(ref) between 8 and 120),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null,
   session_id uuid not null,
   amount integer not null check (amount between 0 and 20),
   created_at timestamptz not null default clock_timestamp()
 );
+grant all on public.emith_board_charges to service_role;
 create index if not exists emith_board_charges_user on public.emith_board_charges (user_id, created_at);
 alter table public.emith_board_charges enable row level security;
 revoke all on public.emith_board_charges from public, anon, authenticated;
-grant all on public.emith_board_charges to service_role;
 
 -- Bought requests left: live purchases, less what was used.
 create or replace function public.emith_bought_left(p_user uuid) returns integer
@@ -271,5 +272,3 @@ revoke all on function public.emith_board_take(uuid, text, integer) from public,
 grant execute on function public.emith_board_take(uuid, text, integer) to service_role;
 revoke all on function public.emith_pack_grant(uuid, text, text, text) from public, anon, authenticated;
 grant execute on function public.emith_pack_grant(uuid, text, text, text) to service_role;
-
-commit;

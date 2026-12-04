@@ -555,7 +555,7 @@ try {
   await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
   // Top-ups and boards in calls (20261204100000_emith_topups_board_requests.sql).
   await exec(
-    "insert into public.plans(slug,price_cents,max_groq_requests) values('uzyra',2300,1000),('uzyra_max',5000,3000) on conflict (slug) do nothing",
+    "insert into public.plans(slug,price_cents,max_groq_requests) values('uzyra',2300,1000),('uzyra_plus',3000,1500),('uzyra_pro',4000,2000),('uzyra_max',5000,3000),('books_reader',1700,10000) on conflict (slug) do nothing",
   );
   const topups = await readFile(
     new URL(
@@ -568,7 +568,10 @@ try {
   await db.exec(topups);
   checks++;
   await expect("select max_groq_requests from public.plans where slug='uzyra'", 500);
+  await expect("select max_groq_requests from public.plans where slug='uzyra_plus'", 750);
+  await expect("select max_groq_requests from public.plans where slug='uzyra_pro'", 1000);
   await expect("select max_groq_requests from public.plans where slug='uzyra_max'", 1500);
+  await expect("select max_groq_requests from public.plans where slug='books_reader'", 10000);
   await expect("select max_groq_requests from public.plans where slug='starter'", 1000);
   await expect("select requests from public.emith_packs where slug='emith_250'", 250);
   await expect("select price_cents from public.emith_packs where slug='emith_250'", 300);
@@ -596,6 +599,13 @@ try {
   await expect(emithStatus(420, "left"), "0");
   await expect(emithStatus(420, "bought"), "248");
   await expect(take(420, "bought"), "247");
+  // Bought credits and their usage survive both old purchase dates and monthly resets.
+  await exec(
+    `update public.emith_pack_purchases set created_at='2000-01-01' where user_id='${id(420)}'`,
+  );
+  await exec(`update public.groq_request_usage set period='2000-01' where user_id='${id(420)}'`);
+  await expect(emithStatus(420, "left"), "3");
+  await expect(emithStatus(420, "bought"), "247");
   // Nothing bought: the month's end is the end, and the status says none are bought.
   for (let i = 1; i <= 3; i++) await expect(take(421), String(i));
   await denied(take(421), "groq_requests_used");
