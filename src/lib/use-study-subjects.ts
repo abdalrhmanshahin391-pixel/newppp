@@ -103,6 +103,22 @@ export function useStudySubjects(baseKey: string = FLASHCARD_SUBJECTS_KEY) {
     return () => window.removeEventListener(BOARD_CHANGED_EVENT, reload);
   }, [baseKey, language, storageKey]);
 
+  // Commit a save destination before a caller writes its cards or closes the picker.
+  function ensureDestination(name: string, subName?: string) {
+    const next = load(baseKey, language).map(row => ({ ...row, subs: [...row.subs] }));
+    let si = next.findIndex(row => row.name === name);
+    if (si < 0) si = next.push({ name, subs: [] }) - 1;
+    let sj = next[si].subs.findIndex(row => row.name === subName);
+    if (subName && sj < 0) sj = next[si].subs.push({ name: subName }) - 1;
+    window.localStorage.setItem(storageKey, JSON.stringify(next));
+    fromOutside.current = true;
+    setSubjects(next);
+    window.dispatchEvent(new CustomEvent(BOARD_CHANGED_EVENT, {
+      detail: { key: storageKey, from: instance.current },
+    }));
+    return { si, sj };
+  }
+
   const addSubject = useCallback((name: string) => {
     setSubjects((s) => [...s, { name, subs: [] }]);
   }, []);
@@ -144,6 +160,7 @@ export function useStudySubjects(baseKey: string = FLASHCARD_SUBJECTS_KEY) {
   return {
     subjects,
     addSubject,
+    ensureDestination,
     addSub,
     renameSubject,
     updateSub,

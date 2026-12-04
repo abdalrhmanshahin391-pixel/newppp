@@ -5,6 +5,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { Check, FolderPlus, Loader2, Plus } from "lucide-react";
 import {
   lqAddSubject,
@@ -74,6 +75,7 @@ export function PracticeSave({
           cards={cards}
           onCancel={() => setOpen(false)}
           onDone={(next) => {
+            toast.success(next.text);
             setDone(next);
             setOpen(false);
           }}
@@ -84,6 +86,7 @@ export function PracticeSave({
           source={source}
           onCancel={() => setOpen(false)}
           onDone={(next) => {
+            toast.success(next.text);
             setDone(next);
             setOpen(false);
           }}
@@ -172,14 +175,18 @@ function Picker({
   const [making, setMaking] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
   async function create() {
     const clean = name.trim();
     if (!clean || busy) return;
     setBusy(true);
+    setProblem("");
     try {
       await onCreate(clean);
       setName("");
       setMaking(false);
+    } catch (cause) {
+      setProblem(errorText(cause));
     } finally {
       setBusy(false);
     }
@@ -191,6 +198,7 @@ function Picker({
       </label>
       {making ? (
         <div className="st-save-new">
+          {problem && <p role="alert">{problem}</p>}
           <input
             id={id}
             value={name}
@@ -288,7 +296,7 @@ function Actions({
           onClick={onSave}
         >
           {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
-          احفظ {count} {noun}
+          {busy ? "جارٍ الحفظ…" : `احفظ ${count} ${noun}`}
         </button>
       </div>
     </>
@@ -346,9 +354,11 @@ function SaveQuestions({
   );
 
   async function save() {
-    const subtopic = board?.subtopics.find((row) => row.id === subtopicId);
+    let subtopic = subtopics.find((row) =>
+      subtopicId ? row.id === subtopicId : row.name === "عام",
+    );
     const subject = board?.subjects.find((row) => row.id === subjectId);
-    if (!subtopic || !subject) return;
+    if (!subject || busy) return;
     const ready = toLectureQuestions(picked(questions, chosen), source.quote);
     if (!ready.length) {
       setError("ما في سؤال كامل لنحفظه.");
@@ -357,9 +367,16 @@ function SaveQuestions({
     setBusy(true);
     setError("");
     try {
+      if (!subtopic) {
+        const { id } = await addSubtopicFn({ data: { subjectId, name: "عام" } });
+        subtopic = { id, subject_id: subjectId, name: "عام" };
+        const created = subtopic;
+        setBoard((old) => old && { ...old, subtopics: [...old.subtopics, created] });
+        setSubtopicId(id);
+      }
       const result = await saveFn({
         data: {
-          subtopicId,
+          subtopicId: subtopic.id,
           title: savedLectureTitle(source.title, source.quote),
           sourceName: source.title.slice(0, 200),
           questions: ready,
@@ -403,14 +420,13 @@ function SaveQuestions({
               setSubtopicId("");
             }}
             onCreate={async (name) => {
-              try {
-                const { id } = await addSubjectFn({ data: { name } });
-                await load();
-                setSubjectId(id);
-                setSubtopicId("");
-              } catch (cause) {
-                setError(errorText(cause));
-              }
+              const { id } = await addSubjectFn({ data: { name } });
+              setBoard((old) => ({
+                subjects: [...(old?.subjects ?? []), { id, name }],
+                subtopics: old?.subtopics ?? [],
+              }));
+              setSubjectId(id);
+              setSubtopicId("");
             }}
           />
           <Picker
@@ -422,22 +438,27 @@ function SaveQuestions({
             placeholder="مثلاً: Present simple"
             onChoose={setSubtopicId}
             onCreate={async (name) => {
-              try {
-                const { id } = await addSubtopicFn({ data: { subjectId, name } });
-                await load();
-                setSubtopicId(id);
-              } catch (cause) {
-                setError(errorText(cause));
-              }
+              const { id } = await addSubtopicFn({ data: { subjectId, name } });
+              setBoard(
+                (old) =>
+                  old && {
+                    ...old,
+                    subtopics: [...old.subtopics, { id, subject_id: subjectId, name }],
+                  },
+              );
+              setSubtopicId(id);
             }}
           />
         </div>
+      )}
+      {subjectId && !subtopicId && (
+        <p className="st-save-where">رح ينحفظ في «عام» داخل المادة المختارة.</p>
       )}
       <Actions
         count={chosen.size}
         noun={chosen.size === 1 ? "سؤال" : "أسئلة"}
         busy={busy}
-        ready={Boolean(subjectId && subtopicId)}
+        ready={Boolean(subjectId)}
         error={error}
         onCancel={onCancel}
         onSave={() => void save()}
@@ -466,11 +487,13 @@ function SaveCards({
   const sub = sj === "" || !subject ? undefined : subject.subs[Number(sj)];
 
   function save() {
-    if (!subject || !sub) return;
+    if (!subject) return;
+    const destination = sub?.name ?? "عام";
     setBusy(true);
     setError("");
     try {
-      const existing = readCards(subject.name, sub.name);
+      board.ensureDestination(subject.name, destination);
+      const existing = readCards(subject.name, destination);
       const faces = picked(cards, chosen).map(cardFaces);
       const { add, skipped } = newCards(existing, faces);
       const room = Math.max(0, CARD_LIMIT - existing.length);
@@ -483,12 +506,13 @@ function SaveCards({
         );
         return;
       }
-      writeCards(subject.name, sub.name, [
+      const saved = writeCards(subject.name, destination, [
         ...existing,
         ...kept.map((card) => ({ id: newId(), front: card.front, back: card.back })),
       ]);
+      if (!saved) throw new Error("تعذّر حفظ البطاقات في مساحة تخزين المتصفح.");
       const parts = [
-        `انحفظ ${kept.length === 1 ? "بطاقة" : `${kept.length} بطاقات`} في «${subject.name} / ${sub.name}»`,
+        `انحفظ ${kept.length === 1 ? "بطاقة" : `${kept.length} بطاقات`} في «${subject.name} / ${destination}»`,
       ];
       if (skipped) parts.push(`${skipped} كانت موجودة`);
       onDone({ text: parts.join(" · "), to: "/study" });
@@ -519,12 +543,7 @@ function SaveCards({
             setSj("");
           }}
           onCreate={(name) => {
-            if (board.subjects.some((row) => row.name.trim() === name)) {
-              setSi(String(board.subjects.findIndex((row) => row.name.trim() === name)));
-            } else {
-              board.addSubject(name);
-              setSi(String(board.subjects.length));
-            }
+            setSi(String(board.ensureDestination(name).si));
             setSj("");
           }}
         />
@@ -541,20 +560,16 @@ function SaveCards({
           onChoose={setSj}
           onCreate={(name) => {
             if (!subject) return;
-            const at = subject.subs.findIndex((row) => row.name.trim() === name);
-            if (at >= 0) setSj(String(at));
-            else {
-              board.addSub(Number(si), name);
-              setSj(String(subject.subs.length));
-            }
+            setSj(String(board.ensureDestination(subject.name, name).sj));
           }}
         />
       </div>
+      {subject && !sub && <p className="st-save-where">رح ينحفظ في «عام» داخل المادة المختارة.</p>}
       <Actions
         count={chosen.size}
         noun={chosen.size === 1 ? "بطاقة" : "بطاقات"}
         busy={busy}
-        ready={Boolean(subject && sub)}
+        ready={Boolean(subject)}
         error={error}
         onCancel={onCancel}
         onSave={save}

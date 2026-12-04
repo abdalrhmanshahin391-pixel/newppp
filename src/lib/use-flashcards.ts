@@ -145,12 +145,13 @@ export function countCards(subject: string, subtopic: string) {
 
 /** Replaces the saved cards of one topic (used when copying a shared deck in). */
 export function writeCards(subject: string, subtopic: string, cards: FlashCardItem[]) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(topicKey(subject, subtopic), JSON.stringify(cards));
     emitCardsChanged();
+    return true;
   } catch {
-    /* ignore */
+    return false;
   }
 }
 
