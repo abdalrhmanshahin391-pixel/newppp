@@ -93,3 +93,22 @@ test("missing links are simply left out", () => {
   assert.equal("conversationId" in meta, false);
   assert.equal("userMessageId" in meta, false);
 });
+
+test("the patience fields of a turn are kept: how it ended, the voice, the wait and what followed", () => {
+  const meta = ledgerMetadata({
+    ...message,
+    stop: "patience",
+    end: "hanging",
+    eot: 31.4,
+    extra_ms: 350,
+    waited: true,
+    continued: true,
+  });
+  assert.ok(meta);
+  assert.equal(meta.stop, "patience");
+  assert.equal(meta.end, "hanging");
+  assert.equal(meta.eot, 31);
+  assert.equal(meta.extra_ms, 350);
+  assert.equal(meta.waited, true);
+  assert.equal(meta.continued, true);
+});

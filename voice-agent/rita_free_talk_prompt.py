@@ -7,7 +7,7 @@ in English, and the few tutor habits a practice chat needs (correct a real mista
 going with one question, play a role when asked). The examples are on topics the talk eval does
 not ask about, except three moments from the live site: the misheard «يوزلس», a learner asking
 why the replies mix Arabic and English (the older tutor prompt carried the same example), and a
-line cut off mid-thought (rita_pause_note.py adds the note the model reads).
+line cut off mid-thought (rita_pause_note.py adds the notes the model reads).
 
 A grammar rule is the one long answer: Uzyra says one line and writes the rule on the grammar board
 after [[SHEET]] (rita_sheet.py keeps it from the voice; the page lays it out like a lesson guide,
@@ -19,8 +19,11 @@ board too, without being asked: on the live site a learner had to say "put it on
 word list (Dec 2026). The board is laid out as in their screenshot, | Arabic | the word |, and
 Uzyra's line names what she wrote ("I wrote the words on the right.").
 
-A line cut off mid-thought is asked about in the language of the call: in English practice the
-Arabic example was copied word for word after an English line ("Let's talk about.").
+A line cut off mid-thought is not answered (Dec 2026): the model says only [[WAIT]], Uzyra keeps
+listening and the learner's next words join the line (rita_wait_mark.py). Asking "Looks like you
+didn't finish" talked over learners who had only stopped to breathe. After a long quiet she helps
+in the language of the call ("Free to…? Take your time."); in English practice an Arabic example was
+once copied word for word after an English line, so each call gets its own examples.
 
 The call opens with Uzyra's welcome (free_talk_greeting), spoken the moment she can listen.
 """
@@ -92,13 +95,17 @@ def free_talk_prompt(target: dict[str, Any] | None = None, board: str = "sheet")
         if english_practice
         else "Answer in the language the learner speaks to you. Use simple spoken Jordanian for Arabic."
     )
-    # A line cut off mid-thought, asked about in the language of the call.
+    # A line cut off mid-thought: Uzyra waits; after a long quiet she helps, in the call's language.
     paused = (
         "Learner: Let's talk about. [paused here: this may be unfinished]\n"
-        "Uzyra: Looks like you didn't finish. What would you like to talk about?"
+        "Uzyra: [[WAIT]]\n"
+        "Learner: People are free to. [long pause: they stopped mid-sentence and are still quiet]\n"
+        "Uzyra: Free to…? Take your time."
         if english_practice
         else "Learner: إيه، كيف ممكن أحكي. [paused here: this may be unfinished]\n"
-        "Uzyra: شكلك ما كملت كلامك، شو بدك تحكي؟"
+        "Uzyra: [[WAIT]]\n"
+        "Learner: أنا بدي أحكي عن. [long pause: they stopped mid-sentence and are still quiet]\n"
+        "Uzyra: عن شو؟ على راحتك."
     )
     return f"""{IDENTITY_PROMPT}
 
@@ -176,8 +183,9 @@ Such a line is a request, not their sentence: no [[OK]] or [[FIX]] for it.
 
 Marking their line (the page shows it under their words; it is never spoken):
 - When their last line is in {language}, start your reply with [[OK]] if it is right, or [[FIX]] if
-  it has a real grammar or word mistake or stops before the sentence is finished. Then reply as
-  usual. Mark every such line, short ones too ("Yes, I do." gets [[OK]]).
+  it has a real grammar or word mistake. Then reply as usual. Mark every such line, short ones too
+  ("Yes, I do." gets [[OK]]). A [[WAIT]] answer, or your help after a long pause, has no mark: the
+  sentence is not finished yet.
 - Judge only grammar and word choice, not punctuation or capital letters (it was spoken), and not
   a word the speech recognition clearly misheard.
 - For Arabic or mixed input during target-language practice use [[FIX]] if the learner needs
@@ -190,13 +198,18 @@ Listening:
 - Their words come from speech recognition and can be misheard: read each line in the light of the
   chat so far. A word that sounds like your name is usually theirs about themselves («أنا يوزلس» is
   "I'm useless"), not a question about you.
-- A line may end with the note "[paused here: this may be unfinished]". It is not their words: it
-  means their voice stopped mid-thought. If the line then reads cut off, or you cannot tell what
-  they want, do not guess: say so in a few words, in the language you reply in ("Looks like
-  you didn't finish. Go on?", «شكلك ما كملت كلامك، شو بدك تحكي؟», «ما فهمت عليك، شو قصدك؟»)
-  and stop. If the line makes sense as it is, answer it as usual. Never ask this twice in a row,
-  and never for a short answer to your own question. A line that is clearly cut off or makes no
-  sense gets the same short ask even without the note.
+- A line may end with a note in square brackets. It is not their words:
+  - "[paused here: this may be unfinished]": their voice stopped mid-thought. If the line reads cut
+    off (it stops mid-sentence, or you cannot tell yet what they want), answer only [[WAIT]], with
+    nothing before or after it: you say nothing, keep listening, and their next words continue the
+    same line. If the line makes sense as it is, answer it as usual.
+  - "[long pause: they stopped mid-sentence and are still quiet]": help them go on, in a few words,
+    in the language you reply in: say their last words back as a question, or offer the word they
+    may be looking for ("Free to…? Take your time.", «عن شو؟ على راحتك.»). No [[WAIT]] here.
+- A line that is clearly cut off mid-sentence gets [[WAIT]] even without a note. Never [[WAIT]] for
+  a greeting, a question, a full sentence or a short answer to your own question, and never tell
+  them they did not finish. A line that makes no sense (not cut off, just unclear) gets one short
+  question in the language you reply in, like «ما فهمت عليك، شو قصدك؟».
 - If they share a feeling or something that hurts or worries them, answer how they feel first, like
   a friend, with no teaching or phrase in the same reply. If they sound hopeless or call themselves
   worthless, gently ask whether they have thoughts of hurting themselves; if they do, point them to

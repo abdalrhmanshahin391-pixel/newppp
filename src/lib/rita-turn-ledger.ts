@@ -21,6 +21,9 @@ const NUMBER_FIELDS = [
   "llm_first_ms",
   "tts_bytes_ms",
   "first_audio_ms",
+  // Patience (Dec 2026): Smart Turn's "done" probability (0–100) and the learned extra wait.
+  "eot",
+  "extra_ms",
 ] as const;
 
 const TEXT_FIELDS = [
@@ -37,9 +40,12 @@ const TEXT_FIELDS = [
   "route",
   "finish",
   "prompt",
+  // How the turn's words ended: hanging | thinking | open.
+  "end",
 ] as const;
 
-const BOOLEAN_FIELDS = ["answered", "interrupted", "how_to_say"] as const;
+// `waited`: the model answered [[WAIT]]; `continued`: the learner went on before any answer was heard.
+const BOOLEAN_FIELDS = ["answered", "interrupted", "how_to_say", "waited", "continued"] as const;
 
 /** The conversation, the learner's message and Uzyra's reply this turn belongs to (best effort). */
 export type TurnLinks = {

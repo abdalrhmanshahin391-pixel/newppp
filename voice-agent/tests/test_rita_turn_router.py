@@ -192,6 +192,84 @@ class RouterProcessorTests(unittest.TestCase):
         self.assertEqual(flagged.get_messages()[-1]["content"], f"إيه، كيف ممكن أحكي. {PAUSE_NOTE}")
         self.assertEqual(plain.get_messages()[-1]["content"], "I go to the gym.")
 
+    def test_free_talk_a_line_continued_before_the_answer_was_heard_becomes_one(self):
+        from rita_pause_note import PAUSE_NOTE
+
+        prepared = []
+        router = RitaTurnRouter(
+            state=RitaSessionState(),
+            prepare_turn=prepared.append,
+            language_of_turn=lambda: "en",
+            mode=RouterMode.ON,
+            raw=True,
+        )
+        context = LLMContext(
+            [
+                {"role": "system", "content": "x"},
+                {"role": "user", "content": f"People are free to. {PAUSE_NOTE}"},
+                {"role": "user", "content": "vote for anyone they want."},
+            ]
+        )
+        router.join_next_with_previous()
+        down, _ = asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=context)]))
+        self.assertEqual([type(item).__name__ for item in down], ["LLMContextFrame"])
+        messages = context.get_messages()
+        self.assertEqual(len(messages), 2)
+        self.assertEqual(messages[-1]["content"], "People are free to. vote for anyone they want.")
+        # The recovery in bot.py compares against the size before the join: no second model call.
+        self.assertEqual(router.last_routed_context_size, 3)
+        self.assertEqual(prepared, ["vote for anyone they want."])
+
+    def test_free_talk_never_joins_across_an_answer_of_hers(self):
+        router = RitaTurnRouter(
+            state=RitaSessionState(),
+            prepare_turn=lambda text: None,
+            language_of_turn=lambda: "en",
+            mode=RouterMode.ON,
+            raw=True,
+        )
+        context = LLMContext(
+            [
+                {"role": "user", "content": "I like football."},
+                {"role": "assistant", "content": "Nice! Who is your favourite player?"},
+                {"role": "user", "content": "Messi."},
+            ]
+        )
+        router.join_next_with_previous()
+        asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=context)]))
+        self.assertEqual(len(context.get_messages()), 3)
+        self.assertEqual(context.get_messages()[-1]["content"], "Messi.")
+
+    def test_free_talk_a_line_quiet_through_the_patience_wait_gets_the_long_pause_note(self):
+        from rita_pause_note import LONG_PAUSE_NOTE
+
+        router = RitaTurnRouter(
+            state=RitaSessionState(),
+            prepare_turn=lambda text: None,
+            language_of_turn=lambda: "en",
+            mode=RouterMode.ON,
+            raw=True,
+        )
+        router.note_maybe_unfinished("People are free to.", long_pause=True)
+        context = context_with("People are free to.")
+        asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=context)]))
+        self.assertEqual(context.get_messages()[-1]["content"], f"People are free to. {LONG_PAUSE_NOTE}")
+
+    def test_free_talk_her_help_after_a_quiet_spell_is_not_a_new_turn(self):
+        prepared = []
+        router = RitaTurnRouter(
+            state=RitaSessionState(),
+            prepare_turn=prepared.append,
+            language_of_turn=lambda: "en",
+            mode=RouterMode.ON,
+            raw=True,
+        )
+        router.rerun_without_new_turn()
+        context = context_with("People are free to.")
+        down, _ = asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=context)]))
+        self.assertEqual([type(item).__name__ for item in down], ["LLMContextFrame"])
+        self.assertEqual(prepared, [])
+
     def test_a_context_that_does_not_end_with_a_user_message_passes(self):
         state = RitaSessionState()
         router = RitaTurnRouter(

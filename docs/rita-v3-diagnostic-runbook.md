@@ -47,7 +47,20 @@ not an iPad hearing test.
   audio is slow to reach Daily (permission, device, network). In a free
   conversation the worker then marks `greeting_queued` and speaks the welcome.
 - Slow `stt_first_final`: Soniox/STT or user-network input.
-- Slow `turn_committed` after STT final: VAD/Smart Turn policy.
+- Slow `turn_committed` after STT final: VAD/Smart Turn policy. Since Dec 2026
+  a turn whose words stop mid-sentence ("People are free to.", "um") waits up to
+  3.5 s (`stop=patience`), any other turn Smart Turn hears as unfinished waits
+  1.5 s (`stop=net`), and the learner's own rhythm in the call can add up to
+  1.5 s (`extra_ms`). The turn ledger also carries `end` (hanging, thinking or
+  open), `eot` (Smart Turn's "done" probability, 0–100), `waited` (the
+  free-talk model answered `[[WAIT]]`: the line read cut off, Uzyra stayed
+  quiet) and `continued` (the learner went on before her answer was heard).
+  A complaint that she is "too slow" with `stop=patience` points at the word
+  lists in `voice-agent/rita_completeness.py`; "she cut me off" with
+  `stop=smart` or `stop=period` points at Smart Turn or the period wait.
+  `RITA_TURN_PATIENCE=off` restores the old 1.5 s behaviour on the next worker
+  start; `RITA_PATIENCE_SECS`, `RITA_THINKING_HOLD_SECS` and
+  `RITA_WAIT_HELP_SECS` tune the waits.
 - Slow `llm_first_answer_text`: Groq/context generation.
 - Slow `tts_first_bytes` or `tts_first_non_silent_pcm`: Gemini TTS.
 - Fast worker PCM but slow browser audio-level event: Daily/WebRTC/browser

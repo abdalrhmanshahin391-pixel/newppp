@@ -140,3 +140,66 @@ class UnpunctuatedTurnTests(unittest.TestCase):
 
         for text in ("بدي أروح", "شو يعني", "أنا بدي", "ألو يعني", "أمم", "because I"):
             self.assertFalse(f(text), text)
+
+
+from rita_completeness import Ending, ending_of  # noqa: E402
+
+UNSURE = 0.3  # Smart Turn did not hear a finished voice
+SURE = 0.95
+
+
+class EndingTests(unittest.TestCase):
+    """Where a turn stops decides how patient Uzyra is (rita_turn_policy.py)."""
+
+    def test_the_two_lines_she_cut_off_on_the_ipad_are_mid_sentence(self):
+        # Dec 2026: "The aspect that." and "People are free to." were answered with
+        # "Looks like you didn't finish" while the learner was taking a breath.
+        self.assertEqual(ending_of("The aspect that.", UNSURE), Ending.HANGING)
+        self.assertEqual(ending_of("People are free to.", UNSURE), Ending.HANGING)
+        self.assertEqual(ending_of("I would like to talk about.", UNSURE), Ending.HANGING)
+
+    def test_words_that_never_end_a_sentence_hang_whatever_the_voice_says(self):
+        for text in (
+            "Because I like the.",
+            "I went there with my.",
+            "I was tired and.",
+            "أنا بدي أحكي عن.",
+            "أنا رحت عشان.",
+            "Ich bleibe zu Hause, weil.",
+        ):
+            self.assertEqual(ending_of(text, SURE), Ending.HANGING, text)
+
+    def test_a_soft_ending_hangs_only_when_the_voice_sounds_unfinished_too(self):
+        self.assertEqual(ending_of("My favorite food is.", UNSURE), Ending.HANGING)
+        self.assertEqual(ending_of("My favorite food is.", SURE), Ending.OPEN)
+        self.assertEqual(ending_of("People are free to.", SURE), Ending.OPEN)
+        # Unknown voice counts as unsure.
+        self.assertEqual(ending_of("People are free to.", None), Ending.HANGING)
+
+    def test_whole_short_answers_are_not_cut_off(self):
+        for text in (
+            "Yes, I want to.",
+            "I'd love to.",
+            "I like that.",
+            "I know that.",
+            "I think so.",
+            "Thank you.",
+            "Yes, I can.",
+            "وأنا كمان.",
+            "الجو حلو اليوم يعني.",
+            "ما في.",
+            "بدي أجرب مرة ثانية.",
+        ):
+            self.assertEqual(ending_of(text, UNSURE), Ending.OPEN, text)
+
+    def test_questions_exclamations_and_one_or_two_words_never_hang(self):
+        for text in ("What are you talking about?", "Who did you go with?", "To.", "The.", "Free to."):
+            self.assertEqual(ending_of(text, UNSURE), Ending.OPEN, text)
+
+    def test_a_thinking_sound_at_the_end_is_still_thinking_even_alone(self):
+        for text in ("Um.", "So, um.", "I think, uh", "أمم", "يعني أنا، أمم.", "استنى لحظة."):
+            self.assertEqual(ending_of(text, SURE), Ending.THINKING, text)
+
+    def test_a_line_that_trails_off_hangs_when_the_voice_is_unsure(self):
+        self.assertEqual(ending_of("I think democracy is important,", UNSURE), Ending.HANGING)
+        self.assertEqual(ending_of("I think democracy is important,", SURE), Ending.OPEN)

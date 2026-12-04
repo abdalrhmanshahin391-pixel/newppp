@@ -82,6 +82,13 @@ class TurnLedger:
     def has_open(self, turn: int) -> bool:
         return turn in self._open
 
+    def note(self, turn: int, **fields: Any) -> None:
+        """Add to an open turn's record: `waited` (the model answered [[WAIT]]), `continued` (the
+        learner went on before any answer to it was heard)."""
+
+        if turn in self._open:
+            self._open[turn].update(fields)
+
     def newest_open_turn(self) -> int | None:
         return max(self._open) if self._open else None
 

@@ -2,12 +2,21 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
+from loguru import logger
+from pipecat.frames.frames import (
+    Frame,
+    InterruptionFrame,
+    LLMFullResponseEndFrame,
+    LLMFullResponseStartFrame,
+)
+from pipecat.processors.frame_processor import FrameDirection
 from pipecat.services.groq.llm import GroqLLMService
 
 from rita_latency import RitaLatencyRecorder
+from rita_wait_mark import WaitMark
 
 
 def finish_reason_name(chunk: Any) -> str | None:
@@ -57,6 +66,10 @@ class RitaGroqLLMService(GroqLLMService):
 
     `turn_options` is asked once per request and may return a different reply budget for this turn
     (an explanation needs more room, and a little more thinking, than a quick answer).
+
+    `on_wait` (free conversation): an answer that is only [[WAIT]] is swallowed here, before any of
+    it is pushed, so it is never spoken, shown or kept; `on_wait` is then called once the answer
+    ends (rita_wait_mark.py).
     """
 
     def __init__(
@@ -64,12 +77,45 @@ class RitaGroqLLMService(GroqLLMService):
         *args,
         latency_recorder: RitaLatencyRecorder,
         turn_options: Callable[[], dict[str, Any] | None] | None = None,
+        on_wait: Callable[[], Awaitable[None]] | None = None,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
         self._rita_latency = latency_recorder
         self._turn_options = turn_options
         self._retrying = False
+        self._on_wait = on_wait
+        self._wait_mark = WaitMark() if on_wait is not None else None
+
+    async def _push_llm_text(self, text: str):
+        if self._wait_mark is None:
+            await super()._push_llm_text(text)
+            return
+        passed = self._wait_mark.feed(text)
+        if passed:
+            await super()._push_llm_text(passed)
+
+    async def process_frame(self, frame: Frame, direction: FrameDirection):
+        if self._wait_mark is not None and isinstance(frame, InterruptionFrame):
+            self._wait_mark.reset()  # an interrupted answer never counts as [[WAIT]]
+        await super().process_frame(frame, direction)
+
+    async def push_frame(self, frame: Frame, direction: FrameDirection = FrameDirection.DOWNSTREAM):
+        waited = False
+        if self._wait_mark is not None and direction == FrameDirection.DOWNSTREAM:
+            if isinstance(frame, LLMFullResponseStartFrame):
+                self._wait_mark.reset()
+            elif isinstance(frame, LLMFullResponseEndFrame):
+                tail, waited = self._wait_mark.finish()
+                if tail:
+                    await super()._push_llm_text(tail)
+        await super().push_frame(frame, direction)
+        if waited and self._on_wait is not None:
+            self._rita_latency.mark("model_wait")
+            try:
+                await self._on_wait()
+            except Exception as error:  # noqa: BLE001 - waiting must never break the call
+                logger.bind(error=repr(error)).warning("Uzyra wait handler failed")
 
     def build_chat_completion_params(self, params_from_context):
         params = super().build_chat_completion_params(params_from_context)
