@@ -54,7 +54,13 @@ not an iPad hearing test.
   1.5 s (`extra_ms`). The turn ledger also carries `end` (hanging, thinking or
   open), `eot` (Smart Turn's "done" probability, 0–100), `waited` (the
   free-talk model answered `[[WAIT]]`: the line read cut off, Uzyra stayed
-  quiet) and `continued` (the learner went on before her answer was heard).
+  quiet), `continued` (the learner went on before her answer was heard) and
+  `repeated` (they said the same line again because no answer came: the line
+  is kept once and the learned extra wait shrinks). Stretched thinking sounds
+  («آآ», "hmmm") count as thinking. A question or a greeting is never sent
+  with the "may be unfinished" note, and if the model still answers it with
+  `[[WAIT]]` it is asked once more at once (log: "Uzyra answers a finished
+  line she had waited on").
   A complaint that she is "too slow" with `stop=patience` points at the word
   lists in `voice-agent/rita_completeness.py`; "she cut me off" with
   `stop=smart` or `stop=period` points at Smart Turn or the period wait.

@@ -103,6 +103,7 @@ test("the patience fields of a turn are kept: how it ended, the voice, the wait 
     extra_ms: 350,
     waited: true,
     continued: true,
+    repeated: true,
   });
   assert.ok(meta);
   assert.equal(meta.stop, "patience");
@@ -111,4 +112,5 @@ test("the patience fields of a turn are kept: how it ended, the voice, the wait 
   assert.equal(meta.extra_ms, 350);
   assert.equal(meta.waited, true);
   assert.equal(meta.continued, true);
+  assert.equal(meta.repeated, true);
 });

@@ -44,8 +44,16 @@ const TEXT_FIELDS = [
   "end",
 ] as const;
 
-// `waited`: the model answered [[WAIT]]; `continued`: the learner went on before any answer was heard.
-const BOOLEAN_FIELDS = ["answered", "interrupted", "how_to_say", "waited", "continued"] as const;
+// `waited`: the model answered [[WAIT]]; `continued`: the learner went on before any answer was heard;
+// `repeated`: they said the same line again because no answer came.
+const BOOLEAN_FIELDS = [
+  "answered",
+  "interrupted",
+  "how_to_say",
+  "waited",
+  "continued",
+  "repeated",
+] as const;
 
 /** The conversation, the learner's message and Uzyra's reply this turn belongs to (best effort). */
 export type TurnLinks = {

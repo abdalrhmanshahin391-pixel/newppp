@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pipecat.audio.turn.base_turn_analyzer import BaseTurnAnalyzer, BaseTurnParams, EndOfTurnState
 from pipecat.frames.frames import (
+    InterimTranscriptionFrame,
     TranscriptionFrame,
     VADUserStartedSpeakingFrame,
     VADUserStoppedSpeakingFrame,
@@ -115,6 +116,20 @@ class Call:
         await self.strategy.process_frame(
             TranscriptionFrame(text=text, user_id="u", timestamp="t", finalized=True)
         )
+
+    async def say_words_first(self, text: str, *, done: bool, probability: float, tail: str = ""):
+        """The recogniser closes the words before the voice stops; `tail`: words heard after them."""
+        self.smart_turn.done = done
+        self.smart_turn.probability = probability
+        await self.strategy.process_frame(VADUserStartedSpeakingFrame())
+        await self.strategy.process_frame(
+            TranscriptionFrame(text=text, user_id="u", timestamp="t", finalized=True)
+        )
+        if tail:
+            await self.strategy.process_frame(
+                InterimTranscriptionFrame(text=tail, user_id="u", timestamp="t")
+            )
+        await self.strategy.process_frame(VADUserStoppedSpeakingFrame(stop_secs=0.2))
 
     async def speaks_again(self):
         await self.strategy.process_frame(VADUserStartedSpeakingFrame())
@@ -279,6 +294,68 @@ class RhythmTests(unittest.TestCase):
         self.assertEqual(with_rhythm(0.9, rhythm), 0.9)
         rhythm.extra = 1.5
         self.assertEqual(with_rhythm(0.9, rhythm), rita_turn_policy.MAX_RHYTHM_COMMIT_SECS)
+
+
+class WordsAndRepeatsTests(unittest.TestCase):
+    """The iPad call of 4 Dec 2026."""
+
+    def setUp(self):
+        self._net = rita_turn_policy.NET_SECS
+        rita_turn_policy.NET_SECS = NET
+
+    def tearDown(self):
+        rita_turn_policy.NET_SECS = self._net
+
+    def test_a_stretched_thinking_sound_waits_even_when_the_voice_sounds_done(self):
+        async def scenario():
+            call = await Call().setup()
+            await call.say(".آآ", done=True, probability=0.9)
+            await asyncio.sleep(NET * 1.5)
+            self.assertEqual(call.commits, [], "answered «آآ» while the learner was thinking")
+            await asyncio.sleep(PATIENCE)
+            self.assertEqual(call.commits[0][:2], ("patience", "thinking"))
+
+        run(scenario())
+
+    def test_a_greeting_whose_words_came_before_the_voice_stopped_is_quick(self):
+        async def scenario():
+            call = await Call().setup()
+            await call.say_words_first("مرحبا، كيف حالك؟", done=False, probability=0.3)
+            await asyncio.sleep(0.12)
+            self.assertEqual([c[0] for c in call.commits], ["quick"])
+
+        run(scenario())
+
+    def test_an_unpunctuated_greeting_is_a_short_phrase_not_a_maybe_unfinished_line(self):
+        async def scenario():
+            call = await Call().setup()
+            await call.say("مرحبا كيف حالك", done=False, probability=0.3)
+            await asyncio.sleep(0.12)
+            self.assertEqual([c[0] for c in call.commits], ["short_phrase"])
+
+        run(scenario())
+
+    def test_words_still_coming_after_the_closed_ones_keep_the_net(self):
+        async def scenario():
+            call = await Call().setup()
+            await call.say_words_first("How are you?", done=False, probability=0.3, tail="and")
+            await asyncio.sleep(0.12)
+            self.assertEqual(call.commits, [], "committed before the rest of the words arrived")
+            await asyncio.sleep(NET)
+            self.assertEqual([c[0] for c in call.commits], ["net"])
+
+        run(scenario())
+
+    def test_saying_the_same_line_again_makes_her_quicker_not_slower(self):
+        rhythm = TurnRhythm()
+        rhythm.cut_in()
+        rhythm.cut_in()
+        before = rhythm.extra
+        rhythm.too_slow()
+        self.assertLess(rhythm.extra, before)
+        for _ in range(10):
+            rhythm.too_slow()
+        self.assertEqual(rhythm.extra, 0.0)
 
 
 class SettingTests(unittest.TestCase):

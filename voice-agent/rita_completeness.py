@@ -64,6 +64,28 @@ THINKING_SOUNDS = frozenset(
     {"أمم", "امم", "اممم", "إمم", "هم", "مم", "um", "uh", "er", "erm", "hmm", "hm", "äh", "ähm"}
 )
 
+#: A thinking sound stretched as long as the learner held it, as the recogniser writes it: «آآ»,
+#: «اااا», «إإإ», «ءء», «ممم», «امممم», «هممم», "umm", "uhh", "hmmm", "mmm", "err", "aah", "ahh",
+#: "ähhm". «آه» ("yes") and a plain "ah" are not in it: they are answers, not a search for words.
+_STRETCHED_THINKING_SOUND = re.compile(
+    r"[اآأإ]{2,}|ء{2,}|[اآأإ]*م{2,}|هم{2,}"
+    r"|u+[hm]+|e+r+m*|h+m+|m{2,}|a{2,}h*|ah{2,}|ä+h+m*|ö+h*m+"
+)
+
+
+def is_thinking_sound(word: str) -> bool:
+    """One word that is only a thinking sound, short ("um", «أمم») or stretched («آآ», "hmmm")."""
+
+    folded = (word or "").casefold()
+    return folded in THINKING_SOUNDS or bool(_STRETCHED_THINKING_SOUND.fullmatch(folded))
+
+
+def is_hesitation(word: str) -> bool:
+    """A thinking sound or a hesitation word («يعني», "moment")."""
+
+    return (word or "").casefold() in HESITATION_WORDS or is_thinking_sound(word)
+
+
 # Short, self-contained spoken turns which STT providers commonly finalize without
 # punctuation. Keep this deliberately finite: arbitrary two-word fragments must
 # still fall through to Smart Turn / the controller safety timeout.
@@ -159,8 +181,13 @@ _THAT_AFTER = frozenset(
 )
 
 #: Sounds and words of someone still thinking or asking for a moment ("um", «أمم», «استنى»).
-#: A turn ending on one is never finished, however short it is.
+#: A turn ending on one is never finished, however short it is. Stretched sounds («آآ», "hmmm")
+#: count too (is_thinking_sound).
 STILL_THINKING_WORDS = THINKING_SOUNDS | frozenset({"استنى", "استني", "لحظة"})
+
+#: Fillers before "like" at the end of a line: "I mean, like." / "It was, like." are a search for
+#: the next words, not a finished sentence ("I like." / "the one I like." are left alone).
+_LIKE_FILLER_BEFORE = frozenset({"mean", "just", "it's", "was", "is", "so"})
 
 #: A sentence has to have started before its end can hang: "To." or "The." alone are answers to an
 #: exercise, not a sentence cut off.
@@ -190,11 +217,11 @@ def ending_of(text: str, voice_probability: float | None = None) -> Ending:
     if not words:
         return Ending.OPEN
     last = words[-1].casefold()
-    if last in STILL_THINKING_WORDS:
+    if last in STILL_THINKING_WORDS or is_thinking_sound(last):
         return Ending.THINKING
     if cleaned.endswith(QUESTION_MARKS + ("!",)) or len(words) < MIN_HANGING_WORDS:
         return Ending.OPEN
-    if last in HANGING_WORDS:
+    if last in HANGING_WORDS or _ends_on_filler_like(cleaned, words):
         return Ending.HANGING
     voice_unsure = voice_probability is None or voice_probability < SOFT_HANGING_MAX_PROBABILITY
     if not voice_unsure:
@@ -205,6 +232,15 @@ def ending_of(text: str, voice_probability: float | None = None) -> Ending:
     if last in SOFT_HANGING_WORDS or cleaned.endswith(TRAILING_OFF):
         return Ending.HANGING
     return Ending.OPEN
+
+
+def _ends_on_filler_like(cleaned: str, words: list[str]) -> bool:
+    """ "I mean, like." / "so, like": "like" used as a filler at the end of the line."""
+
+    if words[-1].casefold() != "like":
+        return False
+    before_like = cleaned[: cleaned.casefold().rfind("like")].rstrip()
+    return before_like.endswith((",", "،")) or words[-2].casefold() in _LIKE_FILLER_BEFORE
 
 
 def looks_complete(text: str) -> bool:
@@ -226,7 +262,7 @@ def looks_complete(text: str) -> bool:
         # "خلص." or "نوب.": those commit quickly instead of waiting for the long timer.
         return classify(cleaned).act in COMPLETE_SHORT_ACTS
     last = words[-1].casefold()
-    if last in HESITATION_WORDS or all(word.casefold() in HESITATION_WORDS for word in words):
+    if is_hesitation(last) or all(is_hesitation(word) for word in words):
         return False
     if last in CONTINUATION_WORDS:
         return False
@@ -236,7 +272,7 @@ def looks_complete(text: str) -> bool:
 def thinking_sound_count(text: str) -> int:
     """How many thinking sounds ("um", "äh", "أمم") the transcript contains."""
 
-    return sum(1 for word in _WORD.findall(text or "") if word.casefold() in THINKING_SOUNDS)
+    return sum(1 for word in _WORD.findall(text or "") if is_thinking_sound(word))
 
 
 def ends_on_hesitation(text: str) -> bool:
@@ -246,7 +282,7 @@ def ends_on_hesitation(text: str) -> bool:
     """
 
     words = _WORD.findall((text or "").strip())
-    return bool(words) and words[-1].casefold() in HESITATION_WORDS
+    return bool(words) and is_hesitation(words[-1])
 
 
 def looks_complete_unpunctuated(text: str) -> bool:
@@ -265,7 +301,7 @@ def looks_complete_unpunctuated(text: str) -> bool:
         return False
     last = words[-1].casefold()
     return (
-        last not in HESITATION_WORDS
+        not is_hesitation(last)
         and last not in CONTINUATION_WORDS
         and last not in STOP_ONLY_CONTINUATION_WORDS
     )
@@ -280,7 +316,38 @@ def looks_complete_short_unpunctuated(text: str) -> bool:
     committing ordinary two-word fragments such as ``بدي أروح``.
     """
 
-    cleaned = " ".join(_WORD.findall((text or "").strip())).casefold()
-    if not cleaned:
+    words = [word.casefold() for word in _WORD.findall((text or "").strip())]
+    return _covered_by_greetings(words, MAX_GREETINGS_IN_A_LINE)
+
+
+#: «مرحبا كيف حالك» and "hi, how are you" are two greetings in one breath; three at most.
+MAX_GREETINGS_IN_A_LINE = 3
+_GREETINGS = frozenset(phrase.casefold() for phrase in SHORT_COMPLETE_PHRASES)
+_GREETING_MAX_WORDS = max(len(phrase.split()) for phrase in SHORT_COMPLETE_PHRASES)
+
+
+def _covered_by_greetings(words: list[str], parts_left: int) -> bool:
+    """The words are one to `parts_left` greetings from the allow-list, one after another."""
+
+    if not words or parts_left <= 0:
         return False
-    return cleaned in {phrase.casefold() for phrase in SHORT_COMPLETE_PHRASES}
+    for size in range(1, min(_GREETING_MAX_WORDS, len(words)) + 1):
+        if " ".join(words[:size]) in _GREETINGS and (
+            size == len(words) or _covered_by_greetings(words[size:], parts_left - 1)
+        ):
+            return True
+    return False
+
+
+def reads_finished(text: str) -> bool:
+    """A question, an exclamation or a greeting: the learner is done, however the voice sounded.
+
+    Such a line never gets the "may be unfinished" note and is never left unanswered.
+    """
+
+    cleaned = (text or "").strip()
+    if not _WORD.findall(cleaned):
+        return False
+    if cleaned.endswith(QUESTION_MARKS + ("!",)):
+        return ending_of(cleaned) is Ending.OPEN
+    return looks_complete_short_unpunctuated(cleaned)
