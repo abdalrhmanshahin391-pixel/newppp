@@ -65,7 +65,14 @@ from rita_grammar_mark import RitaGrammarMarkStrip
 from rita_groq_llm import RitaGroqLLMService
 from rita_latency import RitaLatencyObserver, RitaLatencyRecorder
 from rita_listen_gate import RitaListenGate
-from rita_pause_note import LONG_PAUSE_PATHS, maybe_unfinished, with_long_pause_note
+from rita_completeness import reads_finished
+from rita_pause_note import (
+    LONG_PAUSE_PATHS,
+    needs_note,
+    strip_notes,
+    with_answer_note,
+    with_long_pause_note,
+)
 from rita_ready_gate import ReadyGate, install_ready_gate
 from rita_thinking_hold import RitaThinkingHold, thinking_hold_secs
 from rita_lesson_voice import LessonVoice, clean_say, lesson_engine_enabled, lesson_engine_section
@@ -118,6 +125,9 @@ try:
     WAIT_HELP_SECS = min(6.0, max(2.0, float(os.getenv("RITA_WAIT_HELP_SECS", "3"))))
 except ValueError:
     WAIT_HELP_SECS = 3.0
+# A question or a greeting met with [[WAIT]] is asked again after this short moment (the learner's
+# voice in that moment cancels it: then they are going on and their words join the line).
+ANSWER_RETRY_SECS = 0.15
 TTS_PROVIDER = os.getenv("RITA_TTS_PROVIDER", "cartesia").strip().casefold()
 
 TTS_MODEL = "sonic-3.6"
@@ -719,8 +729,9 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         )
 
     # Listening while thinking, and after [[WAIT]] (rita_thinking_hold.py, rita_wait_mark.py).
-    # `help`: the pending "still quiet" help; `helping`: that help is what the model is answering.
-    listening: dict[str, Any] = {"help": None, "helping": False}
+    # `help`: the pending "still quiet" help; `helping`: that help is what the model is answering;
+    # `answering`: the model is asked again to answer a question or greeting it met with [[WAIT]].
+    listening: dict[str, Any] = {"help": None, "helping": False, "answering": False}
 
     def cancel_quiet_help() -> None:
         pending, listening["help"] = listening["help"], None
@@ -730,25 +741,71 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     async def on_learner_resumed() -> None:
         """The learner went on before any of Uzyra's answer was heard: it was only a pause."""
         cancel_quiet_help()
-        listening["helping"] = False
+        listening["helping"] = listening["answering"] = False
         open_turn = ledger.newest_open_turn()
         if open_turn:
             ledger.note(open_turn, continued=True)
         if raw_chat:
-            # Every free-talk turn goes to the model, so going on before her answer means the commit
-            # was early. (A lesson step can end without a word from her: no lesson rhythm is learned.)
-            stop_strategy.rhythm.cut_in()
+            # The two lines become one; what the rhythm learns waits for the words (on_line_joined).
             router.join_next_with_previous()
         logger.bind(session_id=session_id, turn_id=latency.turn).info(
             "Uzyra kept listening: the learner went on before the answer was heard extra_ms={}",
             round(stop_strategy.rhythm.extra * 1000),
         )
 
+    def on_line_joined(repeat: bool) -> None:
+        """The learner's new line joined the one before it, whose answer was never heard.
+
+        Going on with new words means the commit was early: wait a little longer. Saying the same
+        line again means no answer came in time: wait less. (Free talk only: every free-talk turn
+        goes to the model; a lesson step can end without a word from her.)
+        """
+        if repeat:
+            stop_strategy.rhythm.too_slow()
+            open_turn = ledger.newest_open_turn()
+            if open_turn:
+                ledger.note(open_turn, repeated=True)
+        else:
+            stop_strategy.rhythm.cut_in()
+        logger.bind(session_id=session_id, turn_id=latency.turn).info(
+            "Uzyra joined the learner's lines repeat={} extra_ms={}",
+            repeat,
+            round(stop_strategy.rhythm.extra * 1000),
+        )
+
+    if raw_chat and patience > 0:
+        router.on_join = on_line_joined
+
     async def on_reply_heard() -> None:
         """Uzyra's answer became audible; a turn that needed no help counts as a clean one."""
         if raw_chat and not listening["helping"]:
             stop_strategy.rhythm.clean_turn()
-        listening["helping"] = False
+        listening["helping"] = listening["answering"] = False
+
+    async def answer_now() -> None:
+        """The model met a question or a greeting with [[WAIT]]: ask it once more, to answer."""
+        try:
+            await asyncio.sleep(ANSWER_RETRY_SECS)
+        except asyncio.CancelledError:
+            return
+        listening["help"] = None
+        messages = context.get_messages()
+        last = messages[-1] if messages else None
+        if not last or last.get("role") != "user" or not isinstance(last.get("content"), str):
+            return
+        last["content"] = with_answer_note(last["content"])
+        router.rerun_without_new_turn()
+        logger.bind(session_id=session_id, turn_id=latency.turn).info(
+            "Uzyra answers a finished line she had waited on"
+        )
+        await task.queue_frames([LLMRunFrame()])
+
+    def last_line_reads_finished() -> bool:
+        messages = context.get_messages()
+        last = messages[-1] if messages else None
+        if not last or last.get("role") != "user" or not isinstance(last.get("content"), str):
+            return False
+        return reads_finished(strip_notes(last["content"]))
 
     async def help_after_quiet() -> None:
         """After [[WAIT]] the learner stayed quiet: Uzyra helps them go on, once."""
@@ -782,6 +839,12 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             listening["helping"] = False
             return
         cancel_quiet_help()
+        if not listening["answering"] and last_line_reads_finished():
+            # A question or a greeting is never left unanswered: ask once more, at once.
+            listening["answering"] = True
+            listening["help"] = asyncio.create_task(answer_now())
+            return
+        listening["answering"] = False
         listening["help"] = asyncio.create_task(help_after_quiet())
 
     thinking_hold = RitaThinkingHold(
@@ -1037,13 +1100,15 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     async def on_user_turn_started(aggregator, strategy):
         # The learner is talking again: no "still quiet" help over their words.
         cancel_quiet_help()
+        listening["answering"] = False
 
     @user_aggregator.event_handler("on_user_turn_stopped")
     async def on_user_turn_stopped(aggregator, strategy, message):
         stop_path = getattr(strategy, "last_stop_path", None) if strategy is not None else "timeout"
-        if raw_chat and maybe_unfinished(stop_path):
+        if raw_chat and needs_note(stop_path, message.content):
             # The words or the voice still sounded unfinished: the free-talk model reads a note and
-            # waits ([[WAIT]]) if the line is cut off; after the whole patience wait it helps.
+            # waits ([[WAIT]]) if the line is cut off; after the whole patience wait it helps. A
+            # question or a greeting gets no such note (rita_pause_note.needs_note).
             router.note_maybe_unfinished(message.content, long_pause=stop_path in LONG_PAUSE_PATHS)
         latency.mark("turn_committed")
         for record in ledger.unanswered_before(latency.turn, ledger_state()):

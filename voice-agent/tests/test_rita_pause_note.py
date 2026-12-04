@@ -8,13 +8,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from rita_free_talk_prompt import free_talk_prompt
 from rita_pause_note import (
+    ANSWER_NOTE,
     LONG_PAUSE_NOTE,
     PAUSE_NOTE,
+    is_repeat,
     joined_line,
+    needs_note,
     maybe_unfinished,
     note_for,
     same_line,
     strip_notes,
+    with_answer_note,
     with_long_pause_note,
     with_pause_note,
 )
@@ -86,9 +90,37 @@ def test_a_cut_off_line_is_waited_for_not_asked_about():
 
 def test_the_call_sends_the_note_only_in_free_talk():
     source = (ROOT / "bot.py").read_text(encoding="utf-8")
-    assert "if raw_chat and maybe_unfinished(stop_path):" in source
+    assert "if raw_chat and needs_note(stop_path, message.content):" in source
     assert "long_pause=stop_path in LONG_PAUSE_PATHS" in source
     router = (ROOT / "rita_turn_router.py").read_text(encoding="utf-8")
     raw_branch = router[router.index("if self._raw:") : router.index('self.last_action = "pass"')]
     assert "with_pause_note(text)" in raw_branch
     assert "with_long_pause_note(text)" in raw_branch
+
+
+def test_a_question_or_a_greeting_never_gets_the_short_note():
+    # 4 Dec 2026: «مرحبا كيف حالك» without a mark took the "unpunctuated" path, got the note, and
+    # could be met with [[WAIT]]: the learner had to say it again.
+    for line in ("مرحبا كيف حالك", "مرحبا، كيف حالك؟", "hi, how are you", "What do you mean?"):
+        for path in ("period", "unpunctuated", "timeout", "net"):
+            assert not needs_note(path, line), (path, line)
+    assert needs_note("unpunctuated", "إيه كيف ممكن أحكي")
+    assert needs_note("net", "Let's talk about.")
+    assert needs_note("patience", "People are free to.")
+    assert not needs_note("quick", "Let's talk about.")
+
+
+def test_the_answer_note_replaces_any_other_and_is_stripped():
+    noted = with_answer_note(f"مرحبا كيف حالك {PAUSE_NOTE}")
+    assert noted == f"مرحبا كيف حالك {ANSWER_NOTE}"
+    assert strip_notes(noted) == "مرحبا كيف حالك"
+    assert ANSWER_NOTE in free_talk_prompt({"name": "English"})
+
+
+def test_a_line_said_again_is_one_line():
+    assert is_repeat(f"مرحبا، كيف حالك؟ {PAUSE_NOTE}", "مرحبا كيف حالك؟")
+    assert is_repeat("How are you?", "how are you")
+    assert not is_repeat("Let's talk about.", "Like democracy.")
+    assert not is_repeat("How are you?", "")
+    assert joined_line("مرحبا، كيف حالك؟", "مرحبا، كيف حالك؟") == "مرحبا، كيف حالك؟"
+    assert joined_line("Let's talk about.", "Like democracy.") == "Let's talk about. Like democracy."

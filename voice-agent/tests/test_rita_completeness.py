@@ -97,6 +97,55 @@ class ShortCommandsAndThinkingSoundsTests(unittest.TestCase):
                 self.assertFalse(looks_complete(text))
 
 
+
+class StretchedSoundsAndGreetingsTests(unittest.TestCase):
+    """The iPad call of 4 Dec 2026: «آآ» was answered at once, «مرحبا كيف حالك» had to be repeated."""
+
+    def test_a_stretched_thinking_sound_holds_the_turn(self):
+        from rita_completeness import Ending, ending_of, is_thinking_sound
+
+        for text in (".آآ", "آآ.", "اااا", "إإإ", "ممم.", "امممم", "Umm.", "Uhh", "Hmmm.", "mmm",
+                     "Ahh.", "err", "Ähhm.", "So I think, umm.", "أنا بدي، آآ."):
+            self.assertIs(ending_of(text, 0.95), Ending.THINKING, text)
+        self.assertTrue(is_thinking_sound("آآ"))
+        self.assertEqual(thinking_sound_count("آآ، يعني، hmmm"), 2)
+        self.assertTrue(ends_on_hesitation("I want, umm"))
+
+    def test_answers_that_sound_alike_are_not_thinking(self):
+        from rita_completeness import Ending, ending_of, is_thinking_sound
+
+        for word in ("آه", "اه", "ah", "am", "um-hum", "عم", "ما", "me", "ear", "harm", "aha"):
+            self.assertFalse(is_thinking_sound(word), word)
+        self.assertIs(ending_of("آه.", 0.95), Ending.OPEN)
+        self.assertIs(ending_of("Ah, I see.", 0.95), Ending.OPEN)
+
+    def test_like_as_a_filler_at_the_end_hangs(self):
+        from rita_completeness import Ending, ending_of
+
+        self.assertIs(ending_of("I mean, like.", 0.95), Ending.HANGING)
+        self.assertIs(ending_of("It was just like.", 0.95), Ending.HANGING)
+        self.assertIs(ending_of("This is the one I like.", 0.95), Ending.OPEN)
+        self.assertIs(ending_of("What is it like?", 0.2), Ending.OPEN)
+
+    def test_two_greetings_in_one_breath_are_a_finished_turn(self):
+        from rita_completeness import looks_complete_short_unpunctuated, reads_finished
+
+        for text in ("مرحبا كيف حالك", "مرحبا، كيف حالك", "ألو مرحبا كيف حالك", "hi, how are you",
+                     "Hello there how are you", "hey hi"):
+            self.assertTrue(looks_complete_short_unpunctuated(text), text)
+            self.assertTrue(reads_finished(text), text)
+        for text in ("بدي أروح", "مرحبا بدي أحكي عن", "hi I want to", "مرحبا مرحبا مرحبا مرحبا"):
+            self.assertFalse(looks_complete_short_unpunctuated(text), text)
+
+    def test_a_question_reads_finished_but_a_cut_off_line_does_not(self):
+        from rita_completeness import reads_finished
+
+        self.assertTrue(reads_finished("What do you mean?"))
+        self.assertTrue(reads_finished("شو يعني ديمقراطية؟"))
+        self.assertFalse(reads_finished("Let's talk about."))
+        self.assertFalse(reads_finished("أنا بدي أحكي عن"))
+        self.assertFalse(reads_finished(""))
+
 if __name__ == "__main__":
     unittest.main()
 

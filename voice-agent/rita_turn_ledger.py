@@ -84,7 +84,8 @@ class TurnLedger:
 
     def note(self, turn: int, **fields: Any) -> None:
         """Add to an open turn's record: `waited` (the model answered [[WAIT]]), `continued` (the
-        learner went on before any answer to it was heard)."""
+        learner went on before any answer to it was heard), `repeated` (they said the same line
+        again because no answer came)."""
 
         if turn in self._open:
             self._open[turn].update(fields)

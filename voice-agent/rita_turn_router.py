@@ -34,7 +34,13 @@ from pipecat.processors.frameworks.rtvi import RTVIServerMessageFrame
 
 from rita_dialogue_acts import Act, Awaiting, Question, Reading, classify, clarify_choice
 from rita_lesson_voice import LessonVoice
-from rita_pause_note import joined_line, same_line, with_long_pause_note, with_pause_note
+from rita_pause_note import (
+    is_repeat,
+    joined_line,
+    same_line,
+    with_long_pause_note,
+    with_pause_note,
+)
 from rita_dialect import greeting_for, is_greeting
 from rita_state import RitaSessionState
 from rita_ui_commands import UiAction, UiCommand, read_ui_command
@@ -204,6 +210,9 @@ class RitaTurnRouter(FrameProcessor):
         self._join_pending = False
         #: free talk: the next context frame is Uzyra helping after a quiet spell, not a new turn
         self._rerun_pending = False
+        #: free talk: told whether a joined line was the learner saying the same line again
+        #: (bot.py: a repeat means Uzyra was too slow, going on means she was too early)
+        self.on_join: Callable[[bool], None] | None = None
 
     def note_maybe_unfinished(self, line: str, *, long_pause: bool = False) -> None:
         """Free talk: the next context frame with this line gets the hidden pause note."""
@@ -226,9 +235,15 @@ class RitaTurnRouter(FrameProcessor):
         earlier = messages[-2]
         if earlier.get("role") != "user" or not isinstance(earlier.get("content"), str):
             return text
+        repeat = is_repeat(earlier["content"], text)
         joined = joined_line(earlier["content"], text)
         earlier["content"] = joined
         messages.pop()
+        if self.on_join is not None:
+            try:
+                self.on_join(repeat)
+            except Exception as error:  # noqa: BLE001 - a report must never stop the turn
+                logger.bind(error=repr(error)).warning("Uzyra join callback failed")
         return joined
 
     async def _send_lesson_signal(self, route, text: str) -> None:

@@ -220,6 +220,51 @@ class RouterProcessorTests(unittest.TestCase):
         self.assertEqual(router.last_routed_context_size, 3)
         self.assertEqual(prepared, ["vote for anyone they want."])
 
+    def test_free_talk_a_line_said_again_is_kept_once_and_reported_as_a_repeat(self):
+        from rita_pause_note import PAUSE_NOTE
+
+        joins = []
+        router = RitaTurnRouter(
+            state=RitaSessionState(),
+            prepare_turn=lambda text: None,
+            language_of_turn=lambda: "ar",
+            mode=RouterMode.ON,
+            raw=True,
+        )
+        router.on_join = joins.append
+        # The iPad call of 4 Dec 2026: no answer was heard, so the learner said it again.
+        context = LLMContext(
+            [
+                {"role": "system", "content": "x"},
+                {"role": "user", "content": f"مرحبا، كيف حالك؟ {PAUSE_NOTE}"},
+                {"role": "user", "content": "مرحبا كيف حالك؟"},
+            ]
+        )
+        router.join_next_with_previous()
+        asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=context)]))
+        messages = context.get_messages()
+        self.assertEqual(len(messages), 2)
+        self.assertEqual(messages[-1]["content"], "مرحبا، كيف حالك؟")
+        self.assertEqual(joins, [True])
+
+    def test_free_talk_new_words_after_a_breath_are_reported_as_going_on(self):
+        joins = []
+        router = RitaTurnRouter(
+            state=RitaSessionState(),
+            prepare_turn=lambda text: None,
+            language_of_turn=lambda: "en",
+            mode=RouterMode.ON,
+            raw=True,
+        )
+        router.on_join = joins.append
+        context = LLMContext(
+            [{"role": "user", "content": "Let's talk about."}, {"role": "user", "content": "Like democracy."}]
+        )
+        router.join_next_with_previous()
+        asyncio.run(run_test(router, frames_to_send=[LLMContextFrame(context=context)]))
+        self.assertEqual(context.get_messages()[-1]["content"], "Let's talk about. Like democracy.")
+        self.assertEqual(joins, [False])
+
     def test_free_talk_never_joins_across_an_answer_of_hers(self):
         router = RitaTurnRouter(
             state=RitaSessionState(),

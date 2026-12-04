@@ -30,7 +30,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from loguru import logger
-from pipecat.frames.frames import TranscriptionFrame, VADUserStartedSpeakingFrame
+from pipecat.frames.frames import (
+    InterimTranscriptionFrame,
+    TranscriptionFrame,
+    VADUserStartedSpeakingFrame,
+)
 from pipecat.turns.user_stop import TurnAnalyzerUserTurnStopStrategy
 
 from rita_completeness import (
@@ -176,9 +180,10 @@ class TurnRhythm:
     """How this learner pauses, learned during one call.
 
     `extra` seconds are added to every wait that is not a question or Smart Turn's own "done". It
-    grows when Uzyra was too early: the learner started again before her answer was heard
-    (`cut_in`), or resumed late in a long wait (`resumed_after`). It shrinks after a run of turns
-    whose answers were heard without the learner going on (`clean_turn`).
+    grows when Uzyra was too early: the learner went on before her answer was heard (`cut_in`), or
+    resumed late in a long wait (`resumed_after`). It shrinks after a run of turns whose answers were
+    heard without the learner going on (`clean_turn`), and at once when the learner said the same
+    line again because no answer came (`too_slow`).
     """
 
     extra: float = 0.0
@@ -194,6 +199,11 @@ class TurnRhythm:
     def cut_in(self) -> None:
         """The learner went on before Uzyra's answer was heard: the commit was too early."""
         self.extra = min(self.MAX_EXTRA, round(self.extra + self.CUT_IN_STEP, 3))
+        self.clean_turns = 0
+
+    def too_slow(self) -> None:
+        """The learner said the same line again: no answer came in time, so wait less."""
+        self.extra = max(0.0, round(self.extra - self.CUT_IN_STEP, 3))
         self.clean_turns = 0
 
     def resumed_after(self, paused_secs: float, planned_secs: float | None) -> None:
@@ -281,6 +291,10 @@ class RitaBoundedTurnStopStrategy(TurnAnalyzerUserTurnStopStrategy):
         self.last_voice_probability: float | None = None
         #: the learned rhythm's extra wait when the last turn was committed, in ms
         self.last_extra_ms: int | None = None
+        #: since the voice last started: a final segment came in, and words heard after it are
+        #: still unfinished (an interim). Both decide whether the pause's words are all in.
+        self._final_since_voice = False
+        self._interim_after_final = False
         self._resume_count = 0
         self._fired_path: str | None = None
         self._fired_wait_ms: int | None = None
@@ -301,6 +315,7 @@ class RitaBoundedTurnStopStrategy(TurnAnalyzerUserTurnStopStrategy):
         self._bounded_fired = False
         self._turn_text = ""
         self._voice_probability = None
+        self._final_since_voice = self._interim_after_final = False
         await super().reset()
 
     async def cleanup(self):
@@ -318,6 +333,16 @@ class RitaBoundedTurnStopStrategy(TurnAnalyzerUserTurnStopStrategy):
             self._voice_probability = float(probability)
         await super()._handle_prediction_result(result)
 
+    async def process_frame(self, frame):
+        if isinstance(frame, InterimTranscriptionFrame) and (frame.text or "").strip():
+            self._interim_after_final = True
+        await super().process_frame(frame)
+
+    @property
+    def _words_all_in(self) -> bool:
+        """The recogniser closed this pause's words already, with nothing heard after them."""
+        return self._final_since_voice and not self._interim_after_final
+
     async def _handle_vad_user_started_speaking(self, frame: VADUserStartedSpeakingFrame):
         # The learner kept talking: whatever was about to be committed is no longer the end.
         if self._bounded_task is not None:
@@ -327,51 +352,62 @@ class RitaBoundedTurnStopStrategy(TurnAnalyzerUserTurnStopStrategy):
         await self._cancel_bounded()
         self._bounded_fired = False
         self._voice_probability = None
+        self._final_since_voice = self._interim_after_final = False
         await super()._handle_vad_user_started_speaking(frame)
 
     async def _handle_vad_user_stopped_speaking(self, frame):
         await super()._handle_vad_user_stopped_speaking(frame)
-        # Until this pause's words arrive, the turn so far decides the net, so a sound the
-        # recogniser drops still ends in time (the controller's timer is only an outer net now).
+        # The words of this pause may already be in (the recogniser closed the segment before the
+        # voice stopped): decide on them now, as if they had just arrived, so a finished question
+        # still gets the quick wait. Otherwise the turn so far decides the net until they come, so a
+        # sound the recogniser drops still ends in time (the controller's timer is only an outer net).
         if self.patience_on and self._text and not self._vad_user_speaking:
-            await self._plan_net()
+            if self._turn_complete and self._ending() not in HOLDING_ENDINGS:
+                return  # Smart Turn heard a finished voice: the base class commits
+            if self._words_all_in:
+                await self._plan_commit(self._text)
+            else:
+                await self._plan_net()
 
     async def _handle_transcription(self, frame: TranscriptionFrame):
         if frame.finalized and frame.text.strip():
             self._turn_text = f"{self._turn_text} {frame.text.strip()}".strip()[-600:]
+            self._final_since_voice, self._interim_after_final = True, False
         await super()._handle_transcription(frame)
         if frame.finalized:
             self._thinking_sounds += thinking_sound_count(frame.text)
         if not frame.finalized or self._vad_user_speaking or not self._text:
             return  # still talking, or the turn was just committed (reset)
+        if self._turn_complete and self._ending() not in HOLDING_ENDINGS:
+            return  # Smart Turn heard a finished voice: the base class commits (or awaits the STT)
+        await self._plan_commit(frame.text)
+
+    async def _plan_commit(self, text: str) -> None:
+        """Plan the commit of a pause whose words are in: patience, a short wait, or the net."""
         if self._ending() in HOLDING_ENDINGS:
             # The words stop mid-sentence: wait for the rest even if the voice sounded done.
-            if not self._planned("patience", frame.text):
+            if not self._planned("patience", text):
                 await self._schedule(
-                    frame.text, patience_wait_secs(self._patience_secs, self.rhythm), "patience"
+                    text, patience_wait_secs(self._patience_secs, self.rhythm), "patience"
                 )
             return
-        if self._turn_complete:
-            return  # Smart Turn heard a finished voice: the base class commits (or awaits the STT)
-        if self._bounded_secs > 0 and looks_complete(frame.text):
-            wait = bounded_wait_secs(
-                frame.text, self._bounded_secs, self._period_secs, self._thinking_sounds
-            )
+        if self._bounded_secs > 0 and looks_complete(text):
+            wait = bounded_wait_secs(text, self._bounded_secs, self._period_secs, self._thinking_sounds)
             path = "period" if wait > self._bounded_secs else "quick"
             if path == "period" and self.patience_on:
                 wait = with_rhythm(wait, self.rhythm)
-            await self._schedule(frame.text, wait, path)
-        elif self._bounded_secs > 0 and looks_complete_short_unpunctuated(frame.text):
-            # Greetings such as "ألو مرحبا" are complete turns even when the
+            await self._schedule(text, wait, path)
+        elif self._bounded_secs > 0 and looks_complete_short_unpunctuated(text):
+            # Greetings such as "ألو مرحبا" or «مرحبا كيف حالك» are complete turns even when the
             # recogniser omits punctuation. Commit through the same cancellable
             # path so resumed speech still wins safely.
-            await self._schedule(frame.text, self._bounded_secs, "short_phrase")
-        elif self._unpunctuated_secs > 0 and looks_complete_unpunctuated(frame.text):
+            await self._schedule(text, self._bounded_secs, "short_phrase")
+        elif self._unpunctuated_secs > 0 and looks_complete_unpunctuated(text):
             # No closing mark, but it reads as a finished sentence: wait a little less than the 1.5 s net.
-            wait = adaptive_unpunctuated_secs(frame.text, self._unpunctuated_secs)
+            wait = adaptive_unpunctuated_secs(text, self._unpunctuated_secs)
             if self.patience_on:
                 wait = with_rhythm(wait, self.rhythm)
-            await self._schedule(frame.text, wait, "unpunctuated")
+            await self._schedule(text, wait, "unpunctuated")
         elif self.patience_on:
             await self._plan_net()
 

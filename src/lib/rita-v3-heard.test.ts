@@ -4,6 +4,7 @@ import {
   committedRitaReply,
   LearnerTurn,
   RitaReplyAccumulator,
+  sameSpokenLine,
   wasRitaInterrupted,
   settleDraftReply,
   upsertDraftReply,
@@ -127,6 +128,23 @@ test("pieces of one learner turn share one bubble and each word appears once", (
   );
   assert.equal(turn.id, "a");
   assert.equal(turn.createdAt, "t1");
+});
+
+test("a line said again because no answer came stays once in the bubble", () => {
+  // The iPad call of 4 Dec 2026: «مرحبا، كيف حالك؟» showed twice in one bubble.
+  const turn = new LearnerTurn();
+  turn.speechStarted("a", "t1");
+  turn.addFinal("مرحبا، كيف حالك؟", "x", "tx");
+  turn.speechStarted("b", "t2");
+  assert.equal(turn.addFinal("مرحبا كيف حالك؟", "y", "ty"), "مرحبا، كيف حالك؟");
+  assert.equal(turn.addFinal("Like democracy.", "z", "tz"), "مرحبا، كيف حالك؟ Like democracy.");
+  assert.equal(turn.id, "a");
+});
+
+test("sameSpokenLine ignores punctuation and case only", () => {
+  assert.equal(sameSpokenLine("How are you?", "how are you"), true);
+  assert.equal(sameSpokenLine("Let's talk about.", "Like democracy."), false);
+  assert.equal(sameSpokenLine("How are you?", " "), false);
 });
 
 test("once Uzyra starts to answer, the next words are a new bubble that starts from nothing", () => {

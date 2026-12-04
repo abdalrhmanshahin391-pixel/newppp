@@ -112,6 +112,16 @@ export function settleDraftReply<
   return visible && newMessage ? [...messages, { ...newMessage, interruptedAt }] : messages;
 }
 
+function spokenWords(text: string): string {
+  return (text.toLocaleLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []).join(" ");
+}
+
+/** Two lines with the same words, punctuation and case aside («مرحبا، كيف حالك؟» = "مرحبا كيف حالك"). */
+export function sameSpokenLine(a: string, b: string): boolean {
+  const words = spokenWords(b);
+  return words.length > 0 && words === spokenWords(a);
+}
+
 /**
  * The learner's side of one exchange. Soniox ends a segment at every breath, so one question can
  * arrive as several finished pieces and the learner can start speaking again before Uzyra has
@@ -150,6 +160,8 @@ export class LearnerTurn {
   /** A finished piece of speech; returns the whole turn so far. */
   addFinal(text: string, newId: string, nowIso: string, maxLength = 500) {
     const piece = text.trim();
+    // The same line said again because no answer came (the worker keeps it once, too).
+    if (this.open && sameSpokenLine(this.words, piece)) return this.words;
     if (!this.open) {
       this.words = "";
       if (!this.assigned) {
