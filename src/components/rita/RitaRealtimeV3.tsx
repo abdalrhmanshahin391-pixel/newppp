@@ -6,12 +6,19 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   FormEvent,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
+import { useGroqRequests } from "@/hooks/useGroqRequests";
+import { useEmithPack } from "@/hooks/useEmithPack";
+import { latestStatus } from "@/hooks/useEmithServerFn";
+import { groqRequestLevel } from "@/lib/groq-requests";
+import { packPrice } from "@/lib/emith-packs";
 import {
   ArrowUp,
   AudioLines,
@@ -356,6 +363,12 @@ export function RitaRealtimeV3({
   const writingBoardTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [activeBoard, setActiveBoard] = useState<string | null>(null);
   const [boardOpen, setBoardOpen] = useState(false);
+  // Each board in a free conversation takes Emith requests (5, emith_boards.py); with none left
+  // the worker writes no new boards in this call and the board says how to top up.
+  const queryClient = useContext(QueryClientContext);
+  const emithStatus = useGroqRequests().data;
+  const { pack: emithPack } = useEmithPack();
+  const [emithBoardsOff, setEmithBoardsOff] = useState(false);
   const boardSide = useBoardSide();
   const boardSideRef = useRef(boardSide);
   boardSideRef.current = boardSide;
@@ -1431,6 +1444,8 @@ export function RitaRealtimeV3({
 
   async function startLesson() {
     if (starting || active) return;
+    // A new call: the worker reads the learner's requests again (boards on if any are left).
+    setEmithBoardsOff(false);
     // The reconnect button shows as soon as a call fails; pressed while that call is still being
     // closed, it waits for the close and then starts the new call.
     const closing = retiringCleanup.current;
@@ -1776,6 +1791,21 @@ export function RitaRealtimeV3({
               if (message?.type === "rita-grammar-mark") {
                 const mark = asGrammarMark(message.mark);
                 if (mark) readReplyMark(mark);
+                return;
+              }
+              if (message?.type === "rita-emith-board") {
+                // A board was charged: the counter is read again (and warns at a fifth left); with
+                // nothing left, no new boards in this call.
+                const off = (data as { boardsOff?: unknown }).boardsOff === true;
+                if (off) setEmithBoardsOff(true);
+                void import("@/lib/emith-alerts").then(async (alerts) => {
+                  if (off) alerts.alertEmithUsedUp();
+                  await queryClient?.invalidateQueries({
+                    queryKey: ["groq-requests"],
+                    refetchType: "all",
+                  });
+                  if (!off) alerts.alertEmithLow(latestStatus(queryClient));
+                });
                 return;
               }
               if (message?.type === "rita-spoken-text") {
@@ -2771,6 +2801,22 @@ export function RitaRealtimeV3({
         holdRef={emithHold}
         workRef={boardSide === "sheet" ? setDrawerWork : undefined}
         onClose={boardSide === "sheet" ? () => setBoardOpen(false) : undefined}
+        notice={
+          emithPack && (emithBoardsOff || groqRequestLevel(emithStatus) === "out") ? (
+            <div className="ft-board-topup" role="status">
+              <p>
+                <b>خلصت طلبات Emith تبعتك</b>
+                {emithBoardsOff
+                  ? "المكالمة مكمّلة، بس بدون ألواح جديدة لهالمكالمة. كل لوح بـ5 طلبات."
+                  : "المكالمة بتشتغل عادي، بس بدون ألواح جديدة. كل لوح بـ5 طلبات."}
+              </p>
+              {/* A new tab: the call goes on here. */}
+              <a href={`/checkout?pack=${emithPack.slug}`} target="_blank" rel="noopener">
+                اشحن {emithPack.requests} طلب بـ<bdi dir="ltr">{packPrice(emithPack)}</bdi>
+              </a>
+            </div>
+          ) : null
+        }
         footer={
           boardSide === "sheet" && active ? (
             <div className="ft-board-call">

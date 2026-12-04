@@ -10,12 +10,12 @@ export const Route = createFileRoute("/checkout/")({
       {
         name: "description",
         content:
-          "Finish your Uzyra purchase on a secure page: see exactly what your plan or credit pack includes before you pay.",
+          "Finish your Uzyra purchase on a secure page: see exactly what your plan or Emith top-up includes before you pay.",
       },
       { property: "og:title", content: "Secure checkout — Uzyra" },
       {
         property: "og:description",
-        content: "Pay securely for your Uzyra plan or one-time credit pack.",
+        content: "Pay securely for your Uzyra plan or an Emith top-up.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -24,6 +24,8 @@ export const Route = createFileRoute("/checkout/")({
   }),
   validateSearch: (s: Record<string, unknown>) => ({
     plan: typeof s.plan === "string" ? s.plan : "",
+    // An Emith top-up (emith_packs), bought on top of a plan.
+    pack: typeof s.pack === "string" && /^[a-z0-9_]{3,40}$/.test(s.pack) ? s.pack : "",
     billing: s.billing === "yearly" || s.billing === "once" ? s.billing : "three_months",
   }),
   component: CheckoutPage,
@@ -66,6 +68,6 @@ function CheckoutFallback() {
 // Look only for now (Nov 2026): the payment form is drawn but not linked to Paddle yet. The
 // Paddle-linked page is in git history (src/routes/checkout.index.tsx at 770d665).
 function CheckoutPage() {
-  const { plan } = Route.useSearch();
-  return <CheckoutDesign slug={plan} />;
+  const { plan, pack } = Route.useSearch();
+  return <CheckoutDesign slug={plan} pack={pack} />;
 }

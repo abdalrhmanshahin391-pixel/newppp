@@ -1,15 +1,17 @@
 /**
  * Emith (Groq) requests a month, by plan (20261128020000_groq_voice_plan_quotas.sql). Every written
  * answer from Uzyra's model counts once: a book explanation or translation, an exercise check, a
- * word game round, a whiteboard step. Voice calls are counted in minutes instead, so nothing here
- * runs for them. Take one right before the model is asked, with the learner's own Supabase client.
+ * word game round, a whiteboard step. Voice calls are counted in minutes; only a board Uzyra writes
+ * in a call takes requests, charged by the voice worker (emith_board_take). Take one right before
+ * the model is asked, with the learner's own Supabase client. When the month's own run out, bought
+ * requests (top-ups, 20261204100000_emith_topups_board_requests.sql) are used.
  *
  * The counter is the gate: when it cannot be reached (after one retry) the request does not go
  * ahead, so no answer is ever given uncounted. Admins are never held back, even then.
  */
 
-export const GROQ_REQUESTS_USED_TEXT =
-  "خلصت طلبات Emith تبعتك لهالشهر. بترجع أول الشهر، أو كبّر باقتك من صفحة الأسعار.";
+export { GROQ_REQUESTS_USED_TEXT } from "./groq-requests.ts";
+import { GROQ_REQUESTS_USED_TEXT } from "./groq-requests.ts";
 
 export const GROQ_REQUESTS_UNAVAILABLE_TEXT = "ما قدرنا نحسب طلبك هلأ. جرّب كمان شوي.";
 

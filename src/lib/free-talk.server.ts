@@ -30,7 +30,8 @@ export async function voiceRpc<T>(name: string, args: Record<string, unknown>): 
   const { data, error } = await supabaseAdmin.rpc(name, args);
   if (error) {
     const code =
-      error.code === "P0001" && /^(?:free_talk|voice_board)_[a-z_]+$/.test(error.message)
+      error.code === "P0001" &&
+      /^(?:free_talk|voice_board|emith_board|groq_requests)_[a-z_]+$/.test(error.message)
         ? error.message
         : "free_talk_unavailable";
     // An unexpected failure (a missing function, a connection problem) is logged with its cause,
@@ -47,6 +48,26 @@ export async function voiceRpc<T>(name: string, args: Record<string, unknown>): 
 }
 export const freeTalkBudget = (userId: string) =>
   voiceRpc<FreeTalkBudget>("free_talk_budget", { p_user: userId });
+
+/**
+ * What a free conversation needs to know about Emith requests when it starts: a board Uzyra writes
+ * takes some, and with nothing left she writes none. null when it cannot be read: boards stay on,
+ * and each board is still charged as it is written.
+ */
+export async function emithForCall(
+  userId: string,
+): Promise<{ unlimited: boolean; left: number | null } | null> {
+  try {
+    const { totalLeft } = await import("@/lib/groq-requests");
+    const status = await voiceRpc<import("@/lib/groq-requests").GroqRequestStatus>(
+      "groq_request_status_for",
+      { p_user: userId },
+    );
+    return { unlimited: !!status?.unlimited, left: totalLeft(status) };
+  } catch {
+    return null;
+  }
+}
 
 /** Admins have no voice limit, even when the voice-time functions in the database fail. */
 export async function isVoiceAdmin(userId: string) {

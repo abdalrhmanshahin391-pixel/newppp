@@ -19,6 +19,13 @@ on:
         "src/components/EmithRequests.tsx",
         "supabase/**ladder*",
         "src/lib/groq-requests*",
+        "src/lib/emith-packs*",
+        "src/lib/emith-alerts*",
+        "src/hooks/useEmithServerFn.ts",
+        "src/components/pricing/**",
+        "src/components/settings/PlanSettings.tsx",
+        "src/routes/checkout.index.tsx",
+        "src/routes/api/public/payments/**",
         "scripts/test-free-talk-db.mjs",
         ".github/workflows/free-talk-check.yml",
       ]
@@ -52,6 +59,6 @@ jobs:
         env:
           FREE_TALK_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/uzyra_free_talk_test
         run: node scripts/test-free-talk-db.mjs
-      - run: node --test src/lib/free-talk-time.test.ts src/lib/free-talk-release.test.ts src/lib/groq-requests.server.test.ts src/lib/free-talk-audio.test.ts src/lib/rita-v3-startup.test.mjs src/lib/rita-voice-connection.test.ts src/lib/plan-billing.test.ts
+      - run: node --test src/lib/free-talk-time.test.ts src/lib/free-talk-release.test.ts src/lib/groq-requests.server.test.ts src/lib/emith-packs.test.ts src/lib/emith-alerts.test.ts src/lib/free-talk-audio.test.ts src/lib/rita-v3-startup.test.mjs src/lib/rita-voice-connection.test.ts src/lib/plan-billing.test.ts
       - run: bunx tsc --noEmit
       - run: bun run build

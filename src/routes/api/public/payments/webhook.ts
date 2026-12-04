@@ -44,6 +44,31 @@ async function planForPrice(priceId?: string | null, planSlug?: string | null) {
   return data as Record<string, any> | null;
 }
 
+/** An Emith top-up bought with this price (emith_packs), or null. */
+async function emithPackForPrice(priceId?: string | null) {
+  if (!priceId) return null;
+  const { data } = await (getSupabase() as any)
+    .from("emith_packs")
+    .select("slug")
+    .eq("paddle_price_once", priceId)
+    .maybeSingle();
+  return (data ?? null) as { slug: string } | null;
+}
+
+/**
+ * An Emith top-up paid for: its requests, once per payment (emith_pack_grant). The learner's plan
+ * stays as it is.
+ */
+async function grantEmithPack(userId: string, slug: string, transactionId: string, env: PaddleEnv) {
+  const { error } = await (getSupabase() as any).rpc("emith_pack_grant", {
+    p_user: userId,
+    p_pack: slug,
+    p_transaction: transactionId,
+    p_environment: env,
+  });
+  if (error) throw new Error(`Emith top-up not recorded: ${error.message}`);
+}
+
 async function putOnPlan(userId: string, slug: string) {
   const db = getSupabase();
   const { error } = await (db as any).rpc("activate_user_plan", {
@@ -117,6 +142,14 @@ async function handleTransactionCompleted(data: any, env: PaddleEnv) {
   const item = data?.items?.[0];
   const priceId = item?.price?.id || item?.price?.importMeta?.externalId;
   const planSlug = data?.customData?.planSlug;
+
+  // An Emith top-up adds requests and never changes the plan.
+  const pack = await emithPackForPrice(priceId);
+  if (pack) {
+    await grantEmithPack(userId, pack.slug, data.id, env);
+    await recordWebhookPaymentMethod(userId, data, env);
+    return;
+  }
 
   const plan = await planForPrice(priceId, planSlug);
   const targetSlug = plan?.slug;

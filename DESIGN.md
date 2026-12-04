@@ -290,6 +290,13 @@ picking a conversation up again.
 ## Settings workspace
 
 `/settings?section=account|security|plan|usage|billing` combines profile and plan management.
+The plan section has an «Emith top-up» row (Dec 2026): what is left this month and from top-ups, a
+red line at a fifth left or none, and the blue «Top up 250 for $3» button to the checkout; on a free
+plan it says top-ups are for subscribers, with a link to the plans. Usage adds «… from top-ups» to
+the Emith requests line. The credits card's Emith number shows «+ 250 from top-ups», «You're running
+low.» (red, like its bar) at a fifth left, and a full-width ink «Top up 250 for $3» pill when low or
+used up (the header's menus stay ink, white and grey).
+A request turned away for used-up requests, anywhere, shows a toast with «Top up» (a new tab).
 The account menu has one Settings entry. `/profile` and `/my-plan` redirect to the corresponding
 section; pricing, offers, checkout and allowance links open the relevant section directly.
 
@@ -624,6 +631,15 @@ It is look only: nothing is charged or sent; the buttons and codes say payments 
 Paddle is linked, the card fields move into Paddle's frame (Paddle does not take card numbers from
 our own fields). The Paddle-linked page is in git history at 770d665.
 
+The same page sells an **Emith top-up** (`/checkout?pack=emith_250`, Dec 2026): «Top up Emith»,
+the price with «one time», the line «250 Emith requests · One-time top-up, your plan stays the same
+· Used after your monthly requests», two figures («250 / Emith requests», «50 / boards in calls»),
+the line «They don't expire while you're subscribed.», no plan switcher, and «Pay $3.00» with «It
+does not renew.». Top-ups are for subscribers: signed in on a free plan, an orange note above the
+button says «Top-ups are for subscribers. Choose a plan first…» and the pay button is grey and
+disabled. When Paddle is linked, the pack needs its own one-time price (`emith_packs
+.paddle_price_once`); the webhook adds the requests once per payment and leaves the plan as it is.
+
 ## Learn (`/learn`) and Games (`/games`): the home page's frame
 
 Since Nov 2026 both pages open with `PageHero` (`src/components/page-hero/`): the home hero's field
@@ -692,18 +708,21 @@ and as a soft light behind its header. No coloured banners.
 ## Pricing (`/pricing`): four monthly plans
 
 Since Nov 2026 the page sells four monthly plans beside the free one: Uzyra $23, Plus $30, Pro $40
-and Max $50 (`plans.billing_months = 1`). Plans differ only in two allowances: minutes of calls a
+and Max $50 (`plans.billing_months = 1`). Since Dec 2026 their Emith requests are 500, 750, 1,000
+and 1,500 a month (Books Reader keeps 10,000), with top-ups for more (below). Plans differ only in two allowances: minutes of calls a
 day (`free_talk_seconds`, `free_talk_period = 'daily'`) and Groq AI requests a month
 (`max_groq_requests`); every plan has every service. The page keeps its dark style (grotesk,
 `--pro-card` cards, 24px corners, white pill):
 - A one-line lead under «Plans and pricing»; the billing switch only when there is a choice.
 - Five cards, one row on wide screens (2 or 3 columns below that, one on phones). Each card: name,
   price, tagline, then two figure tiles (white 6% fill, 16px corners, 22px figure and a 13px
-  label): «30 min / of calls every day» and «1,000 / Emith requests a month», then the four
+  label): «30 min / of calls every day» and «500 / Emith requests a month», then the four
   services with checks and the pill. The popular plan has a thin white ring.
 - «Compare plans»: Calls with Uzyra (every day, in a month at most, the three call kinds) and Emith
-  requests (a month, what they cover), scrolling sideways on phones.
-- «How we count»: two cards, call minutes and Groq requests, each with three examples.
+  requests (a month, what they cover, «A board in a call: 5 requests», and «Top up when you run
+  out», a check for paid plans, shown while a top-up is on sale), scrolling sideways on phones.
+- «How we count»: two cards, call minutes and Emith requests, each with three examples (a board in
+  a call is 5 requests; talking never uses requests).
 - «What you can do with Uzyra»: four tiles (free conversation, path lessons by voice, book study,
   path exercises), then the questions.
 The older 3-month plans are hidden, not deleted.
@@ -720,6 +739,23 @@ for speed is not counted against the month, and the learner reads «طلبات �
 have no limit on either, and on call time. The card's voice time is read with the learner's own
 sign-in (`free_talk_budget_mine`), like the Emith number, so it does not depend on the server key;
 the card is titled «Admin» for admins.
+
+**Emith top-up** (`EmithTopUpCard`, `emith-top-up-card.css`, Dec 2026): 250 Emith requests for $3,
+paid once, for subscribers (`emith_packs`; 20261204100000). It sits under the row (under Books
+Reader), 44px down, drawn as a **ticket**: a grey body in the plans' card colour and a blue stub
+(#3b7cf5 to #2563eb), torn along a white dashed seam with two round notches (CSS mask), 24px
+corners. The body: «Add-on» (white pill, blue text, a bolt) and «For subscribers», «Emith top-up»
+(26 to 32px), one line («Used up your Emith requests before the 1st? Add 250 more in one go.») and
+three white fact pills with blue checks («250 Emith requests», «50 boards in calls», «Kept while
+you're subscribed»), on a faint blue dot field behind Emith. Emith (the home page's pixel-art idea
+pose, 212px) stands on the body's bottom edge at the start side and cheers on hover. The stub:
+«$3 once» (48px, white) and a white pill «Top up» whose arrow nudges on hover. Signed out, the pill
+goes to sign-up and then the checkout; on a free plan it reads «Choose a plan first» with a line in
+the body and goes back up to the plans. Under 900px the stub drops under the body (96px, price and
+pill in a row, the seam and notches across) and Emith (140px) peeks over the top end corner. Logical
+sides throughout, so it mirrors on right-to-left pages. Reduced motion: no fades. Hidden on «Pay
+once», and while no top-up is on sale. A question «What if my Emith requests run out?» says calls go
+on without new boards, and how to top up.
 
 **Books Reader** (`books_reader`, $17 a month, 10,000 Groq requests, no calls) is not a fifth card
 in that row: it sits under the row in a wide card of its own (`BooksReaderCard`,
@@ -2263,6 +2299,16 @@ The board's states:
 In the chat, Uzyra's reply shows her line and a card instead of the rule: a small page thumbnail,
 the title in capitals, how many parts, and «على اللوح ←» (wide) or «افتح اللوح» (phone). A tap shows
 that rule on the board.
+
+Each board takes **5 Emith requests** (Dec 2026): the voice worker charges it once it is written
+(`voice-agent/emith_boards.py`, `emith_board_take`), the month's requests first, then bought ones,
+and the page reads the counter again (and warns once a month at a fifth left). With nothing left the
+call goes on but Uzyra writes no new boards (a note to her, so she answers briefly aloud and points
+to the top-up once), and a band shows above the board's paper: «خلصت طلبات Emith تبعتك», one line
+(the call goes on without new boards; a board is 5 requests) and a blue pill «اشحن 250 طلب بـ$3»
+that opens the checkout in a new tab, so the call is not cut. The band is pale blue (#eef3fe, a
+1px blue edge, 14px corners) and slides in 4px; still with reduced motion. A failed charge keeps
+boards on.
 
 The study circle (Emith, `FreeTalkEmith`) is there from the moment the call opens, and on a saved
 conversation, not only once a board is written (Dec 2026). On a wide screen it floats over the chat

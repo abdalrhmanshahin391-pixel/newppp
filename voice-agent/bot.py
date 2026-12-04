@@ -49,6 +49,7 @@ from pipecat.utils.context.llm_context_summarization import (
 )
 
 from brand_identity import FREE_CONVERSATION_OPENER, IDENTITY_PROMPT
+from emith_boards import BOARDS_OFF_NOTE, EmithBoards, boards_off_at_start
 from rita_cartesia_tts import RitaCartesiaTTSService
 from uzyra_voice import VOICE_ID as UZYRA_VOICE_ID
 from rita_dialect import RitaSpeechCleaner
@@ -413,7 +414,12 @@ def first_messages(
     if is_free_talk(body):
         # `board`: where the page shows the grammar board ("side" or "sheet"), for her one line.
         prompt = free_talk_prompt(parse_target_language(body), board=str(body.get("board", "")))
-        return [{"role": "system", "content": prompt}, *saved_history]
+        # No Emith requests left: no boards in this call (emith_boards.py). The note comes last, so
+        # the prompt and the chat before it are the same as in any other call.
+        boards_off = (
+            [{"role": "system", "content": BOARDS_OFF_NOTE}] if boards_off_at_start(body) else []
+        )
+        return [{"role": "system", "content": prompt}, *saved_history, *boards_off]
     messages = [{"role": "system", "content": system_prompt()}, *saved_history]
     if not saved_history:
         messages.append(opening_message(body))
@@ -693,6 +699,31 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 TTSSpeakFrame(line, append_to_context=True),
             ]
         )
+
+    # Each board of a free conversation takes Emith requests, charged once it is written; with none
+    # left, no new boards in this call (emith_boards.py).
+    emith_boards = (
+        EmithBoards(body["freeTalk"], off=boards_off_at_start(body))
+        if raw_chat and isinstance(body.get("freeTalk"), dict)
+        else None
+    )
+    board_charges: set[asyncio.Task] = set()
+
+    async def charge_board(boards: EmithBoards) -> None:
+        message = await boards.charge()
+        log = logger.bind(session_id=session_id, trace_id=latency.trace_id or None)
+        if message is None:
+            log.warning("Uzyra board not charged; boards stay on")
+            return
+        if message["boardsOff"] and boards.turn_off():
+            context.add_message({"role": "system", "content": BOARDS_OFF_NOTE})
+        log.info(
+            "Uzyra board charged taken={} boards_off={}", message["taken"], message["boardsOff"]
+        )
+        try:
+            await task.rtvi.send_server_message(message)
+        except Exception:
+            pass
 
     # The written part of a long answer (after [[SHEET]]) is shown on the page, never spoken. In a
     # free conversation it is the grammar board, beside the chat or in a sheet, not below.
@@ -982,6 +1013,10 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 if item.get("role") == "assistant" and isinstance(item.get("content"), str):
                     item["content"] = f"{item['content'].rstrip()}\n{MARKER_LINE}\n{sheet}"
                     break
+            if emith_boards is not None:
+                charging = asyncio.create_task(charge_board(emith_boards))
+                board_charges.add(charging)
+                charging.add_done_callback(board_charges.discard)
         answered_turn = (
             latency.reply_turn if ledger.has_open(latency.reply_turn) else ledger.newest_open_turn()
         )

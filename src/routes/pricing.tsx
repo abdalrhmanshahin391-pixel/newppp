@@ -1,4 +1,8 @@
 import { BooksReaderCard } from "@/components/pricing/BooksReaderCard";
+import { EmithTopUpCard } from "@/components/pricing/EmithTopUpCard";
+import { listEmithPacks } from "@/lib/emith-packs.functions";
+import { isPaidPlan, mainPack, packPrice, type EmithPack } from "@/lib/emith-packs";
+import { EMITH_BOARD_REQUESTS } from "@/lib/groq-requests";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -24,12 +28,12 @@ import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/pricing")({
   loader: async () => {
-    try {
-      const plans = (await listPlans()) as FullPlan[];
-      return { plans };
-    } catch {
-      return { plans: undefined };
-    }
+    // The Emith top-up is read beside the plans; none on sale (or none readable) hides its card.
+    const [plans, packs] = await Promise.all([
+      (listPlans() as Promise<FullPlan[]>).catch(() => undefined),
+      listEmithPacks().catch(() => [] as EmithPack[]),
+    ]);
+    return { plans, packs };
   },
   head: () => ({
     meta: [
@@ -127,7 +131,8 @@ const INCLUDED = [
 /** The comparison table: every value comes from the plan in the admin. */
 const COMPARE: {
   title: string;
-  rows: { label: string; value: (p: FullPlan) => string | true }[];
+  /** `topUp`: shown only while an Emith top-up is on sale. */
+  rows: { label: string; value: (p: FullPlan) => string | true; topUp?: boolean }[];
 }[] = [
   {
     title: "Calls with Uzyra",
@@ -149,6 +154,15 @@ const COMPARE: {
       { label: "Explain a line or translate a page", value: () => true },
       { label: "Book reading: meaning, pronunciation, flashcards", value: () => true },
       { label: "Exercise checks and word games", value: () => true },
+      {
+        label: "A board in a call (a rule or a word list)",
+        value: (p) => (talks(p) ? `${EMITH_BOARD_REQUESTS} requests` : "—"),
+      },
+      {
+        label: "Top up when you run out",
+        value: (p) => (isPaidPlan(p) ? true : "—"),
+        topUp: true,
+      },
     ],
   },
 ];
@@ -192,17 +206,22 @@ const COUNTING: { icon: LucideIcon; title: string; text: string; examples: strin
   {
     icon: Sparkles,
     title: "Emith requests",
-    text: "Every written answer from Emith, Uzyra's study partner, is one request. Voice calls never use requests. Requests come back on the 1st of every month (Amman time).",
+    text: "Every written answer from Emith, Uzyra's study partner, is one request. In a call, talking never uses requests; a board Uzyra writes for you (a rule or a word list) counts as 5. Requests come back on the 1st of every month (Amman time).",
     examples: [
       "Explaining or translating a line in a book",
-      "Checking an exercise or making practice cards",
-      "A word game round or a whiteboard step",
+      "Checking an exercise, a word game round or a whiteboard step",
+      "A board in a call: 5 requests",
     ],
   },
 ];
 
 /** Questions under the services. Edit the wording here; keep every answer true for Uzyra. */
-const QUESTIONS: { q: string; a: string; packs?: boolean }[] = [
+const QUESTIONS: {
+  q: string;
+  a: string | ((pack: EmithPack) => string);
+  packs?: boolean;
+  topUp?: boolean;
+}[] = [
   {
     q: "Can I start for free?",
     a: "Yes. The free plan needs no payment. Move to a paid plan when you need more.",
@@ -213,7 +232,13 @@ const QUESTIONS: { q: string; a: string; packs?: boolean }[] = [
   },
   {
     q: "What is an Emith request?",
-    a: "One written answer from Emith: explaining or translating a line in a book, checking an exercise, a word game round, a whiteboard step. Voice calls are counted in minutes, never in requests. Requests come back on the 1st of every month.",
+    a: "One written answer from Emith: explaining or translating a line in a book, checking an exercise, a word game round, a whiteboard step. In a call, talking is counted in minutes; a board Uzyra writes for you (a rule or a word list) counts as 5 requests. Requests come back on the 1st of every month.",
+  },
+  {
+    q: "What if my Emith requests run out?",
+    a: (pack) =>
+      `Calls go on as usual, without new boards, and Emith's written answers wait until the 1st. Or top up: on a paid plan you can add ${pack.requests.toLocaleString("en-US")} Emith requests for ${packPrice(pack)} at any time. Top-ups are used after your monthly requests and don't expire while you're subscribed.`,
+    topUp: true,
   },
   {
     q: "Can I move to a bigger plan?",
@@ -377,6 +402,16 @@ function PricingPage() {
     enabled: !!user,
   });
 
+  // The Emith top-up on sale (none: no card, no row, no question).
+  const fetchPacks = useServerFn(listEmithPacks);
+  const { data: packs } = useQuery({
+    queryKey: ["emith-packs"],
+    initialData: loaderData?.packs,
+    staleTime: 60_000,
+    queryFn: () => fetchPacks(),
+  });
+  const topUp = mainPack(packs);
+
   const plans = demo ? DEMO_PLANS : (realPlans ?? []);
   const showPlansError = !demo && plansError && !realPlans;
   const isLoading = !demo && loadingPlans;
@@ -423,6 +458,21 @@ function PricingPage() {
   const priceOf = (p: FullPlan) =>
     lifetime ? (p.once_cents ?? 0) : yearly ? (p.yearly_cents ?? 0) : (p.price_cents ?? 0);
 
+  // Top-ups are for subscribers: null while that is not known (signed out, or still loading).
+  const subscriber = mine ? Boolean((mine as any).is_admin || isPaidPlan(mine.plan)) : null;
+  const buyTopUp = () => {
+    if (demo || !topUp) return;
+    if (!user) {
+      navigate({ to: "/register", search: { next: `/checkout?pack=${topUp.slug}` } as any });
+      return;
+    }
+    if (subscriber === false) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    navigate({ to: "/checkout", search: { pack: topUp.slug } as any });
+  };
+
   const buy = (p: FullPlan) => {
     if (demo) return; // sample plans are not for sale
     if (!user) {
@@ -448,6 +498,11 @@ function PricingPage() {
       : []),
     ...(hasPacks ? [{ k: "once" as const, label: "Pay once" }] : []),
   ];
+  // The table's rows; the top-up row only while a top-up is on sale.
+  const compare = COMPARE.map((group) => ({
+    ...group,
+    rows: group.rows.filter((row) => !row.topUp || topUp),
+  }));
   const tableColumns = {
     gridTemplateColumns: `minmax(0, 1.3fr) repeat(${Math.max(live.length, 1)}, minmax(0, 1fr))`,
   };
@@ -680,6 +735,21 @@ function PricingPage() {
           />
         )}
 
+        {!isLoading && topUp && !lifetime && live.length > 0 && (
+          <EmithTopUpCard
+            requests={topUp.requests}
+            price={packPrice(topUp)}
+            boards={Math.floor(topUp.requests / EMITH_BOARD_REQUESTS)}
+            cta={subscriber === false ? "Choose a plan first" : "Top up"}
+            note={
+              subscriber === false
+                ? "You're on the free plan: top-ups open with any paid plan."
+                : undefined
+            }
+            onBuy={buyTopUp}
+          />
+        )}
+
         {!isLoading && live.length > 0 && (
           <section aria-label="Compare plans" className="mt-16 overflow-x-auto md:mt-20">
             <div className="min-w-[760px]">
@@ -694,7 +764,7 @@ function PricingPage() {
                   </span>
                 ))}
               </div>
-              {COMPARE.map((group) => (
+              {compare.map((group) => (
                 <div key={group.title} className="mt-[52px]">
                   <h2 className="mb-6 text-[28px] font-[450] leading-[1.06] tracking-[-0.035em] md:text-[34px]">
                     {group.title}
@@ -807,22 +877,24 @@ function PricingPage() {
             </p>
           </div>
           <div className="border-b border-white/[0.08]">
-            {QUESTIONS.filter((item) => !item.packs || hasPacks).map((item) => (
-              <details key={item.q} className="group border-t border-white/[0.08]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-[17px] text-[15px] font-medium leading-[1.5] [&::-webkit-details-marker]:hidden">
-                  {item.q}
-                  <ChevronDown
-                    size={16}
-                    strokeWidth={1.5}
-                    className="shrink-0 text-white/35 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
-                    aria-hidden
-                  />
-                </summary>
-                <p className="max-w-[60ch] pb-5 text-[14px] leading-[1.625] text-white/55">
-                  {item.a}
-                </p>
-              </details>
-            ))}
+            {QUESTIONS.filter((item) => (!item.packs || hasPacks) && (!item.topUp || topUp)).map(
+              (item) => (
+                <details key={item.q} className="group border-t border-white/[0.08]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-[17px] text-[15px] font-medium leading-[1.5] [&::-webkit-details-marker]:hidden">
+                    {item.q}
+                    <ChevronDown
+                      size={16}
+                      strokeWidth={1.5}
+                      className="shrink-0 text-white/35 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                      aria-hidden
+                    />
+                  </summary>
+                  <p className="max-w-[60ch] pb-5 text-[14px] leading-[1.625] text-white/55">
+                    {typeof item.a === "function" ? (topUp ? item.a(topUp) : "") : item.a}
+                  </p>
+                </details>
+              ),
+            )}
           </div>
         </section>
 

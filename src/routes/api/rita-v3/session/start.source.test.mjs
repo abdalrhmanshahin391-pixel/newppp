@@ -23,6 +23,15 @@ test("the session start sends the learner's language to the worker and refuses a
   assert.match(source, /\.\.\.\(target\s*\?/);
 });
 
+test("a free conversation starts knowing the learner's Emith requests, read alongside the start", async () => {
+  const source = await readFile(sourceUrl, "utf8");
+
+  assert.match(source, /mode === "free_conversation"\s*\?\s*import\("@\/lib\/free-talk\.server"\)/);
+  assert.match(source, /emithForCall\(access\.auth\.userId\)/);
+  assert.match(source, /await emithPending\.catch\(\(\) => null\)/);
+  assert.match(source, /\.\.\.\(emith \? \{ emith \} : \{\}\)/);
+});
+
 test("a study lesson starts in study mode with the outline only, and an unknown one is refused", async () => {
   const source = await readFile(sourceUrl, "utf8");
 

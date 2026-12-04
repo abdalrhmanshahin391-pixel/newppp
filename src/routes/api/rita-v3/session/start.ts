@@ -203,6 +203,14 @@ async function startSession(request: Request): Promise<Response> {
     );
   }
 
+  // Read alongside the rest of the start: a board in the call takes Emith requests.
+  const emithPending =
+    mode === "free_conversation"
+      ? import("@/lib/free-talk.server").then(({ emithForCall }) =>
+          emithForCall(access.auth.userId),
+        )
+      : Promise.resolve(null);
+
   let sessionId: string;
   try {
     sessionId = await persistRitaV3Session({
@@ -256,6 +264,7 @@ async function startSession(request: Request): Promise<Response> {
     );
   }
   const startedAt = performance.now();
+  const emith = await emithPending.catch(() => null);
   const startBody = {
     appSessionId: sessionId,
     quotaProtocol: 1,
@@ -280,6 +289,8 @@ async function startSession(request: Request): Promise<Response> {
     ...(mode === "free_conversation" && (body.board === "side" || body.board === "sheet")
       ? { board: body.board }
       : {}),
+    // Emith requests left (month and bought): with none, Uzyra writes no boards in this call.
+    ...(emith ? { emith } : {}),
     ...(savedConversation?.history?.length
       ? { conversationHistory: savedConversation.history }
       : {}),

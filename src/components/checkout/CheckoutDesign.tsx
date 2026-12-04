@@ -3,6 +3,8 @@
 // Look only, for now: nothing is charged and no field is sent anywhere. The pay button, the express
 // buttons and promotion codes say payments open soon. When Paddle is linked, the card fields move
 // into Paddle's own frame (Paddle does not take card numbers from our fields).
+// The same page sells an Emith top-up (?pack=emith_250): requests on top of a plan, paid once and
+// for subscribers only; the plan stays as it is.
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -11,6 +13,8 @@ import { ArrowLeft, ChevronDown, CreditCard, LockKeyhole, X } from "lucide-react
 import { RitaCube } from "@/components/rita-study/RitaCube";
 import { useDotField } from "@/components/page-hero/useDotField";
 import { useAuth } from "@/hooks/useAuth";
+import { EMITH_BOARD_REQUESTS } from "@/lib/groq-requests";
+import { listEmithPacks, myEmithTopUp } from "@/lib/emith-packs.functions";
 import { listPlans } from "@/lib/plans.functions";
 import "./checkout.css";
 
@@ -67,15 +71,33 @@ function expiry(raw: string) {
   return digits.length > 2 ? `${digits.slice(0, 2)} / ${digits.slice(2)}` : digits;
 }
 
-export function CheckoutDesign({ slug }: { slug: string }) {
+export function CheckoutDesign({ slug, pack = "" }: { slug: string; pack?: string }) {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const fetchPlans = useServerFn(listPlans);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading: plansLoading } = useQuery({
     queryKey: ["plans"],
     staleTime: 60_000,
     queryFn: async () => (await fetchPlans()) as unknown as Rung[],
   });
+  // An Emith top-up instead of a plan: what is sold, and whether this learner may buy it.
+  const fetchPacks = useServerFn(listEmithPacks);
+  const fetchTopUp = useServerFn(myEmithTopUp);
+  const packs = useQuery({
+    queryKey: ["emith-packs"],
+    staleTime: 60_000,
+    enabled: Boolean(pack),
+    queryFn: () => fetchPacks(),
+  });
+  const access = useQuery({
+    queryKey: ["emith-top-up", user?.id ?? "anon"],
+    enabled: Boolean(pack && user),
+    queryFn: () => fetchTopUp(),
+  });
+  const topUp = pack ? (packs.data ?? []).find((p) => p.slug === pack) : undefined;
+  // Signed in on a free plan: top-ups are for subscribers.
+  const notSubscribed = Boolean(topUp && user && access.data && !access.data.canBuy);
+  const isLoading = pack ? packs.isLoading : plansLoading;
   // The paid plans with daily call time, cheapest first: Uzyra, Plus, Pro, Max. Books Reader (no
   // calls) can be bought here too, but is not one of the switcher's steps.
   const paid = useMemo(() => (data ?? []).filter((p) => p.price_cents > 0), [data]);
@@ -88,7 +110,7 @@ export function CheckoutDesign({ slug }: { slug: string }) {
   );
   const plan = paid.find((p) => p.slug === slug) ?? rungs[0];
   const onLadder = Boolean(plan && rungs.some((p) => p.slug === plan.slug));
-  const currency = plan?.currency ?? "USD";
+  const currency = (pack ? topUp?.currency : plan?.currency) ?? "USD";
   const price = plan ? money(plan.price_cents, currency) : "";
 
   const summary = useRef<HTMLElement>(null);
@@ -110,7 +132,12 @@ export function CheckoutDesign({ slug }: { slug: string }) {
   const brand = BRANDS.find((b) => b.test.test(number.replace(/\D/g, "")))?.id;
 
   const signIn = () =>
-    navigate({ to: "/login", search: { next: `/checkout?plan=${plan?.slug ?? slug}` } as never });
+    navigate({
+      to: "/login",
+      search: {
+        next: pack ? `/checkout?pack=${pack}` : `/checkout?plan=${plan?.slug ?? slug}`,
+      } as never,
+    });
 
   const choose = (next: string) =>
     navigate({
@@ -122,6 +149,7 @@ export function CheckoutDesign({ slug }: { slug: string }) {
   const pay = (event?: FormEvent) => {
     event?.preventDefault();
     if (!authLoading && !user) return signIn();
+    if (notSubscribed) return;
     setNote(SOON);
   };
 
@@ -130,6 +158,68 @@ export function CheckoutDesign({ slug }: { slug: string }) {
     plan?.max_groq_requests === null || plan?.max_groq_requests === undefined
       ? "Unlimited"
       : plan.max_groq_requests.toLocaleString("en-US");
+
+  // Subtotal, promotion code, tax and total: the same for a plan and a top-up.
+  const orderLines = (total: string) => (
+    <div className="co-lines">
+      <div className="co-line">
+        <span>Subtotal</span>
+        <span>{total}</span>
+      </div>
+      {promoOpen ? (
+        <div className="co-promo">
+          <input
+            value={promo}
+            onChange={(e) => setPromo(e.target.value.toUpperCase())}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") setPromoNote("Codes work once payments open.");
+            }}
+            placeholder="Promotion code"
+            aria-label="Promotion code"
+            maxLength={32}
+            autoFocus
+          />
+          <button
+            type="button"
+            className="co-promo-apply"
+            disabled={!promo.trim()}
+            onClick={() => setPromoNote("Codes work once payments open.")}
+          >
+            Apply
+          </button>
+          <button
+            type="button"
+            className="co-promo-x"
+            aria-label="Close promotion code"
+            onClick={() => {
+              setPromoOpen(false);
+              setPromo("");
+              setPromoNote("");
+            }}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="co-promo-open" onClick={() => setPromoOpen(true)}>
+          Add promotion code
+        </button>
+      )}
+      {promoNote && (
+        <p className="co-promo-note" role="status">
+          {promoNote}
+        </p>
+      )}
+      <div className="co-line co-muted">
+        <span>Tax</span>
+        <span>{money(0, currency)}</span>
+      </div>
+      <div className="co-line co-total">
+        <span>Total due today</span>
+        <span>{total}</span>
+      </div>
+    </div>
+  );
 
   return (
     <div className="co">
@@ -147,8 +237,67 @@ export function CheckoutDesign({ slug }: { slug: string }) {
             <span className="co-brand-name">Uzyra</span>
           </div>
 
-          {isLoading && !plan ? (
-            <div className="co-skeleton" aria-label="Loading your plan" />
+          {isLoading && !(pack ? topUp : plan) ? (
+            <div className="co-skeleton" aria-label="Loading your order" />
+          ) : pack ? (
+            !topUp ? (
+              <p className="co-empty">
+                This top-up is not on sale right now. <Link to="/pricing">See the plans</Link>.
+              </p>
+            ) : (
+              <>
+                <h1 className="co-sub">Top up Emith</h1>
+                <div className="co-price-row">
+                  <p className="co-price">
+                    <span key={topUp.slug} className="co-price-num">
+                      {money(topUp.price_cents, topUp.currency)}
+                    </span>
+                    <span className="co-per">
+                      one
+                      <br />
+                      time
+                    </span>
+                  </p>
+                  <button
+                    type="button"
+                    className="co-details"
+                    aria-expanded={details}
+                    onClick={() => setDetails((v) => !v)}
+                  >
+                    Details <ChevronDown size={16} />
+                  </button>
+                </div>
+
+                <div className="co-more">
+                  <div className="co-item">
+                    <div className="co-item-top">
+                      <div>
+                        <p className="co-item-name">
+                          {topUp.requests.toLocaleString("en-US")} Emith requests
+                        </p>
+                        <p className="co-muted">One-time top-up, your plan stays the same</p>
+                        <p className="co-muted">Used after your monthly requests</p>
+                      </div>
+                      <span className="co-item-price">
+                        {money(topUp.price_cents, topUp.currency)}
+                      </span>
+                    </div>
+                    <div className="co-figs">
+                      <div>
+                        <b>{topUp.requests.toLocaleString("en-US")}</b>
+                        <span>Emith requests</span>
+                      </div>
+                      <div>
+                        <b>{Math.floor(topUp.requests / EMITH_BOARD_REQUESTS)}</b>
+                        <span>boards in calls</span>
+                      </div>
+                    </div>
+                    <p className="co-muted co-keep">They don't expire while you're subscribed.</p>
+                  </div>
+                  {orderLines(money(topUp.price_cents, topUp.currency))}
+                </div>
+              </>
+            )
           ) : !plan ? (
             <p className="co-empty">
               We could not load the plans. <Link to="/pricing">Choose one here</Link>.
@@ -223,68 +372,7 @@ export function CheckoutDesign({ slug }: { slug: string }) {
                   </div>
                 </div>
 
-                <div className="co-lines">
-                  <div className="co-line">
-                    <span>Subtotal</span>
-                    <span>{price}</span>
-                  </div>
-                  {promoOpen ? (
-                    <div className="co-promo">
-                      <input
-                        value={promo}
-                        onChange={(e) => setPromo(e.target.value.toUpperCase())}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") setPromoNote("Codes work once payments open.");
-                        }}
-                        placeholder="Promotion code"
-                        aria-label="Promotion code"
-                        maxLength={32}
-                        autoFocus
-                      />
-                      <button
-                        type="button"
-                        className="co-promo-apply"
-                        disabled={!promo.trim()}
-                        onClick={() => setPromoNote("Codes work once payments open.")}
-                      >
-                        Apply
-                      </button>
-                      <button
-                        type="button"
-                        className="co-promo-x"
-                        aria-label="Close promotion code"
-                        onClick={() => {
-                          setPromoOpen(false);
-                          setPromo("");
-                          setPromoNote("");
-                        }}
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      className="co-promo-open"
-                      onClick={() => setPromoOpen(true)}
-                    >
-                      Add promotion code
-                    </button>
-                  )}
-                  {promoNote && (
-                    <p className="co-promo-note" role="status">
-                      {promoNote}
-                    </p>
-                  )}
-                  <div className="co-line co-muted">
-                    <span>Tax</span>
-                    <span>{money(0, currency)}</span>
-                  </div>
-                  <div className="co-line co-total">
-                    <span>Total due today</span>
-                    <span>{price}</span>
-                  </div>
-                </div>
+                {orderLines(price)}
               </div>
             </>
           )}
@@ -301,6 +389,12 @@ export function CheckoutDesign({ slug }: { slug: string }) {
       {/* ------------------------------------------------------------ the form, white */}
       <section className="co-pay">
         <form className="co-pay-in" onSubmit={pay} noValidate autoComplete="off">
+          {notSubscribed && (
+            <p className="co-only" role="note">
+              Top-ups are for subscribers. <Link to="/pricing">Choose a plan</Link> first, then come
+              back for more Emith requests.
+            </p>
+          )}
           <div className="co-express">
             <button type="button" className="co-apple" onClick={() => pay()}>
               Apple&nbsp;Pay
@@ -468,12 +562,16 @@ export function CheckoutDesign({ slug }: { slug: string }) {
           </div>
 
           <p className="co-legal">
-            By subscribing, you authorise Uzyra to charge you according to the terms until you
-            cancel.
+            {pack
+              ? "By paying, you authorise Uzyra to charge you once for this top-up. It does not renew."
+              : "By subscribing, you authorise Uzyra to charge you according to the terms until you cancel."}
           </p>
 
-          <button type="submit" className="co-paybtn">
-            <LockKeyhole size={17} /> Pay and subscribe
+          <button type="submit" className="co-paybtn" disabled={notSubscribed}>
+            <LockKeyhole size={17} />{" "}
+            {pack
+              ? `Pay ${topUp ? money(topUp.price_cents, topUp.currency) : ""}`
+              : "Pay and subscribe"}
           </button>
           {note && (
             <p className="co-note" role="status">

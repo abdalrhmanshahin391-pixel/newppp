@@ -553,6 +553,94 @@ try {
     `select has_function_privilege('authenticated','public.groq_request_take_many(integer)','EXECUTE') and not has_function_privilege('anon','public.groq_request_take_many(integer)','EXECUTE') and not has_function_privilege('authenticated','public.groq_request_take_for(uuid, integer)','EXECUTE') and not has_function_privilege('authenticated','public.groq_request_take_for(uuid)','EXECUTE')`,
   );
   await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
+  // Top-ups and boards in calls (20261204100000_emith_topups_board_requests.sql).
+  await exec(
+    "insert into public.plans(slug,price_cents,max_groq_requests) values('uzyra',2300,1000),('uzyra_max',5000,3000) on conflict (slug) do nothing",
+  );
+  const topups = await readFile(
+    new URL(
+      "../supabase/migrations/20261204100000_emith_topups_board_requests.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  await db.exec(topups);
+  await db.exec(topups);
+  checks++;
+  await expect("select max_groq_requests from public.plans where slug='uzyra'", 500);
+  await expect("select max_groq_requests from public.plans where slug='uzyra_max'", 1500);
+  await expect("select max_groq_requests from public.plans where slug='starter'", 1000);
+  await expect("select requests from public.emith_packs where slug='emith_250'", 250);
+  await expect("select price_cents from public.emith_packs where slug='emith_250'", 300);
+  for (let n = 420; n <= 423; n++) await exec(`insert into auth.users values('${id(n)}',now())`);
+  const emithStatus = (u, field) =>
+    `select public.groq_request_status_for('${id(u)}')->>'${field}'`;
+  const packGrant = (u, tx, env = "live", field = "bought") =>
+    `select public.emith_pack_grant('${id(u)}','emith_250','${tx}','${env}')->>'${field}'`;
+  // A sandbox payment is recorded but adds nothing; a live one adds 250, once per payment.
+  await expect(packGrant(420, "txn_sandbox_1", "sandbox"), "0");
+  await expect(packGrant(420, "txn_live_1"), "250");
+  await expect(packGrant(420, "txn_live_1", "live", "granted"), "false");
+  await expect(emithStatus(420, "bought"), "250");
+  await denied(
+    `select public.emith_pack_grant('${id(420)}','nope','txn_x_1','live')`,
+    "emith_pack_unknown",
+  );
+  await denied(
+    `select public.emith_pack_grant('${id(420)}','emith_250','txn_x_2','test')`,
+    "emith_pack_bad_environment",
+  );
+  // The month's own first, then bought ones: 3 a month and 5 asked is 3 + 2 bought.
+  await exec("update public.plans set max_groq_requests=3 where slug='starter'");
+  await expect(many(420, 5), "3");
+  await expect(emithStatus(420, "left"), "0");
+  await expect(emithStatus(420, "bought"), "248");
+  await expect(take(420, "bought"), "247");
+  // Nothing bought: the month's end is the end, and the status says none are bought.
+  for (let i = 1; i <= 3; i++) await expect(take(421), String(i));
+  await denied(take(421), "groq_requests_used");
+  await expect(emithStatus(421, "bought"), "0");
+  // Too few bought for all of it: none is taken.
+  await expect(packGrant(422, "txn_live_2"), "250");
+  await exec(`insert into public.emith_bought_usage values('${id(422)}',249,now())`);
+  for (let i = 1; i <= 3; i++) await expect(take(422), String(i));
+  await denied(many(422, 2), "groq_requests_used");
+  await expect(emithStatus(422, "bought"), "1");
+  // A board in a call: 5 each, once per board, never refused, no speed limit.
+  await exec(`insert into public.rita_v3_sessions values('${id(430)}','${id(423)}')`);
+  await exec(
+    `insert into public.free_talk_sessions(id,user_id,period_key,reserved_seconds,deadline,room_name) values('${id(430)}','${id(423)}','x',60,clock_timestamp()+interval '10 minutes','uzq-${"a".repeat(32)}')`,
+  );
+  const boardTake = (s, ref, field) =>
+    `select public.emith_board_take('${id(s)}','${ref}',5)->>'${field}'`;
+  await expect(boardTake(430, "board-ref-1", "taken"), "3");
+  await expect(boardTake(430, "board-ref-1", "repeated"), "true");
+  await expect(boardTake(430, "board-ref-1", "taken"), "3");
+  await expect(emithStatus(423, "left"), "0");
+  await expect(boardTake(430, "board-ref-1", "boardsOff"), "true");
+  await expect(boardTake(430, "board-ref-2", "taken"), "0");
+  await expect(packGrant(423, "txn_live_3"), "250");
+  await expect(boardTake(430, "board-ref-3", "taken"), "5");
+  await expect(boardTake(430, "board-ref-3", "bought"), "245");
+  await expect(boardTake(430, "board-ref-3", "boardsOff"), "false");
+  for (let i = 0; i < 20; i++) await expect(boardTake(430, `board-ref-burst-${i}`, "taken"), "5");
+  await expect(emithStatus(423, "bought"), "145");
+  await expect(logged(423), 0);
+  await denied(
+    `select public.emith_board_take('${id(431)}','board-ref-x',5)`,
+    "emith_board_no_session",
+  );
+  await denied(`select public.emith_board_take('${id(430)}','short',5)`, "emith_board_bad_ref");
+  await exec(`insert into public.rita_v3_sessions values('${id(432)}','${id(300)}')`);
+  await exec(
+    `insert into public.free_talk_sessions(id,user_id,period_key,reserved_seconds,deadline,room_name) values('${id(432)}','${id(300)}','x',60,clock_timestamp()+interval '10 minutes','uzq-${"b".repeat(32)}')`,
+  );
+  await expect(boardTake(432, "board-ref-admin", "unlimited"), "true");
+  // Who may call what: all of it is the server's.
+  await expect(
+    `select not has_function_privilege('authenticated','public.emith_board_take(uuid, text, integer)','EXECUTE') and not has_function_privilege('authenticated','public.emith_pack_grant(uuid, text, text, text)','EXECUTE') and not has_function_privilege('authenticated','public.emith_bought_left(uuid)','EXECUTE') and not has_table_privilege('authenticated','public.emith_pack_purchases','SELECT') and not has_table_privilege('anon','public.emith_packs','SELECT')`,
+  );
+  await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
   // Voice time with the learner's own sign-in: the same numbers as the server's reading.
   await exec(
     "create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$",
