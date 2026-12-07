@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .reader { animation: peek 1.1s cubic-bezier(.22,.75,.3,1) both; }
+      @keyframes peek {
+        0% { transform: translateY(12px); }
+        65% { transform: translateY(-2px); }
+        100% { transform: translateY(0); }
+      }
+    }
+  </style>
   <!-- Uzyra at a neighbourhood book kiosk. -->
   <path fill="#eee7d7" d="M17 185q-6-44 27-69 7-51 63-53 34-48 83-24 41-13 68 25 53 7 47 71l-9 49z"/>
   <circle cx="248" cy="51" r="20" fill="#edb451"/>
@@ -15,10 +25,10 @@
     <path d="M61 87h167v6q-8 12-17 1-10 12-21 0-11 12-22 0-11 12-23 0-11 12-22 0-11 12-22 0-10 12-21 0-12 12-19-1z" fill="#ffdda5"/>
     <path d="M116 57V38h57v19" fill="#f7eed6"/>
     <path d="M133 45q5-2 11 1 5-4 12-3v7q-6-1-12 3-5-3-11-2z" fill="#79afa7" stroke-width="1.8"/>
-    <g transform="rotate(-6 145 134)">
+    <g class="reader"><g transform="rotate(-6 145 134)">
       <rect x="119" y="106" width="50" height="46" rx="15" fill="#447eeb"/>
       <path d="M129 128q3-8 7 0m14 0q3-8 7 0" fill="none" stroke="#fff9ec" stroke-width="4"/>
-    </g>
+    </g></g>
     <path d="M90 151v-23h6v23zm9 0v-30h7v30zm13 0-4-21 6-1 5 21z" fill="#eabb69" stroke-width="2"/>
     <path d="M180 151v-5h22v5zm-4-6v-6h23v6z" fill="#9cc8ba" stroke-width="2"/>
     <path d="M248 188l-4-23h23l-5 23z" fill="#c57354"/>
