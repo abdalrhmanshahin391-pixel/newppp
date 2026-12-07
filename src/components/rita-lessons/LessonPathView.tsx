@@ -26,10 +26,6 @@ import {
   Pencil,
   Plus,
   Shuffle,
-  BookOpen,
-  Globe2,
-  Headphones,
-  PenLine,
   Sparkles,
   Trophy,
   Trash2,
@@ -116,7 +112,7 @@ const UNIT_ROW = 112;
 /** The closed (or newly opened) next unit at the end of the road. */
 const GATE_ROW = 232;
 /** Faint line drawings beside the road: only decoration, nothing about the learner. */
-const DOODLES = [BookOpen, MessageCircle, Globe2, Headphones, PenLine, Sparkles];
+const PATH_ART = ["books", "sign"] as const;
 const FREE_ORDER_KEY = "ritaFreeOrder";
 const HOLD_MS = 300;
 
@@ -259,7 +255,6 @@ export function LessonPathView({
   const deleteItemFn = useServerFn(adminDeletePathItem);
   const renameFn = useServerFn(adminRenamePathItem);
   const navigate = useNavigate();
-  const cubeLevels = useRef({ input: 0, output: 0 });
   const lessonStatus = useServerFn(adminSetLessonStatus);
   const [hint, setHint] = useState("");
   // Free order only relaxes the sequencing (any lesson can be opened); it does
@@ -1212,7 +1207,7 @@ export function LessonPathView({
           )}
         </div>
         <span className="lp-hero-cube" aria-hidden="true">
-          <RitaCube levelsRef={cubeLevels} mode="idle" label="" />
+          <img src="/art/lesson-path/bookshop.svg" width="320" height="220" alt="" />
         </span>
       </section>
 
@@ -1384,7 +1379,7 @@ export function LessonPathView({
               const next = layout[rowIndex + 1];
               if (index % 2 === 1 || !next || rows[rowIndex + 1].type !== "node") return null;
               const centre = layout[rowIndex];
-              const Doodle = DOODLES[(index / 2) % DOODLES.length];
+              const art = PATH_ART[(index / 2) % PATH_ART.length];
               // Halfway to the next stop, on the side the road is not leaning to.
               const side = (centre.x + next.x) / 2 >= WIDTH / 2 ? -1 : 1;
               return (
@@ -1393,12 +1388,12 @@ export function LessonPathView({
                   className="lp-doodle"
                   aria-hidden="true"
                   style={{
-                    left: WIDTH / 2 + side * 150 - 14,
-                    top: (centre.y + next.y) / 2 - 14,
+                    left: WIDTH / 2 + side * 148 - 28,
+                    top: (centre.y + next.y) / 2 - 24,
                     ["--i" as string]: index,
                   }}
                 >
-                  <Doodle size={28} strokeWidth={1.4} />
+                  <img src={`/art/lesson-path/${art}.svg`} alt="" loading="lazy" width="56" height="49" />
                 </span>
               );
             })}

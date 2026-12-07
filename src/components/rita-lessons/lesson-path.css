@@ -1835,3 +1835,32 @@ a.lp-edit {
     display: none;
   }
 }
+
+/* The unit entrance and the two landmarks share the kiosk's paper palette. */
+.lp-hero {
+  width: min(calc(100% - 32px), 900px);
+  margin-block: 18px 12px;
+  padding: clamp(18px, 3vw, 36px);
+  background: #faf6ea;
+  border: 1px solid #e6decb;
+  border-radius: 24px;
+}
+.lp-hero-text { min-width: 0; }
+.lp-hero-cube {
+  width: clamp(144px, 24vw, 284px);
+  height: auto;
+  align-self: center;
+  animation: none;
+}
+.lp-hero-cube img { display: block; height: auto; }
+.lp-doodle { opacity: 1; animation: none; }
+@media (max-width: 640px) {
+  .lp-hero { grid-template-columns: minmax(0, 1fr); position: relative; }
+  .lp-hero-text { position: relative; z-index: 1; }
+  .lp-hero-cube { position: absolute; inset-inline-end: 10px; top: 8px; width: 90px; pointer-events: none; }
+  .lp-hero .lp-heading, .lp-hero .lp-eyebrow { max-width: calc(100% - 90px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-hero-cube { animation: lp-kiosk-arrive 420ms ease-out both; }
+  @keyframes lp-kiosk-arrive { from { opacity: 0; transform: translateY(5px); } }
+}
