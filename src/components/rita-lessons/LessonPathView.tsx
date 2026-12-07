@@ -112,7 +112,7 @@ const UNIT_ROW = 112;
 /** The closed (or newly opened) next unit at the end of the road. */
 const GATE_ROW = 232;
 /** Faint line drawings beside the road: only decoration, nothing about the learner. */
-const PATH_ART = ["books", "sign"] as const;
+const PATH_ART = ["story-arch", "paper-plane"] as const;
 const FREE_ORDER_KEY = "ritaFreeOrder";
 const HOLD_MS = 300;
 
@@ -1207,7 +1207,7 @@ export function LessonPathView({
           )}
         </div>
         <span className="lp-hero-cube" aria-hidden="true">
-          <img src="/art/lesson-path/bookshop.svg" width="320" height="220" alt="" />
+          <img src="/art/lesson-path/pop-up-city.svg" width="360" height="236" alt="" />
         </span>
       </section>
 
