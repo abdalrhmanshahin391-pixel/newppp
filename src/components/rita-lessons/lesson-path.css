@@ -1835,3 +1835,37 @@ a.lp-edit {
     display: none;
   }
 }
+
+/* The unit opens like a spread in Uzyra’s illustrated atlas. */
+.lp-hero {
+  width: min(calc(100% - 32px), 900px);
+  margin-block: 18px 12px;
+  padding: clamp(18px, 3vw, 36px);
+  background: linear-gradient(125deg, var(--pp-accent-soft, #e7eefd), white 58%);
+  border: 1px solid var(--pp-line, #dcdce5);
+  border-radius: 24px;
+}
+.lp-hero-text { min-width: 0; }
+.lp-hero-cube {
+  width: clamp(170px, 30vw, 322px);
+  height: auto;
+  align-self: center;
+  animation: none;
+}
+.lp-hero-cube img { display: block; height: auto; }
+.lp-doodle { opacity: 1; animation: none; }
+@media (max-width: 640px) {
+  .lp-hero { grid-template-columns: minmax(0, 1fr) clamp(90px, 27vw, 132px); gap: 8px; }
+  .lp-hero-text { display: contents; }
+  .lp-hero-cube { grid-column: 2; grid-row: 1 / span 2; width: 100%; }
+  .lp-hero .lp-eyebrow, .lp-hero .lp-heading { grid-column: 1; justify-self: start; overflow-wrap: anywhere; }
+  .lp-hero-text > :is(.lp-progress, .lp-hero-actions, .lp-continue) { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-hero-cube { animation: lp-atlas-arrive 420ms ease-out both; }
+  @keyframes lp-atlas-arrive { from { opacity: 0; transform: translateY(5px); } }
+}
+
+.lp-hero .lp-continue, .lp-hero .lp-progress-bar > span, .lp-hero .lp-level-bar > span { background: var(--pp-accent, #2b6df0); }
+.lp-hero .lp-continue:hover { background: var(--pp-accent-hover, #2260e4); }
+.lp-road.is-walked { stroke: var(--pp-accent, #2b6df0); }

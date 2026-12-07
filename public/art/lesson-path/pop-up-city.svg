@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 236">
+  <style>
+    @media(prefers-reduced-motion:no-preference){
+      .plane{animation:launch 1.2s cubic-bezier(.2,.8,.2,1) both}
+      .traveller{animation:land .65s ease-out both}
+      @keyframes launch{from{transform:translate(-23px,13px) rotate(3deg);opacity:0}}
+      @keyframes land{from{transform:translateY(-9px)}70%{transform:translateY(1px)}}
+    }
+  </style>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#9dbaf9"/></pattern>
+    <linearGradient id="glass" x2="0.8" y2="1"><stop stop-color="#96b9ff"/><stop offset="1" stop-color="#2b6df0"/></linearGradient>
+  </defs>
+  <circle cx="173" cy="98" r="82" fill="#e7eefd"/>
+  <path d="M75 132a96 96 0 0 1 124-121l-8 18A77 77 0 0 0 95 132z" fill="url(#dots)"/>
+  <ellipse cx="176" cy="210" rx="131" ry="12" fill="#121117" opacity=".09"/>
+  <!-- The cover, page block and the crease of the open book. -->
+  <g stroke="#191925" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m22 161 105-43 55 18 62-14 91 41-146 61z" fill="#2458bb"/>
+    <path d="m26 153 97-38 62 19 67-14 77 36v9l-141 54-162-56z" fill="#cbd9f4"/>
+    <path d="m24 151 97-40q29 1 64 18 29-20 62-20l83 45-143 55z" fill="#fff"/>
+    <path d="m185 129 2 80q44-25 143-55l-83-45q-33 0-62 20z" fill="#e7eefd"/>
+    <path d="m35 160 144 51m20 1 119-46" fill="none" stroke="#99a9c5" stroke-width="1.4"/>
+    <!-- Paper city skyline and a folded arch. -->
+    <path d="M71 145V91l24-10 21 9v49l-25 12z" fill="#fff"/>
+    <path d="m95 81 21 9v49l-21 8z" fill="#b5cdff"/>
+    <path d="m75 90 9-16 13-5 16 17-18-6z" fill="#2b6df0"/>
+    <path d="m79 103 6-2v9l-6 2zm0 17 6-2v9l-6 2z" fill="#121117" stroke-width="1"/>
+    <path d="M117 129V80q0-30 23-39 16-6 29 5l8 6q-23-8-35 16-7 11-7 28v40z" fill="#121117"/>
+    <path d="M130 135V86q0-31 22-41 22-10 32 13 3 8 3 18v41l-15 6V80q0-18-11-16-15 3-15 25v40z" fill="url(#glass)"/>
+    <path d="m207 128 24-10-1-44-24 10z" fill="#c6d9fc"/>
+    <path d="m230 74 13 7 1 44-13-7z" fill="#fff"/>
+    <path d="m204 84 15-17 13 6z" fill="#2b6df0"/>
+    <path d="m215 91 6-2m-6 10 6-2" stroke="#34598e"/>
+  </g>
+  <!-- Inked path drawn on the right page. -->
+  <path d="M206 187q-12-8 14-17t5-16q-10-5 16-13" fill="none" stroke="#719bea" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 5"/>
+  <ellipse cx="157" cy="168" rx="28" ry="6" fill="#899bc2" opacity=".35"/>
+  <g class="traveller"><g transform="rotate(-8 156 144)" stroke-linejoin="round" stroke="#171a28" stroke-width="2.2">
+    <path d="m144 157-3 9-6 1q-4 4 2 5l12-1 5-11m9-4 4 9 9 1q4-3-1-5l-4-1-2-8" fill="#121117"/>
+    <path d="M127 131q-1-10 10-12l21-4q12-1 15 10l3 21q2 11-10 14l-21 4q-12 1-15-10z" fill="#2b6df0"/>
+    <path d="M138 137q2-7 7-3m10-1q3-7 8-3" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <path d="M169 144q8-1 13-9" fill="none" stroke-width="4" stroke-linecap="round"/>
+  </g></g>
+  <path d="M189 102c22-5 43-26 29-31-16-7-19 21 7 12s37-28 45-37" fill="none" stroke="#8299c4" stroke-width="1.8" stroke-dasharray="3 5" stroke-linecap="round"/>
+  <g class="plane" stroke="#161825" stroke-width="2" stroke-linejoin="round">
+    <path d="m250 40 56-23-17 39-12-9-8 9 1-13z" fill="#fff"/>
+    <path d="m270 43 36-26-29 30-8 9z" fill="#83abff"/>
+    <path d="m277 47 29-30-17 39z" fill="#2b6df0"/>
+  </g>
+</svg>
