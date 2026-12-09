@@ -63,11 +63,20 @@ const result = await build({
       setup(b) {
         b.onResolve(
           {
-            filter: /(^@tanstack\/react-start$|[\\/]RitaRealtimeV3$|[\\/]tts-auth$|\.functions$)/,
+            filter:
+              /(^@tanstack\/react-start$|[\\/]RitaRealtimeV3$|[\\/]LessonNotes$|[\\/]tts-auth$|\.functions$)/,
           },
           (args) => ({ path: args.path, namespace: "fixture" }),
         );
         b.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => {
+          // Uzyra's written column (LessonNotes): the study page shows it in place of the call
+          // since Dec 2026; the same fixture as the call had (answers, a button, the hold circle).
+          if (path.endsWith("LessonNotes"))
+            return {
+              loader: "tsx",
+              contents: `import React,{useEffect,useState} from 'react'; import {UzyraWordmark} from '@/components/brand/UzyraWordmark';import {HoldToStart} from '@/components/rita/HoldToStart';export function LessonNotes({lines,onLine,status}){const interaction=new URLSearchParams(location.search).has('interaction');const [seed]=useState(interaction?[{role:'rita',text:'She studies at night. He watches a film on Fridays.'},{role:'rita',text:'مع الفاعل المفرد نضيف حرفًا إلى نهاية الفعل. هذا مثال آخر للتحديد.'}]:[]);const messages=[...seed,...lines];return <div className="qa-rita"><UzyraWordmark size={13} withMark={false}/>{messages.length?messages.map((m,i)=><p data-reply-text="" className="qa-message" key={i} dir="auto">{m.text}</p>):<><div className="qa-cube"><i/><i/></div><p>معاينة محلية · الردود التجريبية ليست اتصالًا بالخادم</p></>}{interaction&&<><button type="button" onClick={()=>{window.qaControl=(window.qaControl||0)+1}}>زر محادثة تجريبي</button><HoldToStart label="اضغط مطوّلاً لتبدأ" onStart={()=>{window.qaStarts++}}/></>}{status}</div>}`,
+              resolveDir: root,
+            };
           if (path.endsWith("RitaRealtimeV3"))
             return {
               loader: "tsx",

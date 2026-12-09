@@ -1741,20 +1741,22 @@ fails (see "During the call"). No voice orb; the orb stays only on spoken lesson
     spot when the composer or a line under it changes, and once the composer has risen in
     (`FlyingCube` watches the part it sits in, and its animations ending).
 
-The study page's Uzyra column (RitaRealtimeV3 in study mode, `.uz-rc-page.uz-rc-study`) has the free
-conversation's look since Dec 2026 (the learner found the old grey column stiff beside it): the same
-white page, Uzyra's answers with her mark and no name over each, the learner's black bubbles, the
-frosted card with her cube between its bars, the white field and the black island (microphone,
-stop, «كلماتي», end call). Before the call the same start screen, saying «◆ درس مع يوزرا», the
-lesson's name as the headline (24–38px here, the column being half the screen; an English name keeps
-its own word order) and «اسأل يوزرا عن أي إشي بالدرس، أو حدّد جزء من الملف واكبس على الدائرة.», with
-the circle to hold (rings). What stays the free conversation's own: the ✓ / ! mark under a sentence,
-the grammar board and its study circle over the chat. A lesson's long answer keeps its sheet under
-her words, a #EFEFED card (radius 16, no shadow) with white table cells, soft guide-tone head pills
-and a white «انتبه» tile. Holding the circle: held (pointer, or Space / Enter), a white disc grows
-from its centre to the edge in 950ms (only its transform moves) while a soft tone rises with the
-fill; let go early and it shrinks back and nothing happens; full, the call connects and the composer
-rises in. Her voice in a lesson follows the free conversation too (`rita_study_prompt.py`).
+The study page's Uzyra column (`LessonNotes.tsx`, `.uz-rc-page.uz-rc-study.uz-rc-notes`) has no call
+since Dec 2026, by the owner's choice: no microphone, no circle to hold, no voice from Uzyra (her
+short recorded lines are off here too; a word's pronunciation in «معنى ونطق» stays). The guide with
+the study circle is the lesson; Uzyra answers in writing, in the free conversation's look: her mark
+beside each answer and no name over it, the circle request it answers as a grey pill, the learner's
+black bubbles, and a long answer's sheet under her words (a #EFEFED card, radius 16, white table
+cells, soft guide-tone head pills, a white «انتبه» tile). Before anything is asked: the free
+conversation's start screen with her cube, «◆ درس مع يوزرا», the lesson's name as the headline
+(24–38px; an English name keeps its word order) and «حدّد أي جزء من الملف واكبس على الدائرة، أو اكتب
+سؤالك تحت.». At the bottom the white field «اكتب سؤالك عن الدرس…» with the black send (a turning ring
+while she writes, and «يوزرا بتكتب…» in the column), and «كلماتي» on a black island under it. A written
+question is answered from the lesson's guide in one to three sentences (`studyAskText`,
+`lesson-question.ts`), counted like one explanation from the circle and one Emith request. «أنا بشرح
+وإنتِ صححي» (needs a voice) is not offered. The answers are not kept after the visit. On a phone the
+guide stays in view when the circle is used: an ink pill over it says «يوزرا بتكتب… «…»», then
+«يوزرا جاوبت» with a white «افتح», and the tab reads «يوزرا · جديد» until it is opened.
 Uzyra's cube (RitaCube) is a flat black block (no shading, no
 shadow; a touch wider than tall, slightly uneven corners) with two white rounded eyes, alive from
 springs that overshoot and settle: waiting, it does a small random action every 2–4 s (a hop with

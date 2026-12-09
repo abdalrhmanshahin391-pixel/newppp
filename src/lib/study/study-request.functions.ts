@@ -11,6 +11,13 @@ import { REFUSAL_TEXT, resolveSelection } from "./study-resolve";
 import { checkReplyQuote } from "./reply-quote";
 import { SHEET_MARKER } from "@/lib/rita-sheet";
 import { ASSISTANT_IDENTITY_PROMPT } from "@/lib/brand";
+import {
+  MAX_QUESTION_CHARS,
+  askInstructions,
+  cleanQuestion,
+  guideText,
+  recentChat,
+} from "./lesson-question";
 
 const NOT_APPLIED = /could not find|does not exist|schema cache|PGRST20[0-9]|42883|42P01/i;
 
@@ -52,14 +59,15 @@ async function takeQuota(
     requestId: string;
     lessonId: string;
     guideId: string;
-    action: StudyAction;
+    /** A circle action, or "ask": a question the learner wrote (counted as an explanation). */
+    action: StudyAction | "ask";
     blockIds: string[];
     selectionLen: number;
     channel: "voice" | "text";
     note: string | null;
   },
 ): Promise<StudyRequestResult | null> {
-  const group = ACTION_INFO[args.action].group ?? "explain";
+  const group = args.action === "ask" ? "explain" : (ACTION_INFO[args.action].group ?? "explain");
   const { data: quota, error } = await context.supabase.rpc("rita_study_take_quota", {
     _request_id: args.requestId,
     _lesson_id: args.lessonId,
@@ -373,3 +381,102 @@ export const studyExplainReplyText = createServerFn({ method: "POST" })
       return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
     }
   });
+
+// ---------------------------------------------------------------------------------------------
+// A question the learner writes in the lesson's message field (Dec 2026: the lesson page has no
+// call). The server loads the lesson (and checks the learner may open it), counts it like one
+// explanation from the circle, takes one Emith request, and answers in writing from the guide.
+
+const AskInput = z.object({
+  lessonId: z.string().uuid(),
+  preview: z.boolean().default(false),
+  requestId: z.string().uuid(),
+  question: z.string().max(MAX_QUESTION_CHARS * 2),
+  recent: z
+    .array(z.object({ role: z.enum(["you", "rita"]), text: z.string().max(4000) }))
+    .max(12)
+    .default([]),
+  language: z.enum(["automatic", "ar", "en"]).default("automatic"),
+});
+
+export const studyAskText = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => parse(AskInput, data))
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<{ ok: true; text: string } | Extract<StudyRequestResult, { ok: false }>> => {
+      const question = cleanQuestion(data.question);
+      if (!question) return { ok: false, code: "failed", message: "اكتب سؤالك أول." };
+      const { loadStudyLesson } = await import("./study-lesson.server");
+      const loaded = await loadStudyLesson(
+        context.supabase,
+        context.userId,
+        data.lessonId,
+        data.preview,
+      );
+      if (!loaded.ok) return { ok: false, code: "unavailable", message: "هاد الدرس مش متاح هلأ." };
+      const { lesson, guide, preview } = loaded.data;
+      if (!preview) {
+        const refused = await takeQuota(context, {
+          requestId: data.requestId,
+          lessonId: lesson.id,
+          guideId: guide.id,
+          action: "ask",
+          blockIds: [],
+          selectionLen: question.length,
+          channel: "text",
+          note: null,
+        });
+        if (refused && !refused.ok)
+          return refused as Extract<StudyRequestResult, { ok: false }>;
+      }
+      const { guideSegments } = await import("@/lib/guides/guide-blocks");
+      const { plainText } = await import("@/lib/guides/guide-content");
+      const guideBody = guideText(
+        plainText(guide.content.title),
+        guideSegments(guide.content).map((piece) => ({ section: piece.section, text: piece.text })),
+      );
+      const earlier = recentChat(data.recent);
+      const { resolveRitaV3Key } = await import("@/lib/rita-v3.server");
+      const key = await resolveRitaV3Key("groq", "GROQ_API_KEY");
+      if (!key) return { ok: false, code: "failed", message: "يوزرا مش متاحة هلأ. جرّب كمان شوي." };
+      const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
+      const taken = await takeGroqRequestFor(context);
+      if (!taken.ok) return { ok: false, code: "failed", message: taken.message };
+      try {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "openai/gpt-oss-120b",
+            temperature: 0.3,
+            max_completion_tokens: 900,
+            messages: [
+              {
+                role: "system",
+                content: `${ASSISTANT_IDENTITY_PROMPT}\n${askInstructions(data.language)}`,
+              },
+              {
+                role: "user",
+                content: `GUIDE:\n${guideBody}\n\n${earlier ? `EARLIER CHAT:\n${earlier}\n\n` : ""}QUESTION: ${question}`,
+              },
+            ],
+          }),
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (response.status === 429)
+          return { ok: false, code: "failed", message: "يوزرا مشغولة شوي. جرّب كمان لحظات." };
+        if (!response.ok)
+          return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+        const json = await response.json();
+        const text = String(json?.choices?.[0]?.message?.content ?? "").trim();
+        if (!text)
+          return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+        return { ok: true, text: text.slice(0, 3000) };
+      } catch {
+        return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+      }
+    },
+  );

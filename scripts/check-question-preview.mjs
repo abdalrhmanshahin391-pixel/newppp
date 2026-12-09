@@ -58,11 +58,18 @@ const result = await build({
         b.onResolve(
           {
             filter:
-              /(^@tanstack\/react-start$|[\\/]RitaRealtimeV3$|[\\/]PhraseDialog$|\.functions$)/,
+              /(^@tanstack\/react-start$|[\\/]RitaRealtimeV3$|[\\/]LessonNotes$|[\\/]PhraseDialog$|\.functions$)/,
           },
           (args) => ({ path: args.path, namespace: "fixture" }),
         );
         b.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => {
+          // Uzyra's written column (LessonNotes) is the column the study page shows now.
+          if (path.endsWith("LessonNotes"))
+            return {
+              loader: "tsx",
+              contents: `import React from 'react'; import {UzyraWordmark} from '@/components/brand/UzyraWordmark'; export function LessonNotes(){return <div className="qa-rita"><UzyraWordmark size={13} withMark={false}/><div className="qa-cube"><i/><i/></div><p>معاينة التصميم · بدون مكالمة</p></div>}`,
+              resolveDir: root,
+            };
           if (path.endsWith("RitaRealtimeV3"))
             return {
               loader: "tsx",
@@ -82,6 +89,8 @@ const result = await build({
             "resolveStudyRequest",
             "studyExplainReplyText",
             "studyExplainText",
+            // The lesson column's own message field (LessonNotes); never called in the preview.
+            "studyAskText",
             // The practice window's «احفظ» panel (Lecture Lab); never called in the preview.
             "lqBoard",
             "lqAddSubject",
