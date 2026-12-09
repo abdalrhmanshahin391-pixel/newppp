@@ -484,8 +484,9 @@ function RitaConversationsPage() {
           kicker={t("My conversations", "محادثاتي")}
           title={t("Pick up where you left off.", "كمّل من وين وقفت.")}
           lead={t(
-            "Every talk with Uzyra is saved here. Open one to carry on, or start a new one.",
-            "كل محادثة مع يوزرا محفوظة هون. افتح وحدة وكمّل، أو ابدأ وحدة جديدة.",
+            // Each account keeps its last four conversations (migration 20261209200000).
+            "Your last four talks with Uzyra are kept here; older ones are deleted on their own. Open one to carry on, or start a new one.",
+            "آخر 4 محادثات إلك مع يوزرا محفوظة هون، والأقدم بتنحذف لحالها. افتح وحدة وكمّل، أو ابدأ وحدة جديدة.",
           )}
         >
           <div className="cv-hero-actions">

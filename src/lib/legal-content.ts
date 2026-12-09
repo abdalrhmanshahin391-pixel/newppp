@@ -18,6 +18,8 @@ export const SELLER_CITY = "Amman, Jordan";
 export const SITE_NAME = "Uzyra";
 export const SITE_DOMAIN = "ritajet.com";
 export const LEGAL_UPDATED = "9 August 2026";
+/** The privacy policy changed on its own (conversations: only the last four are kept). */
+export const PRIVACY_UPDATED = "9 December 2026";
 
 export const TERMS_EN = `Last updated: ${LEGAL_UPDATED}
 
@@ -124,7 +126,7 @@ We approve refund requests within 2 business days. Once approved, Paddle returns
 ${SELLER_NAME} — ${SELLER_CITY}
 Email: ${SUPPORT_EMAIL} (replies within 2 business days)`;
 
-export const PRIVACY_EN = `Last updated: ${LEGAL_UPDATED}
+export const PRIVACY_EN = `Last updated: ${PRIVACY_UPDATED}
 
 1. WHO CONTROLS YOUR DATA
 ${SELLER_NAME}, ${SELLER_CITY}, operating ${SITE_NAME} (${SITE_DOMAIN}), is the data controller. Contact: ${SUPPORT_EMAIL} (replies within 2 business days).
@@ -153,7 +155,7 @@ We share data only with the processors needed to run the service: our cloud data
 Our providers may process data outside your country, including in the EU and the United States. Where required, transfers rely on Standard Contractual Clauses or an equivalent safeguard.
 
  7. HOW LONG WE KEEP IT
-Account and study content are kept while your account is open. After you ask us to delete your account, we keep it for 30 days before erasing it, so an accidental request can be reversed, and we erase it sooner if you ask. Billing records are kept for as long as tax law requires (normally 7 years). Security logs are kept for 12 months.
+Account and study content are kept while your account is open, with one exception: of your conversations with Uzyra only the last four are kept, and older ones (with their call records) are deleted automatically. After you ask us to delete your account, we keep it for 30 days before erasing it, so an accidental request can be reversed, and we erase it sooner if you ask. Billing records are kept for as long as tax law requires (normally 7 years). Security logs are kept for 12 months.
 
  8. YOUR RIGHTS
 You can ask us to give you a copy of your data, correct it, export it or delete it, and you can object to or restrict processing or withdraw consent. Email ${SUPPORT_EMAIL} with your request and we will act within 30 days. If you are in the EEA or UK you may also complain to your local data-protection authority.
