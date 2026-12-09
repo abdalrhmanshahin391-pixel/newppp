@@ -148,6 +148,13 @@
       "when": 1796367389142,
       "tag": "0020_emith_topups_board_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796845906523,
+      "tag": "0021_keep_last_four_conversations",
+      "breakpoints": true
     }
   ]
 }

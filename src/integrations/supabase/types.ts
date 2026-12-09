@@ -9433,6 +9433,10 @@ export type Database = {
           transcribed: boolean
         }[]
       }
+      rita_keep_recent_conversations: {
+        Args: { _keep?: number; _user_id: string }
+        Returns: number
+      }
       rita_review_claim: {
         Args: { p_conversation: string; p_seconds: number }
         Returns: boolean
