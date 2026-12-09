@@ -21,6 +21,11 @@ export type AuthSnapshot = {
   isCommittee: boolean;
   isCommitteeHead: boolean;
   isGolden: boolean;
+  /**
+   * An admin chose «شوف الموقع كمتعلّم»: the site shows them what a learner sees. Display only:
+   * it can only take admin tools away, and the server still knows who they are.
+   */
+  viewAsLearner: boolean;
   /** true until the very first session check resolves */
   loading: boolean;
 };
@@ -33,8 +38,30 @@ const EMPTY: AuthSnapshot = {
   isCommittee: false,
   isCommitteeHead: false,
   isGolden: false,
+  viewAsLearner: false,
   loading: true,
 };
+
+const VIEW_AS_LEARNER_KEY = "uzyraViewAsLearner";
+
+function readViewAsLearner(): boolean {
+  try {
+    return window.localStorage.getItem(VIEW_AS_LEARNER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Turn «شوف الموقع كمتعلّم» on or off; it stays on this device until turned off. */
+export function setViewAsLearner(on: boolean) {
+  try {
+    if (on) window.localStorage.setItem(VIEW_AS_LEARNER_KEY, "1");
+    else window.localStorage.removeItem(VIEW_AS_LEARNER_KEY);
+  } catch {
+    /* private mode: lasts until the page closes */
+  }
+  emit({ viewAsLearner: on });
+}
 
 // One shared snapshot for the entire app. Previously every component that
 // called useAuth() opened its own auth listener and ran its own profile/roles
@@ -129,6 +156,7 @@ async function loadExtras(uid: string) {
 function start() {
   if (started || typeof window === "undefined") return;
   started = true;
+  if (readViewAsLearner()) emit({ viewAsLearner: true });
 
   try {
     supabase.auth.onAuthStateChange((event, s) => {

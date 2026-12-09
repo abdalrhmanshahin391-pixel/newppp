@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, LayoutGrid, LogOut, Menu, ReceiptText, Settings, X } from "lucide-react";
+import {
+  ChevronDown,
+  Eye,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  ReceiptText,
+  Settings,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { openWelcome } from "@/lib/auth-dialog";
-import { useAuth } from "@/hooks/useAuth";
+import { setViewAsLearner, useAuth } from "@/hooks/useAuth";
 
 import { supabase } from "@/integrations/supabase/client";
 import { CreditsMeter } from "@/components/CreditsMeter";
@@ -81,6 +91,7 @@ function AccountMenu({
   name,
   role,
   isAdmin,
+  isRealAdmin,
   onLogout,
 }: {
   open: boolean;
@@ -92,6 +103,7 @@ function AccountMenu({
   name: string;
   role: string;
   isAdmin: boolean;
+  isRealAdmin: boolean;
   onLogout: () => void;
 }) {
   const { t } = useTranslation();
@@ -140,13 +152,16 @@ function AccountMenu({
             <ReceiptText size={18} aria-hidden="true" />
             {arabic ? "الباقات والأسعار" : "Plans & pricing"}
           </Link>
-          {isAdmin && (
+          {isRealAdmin && (
             <>
               <div className="rh-rule" />
-              <Link to="/admin" data-mp-item className="rh-item">
-                <LayoutGrid size={18} aria-hidden="true" />
-                {arabic ? "الإدارة" : "Admin"}
-              </Link>
+              <LearnerViewItem arabic={arabic} learnerView={!isAdmin} menuItem />
+              {isAdmin && (
+                <Link to="/admin" data-mp-item className="rh-item">
+                  <LayoutGrid size={18} aria-hidden="true" />
+                  {arabic ? "الإدارة" : "Admin"}
+                </Link>
+              )}
             </>
           )}
           <div className="rh-rule" />
@@ -160,12 +175,43 @@ function AccountMenu({
   );
 }
 
+/** An admin's switch between the site as a learner sees it and their own admin view. */
+function LearnerViewItem({
+  arabic,
+  learnerView,
+  menuItem = false,
+}: {
+  arabic: boolean;
+  learnerView: boolean;
+  menuItem?: boolean;
+}) {
+  const Icon = learnerView ? ShieldCheck : Eye;
+  return (
+    <button
+      type="button"
+      data-mp-item={menuItem ? "" : undefined}
+      className="rh-item"
+      aria-pressed={learnerView}
+      onClick={() => setViewAsLearner(!learnerView)}
+    >
+      <Icon size={18} aria-hidden="true" />
+      {learnerView
+        ? arabic
+          ? "ارجع أدمن"
+          : "Back to admin"
+        : arabic
+          ? "شوف الموقع كمتعلّم"
+          : "View as learner"}
+    </button>
+  );
+}
+
 /** Shared blog styling, with learning and account controls on the main site. */
 export function ProHeader({
   variant = "transparent",
 }: { variant?: "transparent" | "solid"; tone?: "dark" | "light" } = {}) {
   const { t, i18n } = useTranslation();
-  const { user, profile, isAdmin, isGolden, loading: authLoading } = useAuth();
+  const { user, profile, isAdmin, isRealAdmin, isGolden, loading: authLoading } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   const navigate = useNavigate();
@@ -307,6 +353,7 @@ export function ProHeader({
                 name={name}
                 role={role}
                 isAdmin={isAdmin}
+                isRealAdmin={isRealAdmin}
                 onLogout={handleLogout}
               />
             </>
@@ -379,6 +426,7 @@ export function ProHeader({
                   <Settings size={18} aria-hidden="true" />
                   {t("nav.settings")}
                 </Link>
+                {isRealAdmin && <LearnerViewItem arabic={arabic} learnerView={!isAdmin} />}
                 {isAdmin && (
                   <Link to="/admin" className="rh-item">
                     <LayoutGrid size={18} aria-hidden="true" />

@@ -82,8 +82,8 @@ const parseKey = (key: string) => {
 function StudyBoard() {
   const board = useStudySubjects();
   const siteSettings = useSiteSettings();
-  const { isRealAdmin } = useAuth();
-  const aiCardsAllowed = siteSettings.feature_ai_cards_enabled || isRealAdmin;
+  const { isAdmin } = useAuth();
+  const aiCardsAllowed = siteSettings.feature_ai_cards_enabled || isAdmin;
   const version = useCardsVersion();
   const [mode, setMode] = useState<"study" | "edit">("study");
   const [selected, setSelected] = useState<string[]>([]);

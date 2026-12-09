@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  canOpenLevel,
   levelRows,
   levelPageRows,
   nextLevel,
   normalizeLevel,
+  shownLevel,
   statesFrom,
   type Level,
   type StopInfo,
@@ -134,4 +136,21 @@ test("each level renders its own road with global placement indices", () => {
     page("B1").map((row) => row.type),
     ["banner"],
   );
+});
+
+
+test("a learner opens their own level and the ones before it; an admin opens any level", () => {
+  assert.equal(canOpenLevel("A1", "A1", false), true);
+  assert.equal(canOpenLevel("A2", "A1", false), false);
+  assert.equal(canOpenLevel("A1", "B1", false), true);
+  assert.equal(canOpenLevel("A2", "A2", false), true);
+  assert.equal(canOpenLevel("C2", "A1", true), true);
+});
+
+test("a learner who asks for a level not open yet is shown their own level", () => {
+  assert.equal(shownLevel("A2", "A1", false), "A1");
+  assert.equal(shownLevel("A2", "A1", true), "A2");
+  assert.equal(shownLevel("A1", "A2", false), "A1");
+  assert.equal(shownLevel(undefined, "B1", false), "B1");
+  assert.equal(shownLevel(null, "A1", true), "A1");
 });

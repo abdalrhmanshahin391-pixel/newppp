@@ -299,6 +299,11 @@ used up (the header's menus stay ink, white and grey).
 A request turned away for used-up requests, anywhere, shows a toast with «Top up» (a new tab).
 The account menu has one Settings entry. `/profile` and `/my-plan` redirect to the corresponding
 section; pricing, offers, checkout and allowance links open the relevant section directly.
+For an admin it also has «شوف الموقع كمتعلّم» (eye icon) above «Admin»: the whole site then hides its
+admin tools (`useAuth().isAdmin` is false, `isRealAdmin` stays true), «Admin» leaves the menu, and an
+ink pill in the bottom-left corner says «بتشوف الموقع كمتعلّم» with a white «ارجع أدمن». The same item
+then reads «ارجع أدمن». It lasts on the device until turned off. Display only: the server still
+treats them as an admin (no limits, the ∞ counter may stay).
 
 Use the existing white, ink and blue app palette and type. A 232px rail stays physically left
 in Arabic and English, separated from the content by a hairline. Labels, descriptions, fields
@@ -2008,7 +2013,13 @@ level is cut every 5 lessons, quizzes, films and files staying with the lesson b
 - Learners never see how many lessons a level holds: the hero names the unit («A1 · الوحدة 2» over
   its title, or «الوحدة 2») with «خلّصت 2 من 5 بهالوحدة» and a 6px ink bar, then «كمّل · <lesson>» and
   an outline «دليل الوحدة» pill. The level card (on unit 1 only) says what the level lets you do
-  («بآخرها بتعرّف عن حالك…») instead of a count; the finish says «خط النهاية».
+  («بآخرها بتعرّف عن حالك…») instead of a count; the finish says «خط النهاية». Its small line stops
+  at two lines, and its row (`BANNER_ROW`, 148px) leaves about 26px of air above the first stop's
+  «إنت هون» tag, so the card never touches the tag or the stop's kind chip.
+- The next level opens when the learner finishes theirs: until then the bottom of the road shows a
+  muted «خلّص A1 عشان يفتح A2» instead of «انتقل إلى A2», and a `?level=` beyond their own shows
+  their level (`canOpenLevel` / `shownLevel` in `src/lib/rita-path-levels.ts`). Admins open any
+  level; earlier levels stay open to everyone.
 - Under the hero, 44px round pills for the units already open (done = black with ✓, the current
   one ringed) and one dashed 🔒 pill after them; never the closed ones beyond.
 - The road ends at the next unit: a dashed card (three blurred stops, a black lock on its edge,
