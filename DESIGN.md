@@ -1994,12 +1994,26 @@ level before).
 button and outline pills (black when on). A hero opens the page: a grey pill with the level and the
 flag, «دروسك مع يوزرا» in Google Sans Flex 450 (56px down to 34px), «خلّصت N من M دروس بـ A1» over a
 6px ink progress bar, a black «كمّل · <the current lesson>» pill, and Uzyra's cube (120px, 76px on
-phones) floating beside it. Each kind of stop has a shape of its own, drawn in `lesson-path.css`:
-conversation lesson = circle, PDF + voice lesson = squircle (30px), quiz = diamond, film & GIF = a
-wide 120×78 frame with a strip of holes top and bottom, files = a folder with a tab, a level's finish
-= a medal with an outer ring. The layout footprint stays 88px, so dragging and the road are
-unchanged. A done lesson has a 5px ring and an ink ✓; the current one is 14% larger with a dashed
-halo and «إنت هون»; a lesson still to come keeps a pale ring. The walked road is ink (#121117), the
+phones) floating beside it. Each kind of stop is a small illustrated object with Uzyra's eyes (Dec 2026, after the owner's
+references of code-drawn animated characters: Rive-style layered parts, a gentle idle, expressions
+that follow state, restraint), drawn as inline SVG in `src/lib/rita-path-art.ts` and moved by
+`path-stop-art.css`, in the hero art's style (flat colour, 3px ink outline at 120 units): PDF + voice
+lesson = a green book wearing headphones, conversation = two speech bubbles (blue in front), exercises =
+an orange pencil, quiz = a light bulb (lit yellow with rays once done), film & GIF = a pink
+clapperboard, files = a purple folder of papers, a level's finish = a flag with the level on a mint
+hill (gold with twinkles once the level is done), an admin's unit = a signpost. The eyes tell the
+state: asleep and grey (locked, or an exercise or files stop with nothing in it yet), awake and
+blinking (each stop at its own moment), happy arcs once done (with the ink ✓). The current lesson
+hops every few seconds and plays its own detail (sound waves, typing dots); exercises write a line,
+the clapperboard claps and the folder's paper peeks while awake; the finish flag always waves. Uzyra's
+cube (ink-outlined, legs, waving) stands beside the current lesson on the side towards the middle.
+Each drawing sits on a pad in its tint with a white backing, so the road passes behind it; a press
+sinks it 3px. The kind word sits at the drawing's bottom corner (grey when asleep; none on the finish
+or the unit), the files count at its top corner, so only «إنت هون» is above. The layout footprint
+stays 88px (the drawing overflows it by 12px), so dragging and the road are unchanged; a stop under a
+dragged one gets a soft ring. Uploaded lesson pictures show in the lesson's sheet, not on the map. A
+done lesson has the ink ✓; the current one is 14% larger with «إنت هون»; a lesson still to come keeps
+its colour. The walked road is ink (#121117), the
 rest #ececf1, the lights the cube's blue. A level is a #f4f4f7 card (24px corners) with a white 58px
 tile holding the level in the display face, its name («مبتدئ · A1»…), the count and a thin ink bar;
 «قريباً» is a dashed white card. «انتقل إلى A2» and «متابعة» are black pills with an arrow; the
