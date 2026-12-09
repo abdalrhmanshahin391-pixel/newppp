@@ -20,6 +20,20 @@ export function nextLevel(level: Level): Level | null {
   return CEFR[levelRank(level) + 1] ?? null;
 }
 
+/**
+ * A level the learner may open: their own level (the one with their current lesson) and every
+ * level before it. The next level opens once they finish theirs. Admins open any level.
+ */
+export function canOpenLevel(level: Level, learnerLevel: Level, isAdmin: boolean): boolean {
+  return isAdmin || levelRank(level) <= levelRank(learnerLevel);
+}
+
+/** The level a page shows: the one asked for, unless it is not open to this learner yet. */
+export function shownLevel(asked: Level | null | undefined, learnerLevel: Level, isAdmin: boolean) {
+  if (!asked) return learnerLevel;
+  return canOpenLevel(asked, learnerLevel, isAdmin) ? asked : learnerLevel;
+}
+
 /** What the sections need to know about one stop of the merged path. */
 export type StopInfo = {
   /** The lesson's level; null for an item an admin placed (exercises, files, a finish stop). */

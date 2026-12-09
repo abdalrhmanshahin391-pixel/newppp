@@ -1082,6 +1082,12 @@ a.lp-edit {
 }
 .lp-level-sub {
   margin-bottom: 8px;
+  /* Two lines at most, so the card never grows into the first stop below it (BANNER_ROW). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 .lp-level-go {
   border: 0;

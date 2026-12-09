@@ -25,6 +25,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { setAuthNavigator } from "@/lib/auth-dialog";
 import { DeferredOverlays } from "@/components/DeferredOverlays";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
+import { LearnerViewBar } from "@/components/LearnerViewBar";
 import { ACTUAL_SIGNIN_EVENT } from "@/lib/actual-signin";
 import { alwaysMotionBootScript } from "@/lib/always-motion";
 
@@ -389,6 +390,7 @@ function RootComponent() {
           </AppScope>
           <GlobalFooter />
           <DeferredOverlays />
+          <LearnerViewBar />
           <LanguageSplash />
         </LanguageProvider>
       </ThemeProvider>

@@ -9099,3 +9099,43 @@ html.rita-app,
     transition: none;
   }
 }
+
+/* «بتشوف الموقع كمتعلّم»: an admin previewing the site as a learner, with the way back. */
+.uz-learner-view {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: var(--pp-ink, #121117);
+  color: #fff;
+  font: 600 13px/1.2 "Uzyra Arabic", "Figtree", Helvetica, Arial, sans-serif;
+  box-shadow: 0 10px 26px -12px rgb(18 17 23 / 0.6);
+}
+.uz-learner-view button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--pp-ink, #121117);
+  font: inherit;
+  cursor: pointer;
+}
+.uz-learner-view button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .uz-learner-view {
+    left: 12px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}

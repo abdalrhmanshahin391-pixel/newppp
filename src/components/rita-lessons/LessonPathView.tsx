@@ -76,11 +76,13 @@ import { LanguageFlag } from "@/components/language/LanguageFlag";
 import { useDismiss } from "@/components/header/useDismiss";
 import { useLearningLanguage } from "@/hooks/useLearningLanguage";
 import {
+  canOpenLevel,
   levelRank,
   CEFR,
   levelPageRows,
   nextLevel,
   normalizeLevel,
+  shownLevel,
   startLevelKey,
   statesFrom,
   type Level,
@@ -105,8 +107,12 @@ const WIDTH = 360;
 const NODE = 88;
 /** From the top of a stop to the top of its picture (room for the "you are here" tag). */
 const NODE_TOP = 16;
-/** Height of a level's banner row, and of the «coming soon» row after the last level. */
-const BANNER_ROW = 128;
+/**
+ * Height of a level's banner row, and of the «coming soon» row after the last level. The card is at
+ * most 12 + 96px tall (its small line stops at two lines), and the first stop's «إنت هون» tag rises
+ * 14px above the row's end, so this leaves about 26px of air between them.
+ */
+const BANNER_ROW = 148;
 /** A unit's heading on the road (every unit shown at once, with «ترتيب حر»). */
 const UNIT_ROW = 112;
 /** The closed (or newly opened) next unit at the end of the road. */
@@ -318,6 +324,16 @@ export function LessonPathView({
     : 0;
   const headerLevel: Level =
     current?.level ?? startLevel ?? lessonOrder[0]?.level ?? normalizeLevel(null);
+  // The highest level a learner may open: the one with their current lesson, or the last level
+  // once every lesson is done.
+  const learnerLevel: Level =
+    current?.level ??
+    (lessonOrder.length > 0 && lessonOrder.every((lesson) => states.get(lesson.id) === "done")
+      ? lessonOrder.reduce<Level>(
+          (top, lesson) => (levelRank(lesson.level) > levelRank(top) ? lesson.level : top),
+          lessonOrder[0].level,
+        )
+      : headerLevel);
 
   function startFrom(level: Level | null) {
     try {
@@ -330,9 +346,11 @@ export function LessonPathView({
     confirmSound();
   }
 
-  const pageLevel = selectedLevel ?? headerLevel;
+  // A learner sees their own level or an earlier one; the next opens when they finish theirs.
+  const pageLevel = shownLevel(selectedLevel, learnerLevel, isAdmin);
   const previousLevel = CEFR[levelRank(pageLevel) - 1];
   const followingLevel = nextLevel(pageLevel);
+  const followingOpen = !!followingLevel && canOpenLevel(followingLevel, learnerLevel, isAdmin);
   const hasFollowingContent = nodes.some((node) => {
     const level = node.type === "lesson" ? node.lesson.level : node.item.map_level;
     return level !== undefined && levelRank(level) > levelRank(pageLevel);
@@ -1489,7 +1507,7 @@ export function LessonPathView({
           )}
           {followingLevel &&
             (!unitMode || !nextUnit) &&
-            (isAdmin || hasFollowingContent ? (
+            ((isAdmin || hasFollowingContent) && followingOpen ? (
               <button
                 type="button"
                 disabled={busy}
@@ -1499,6 +1517,10 @@ export function LessonPathView({
                 انتقل إلى {followingLevel}
                 <ArrowLeft size={17} aria-hidden="true" />
               </button>
+            ) : hasFollowingContent ? (
+              <span className="text-sm text-[var(--pp-muted)]">
+                خلّص {pageLevel} عشان يفتح {followingLevel}
+              </span>
             ) : (
               <span className="text-sm text-[var(--pp-muted)]">
                 المستوى {followingLevel} · قريبًا
@@ -1559,7 +1581,7 @@ export function LessonPathView({
           unit={party}
           next={partyIndex >= 0 ? (units[partyIndex + 1] ?? null) : null}
           level={pageLevel}
-          following={followingLevel && hasFollowingContent ? followingLevel : null}
+          following={followingLevel && hasFollowingContent && followingOpen ? followingLevel : null}
           onNext={() => {
             setParty(null);
             goUnit(partyIndex + 1);
