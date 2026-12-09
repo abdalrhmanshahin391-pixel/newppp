@@ -10,12 +10,51 @@ import {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { renderGuideHtml } from "@/lib/guides/guide-html";
 import { guideSlides, type GuideContent } from "@/lib/guides/guide-content";
+import { packPages, pageSlides, type GuidePart } from "@/lib/guides/guide-pages";
 
 /** The frame's width before it is fitted to its pane (the sheet inside is at most 640px). */
 const START_WIDTH = 664;
 
 const SCALE_MIN = 0.5;
 const SCALE_MAX = 3;
+
+/** The grey under the sheet, inside the frame (the frame is as tall as the sheet and this). */
+const FRAME_BOTTOM = 40;
+/** The page switcher at the bottom of the pane (40px buttons in a 4px pill), and a little slack. */
+const SWITCHER = 52;
+
+/** The guide's parts as measured in its document, and the pages they were packed into. */
+type Layout = {
+  /** A whole part, or one line of a list or a table (`group`: its section in `groups`). */
+  parts: { element: HTMLElement; slide: number; group?: number }[];
+  slides: HTMLElement[];
+  groups: HTMLElement[];
+  pages: number[][];
+  /** The sheet's height that reaches the switcher, so every page is a full page. */
+  fill: number;
+};
+
+/** The lines of a list or a table that may go on over the next page (none: the part is whole). */
+function linesOf(part: Element): HTMLElement[] {
+  if (part.tagName !== "SECTION") return [];
+  const lines = Array.from(
+    part.querySelectorAll<HTMLElement>(
+      ":scope > ul.rules > li, :scope > p, :scope > table > tbody > tr",
+    ),
+  );
+  return lines.length >= 2 ? lines : [];
+}
+
+/** A part is, holds or sits inside the element (a section holds its lines). */
+const touches = (part: HTMLElement, element: Element) =>
+  part === element || part.contains(element) || element.contains(part);
+
+/** Height with the margins. */
+function outerHeight(element: HTMLElement): number {
+  const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+  const margins = style ? parseFloat(style.marginTop) + parseFloat(style.marginBottom) : 0;
+  return element.getBoundingClientRect().height + (Number.isFinite(margins) ? margins : 0);
+}
 
 export type GuideFrameHandle = {
   document: () => Document | null;
@@ -64,10 +103,20 @@ export const GuideFrame = forwardRef<
   const width = useRef(START_WIDTH);
   const height = useRef(1200);
   const fitted = useRef(true);
-  /** Slides, like the pages of a book: one shows at a time (an old one-page guide has one). */
+  /** Set below (it needs the functions declared after fit). */
+  const paginateRef = useRef<() => void>(() => undefined);
+  /** Slides, as the guide's writer split it (an old one-page guide has one). */
   const slides = useMemo(() => guideSlides(content), [content]);
+  /**
+   * Pages, like the pages of a book: one shows at a time. Until the guide is measured each slide is
+   * a page; then the pane is filled with as many parts as fit (guide-pages.ts).
+   */
+  const layout = useRef<Layout | null>(null);
+  const [pageTitles, setPageTitles] = useState<string[]>(() => slides.map((item) => item.title));
   const [slide, setSlide] = useState(0);
   const current = useRef(0);
+  const scrolled = useRef(onScroll);
+  scrolled.current = onScroll;
 
   const html = useMemo(() => {
     const origin = typeof window === "undefined" ? "" : window.location.origin;
@@ -114,8 +163,10 @@ export const GuideFrame = forwardRef<
     const ratio = box.scrollTop / (before * scale.current);
     width.current = box.clientWidth;
     apply(1);
-    // The new height arrives with the sheet's resize (measure); place the reader again then too.
+    // The new height arrives with the sheet's resize (measure); place the reader again then too,
+    // and fill the pane's new size with pages again.
     requestAnimationFrame(() => {
+      paginateRef.current();
       box.scrollTop = ratio * height.current;
     });
   }, [apply]);
@@ -124,8 +175,8 @@ export const GuideFrame = forwardRef<
     const doc = frame.current?.contentDocument;
     const sheet = doc?.querySelector(".sheet");
     if (!doc || !sheet) return;
-    // The page padding below the sheet (40px) is part of the frame.
-    const next = Math.ceil(sheet.getBoundingClientRect().bottom + 40);
+    // The page padding below the sheet is part of the frame.
+    const next = Math.ceil(sheet.getBoundingClientRect().bottom + FRAME_BOTTOM);
     if (next > 0 && next !== height.current) {
       height.current = next;
       if (frame.current) frame.current.style.height = `${next}px`;
@@ -133,23 +184,133 @@ export const GuideFrame = forwardRef<
     }
   }, [apply]);
 
-  /** Shows one slide (and only it) and goes back to its top. */
+  /** Shows one page (and only it) and goes back to its top. */
   const showSlide = useCallback(
     (next: number, toTop = true) => {
-      const index = Math.max(0, Math.min(slides.length - 1, next));
+      const doc = frame.current?.contentDocument;
+      const paged = layout.current;
+      const count = paged ? paged.pages.length : slides.length;
+      const index = Math.max(0, Math.min(count - 1, next));
       current.current = index;
       setSlide(index);
-      const doc = frame.current?.contentDocument;
-      if (doc && slides.length > 1) doc.documentElement.dataset.slide = String(index);
+      if (doc && paged) {
+        const on = new Set(paged.pages[index]);
+        const slidesOn = new Set([...on].map((part) => paged.parts[part]?.slide));
+        const groupsOn = new Set([...on].map((part) => paged.parts[part]?.group));
+        paged.parts.forEach((part, i) => part.element.toggleAttribute("data-off", !on.has(i)));
+        paged.groups.forEach((element, i) => element.toggleAttribute("data-off", !groupsOn.has(i)));
+        paged.slides.forEach((element, i) => element.toggleAttribute("data-off", !slidesOn.has(i)));
+        const sheet = doc.querySelector<HTMLElement>(".sheet");
+        if (sheet) {
+          sheet.style.boxSizing = "border-box";
+          sheet.style.minHeight = `${Math.max(0, Math.floor(paged.fill))}px`;
+        }
+      } else if (doc && slides.length > 1) doc.documentElement.dataset.slide = String(index);
       measure();
-      if (toTop && scroller.current) scroller.current.scrollTop = 0;
+      const box = scroller.current;
+      if (toTop && box) box.scrollTop = 0;
+      // The parts in view changed: tell the page where the learner reads now.
+      requestAnimationFrame(() => {
+        if (box) scrolled.current?.((box.scrollTop + box.clientHeight / 3) / scale.current);
+      });
     },
     [measure, slides.length],
   );
 
-  /** A piece on another slide: turn to that slide first (the pieces of other slides are hidden). */
+  /**
+   * Measures the guide's parts at the pane's size and packs them into pages that fill it, keeping
+   * the learner on the page with the part they were reading. Only at the fitted size: a learner who
+   * zoomed by hand keeps the pages they had.
+   */
+  const paginate = useCallback(() => {
+    const doc = frame.current?.contentDocument;
+    const box = scroller.current;
+    const sheet = doc?.querySelector<HTMLElement>(".sheet");
+    const head = doc?.querySelector<HTMLElement>(".head");
+    const view = doc?.defaultView;
+    if (!doc || !box || !sheet || !head || !view || slides.length < 2) return;
+    if (!fitted.current || box.clientHeight === 0) return;
+    // The part the learner is on: the first of their page, or of their slide before any paging.
+    const before = layout.current;
+    const reading = before
+      ? (before.parts[before.pages[current.current]?.[0] ?? -1]?.element ?? null)
+      : (doc.querySelector(`.slide[data-slide="${current.current}"] > :not(.slide-title)`) ??
+        null);
+    // Measure with every part showing.
+    const root = doc.documentElement;
+    delete root.dataset.slide;
+    root.dataset.paged = "";
+    for (const element of doc.querySelectorAll("[data-off]")) element.removeAttribute("data-off");
+    sheet.style.minHeight = "";
+    const slideElements = Array.from(doc.querySelectorAll<HTMLElement>(".slide"));
+    const parts: Layout["parts"] = [];
+    const groups: HTMLElement[] = [];
+    // A section's own height around its lines: its heading, a table's head, a card's padding.
+    const heads: number[] = [];
+    slideElements.forEach((element, slideIndex) => {
+      for (const child of Array.from(element.children) as HTMLElement[]) {
+        if (child.classList.contains("slide-title")) continue;
+        const lines = linesOf(child);
+        if (!lines.length) {
+          parts.push({ element: child, slide: slideIndex });
+          continue;
+        }
+        const group = groups.push(child) - 1;
+        const total = lines.reduce((sum, line) => sum + outerHeight(line), 0);
+        heads[group] = Math.max(0, outerHeight(child) - total);
+        for (const line of lines) parts.push({ element: line, slide: slideIndex, group });
+      }
+    });
+    const titles = slideElements.map((element) => {
+      const title = element.querySelector<HTMLElement>(":scope > .slide-title");
+      return title ? outerHeight(title) : 0;
+    });
+    const sizes: GuidePart[] = parts.map((part) => ({
+      slide: part.slide,
+      group: part.group,
+      height: outerHeight(part.element),
+    }));
+    // The frame's height that fits over the switcher, and the room for parts under the title.
+    const pane = box.clientHeight / scale.current - SWITCHER;
+    const padding = parseFloat(view.getComputedStyle(sheet).paddingBottom) || 0;
+    const room = pane - FRAME_BOTTOM - padding - head.getBoundingClientRect().bottom - 8;
+    const pages = packPages(sizes, titles, room, heads);
+    layout.current = {
+      parts,
+      slides: slideElements,
+      groups,
+      pages,
+      fill: pane - FRAME_BOTTOM - sheet.getBoundingClientRect().top,
+    };
+    setPageTitles(
+      pages.map((page) =>
+        pageSlides(sizes, page)
+          .map((index) => slides[index]?.title ?? "")
+          .filter(Boolean)
+          .join(" · "),
+      ),
+    );
+    const at = reading
+      ? pages.findIndex((page) =>
+          page.some((index) => parts[index] && touches(parts[index].element, reading)),
+        )
+      : 0;
+    showSlide(at >= 0 ? at : 0, false);
+  }, [showSlide, slides]);
+
+  paginateRef.current = paginate;
+
+  /** A piece on another page: turn to that page first (the pieces of other pages are hidden). */
   const reveal = useCallback(
     (element: Element | null) => {
+      const paged = layout.current;
+      if (paged && element) {
+        const index = paged.pages.findIndex((page) =>
+          page.some((part) => paged.parts[part] && touches(paged.parts[part].element, element)),
+        );
+        if (index >= 0 && index !== current.current) showSlide(index, false);
+        return;
+      }
       const holder = element?.closest("[data-slide]");
       const index = holder ? Number(holder.getAttribute("data-slide")) : current.current;
       if (Number.isFinite(index) && index !== current.current) showSlide(index, false);
@@ -157,11 +318,13 @@ export const GuideFrame = forwardRef<
     [showSlide],
   );
 
-  // A new guide starts on its first slide.
+  // A new guide starts on its first page, measured again once it is drawn.
   useEffect(() => {
     current.current = 0;
+    layout.current = null;
     setSlide(0);
-  }, [content]);
+    setPageTitles(slides.map((item) => item.title));
+  }, [content, slides]);
 
   // A quick sideways flick of one finger turns the slide, only while the sheet is not zoomed (then
   // a sideways move has nothing to scroll). Selecting with a finger holds first, so it is slower.
@@ -317,8 +480,12 @@ export const GuideFrame = forwardRef<
     if (slides.length > 1) doc.documentElement.dataset.slide = String(current.current);
     measure();
     fit();
-    // Web fonts change the sheet's height once they arrive.
-    void doc.fonts?.ready.then(() => measure());
+    paginate();
+    // Web fonts change the sheet's height (and so the pages) once they arrive.
+    void doc.fonts?.ready.then(() => {
+      measure();
+      paginate();
+    });
     const sheet = doc.querySelector(".sheet");
     if (sheet) new ResizeObserver(() => measure()).observe(sheet);
     onLoad?.(doc);
@@ -388,27 +555,27 @@ export const GuideFrame = forwardRef<
         />
         <div ref={hit} className="st-hit" />
       </div>
-      {slides.length > 1 && (
-        <nav className="st-slides" aria-label="شرائح الدرس">
+      {pageTitles.length > 1 && (
+        <nav className="st-slides" aria-label="صفحات الدرس">
           <button
             type="button"
             onClick={() => showSlide(slide - 1)}
             disabled={slide === 0}
-            aria-label="الشريحة السابقة"
+            aria-label="الصفحة السابقة"
           >
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
           <span className="st-slides-title" dir="ltr">
             <b>
-              {slide + 1}/{slides.length}
+              {slide + 1}/{pageTitles.length}
             </b>{" "}
-            {slides[slide]?.title}
+            {pageTitles[slide]}
           </span>
           <button
             type="button"
             onClick={() => showSlide(slide + 1)}
-            disabled={slide === slides.length - 1}
-            aria-label="الشريحة الجاية"
+            disabled={slide >= pageTitles.length - 1}
+            aria-label="الصفحة الجاية"
           >
             <ChevronRight size={18} aria-hidden="true" />
           </button>

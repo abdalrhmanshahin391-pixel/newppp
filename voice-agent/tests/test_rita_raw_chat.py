@@ -1,6 +1,7 @@
 """A free conversation reaches Groq with its own short prompt and fixed settings only: no opener,
 no turn notes, never the long tutor prompt, and the reply is spoken as the model wrote it.
-Lessons and books keep their prompts."""
+Lessons and books keep their prompts; a lesson's chat beside its guide has its own, with the same
+listening (test_rita_study_prompt.py)."""
 
 import asyncio
 import sys

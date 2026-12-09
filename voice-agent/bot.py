@@ -76,6 +76,7 @@ from rita_pause_note import (
 from rita_ready_gate import ReadyGate, install_ready_gate
 from rita_thinking_hold import RitaThinkingHold, thinking_hold_secs
 from rita_lesson_voice import LessonVoice, clean_say, lesson_engine_enabled, lesson_engine_section
+from rita_study_prompt import explain_changed_note, study_talk_prompt
 from rita_study_voice import (
     StudyVoice,
     handle_study_message,
@@ -429,7 +430,8 @@ def first_messages(
     body: dict[str, Any], saved_history: list[dict[str, str]], system_prompt: Any
 ) -> list[dict[str, str]]:
     """What the model's context starts with. A free conversation starts with its own short prompt
-    (a spoken answer, the fact first) and no opener, then the chat's earlier messages, if any."""
+    (a spoken answer, the fact first) and no opener, then the chat's earlier messages, if any. A
+    lesson's chat (the study page) has no opener either: the page says its own first line."""
 
     if is_free_talk(body):
         # `board`: where the page shows the grammar board ("side" or "sheet"), for her one line.
@@ -441,7 +443,7 @@ def first_messages(
         )
         return [{"role": "system", "content": prompt}, *saved_history, *boards_off]
     messages = [{"role": "system", "content": system_prompt()}, *saved_history]
-    if not saved_history:
+    if not saved_history and not study_enabled(body):
         messages.append(opening_message(body))
     return messages
 
@@ -478,6 +480,9 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     latency.session_mark("worker_session_started")
     target = parse_target_language(body)
     free_conversation = is_free_talk(body)
+    # The chat beside a lesson's guide (the study page) talks and listens like a free conversation,
+    # with its own prompt (rita_study_prompt.py).
+    lesson_chat = study_enabled(body)
     english_practice = free_conversation and (not target or target["code"] == "en")
     call_language = "en" if english_practice else "automatic"
     state = RitaSessionState(
@@ -562,12 +567,13 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
 
     # Free conversation gets its own short prompt and fixed reply settings (rita_free_talk_prompt):
     # no opener, no turn notes, no per-turn budget, and the long tutor prompt is never swapped in.
-    raw_chat = is_free_talk(body)
+    # A lesson's chat is the same, with its own prompt; it changes only when the page says so.
+    raw_chat = free_conversation or lesson_chat
     llm = RitaGroqLLMService(
         api_key=require_secret("GROQ_API_KEY"),
         latency_recorder=latency,
         turn_options=None if raw_chat else (lambda: explain_options(state)),
-        # A free-talk line that reads cut off gets [[WAIT]]: Uzyra stays quiet and keeps listening.
+        # A line that reads cut off gets [[WAIT]]: Uzyra stays quiet and keeps listening.
         on_wait=(lambda: on_model_wait()) if raw_chat and patience > 0 else None,
         settings=GroqLLMService.Settings(
             model=LLM_MODEL,
@@ -602,10 +608,18 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     lesson_voice = LessonVoice() if lesson_engine_enabled(body) else None
     # An interactive study lesson: the guide is on screen; the website sends the learner's requests.
     study_voice = StudyVoice.from_body(body) if study_enabled(body) else None
+    # The explanation language the learner chose on the website; it can change during the call.
+    explain = {"choice": str(body.get("language", "automatic"))}
+
+    def lesson_prompt() -> str:
+        return study_talk_prompt(target, study_voice, explain["choice"])
+
     initial_messages = first_messages(
         body,
         saved_history,
-        lambda: build_prompt(
+        lesson_prompt
+        if lesson_chat
+        else lambda: build_prompt(
             body,
             state,
             dialogue=router_state == RouterMode.ON,
@@ -614,6 +628,8 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         ),
     )
     context = LLMContext(initial_messages)
+    if lesson_chat:
+        ledger_meta["prompt_hash"] = fixed_prompt_hash(initial_messages[0]["content"])
     vad = SileroVADAnalyzer(params=VADParams(stop_secs=0.2))
     stop_strategy = RitaBoundedTurnStopStrategy(
         turn_analyzer=LocalSmartTurnAnalyzerV3(),
@@ -705,8 +721,12 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     )
 
     def refresh_prompt() -> None:
-        """Rebuilds the system prompt now (a new lesson step arrived between turns)."""
+        """Rebuilds the system prompt now (a new lesson step or a study request arrived)."""
         messages = context.get_messages()
+        if lesson_chat and messages and messages[0].get("role") == "system":
+            messages[0]["content"] = lesson_prompt()
+            ledger_meta["prompt_hash"] = fixed_prompt_hash(messages[0]["content"])
+            return
         if not raw_chat and messages and messages[0].get("role") == "system":
             messages[0]["content"] = build_prompt(
                 body,
@@ -831,6 +851,15 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         open_turn = ledger.newest_open_turn()
         if open_turn:
             ledger.note(open_turn, waited=True)
+        if study_voice is not None and study_voice.quiet:
+            # The learner is busy on the lesson page (practising, cards): what they said was not
+            # for Uzyra, so no help and no second try.
+            cancel_quiet_help()
+            listening["helping"] = listening["answering"] = False
+            logger.bind(session_id=session_id, turn_id=latency.turn).info(
+                "Uzyra stays quiet: the learner is busy on the lesson page"
+            )
+            return
         logger.bind(session_id=session_id, turn_id=latency.turn).info(
             "Uzyra waits: the line reads unfinished helping={}", listening["helping"]
         )
@@ -854,10 +883,11 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     )
 
     # Each board of a free conversation takes Emith requests, charged once it is written; with none
-    # left, no new boards in this call (emith_boards.py).
+    # left, no new boards in this call (emith_boards.py). A lesson's sheet under her words is not a
+    # board and takes nothing.
     emith_boards = (
         EmithBoards(body["freeTalk"], off=boards_off_at_start(body))
-        if raw_chat and isinstance(body.get("freeTalk"), dict)
+        if free_conversation and isinstance(body.get("freeTalk"), dict)
         else None
     )
     board_charges: set[asyncio.Task] = set()
@@ -883,7 +913,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     sheet_splitter = RitaSheetSplitter(
         look_below=lambda: (
             BOARD_LOOK.get(state.reply_language() or "ar", BOARD_LOOK["ar"])
-            if raw_chat
+            if free_conversation
             else {
                 "en": "Have a look below.",
                 "de": "Schau unten.",
@@ -1016,6 +1046,12 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 return
             value = (getattr(msg, "data", None) or {}).get("explanationLanguage")
             if state.set_site_language(value):
+                if lesson_chat:
+                    # The lesson's prompt names the explanation language: rebuild it, and let her
+                    # say the change once in her next answer.
+                    explain["choice"] = str(value)
+                    refresh_prompt()
+                    context.add_message({"role": "system", "content": explain_changed_note(value)})
                 logger.info(
                     "Uzyra explanation language changed on the website language={} source={}",
                     state.active_language,
@@ -1054,6 +1090,12 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             ]
             data = getattr(msg, "data", None)
             effects = handle_study_message(study_voice, message_type, data, recent_replies)
+            if effects.user_line:
+                # A request from the page is its own line: never joined to the learner's last one,
+                # and no pending "still quiet" help over its answer.
+                cancel_quiet_help()
+                listening["helping"] = listening["answering"] = False
+                router.forget_join()
             if effects.say:
                 await say_line(effects.say)
             if effects.interrupt:
