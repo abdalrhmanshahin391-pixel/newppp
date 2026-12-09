@@ -257,7 +257,14 @@ Flex at 450–500, ink and white with neutral greys, round pills, 20–28px corn
 picking a conversation up again.
 
 - **Top:** `PageHero` («[cube] My conversations», «Pick up where you left off.» / «كمّل من وين
-  وقفت.», one muted line) with a black 50px «+ New conversation» pill under it. «← Uzyra» is a
+  وقفت.», one muted line that says only the last four are kept: «آخر 4 محادثات إلك مع يوزرا محفوظة
+  هون، والأقدم بتنحذف لحالها.») with a black 50px «+ New conversation» pill under it.
+- **Last four (Dec 2026, the owner's choice):** each account keeps its four newest conversations
+  with messages, in every language together; older ones (pinned too), hidden ones and empty ones
+  older than an hour are deleted from the database with their messages and their calls' turn
+  records, by a trigger when a conversation gets its first message
+  (`20261209200000_keep_last_four_conversations.sql`, tested in `supabase/tests/conversations`).
+  The call rows stay, for the daily voice time. The privacy policy says so. «← Uzyra» is a
   quiet pill pinned over the hero's top corner (the arrow turns in Arabic).
 - **Admin tools** (admins only): a closed grey pill under the hero; the dashed admin strip opens
   under it.
