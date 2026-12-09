@@ -90,7 +90,8 @@ import {
   type LevelRow,
   type ViewState,
 } from "@/lib/rita-path-levels";
-import { LessonImage } from "./LessonArt";
+import { PathBuddy, PathStopArt } from "./PathStopArt";
+import { stopMood } from "@/lib/rita-path-art";
 import { PathStopSheet } from "./PathStopSheet";
 import { RitaCube } from "@/components/rita-study/RitaCube";
 
@@ -148,18 +149,6 @@ const lookOf = (node: Node): Look =>
     : node.lesson.experience === "study"
       ? "study"
       : "classic";
-
-/** Each kind of stop has its own shape (lesson-path.css draws them). */
-const SHAPE: Record<Look, string> = {
-  classic: "circle",
-  study: "squircle",
-  exercises: "circle",
-  quiz: "diamond",
-  clips: "frame",
-  resources: "folder",
-  finish: "medal",
-  unit: "circle",
-};
 
 /** The stops an admin can add, each with its own look. */
 type NewStop = "unit" | "quiz" | "clips" | "resources" | "finish";
@@ -228,8 +217,9 @@ function PathLanguage({ level }: { level: Level }) {
 }
 
 /**
- * The lesson map: a zig-zag road of round stops. Lessons (a green PDF + voice lesson or a blue
- * conversation) and the stops an admin adds between them (orange exercises, purple files). An
+ * The lesson map: a zig-zag road of illustrated stops (`rita-path-art.ts` draws them). Lessons (a
+ * green PDF + voice lesson or a blue conversation) and the stops an admin adds between them (orange
+ * exercises, purple files). An
  * admin can switch to editing: hold a stop and drop it on another to swap them, or press a + on
  * the road to add a stop there. Every change is saved at once and undone if saving fails.
  */
@@ -970,32 +960,19 @@ export function LessonPathView({
         >
           {isCurrent && !editing && <span className="lp-here">إنت هون</span>}
           <span className="block" style={{ height: NODE_TOP - 4 }} aria-hidden="true" />
-          <span
-            className="lp-disc"
-            data-shape={SHAPE[lookOf(node)]}
-            style={{ width: NODE, height: NODE }}
-          >
-            {isCurrent && !editing && <span className="lp-pulse" aria-hidden="true" />}
-            <span className="lp-under" />
-            {lesson ? (
-              <LessonImage
-                src={lesson.image_url}
-                alt=""
-                className={`lp-face ${locked ? "is-locked" : ""}`}
-              />
-            ) : finished ? (
-              <span className="lp-face lp-item-face">
-                <span className="lp-icon">
-                  <Trophy size={32} strokeWidth={2.1} aria-hidden="true" />
-                </span>
-              </span>
-            ) : (
-              <span className="lp-face lp-item-face">
-                <span className="lp-icon">
-                  <look.Icon size={32} strokeWidth={2.1} aria-hidden="true" />
-                </span>
-              </span>
-            )}
+          <span className="lp-disc" data-art={lookOf(node)} style={{ width: NODE, height: NODE }}>
+            <PathStopArt
+              kind={lookOf(node)}
+              mood={stopMood({
+                state: editing ? null : state,
+                finished,
+                empty:
+                  node.type === "item" &&
+                  ((node.item.kind === "exercises" && !exerciseCount(node.item)) ||
+                    (node.item.kind === "resources" && !node.item.resource_count)),
+              })}
+              level={finishLevel}
+            />
             {locked && (
               <span className="lp-badge is-lock">
                 <Lock size={15} />
@@ -1416,6 +1393,21 @@ export function LessonPathView({
               );
             })}
 
+          {!editing &&
+            (() => {
+              // Uzyra's cube stands beside the current lesson, on the side towards the middle.
+              const rowIndex = rows.findIndex(
+                (row) =>
+                  row.type === "node" &&
+                  row.node.type === "lesson" &&
+                  stateOf(row.node.lesson) === "current",
+              );
+              if (rowIndex < 0) return null;
+              const place = layout[rowIndex];
+              const side = place.x > WIDTH / 2 ? -1 : 1;
+              return <PathBuddy left={place.x + side * 100 - 37} top={place.top + 14} />;
+            })()}
+
           {editing || rows.length < 16
             ? rows.map(renderRow)
             : Array.from({ length: Math.ceil(rows.length / 8) }, (_, group) => {
@@ -1682,15 +1674,8 @@ function FinishStop({
       aria-label={`نهاية المستوى ${level} — ${finishLine(count, learner)}`}
     >
       <span className="block" style={{ height: NODE_TOP - 4 }} aria-hidden="true" />
-      <span className="lp-disc" data-shape="medal" style={{ width: NODE, height: NODE }}>
-        <span className="lp-under" />
-        <span className="lp-face lp-item-face">
-          {finished ? (
-            <Trophy size={32} strokeWidth={2.1} aria-hidden="true" />
-          ) : (
-            <Flag size={32} strokeWidth={2.1} aria-hidden="true" />
-          )}
-        </span>
+      <span className="lp-disc" data-art="finish" style={{ width: NODE, height: NODE }}>
+        <PathStopArt kind="finish" mood={stopMood({ finished })} level={level} />
         <span className="lp-pill">{look.word}</span>
       </span>
       <span className="lp-title">نهاية {level}</span>
