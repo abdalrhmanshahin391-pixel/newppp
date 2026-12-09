@@ -154,6 +154,18 @@ main.uz-rc-shell .uz-rc-back {
 .uz-rc-study .ft-lead {
   font-size: 15px;
 }
+/* The lesson's column has no call (LessonNotes.tsx): the field and «كلماتي» under it, and a quiet
+   line while Uzyra writes. */
+.uz-rc-page .ft-bar.uz-rc-notes-bar {
+  margin-top: 12px;
+}
+.uz-rc-notes-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ft-muted);
+  font-size: 15px;
+}
 .ft-word {
   display: inline-block;
   white-space: pre;

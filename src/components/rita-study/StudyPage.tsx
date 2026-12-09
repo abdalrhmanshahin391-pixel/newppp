@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { ArrowRight, Download, Loader2, Square } from "lucide-react";
 import { toast } from "@/lib/toast";
-import { RitaRealtimeV3, type StudyBridge } from "@/components/rita/RitaRealtimeV3";
+import type { StudyBridge } from "@/components/rita/RitaRealtimeV3";
 import { studyGuideDownload } from "@/lib/study/study.functions";
 import { studyMakeCards, studyMakeMcq } from "@/lib/study/study-practice.functions";
 import { StudyPracticeBody, type PracticeView } from "./StudyPracticePanel";
@@ -55,7 +55,7 @@ import { readStudyMemory, writeStudyMemory } from "./study-memory";
 import { attachTechSelect, drawSelectionFx } from "./tech-select";
 import { installSoundUnlock, menuOpenSound, setSoundOn, soundOn } from "./tech-sound";
 import { useStudyRequests } from "./useStudyRequests";
-import { playVoiceLine, prepareVoiceLine, warmVoiceLines, type VoiceCue } from "./voice-lines";
+import { LessonNotes, type NoteLine } from "./LessonNotes";
 import { LearnerViewChip } from "@/components/LearnerViewBar";
 import "./study-meaning.css";
 
@@ -107,11 +107,13 @@ export function StudyPage({
   const { lesson, guide, preview } = data;
   const wide = useWide(900);
   const [tab, setTab] = useState<"guide" | "rita">("guide");
+  useEffect(() => {
+    if (tab === "rita") setUnseen(false);
+  }, [tab]);
   const frame = useRef<GuideFrameHandle | null>(null);
   const [split] = useState(readSplit);
   const [current, setCurrent] = useState("");
   const [downloading, setDownloading] = useState(false);
-  const [ritaSpeaking, setRitaSpeaking] = useState(false);
   const downloadFn = useServerFn(studyGuideDownload);
   const title = lesson.title_ar || lesson.title || guide.title;
 
@@ -124,8 +126,20 @@ export function StudyPage({
     [guide.content],
   );
 
-  // One object for the whole visit: Uzyra fills `send` while her call is ready.
+  // One object for the whole visit. There is no call on the lesson page (Dec 2026), so `send` stays
+  // empty and every answer comes in writing: `post` puts it in Uzyra's column (LessonNotes).
   const bridge = useMemo<StudyBridge>(() => ({ send: null }), []);
+  const [notes, setNotes] = useState<NoteLine[]>([]);
+  // A phone showing the guide: Uzyra's newest answer has not been seen in her tab yet.
+  const [unseen, setUnseen] = useState(false);
+  const tabRef = useRef<"guide" | "rita">("guide");
+  const addNote = useCallback((role: NoteLine["role"], text: string) => {
+    setNotes((list) => [...list, { id: crypto.randomUUID(), role, text }]);
+    if (role === "rita" && tabRef.current === "guide") setUnseen(true);
+  }, []);
+  bridge.post = addNote;
+  // On a wide screen both sides show, so nothing is ever unseen.
+  tabRef.current = wide ? "rita" : tab;
   const lastFocus = useRef("");
   const requests = useStudyRequests({ lessonId: lesson.id, preview, bridge });
   const segments = useMemo(() => guideSegmentMap(guide.content), [guide.content]);
@@ -153,8 +167,6 @@ export function StudyPage({
   } | null>(null);
   useEffect(() => {
     if (!menuOpen) setRingMode("main");
-    // The circle's recorded lines are decoded the first time it opens, ready for a quick answer.
-    else warmVoiceLines();
   }, [menuOpen]);
   const menuOpenRef = useRef(false);
   menuOpenRef.current = menuOpen;
@@ -163,7 +175,6 @@ export function StudyPage({
   const [phrase, setPhrase] = useState<{
     text: string;
     context: string;
-    cue?: VoiceCue | null;
   } | null>(null);
   const closePhrase = useCallback(() => {
     setPhrase(null);
@@ -333,27 +344,6 @@ export function StudyPage({
     [bridge, sections],
   );
 
-  useEffect(() => {
-    bridge.onEvent = (event) => {
-      requests.onRitaEvent(event);
-      if (event === "speaking") setRitaSpeaking(true);
-      if (event === "quiet" || event === "ended") setRitaSpeaking(false);
-      if (event !== "ready") return;
-      bridge.send?.("rita-study-state", { state: "reading" });
-      const memory = readStudyMemory(lesson.id);
-      const heading = sections.find((item) => item.id === memory.section)?.heading;
-      // One short line, once: the first visit says how this works; later visits say where we were.
-      const line = !memory.introduced
-        ? "الدرس قدّامك. اسألني بالصوت، أو حدّد أي جزء من الملف واكبس على الدائرة."
-        : heading
-          ? `كمّلنا من «${heading}».`
-          : "";
-      if (line && !preview) bridge.send?.("rita-study-say", { text: line });
-      if (!preview) writeStudyMemory(lesson.id, { introduced: true });
-      lastFocus.current = "";
-      sendFocus(current || memory.section || "");
-    };
-  }, [bridge, current, lesson.id, preview, requests, sections, sendFocus]);
 
   // The section in view becomes Uzyra's focus, and where the next visit starts.
   const onGuideLoad = useCallback(
@@ -440,10 +430,12 @@ export function StudyPage({
   const actions: StudyAction[] = selected
     ? availableActions(selected.kind).filter(
         (action) =>
-          action !== "meaning" ||
+          // No call on the lesson page (Dec 2026): nothing that needs the learner's voice.
+          !ACTION_INFO[action].voiceOnly &&
+          (action !== "meaning" ||
           (Boolean(selection && /[A-Za-zÀ-ÿ]/.test(selection.exact)) &&
             (selection?.exact.length ?? 0) <= MAX_PHRASE_CHARS &&
-            selected.kind !== "table_cells"),
+            selected.kind !== "table_cells")),
       )
     : [];
   // Generated practice stays in this lesson visit; retry uses the original selection.
@@ -506,7 +498,6 @@ export function StudyPage({
       openWindow("practice");
       return;
     }
-    const cue = prepareVoiceLine(action);
     practiceBusy.current = true;
     const version = ++practiceVersion.current;
     const requestId = crypto.randomUUID();
@@ -547,7 +538,6 @@ export function StudyPage({
           );
           return;
         }
-        playVoiceLine(cue);
         if (style) made[style] = result.cards;
         setPracticeView(
           (view) => view && { ...view, status: "ready", cards: result.cards, counts: counts() },
@@ -562,7 +552,6 @@ export function StudyPage({
           );
           return;
         }
-        playVoiceLine(cue);
         setPracticeView(
           (view) => view && { ...view, status: "ready", questions: result.questions },
         );
@@ -661,7 +650,6 @@ export function StudyPage({
       setPhrase({
         text: resolved.quote,
         context: resolved.context,
-        cue: prepareVoiceLine("meaning"),
       });
       setMenuOpen(false);
       return;
@@ -682,8 +670,7 @@ export function StudyPage({
     if (!target || !target.segIds.length) return;
     setPhrase(null);
     setMenuOpen(false);
-    // Show loading and retry in the conversation immediately, including when the request fails.
-    if (!wide && !bridge.send) setTab("rita");
+    // On a phone the guide stays in view; a bar over it says Uzyra is writing, then opens her answer.
     await requests.run(action as RitaAction, target);
   }
 
@@ -771,15 +758,19 @@ export function StudyPage({
           onLoad={onGuideLoad}
           onScroll={onGuideScroll}
         />
-        {!wide && tab === "guide" && live && liveState && live.channel === "voice" && (
-          <div className="absolute inset-x-3 bottom-3 z-30 flex items-center gap-2 rounded-2xl bg-[var(--pp-ink)] px-3 py-2 text-[14px] text-white">
-            <p className="min-w-0 flex-1 truncate">يوزرا بتشرح… «{live.quote.slice(0, 40)}»</p>
-            <button
-              type="button"
-              onClick={() => setTab("rita")}
-              className="font-semibold underline"
-            >
-              افتح المحادثة
+        {/* A phone showing the guide: Uzyra is writing an answer, or has written one. */}
+        {!wide && tab === "guide" && ((live && liveState) || unseen) && (
+          <div className="st-notes-bar" role="status">
+            {live && liveState ? (
+              <>
+                <Loader2 size={15} className="shrink-0 animate-spin" aria-hidden="true" />
+                <p className="min-w-0 flex-1 truncate">يوزرا بتكتب… «{live.quote.slice(0, 40)}»</p>
+              </>
+            ) : (
+              <p className="min-w-0 flex-1 truncate">يوزرا جاوبت</p>
+            )}
+            <button type="button" onClick={() => setTab("rita")}>
+              افتح
             </button>
           </div>
         )}
@@ -793,15 +784,14 @@ export function StudyPage({
       className="st-reply-pane relative flex h-full min-h-0 flex-col bg-white"
       dir="rtl"
     >
-      <RitaRealtimeV3
-        study={{
-          lessonId: lesson.id,
-          preview,
-          title: "يوزرا",
-          lessonTitle: title,
-          bridge,
-          children: status,
-        }}
+      <LessonNotes
+        lessonId={lesson.id}
+        preview={preview}
+        lessonTitle={title}
+        lines={notes}
+        onLine={addNote}
+        status={status}
+        onPhrase={(text) => setPhrase({ text, context: "" })}
       />
     </div>
   );
@@ -881,7 +871,7 @@ export function StudyPage({
               {(
                 [
                   ["guide", "الدرس"],
-                  ["rita", ritaSpeaking ? "يوزرا بتحكي…" : "يوزرا"],
+                  ["rita", unseen ? "يوزرا · جديد" : "يوزرا"],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -949,8 +939,8 @@ export function StudyPage({
                   onSwitch={(action) => void practice(action, true)}
                   onStyle={(style) => void practice("make_cards", true, style)}
                   onExplain={(question, chosen) => {
-                    // Uzyra explains it in the conversation (by voice in a call).
-                    if (!wide && !bridge.send) setTab("rita");
+                    // Uzyra explains it in writing in her column.
+                    if (!wide) setTab("rita");
                     void requests.runReply(questionForUzyra(question, chosen));
                   }}
                   onClose={() => {
@@ -1088,7 +1078,6 @@ export function StudyPage({
             phrase={phrase.text}
             context={phrase.context}
             compact
-            onReady={() => playVoiceLine(phrase.cue)}
             onPlayingChange={phrasePlaying}
             onClose={closePhrase}
           />
