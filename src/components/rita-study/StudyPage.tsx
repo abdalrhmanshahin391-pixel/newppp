@@ -56,6 +56,7 @@ import { attachTechSelect, drawSelectionFx } from "./tech-select";
 import { installSoundUnlock, menuOpenSound, setSoundOn, soundOn } from "./tech-sound";
 import { useStudyRequests } from "./useStudyRequests";
 import { playVoiceLine, prepareVoiceLine, warmVoiceLines, type VoiceCue } from "./voice-lines";
+import { LearnerViewChip } from "@/components/LearnerViewBar";
 import "./study-meaning.css";
 
 /** Where the divider was left (share of the width for Uzyra and the guide), per browser. */
@@ -423,6 +424,8 @@ export function StudyPage({
         if (!doc) return;
         let seen = "";
         for (const element of doc.querySelectorAll<HTMLElement>("[data-section]")) {
+          // Parts on other pages of the guide are hidden (no box): they are not in view.
+          if (!element.getClientRects().length) continue;
           if (element.getBoundingClientRect().top <= readingY) seen = element.dataset.section ?? "";
         }
         const section = seen || sections[0]?.id || "";
@@ -791,7 +794,14 @@ export function StudyPage({
       dir="rtl"
     >
       <RitaRealtimeV3
-        study={{ lessonId: lesson.id, preview, title: "يوزرا", bridge, children: status }}
+        study={{
+          lessonId: lesson.id,
+          preview,
+          title: "يوزرا",
+          lessonTitle: title,
+          bridge,
+          children: status,
+        }}
       />
     </div>
   );
@@ -806,6 +816,7 @@ export function StudyPage({
         <h1 className="sr-only">{title}</h1>
         {preview && <p className="sr-only">معاينة أدمن، لا يتم حفظ التقدم.</p>}
         <div className="flex-1" />
+        <LearnerViewChip />
         {practiceView && (
           <button
             type="button"

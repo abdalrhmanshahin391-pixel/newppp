@@ -146,6 +146,7 @@ jobs:
           node --test src/lib/rita-path-levels.test.ts
           node --test src/lib/rita-path-units.test.ts
           node --test src/lib/rita-path-art.test.ts
+          node --test src/lib/guides/guide-pages.test.ts
           node --test src/lib/film-clips.test.ts
           node --test src/lib/rita-lesson-board.test.ts
           node --test src/lib/books.test.ts

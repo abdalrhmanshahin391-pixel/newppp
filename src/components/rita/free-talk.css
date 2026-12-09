@@ -1,8 +1,10 @@
 /* The free conversation (RitaRealtimeV3 without a lesson, FreeTalk.tsx) in the home page's look:
    a white page, ink type, a Google Sans Flex 450 headline, the hero's field of marks gathered
-   around Uzyra's cube, white and black pills. Scoped to `.uz-rc-shell` / `.uz-rc-page`: lessons
-   and books keep the plain study column (`.uz-rc-*` in styles.css). */
-main.uz-rc-shell {
+   around Uzyra's cube, white and black pills. Scoped to `.uz-rc-shell` / `.uz-rc-page`. The chat
+   beside a lesson's guide (`.uz-rc-study`, the study page) has the same look since Dec 2026; only
+   its start screen is sized for a column. */
+main.uz-rc-shell,
+.uz-rc.uz-rc-study {
   --ft-font: "Uzyra Arabic", "Google Sans Flex", "Figtree", Helvetica, Arial, sans-serif;
   --ft-ink: #121212;
   --ft-muted: #5f5f66;
@@ -143,6 +145,14 @@ main.uz-rc-shell .uz-rc-back {
   line-height: 1.12 !important;
   letter-spacing: 0;
   text-wrap: balance;
+}
+/* Beside a lesson's guide the column is about half the screen, and the headline is the lesson's
+   name, which can be long. */
+.edith-premium.uz-rc-study h1.ft-title {
+  font-size: clamp(24px, min(3.2vw, 5vh), 38px) !important;
+}
+.uz-rc-study .ft-lead {
+  font-size: 15px;
 }
 .ft-word {
   display: inline-block;

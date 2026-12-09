@@ -343,7 +343,8 @@ function fontOrigin(base: string): string {
 
 /**
  * The study page shows the guide as one white sheet on a grey page. @page only splits pages when
- * printing, so on screen the sheet is one long page and the learner moves by section.
+ * printing; on screen the study page fills its pane with as many parts as fit and turns pages
+ * (GuideFrame.tsx, guide-pages.ts), hiding the other parts with data-off.
  *
  * On screen the sheet follows the width of its pane (up to 640px) instead of being a fixed page
  * scaled down to fit: shrinking the whole page made the text unreadable on a phone (8px). The
@@ -380,6 +381,7 @@ section.block{scroll-margin-top:16px}
 .slide-title{margin:18px 0 0;padding-bottom:8px;border-bottom:1px solid #e4e4ea;font:650 17px/1.2 "Inter Tight",Arial,sans-serif}
 .slide-no{min-width:0;margin-right:8px;font-size:12px}
 ${[0, 1, 2, 3, 4, 5].map((n) => `html[data-slide="${n}"] .slide:not([data-slide="${n}"]){display:none}`).join("\n")}
+html[data-paged] [data-off]{display:none}
 ::selection{background:#cfe0ff}
 ::highlight(st-sel){background-color:#cfe0ff}
 .st-flash{animation:st-flash 1.2s ease-out}

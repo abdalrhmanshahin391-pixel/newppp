@@ -223,6 +223,10 @@ class RitaTurnRouter(FrameProcessor):
         """Free talk: the learner's next line continues the one before it (nothing was heard)."""
         self._join_pending = True
 
+    def forget_join(self) -> None:
+        """A request from the page comes next: it is its own line, never joined to the last one."""
+        self._join_pending = False
+
     def rerun_without_new_turn(self) -> None:
         """Free talk: the next context frame repeats the last line (Uzyra helps after a quiet spell)."""
         self._rerun_pending = True

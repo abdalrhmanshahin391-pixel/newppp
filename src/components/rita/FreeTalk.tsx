@@ -1,8 +1,7 @@
 // The free conversation's own look (free-talk.css): its start screen in the home page's language
 // (the field of marks gathered around Uzyra's cube, a headline that comes in word by word) and,
-// during the call, Uzyra's cube
-// with a halo and two small bars of voice beside it, and the «مباشر» line at the top. Lessons and
-// books keep the plain study column.
+// during the call, Uzyra's cube with a halo and two small bars of voice beside it. The chat beside
+// a lesson's guide has the same look (Dec 2026), its start screen naming the lesson.
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
 import { useDotField } from "@/components/page-hero/useDotField";
 import type { OrbLevels } from "@/components/rita-live/VoiceOrb";
@@ -10,8 +9,17 @@ import "./free-talk.css";
 
 const HEADLINE = "احكي، ويوزرا بتسمعك.";
 
+/** What the start screen says; a lesson gives its own (StudyPage.tsx through RitaRealtimeV3). */
+export type IntroWords = { kicker: string; headline: string; lead: string };
+
+const FREE_TALK_WORDS: IntroWords = {
+  kicker: "محادثة حرة",
+  headline: HEADLINE,
+  lead: "احكي بأي لغة وعن أي إشي. يوزرا بترد بلغتك وبتصحّحلك بلطف.",
+};
+
 // No language to choose (Dec 2026): Uzyra answers in the language the learner speaks, like a person.
-export function FreeTalkIntro() {
+export function FreeTalkIntro({ words: said = FREE_TALK_WORDS }: { words?: IntroWords }) {
   const hero = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const spot = useRef<HTMLDivElement>(null);
@@ -22,7 +30,7 @@ export function FreeTalkIntro() {
     const frame = requestAnimationFrame(() => setShown(true));
     return () => cancelAnimationFrame(frame);
   }, []);
-  const words = HEADLINE.split(" ");
+  const words = said.headline.split(" ");
 
   return (
     <div ref={hero} className="uz-rc-hero ft-hero">
@@ -35,10 +43,11 @@ export function FreeTalkIntro() {
       </div>
       <p className="ft-kicker">
         <span className="ft-kicker-mark" aria-hidden="true" />
-        محادثة حرة
+        {said.kicker}
       </p>
-      <h1 className="ft-title" data-shown={shown ? "on" : undefined}>
-        <span className="sr-only">{HEADLINE}</span>
+      {/* A lesson's name can be English: its words keep their own order. */}
+      <h1 className="ft-title" dir="auto" data-shown={shown ? "on" : undefined}>
+        <span className="sr-only">{said.headline}</span>
         <span aria-hidden="true">
           {words.map((word, i) => (
             <span key={i} className="ft-word" style={{ "--i": i } as CSSProperties}>
@@ -48,7 +57,7 @@ export function FreeTalkIntro() {
           ))}
         </span>
       </h1>
-      <p className="ft-lead">احكي بأي لغة وعن أي إشي. يوزرا بترد بلغتك وبتصحّحلك بلطف.</p>
+      <p className="ft-lead">{said.lead}</p>
     </div>
   );
 }

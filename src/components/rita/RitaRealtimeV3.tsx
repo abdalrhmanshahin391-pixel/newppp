@@ -73,8 +73,8 @@ import { ProHeader } from "@/components/home/procreate/ProHeader";
 import { VoiceOrb } from "@/components/rita-live/VoiceOrb";
 import { RitaCube } from "@/components/rita-study/RitaCube";
 import { FlyingCube, StickyScroll } from "@/components/rita-study/RitaColumn";
-import { UzyraWordmark } from "@/components/brand/UzyraWordmark";
 import { UzyraMark } from "@/components/brand/UzyraMark";
+import { LearnerViewChip } from "@/components/LearnerViewBar";
 import { HoldToStart } from "@/components/rita/HoldToStart";
 import type { OrbLevels } from "@/components/rita-live/VoiceOrb";
 import { useRitaLesson } from "@/components/rita-lessons/useRitaLesson";
@@ -226,6 +226,8 @@ export type StudyEmbed = {
   lessonId: string;
   preview?: boolean;
   title: string;
+  /** The lesson's name, for the start screen before the call. */
+  lessonTitle?: string;
   bridge: StudyBridge;
   /** Shown under the conversation (the study page's action cards). */
   children?: React.ReactNode;
@@ -2370,10 +2372,11 @@ export function RitaRealtimeV3({
     message.id !== "welcome" &&
     (!active || message.id !== newestReplyId || ledgerReplies.has(message.id));
 
-  // Free conversation (no lesson) uses the same chat as the lessons and books, in its own look
-  // (FreeTalk.tsx): the start screen in the home page's language, the learner's words in black
-  // bubbles, Uzyra's cube with her voice beside it and the call's tools on a black island. The big
-  // voice orb is only for spoken lessons now.
+  // Free conversation (no lesson) and the chat beside a lesson's guide (study) share one look
+  // (FreeTalk.tsx, free-talk.css): the start screen in the home page's language, the learner's
+  // words in black bubbles, Uzyra's cube with her voice beside it and the call's tools on a black
+  // island. The free conversation's own tools (the mark under a sentence, the grammar board, its
+  // study circle over the chat) stay its own. The big voice orb is only for spoken lessons now.
   const freeTalk = freeTalkPage;
   // The language being learned: an Arabic line is shown in it, and the panel speaks it.
   const learningCode = getActiveLanguage();
@@ -2465,9 +2468,9 @@ export function RitaRealtimeV3({
     const Column = study ? "main" : "div";
     const column = (
       <Column
-        className={`edith-premium uz-rc text-[var(--pp-ink)]${freeTalk ? " uz-rc-page" : ""}`}
+        className={`edith-premium uz-rc uz-rc-page text-[var(--pp-ink)]${study ? " uz-rc-study" : ""}`}
         data-phase={chatting ? "chat" : "intro"}
-        dir={freeTalk ? "rtl" : undefined}
+        dir="rtl"
         style={{ fontFamily: "var(--font-grotesk)" }}
       >
         <audio
@@ -2532,9 +2535,9 @@ export function RitaRealtimeV3({
                         : undefined
                     }
                   />
-                ) : freeTalk ? (
-                  // The free conversation: her small mark beside the first line, no name repeated
-                  // on every answer; reporting stays quiet until it is wanted (hover / focus).
+                ) : (
+                  // Her small mark beside the first line, no name repeated on every answer;
+                  // reporting stays quiet until it is wanted (hover / focus).
                   <div key={message.id} className="uz-rc-rita uz-msg-in ft-reply">
                     <span className="ft-reply-mark" aria-hidden="true">
                       <UzyraMark />
@@ -2545,6 +2548,18 @@ export function RitaRealtimeV3({
                         <span className="ft-reply-tag">{requestLabel(turns[index - 1])}</span>
                       )}
                       {(() => {
+                        // A lesson's answer (the study page): its sheet shows under her words, and
+                        // a part of it can be selected and explained simply (data-reply-text).
+                        if (!freeTalk)
+                          return (
+                            <div data-reply-text="">
+                              <ChatText
+                                text={message.text}
+                                onPhrase={openPhrase}
+                                interruptedAt={message.interruptedAt}
+                              />
+                            </div>
+                          );
                         // A grammar rule is written on the board: here only her line and a card.
                         const board = splitSheet(message.text);
                         const onBoard = Boolean(board.sheet) || writingBoard === message.id;
@@ -2581,40 +2596,6 @@ export function RitaRealtimeV3({
                       )}
                     </div>
                   </div>
-                ) : (
-                  <div key={message.id} className="uz-rc-rita uz-msg-in">
-                    {/* Uzyra's mark and a quiet line: her name, the request it answers, and
-                        what she is doing now on the newest answer. */}
-                    <div className="uz-rc-meta">
-                      <span className="uz-rc-avatar" aria-hidden="true">
-                        <UzyraMark />
-                      </span>
-                      <span className="uz-rc-meta-text">
-                        {[
-                          "يوزرا",
-                          requestLabel(turns[index - 1]),
-                          // In a free conversation what she is doing shows under her cube.
-                          active && !freeTalk && message.id === lastTurn?.id ? stateWord : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    </div>
-                    {/* Marked so a part of the answer can be selected and explained simply. */}
-                    <div data-reply-text="">
-                      <ChatText
-                        text={message.text}
-                        onPhrase={openPhrase}
-                        interruptedAt={message.interruptedAt}
-                      />
-                    </div>
-                    {canReport(message) && (
-                      <ReplyReport
-                        compact
-                        onSubmit={(category, note) => reportReply(message.id, category, note)}
-                      />
-                    )}
-                  </div>
                 ),
               )}
               {showCaption(
@@ -2629,23 +2610,22 @@ export function RitaRealtimeV3({
               )}
             </div>
           </StickyScroll>
-        ) : freeTalk ? (
-          <FreeTalkIntro />
         ) : (
-          <div className="uz-rc-hero">
-            <UzyraWordmark size={12} withMark={false} className="uz-rc-brand" />
-            <div className="uz-rc-spot is-hero" data-cube-spot="hero" />
-            {/* "Ended" before anything was said is noise (the page also ends any leftover call
-                when it loads), so the intro shows only a call that is starting or failed. */}
-            {connectionPhase !== "idle" && connectionPhase !== "ended" && (
-              <p className="uz-rc-word">{stateWord}</p>
-            )}
-            {error && <p className="uz-rc-error">{error}</p>}
-          </div>
+          <FreeTalkIntro
+            words={
+              study
+                ? {
+                    kicker: "درس مع يوزرا",
+                    headline: study.lessonTitle || "الدرس قدّامك",
+                    lead: "اسأل يوزرا عن أي إشي بالدرس، أو حدّد جزء من الملف واكبس على الدائرة.",
+                  }
+                : undefined
+            }
+          />
         )}
 
         <div className="uz-rc-dock">
-          {freeTalk && chatting ? (
+          {chatting ? (
             // While the call runs, the cube and what she is doing sit inside the card with the
             // message field (below); before it opens and after it, they stay here over the circle.
             !callOpen && (
@@ -2657,28 +2637,20 @@ export function RitaRealtimeV3({
           ) : (
             <>
               <div className="uz-rc-spot is-dock" data-cube-spot="dock" />
-              {/* Once Uzyra has answered, what she is doing shows beside her newest answer
-                  instead. */}
-              {chatting && !turns.some((turn) => turn.role === "rita") && (
-                <p className="uz-rc-word is-small">{stateWord}</p>
+              {/* The start screen says a failed call right above the circle that tries again,
+                  where it is always in view. ("Ended" before anything was said is noise: the page
+                  also ends any leftover call when it loads.) */}
+              {connectionPhase !== "idle" && connectionPhase !== "ended" && (
+                <p className="uz-rc-word ft-dock-note">{stateWord}</p>
               )}
-              {/* The free conversation's start screen says a failed call right above the circle
-                  that tries again, where it is always in view. ("Ended" before anything was said
-                  is noise: the page also ends any leftover call when it loads.) */}
-              {freeTalk &&
-                !chatting &&
-                connectionPhase !== "idle" &&
-                connectionPhase !== "ended" && (
-                  <p className="uz-rc-word ft-dock-note">{stateWord}</p>
-                )}
-              {freeTalk && !chatting && error && (
+              {error && (
                 <p className="uz-rc-error ft-dock-note" role="alert">
                   {error}
                 </p>
               )}
             </>
           )}
-          {!(freeTalk ? callOpen : active) ? (
+          {!callOpen ? (
             starting || active ? (
               // The circle has filled: a thin ring turns while the call connects (in a free
               // conversation, until Uzyra can hear).
@@ -2696,15 +2668,15 @@ export function RitaRealtimeV3({
                   freeTalk ? () => void ensureFreeConversation().catch(() => undefined) : undefined
                 }
                 disabled={historyLoading}
-                rings={freeTalk}
+                rings
                 label={
                   connectionPhase === "failed" ? "اضغط مطوّلاً لتعيد الاتصال" : "اضغط مطوّلاً لتبدأ"
                 }
               />
             )
-          ) : freeTalk ? (
-            // The free conversation: a white field with a black send, and the call's tools on a
-            // black island under it (the microphone first, ending the call last, in red).
+          ) : (
+            // A white field with a black send, and the call's tools on a black island under it
+            // (the microphone first, ending the call last, in red).
             <form onSubmit={sendText} className="uz-rc-bar ft-bar uz-rc-rise">
               {saveState === "failed" && (
                 <p className="ft-save-failed" role="alert">
@@ -2728,7 +2700,7 @@ export function RitaRealtimeV3({
                 {micButton}
                 {stopButton}
                 {wordsButton}
-                {boardSide === "sheet" && (
+                {freeTalk && boardSide === "sheet" && (
                   <button
                     type="button"
                     onClick={() => setBoardOpen(true)}
@@ -2741,18 +2713,6 @@ export function RitaRealtimeV3({
                   </button>
                 )}
                 {endButton}
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={sendText} className="uz-rc-bar uz-rc-rise">
-              {composerInput}
-              <div className="uz-rc-row">
-                {wordsButton}
-                <span className="uz-rc-row-gap" />
-                {stopButton}
-                {endButton}
-                {micButton}
-                {sendButton}
               </div>
             </form>
           )}
@@ -2887,6 +2847,7 @@ export function RitaRealtimeV3({
                 <ArrowLeft size={16} aria-hidden="true" />
                 محادثاتي
               </Link>
+              <LearnerViewChip />
             </div>
             {column}
           </div>

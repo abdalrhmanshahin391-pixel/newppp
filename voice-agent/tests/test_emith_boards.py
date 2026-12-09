@@ -140,7 +140,8 @@ def test_the_worker_charges_each_board_of_a_free_conversation():
     setup = source[
         source.index("emith_boards = (") : source.index("sheet_splitter = RitaSheetSplitter(")
     ]
-    assert 'if raw_chat and isinstance(body.get("freeTalk"), dict)' in setup
+    # Only a free conversation: a lesson's chat also talks like one, but its sheet takes nothing.
+    assert 'if free_conversation and isinstance(body.get("freeTalk"), dict)' in setup
     assert 'context.add_message({"role": "system", "content": BOARDS_OFF_NOTE})' in setup
     assert "await task.rtvi.send_server_message(message)" in setup
     stop = source[source.index('"on_assistant_turn_stopped"') : source.index("answered_turn = (")]

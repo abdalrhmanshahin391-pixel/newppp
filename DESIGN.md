@@ -301,8 +301,11 @@ The account menu has one Settings entry. `/profile` and `/my-plan` redirect to t
 section; pricing, offers, checkout and allowance links open the relevant section directly.
 For an admin it also has «شوف الموقع كمتعلّم» (eye icon) above «Admin»: the whole site then hides its
 admin tools (`useAuth().isAdmin` is false, `isRealAdmin` stays true), «Admin» leaves the menu, and an
-ink pill in the bottom-left corner says «بتشوف الموقع كمتعلّم» with a white «ارجع أدمن». The same item
-then reads «ارجع أدمن». It lasts on the device until turned off. Display only: the server still
+ink pill in the bottom-left corner says «بتشوف الموقع كمتعلّم» with a white «ارجع أدمن». Pages with a
+message bar at the bottom (a lesson's page, the free conversation) put a smaller pill («كمتعلّم» and
+the white button; the button alone under 640px) in their own top row instead, beside «PDF» or
+«محادثاتي» (`LearnerViewChip`), and then the corner pill stays away: in the corner it covered the
+bar's buttons. The same item then reads «ارجع أدمن». It lasts on the device until turned off. Display only: the server still
 treats them as an admin (no limits, the ∞ counter may stay).
 
 Use the existing white, ink and blue app palette and type. A 232px rail stays physically left
@@ -1684,7 +1687,8 @@ until it is linked). The kind can be changed later in the lesson window, tab «�
 
 The free conversation (`/rita-live` without a lesson) uses this same column as a full page
 (`.uz-rc-shell`), and since Nov 2026 in the home page's look (`FreeTalk.tsx`, `free-talk.css`, scoped
-to `.uz-rc-shell` / `.uz-rc-page`; lessons and books keep the plain column below). White page; under
+to `.uz-rc-shell` / `.uz-rc-page`). Since Dec 2026 a lesson's chat beside its guide has the same look
+(below). White page; under
 the site's top bar only «محادثاتي» (back). Since Dec 2026 there is no «مباشر» pill and no «المحادثة
 محفوظة» line up there: whether Uzyra is connected shows under her cube, and saving shows only when it
 fails (see "During the call"). No voice orb; the orb stays only on spoken lessons with exercises
@@ -1737,30 +1741,20 @@ fails (see "During the call"). No voice orb; the orb stays only on spoken lesson
     spot when the composer or a line under it changes, and once the composer has risen in
     (`FlyingCube` watches the part it sits in, and its animations ending).
 
-The study page's Uzyra column (`.uz-rc-*`, RitaRealtimeV3 in study mode) follows the ChatGPT / Claude
-chat pages, measured from the owner's reference and scaled ×0.82 so the column keeps that calm,
-large-screen feel. Page #F7F7F6. Before the call: the UZYRA wordmark and Uzyra's cube big in the
-middle, and no message field yet: at the bottom an 84px black circle with the white Uzyra mark
-(30px; `HoldToStart`, «اضغط مطوّلاً لتبدأ» under it in 12px #8A8A87). The call starts only by holding
-it: held (pointer, or Space / Enter), a white disc grows from its centre to the edge in 950ms (only
-its transform moves; the mark turns black where the white covers it) while the circle gives 5%, and
-a soft tone (a root and its fifth) rises in pitch and volume with the fill; let go early and the disc
-shrinks back in 420ms, the tone falls away and nothing happens. Full, a small rising chord plays, the
-circle shrinks away (scale 0.6, fades), a thin 40px ring turns in its place while the call connects
-(the same 128px height, so nothing moves), and once Uzyra is connected the composer rises into that
-place (460ms). After a failed call the circle comes back empty with «اضغط مطوّلاً لتعيد الاتصال».
-Reduced motion: the circle does not shrink and nothing rises; the disc still grows. When the call starts the cube flies down to
-sit just above the composer (FlyingCube). Uzyra writes without a bubble: a quiet 12px line first (her mark in a 26px white circle,
-«يوزرا», the circle request it answers, and on the newest answer what she is doing now) over a hairline
-#E4E4E1, then 13px text #2B2B2B at 1.95 line height, paragraphs 12px apart, bold #161616. Words in the
-language being learned are small grey tags (#ECECEA, 0.9em). The learner's words sit on the other side
-in a #EBEBEA bubble (radius 15, 8×16 padding, 13px); a circle request shows its label as a small tag
-above the quote. Turns are 26px apart; the report link is a small flag. The composer copies the
-owner's reference chat box: one #EBEBEA field (radius 28, 16×14×12 padding, no border, no shadow),
-the 16px field on top (16px keeps iPad Safari from zooming), then a 46px row with «كلماتي» (36px tall,
-14px, and its count) at the start and, at the end, stop, end call and mic as plain grey 36px icons
-(end call turns red only on hover) and a 44px round blue send (#6096F0, #A9C4F7 while empty). Uzyra's sheet is a #EFEFED card (radius 16, no shadow)
-with white table cells, soft guide-tone head pills and a white «انتبه» tile.
+The study page's Uzyra column (RitaRealtimeV3 in study mode, `.uz-rc-page.uz-rc-study`) has the free
+conversation's look since Dec 2026 (the learner found the old grey column stiff beside it): the same
+white page, Uzyra's answers with her mark and no name over each, the learner's black bubbles, the
+frosted card with her cube between its bars, the white field and the black island (microphone,
+stop, «كلماتي», end call). Before the call the same start screen, saying «◆ درس مع يوزرا», the
+lesson's name as the headline (24–38px here, the column being half the screen; an English name keeps
+its own word order) and «اسأل يوزرا عن أي إشي بالدرس، أو حدّد جزء من الملف واكبس على الدائرة.», with
+the circle to hold (rings). What stays the free conversation's own: the ✓ / ! mark under a sentence,
+the grammar board and its study circle over the chat. A lesson's long answer keeps its sheet under
+her words, a #EFEFED card (radius 16, no shadow) with white table cells, soft guide-tone head pills
+and a white «انتبه» tile. Holding the circle: held (pointer, or Space / Enter), a white disc grows
+from its centre to the edge in 950ms (only its transform moves) while a soft tone rises with the
+fill; let go early and it shrinks back and nothing happens; full, the call connects and the composer
+rises in. Her voice in a lesson follows the free conversation too (`rita_study_prompt.py`).
 Uzyra's cube (RitaCube) is a flat black block (no shading, no
 shadow; a touch wider than tall, slightly uneven corners) with two white rounded eyes, alive from
 springs that overshoot and settle: waiting, it does a small random action every 2–4 s (a hop with
@@ -2095,8 +2089,8 @@ in the top bar and a new practice bring it back. The book reader still shows pra
 - The work area clips sideways (`overflow-x: clip`), so the page never scrolls sideways.
 
 Type on the study page follows pro tools and the owner's UI research (Nov 2026): 13px for UI text and
-12px for small words (top bar, state word, window), 13px for Uzyra's replies (the owner chose smaller
-than the research's 16–18px; raise `.uz-rc-rita` if it reads small on the iPad); a thin 46px top bar;
+12px for small words (top bar, state word, window); Uzyra's replies are the free conversation's
+16.5px since Dec 2026 (they were 13px, smaller than the research's 16–18px); a thin 46px top bar;
 the circle 56px and its options 50px (labels 12px, the quote 14px).
 
 The guide is not a fixed page scaled to its pane any more (that made its text 8px on a phone). Until
@@ -2107,6 +2101,16 @@ their pt sizes). Screen type: title 19px weight 650 (uppercase, as the guide), s
 14px titles, the Arabic note 14px; 1px #E4E4EA cell borders; sheet padding 28px (18×16 under 560px,
 where wide matrix tables scroll inside their own section). A pinch or ctrl + wheel still zooms
 around the fingers, and selection keeps working at any zoom.
+
+Pages (Dec 2026, `guide-pages.ts`): the guide's writer splits a lesson into slides, but the pane is
+no longer one slide at a time (a short slide left half of it empty). The guide's parts fill the
+pane's height in order, then the next page: the sheet always reaches the switcher, a list or a
+table may go on over the next page between two lines with its heading shown again, a slide's title
+comes with its first part on a page, and a line, the intro or the closing notes are never cut. The
+switcher at the bottom says «1/3» and the slides on that page («Form · Spelling»); arrows and a
+quick sideways flick turn pages. The pages are measured again when the pane's size changes (window,
+divider) or the fonts arrive, keeping the part being read in view; a learner who zoomed by hand
+keeps the pages they had. Printing and the PDF keep one slide per page.
 
 ## Flashcards from a selection: important words or whole sentences
 

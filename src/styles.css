@@ -9139,3 +9139,25 @@ html.rita-app,
     bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }
+/* In a page's own top row (LearnerViewChip): no corner, a little smaller. */
+.uz-learner-view.is-inline {
+  position: static;
+  flex: none;
+  gap: 8px;
+  padding: 3px 3px 3px 10px;
+  font-size: 12.5px;
+  box-shadow: none;
+}
+.uz-learner-view.is-inline button {
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 10px;
+}
+@media (max-width: 640px) {
+  .uz-learner-view.is-inline > span {
+    display: none;
+  }
+  .uz-learner-view.is-inline {
+    padding: 3px;
+  }
+}
