@@ -48,9 +48,10 @@ const FEATURES: Feature[] = [
   {
     id: "words",
     title: "Keep every word",
-    text: "The words you ask about collect in your list. Fix or delete them, then turn the list into flashcards in the subject you choose.",
+    // Dec 2026: the words list («كلماتي») is gone; cards come from what the learner selects.
+    text: "Select words in a lesson, a book or Uzyra's board, and Emith turns them into flashcards with their meaning, in the subject you choose.",
     to: "/learn",
-    label: "Saved words turning into flashcards",
+    label: "Selected words turning into flashcards",
     live: true,
     media: <WordsScene />,
   },
@@ -387,7 +388,7 @@ const SAVED_WORDS: Record<"de" | "en", [string, string][]> = {
 };
 
 /**
- * The list of saved words fills in, then the button turns it into a fanned stack of flashcards.
+ * The selected words fill in, then the button turns them into a fanned stack of flashcards.
  * The button goes back and forth between the two.
  */
 function WordsScene() {
@@ -398,7 +399,7 @@ function WordsScene() {
   return (
     <div ref={host} className="uz-fx-scene uz-fx-soft">
       <div className="uz-fx-window uz-fx-panel uz-fx-words" data-step={step}>
-        <p className="uz-fx-eyebrow">My words · {words.length}</p>
+        <p className="uz-fx-eyebrow">Selected · {words.length}</p>
         <div className="uz-fx-deck">
           <ul className="uz-fx-wordlist" data-hidden={cards || undefined}>
             {words.map(([term, meaning], i) => (
@@ -432,7 +433,7 @@ function WordsScene() {
           data-press={step === 2 || undefined}
           onClick={() => setStep(cards ? 1 : 3)}
         >
-          {cards ? "Back to the list" : `Turn ${words.length} words into flashcards`}
+          {cards ? "Back to the words" : `Turn ${words.length} words into flashcards`}
         </button>
       </div>
     </div>

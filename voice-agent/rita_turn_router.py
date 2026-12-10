@@ -10,8 +10,8 @@ The router sits between the user aggregator and the model. For each finished tur
 - "stop": Uzyra says one short, human acknowledgement and goes quiet. No model call.
 - "hold": the learner is only thinking ("أمم…", "استنى"). Uzyra says nothing and waits.
 - "speak": a bare "yes" to a question that offered options. Uzyra asks "أي واحد: …؟".
-- "ui": a first hello (scripted greeting) or a spoken command for the words list ("افتحي القائمة", "حوليهم فلاش كارد"). The page
-  does the work; Uzyra says one short line and the model is not asked.
+- "ui": a first hello: Uzyra says a vetted greeting and the model is not asked. (The spoken
+  commands for the words list went with the list itself in Dec 2026.)
 - "pass": everything else goes to the model, with a short note about what the learner's
   turn meant (see RitaSessionState.dialogue_state).
 
@@ -43,7 +43,6 @@ from rita_pause_note import (
 )
 from rita_dialect import greeting_for, is_greeting
 from rita_state import RitaSessionState
-from rita_ui_commands import UiAction, UiCommand, read_ui_command
 
 
 class RouterMode(StrEnum):
@@ -83,29 +82,11 @@ ACKS = {
 MAX_CLARIFICATIONS = 2
 
 
-# What Uzyra says after a list command. The page shows the real result on screen.
-UI_SAYS = {
-    "open": {"ar": "تفضل.", "en": "Here it is.", "de": "Bitte."},
-    "choose": {
-        "ar": "اختار الموضوع من الشاشة.",
-        "en": "Choose the subject on the screen.",
-        "de": "Wähl das Thema auf dem Bildschirm.",
-    },
-    "done": {"ar": "تمام، شوف الشاشة.", "en": "Okay, check the screen.", "de": "Okay, schau auf den Bildschirm."},
-    "empty": {
-        "ar": "القائمة لسا فاضية.",
-        "en": "The list is still empty.",
-        "de": "Die Liste ist noch leer.",
-    },
-}
-
-
 @dataclass(frozen=True)
 class Decision:
     action: Action
     reading: Reading
     say: str | None = None
-    command: UiCommand | None = None
 
 
 def decide(text: str, state: RitaSessionState, *, language: str, ack: bool = True) -> Decision:
@@ -123,17 +104,6 @@ def decide(text: str, state: RitaSessionState, *, language: str, ack: bool = Tru
         and len(state.recent_user_turns) <= 1
     ):
         return Decision(Action.UI, reading, greeting_for(text, lang))
-
-    command = read_ui_command(text)
-    if command is not None:
-        # A count of 0 is known-empty; None means the page has not said, so act anyway.
-        empty = state.learning_count == 0
-        if command.action == UiAction.OPEN_LIST:
-            return Decision(Action.UI, reading, UI_SAYS["open"][lang], command)
-        if empty:
-            return Decision(Action.UI, reading, UI_SAYS["empty"][lang])  # nothing to send
-        key = "done" if command.hint else "choose"
-        return Decision(Action.UI, reading, UI_SAYS[key][lang], command)
 
     if act == Act.STOP:
         phrases = ACKS[lang]
@@ -368,20 +338,8 @@ class RitaTurnRouter(FrameProcessor):
             return
         if decision.action == Action.SPEAK:
             self._state.clarification_count += 1
-        if decision.action == Action.UI and decision.command is None and is_greeting(text):
+        if decision.action == Action.UI and is_greeting(text):
             self._state.greeted = True
-        if decision.action == Action.UI and decision.command is not None:
-            # The page opens the list or saves the words; it reports the real result on screen.
-            await self.push_frame(
-                RTVIServerMessageFrame(
-                    data={
-                        "type": "rita-ui",
-                        "action": decision.command.action.value,
-                        "target": decision.command.target,
-                        "hint": decision.command.hint,
-                    }
-                )
-            )
         if decision.say:
             # TTSSpeakFrame bypasses the LLM text callbacks. Tell the page the
             # exact intended line so audio and chat remain one atomic response.

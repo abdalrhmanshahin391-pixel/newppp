@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   askPracticeModel,
+  cardsSystemPrompt,
   cleanCards,
+  mostlyArabic,
   cleanMcqs,
   looseText,
   maxCards,
@@ -264,6 +266,34 @@ test("model replies are read with prose or a stray brace before the JSON, or as 
   });
   assert.deepEqual(readJson('[{"front":"a","back":"b"}]'), [{ front: "a", back: "b" }]);
   assert.equal(readJson("no json at all"), null);
+});
+
+test("cards from an Arabic | English table: the English side on the front, never Arabic", () => {
+  // Dec 2026: a free conversation's board «Useful everyday phrases» gave «كيف حالك؟» on the front
+  // and its Arabic meaning on the back.
+  const table = "Arabic – English كيف حالك؟ – How are you? شكراً لك – Thank you من فضلك – Please";
+  const cards = cleanCards(
+    {
+      cards: [
+        { front: "كيف حالك؟", back: "كيف حالك؟ يعني كيف أنت؟" },
+        { front: "How are you?", back: "كيف حالك؟" },
+        { front: "شكراً لك", back: "شكراً لك يعني أعطيك الشكر" },
+        { front: "Thank you", back: "شكراً" },
+      ],
+    },
+    table,
+    6,
+    "sentences",
+  );
+  assert.deepEqual(
+    cards.map((card) => card.front),
+    ["How are you?", "Thank you"],
+  );
+  assert.equal(mostlyArabic("من فضلك"), true);
+  assert.equal(mostlyArabic("Please"), false);
+  assert.equal(mostlyArabic("das Haus (البيت)"), false);
+  assert.match(cardsSystemPrompt(6, "sentences"), /The front is never Arabic/);
+  assert.match(cardsSystemPrompt(6, "terms"), /never Arabic/);
 });
 
 test("cards: a close key or a bare list is accepted; a slightly long meaning is shortened", () => {

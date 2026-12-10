@@ -60,6 +60,10 @@ function errorText(cause: unknown) {
  * The learner's list of words they asked about, and the steps that turn it into flashcards:
  * add (from the voice call), delete or fix a word, pick or create a subject, save.
  * Nothing is reported as saved until the server confirms it.
+ *
+ * Dec 2026: no page uses it any more. The owner removed the words list («كلماتي», its window and
+ * the voice commands for it). It stays only because the language-switch and practice-save browser
+ * tests cover its saving to the flashcards board; delete it together with those parts of the tests.
  */
 export function useLearningTray(userId: string | undefined) {
   const [entries, setEntries] = useState<ListEntry[]>([]);

@@ -2,21 +2,17 @@
 // call any more (no microphone, no hold to start, no voice from Uzyra): the study circle and the
 // message field ask, and Uzyra answers in writing. The look is the free conversation's
 // (free-talk.css): her mark beside each answer, the learner's black bubbles, a white field with a
-// black send, «كلماتي» on a black island, and before anything is asked the same start screen with
-// the lesson's name and her cube.
+// black send, and before anything is asked the same start screen with the lesson's name and her cube.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowUp, Layers, Loader2 } from "lucide-react";
+import { ArrowUp, Loader2 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { useEmithServerFn } from "@/hooks/useEmithServerFn";
-import { useAuth } from "@/hooks/useAuth";
 import { useExplanationLanguage } from "@/hooks/useExplanationLanguage";
 import { studyAskText } from "@/lib/study/study-request.functions";
 import { cleanQuestion, MAX_QUESTION_CHARS, type ChatLine } from "@/lib/study/lesson-question";
 import { UzyraMark } from "@/components/brand/UzyraMark";
 import { ChatText } from "@/components/rita/ChatText";
 import { FreeTalkIntro } from "@/components/rita/FreeTalk";
-import { LearningTray } from "@/components/rita/LearningTray";
-import { useLearningTray } from "@/components/rita/useLearningTray";
 import type { OrbLevels } from "@/components/rita-live/VoiceOrb";
 import { RitaCube } from "./RitaCube";
 import { FlyingCube, StickyScroll } from "./RitaColumn";
@@ -50,8 +46,6 @@ export function LessonNotes({
   /** A word in Uzyra's answer: meaning and pronunciation. */
   onPhrase?: (phrase: string) => void;
 }) {
-  const { user } = useAuth();
-  const tray = useLearningTray(user?.id);
   const askFn = useEmithServerFn(studyAskText);
   const { value: language } = useExplanationLanguage();
   const [draft, setDraft] = useState("");
@@ -96,19 +90,6 @@ export function LessonNotes({
       setAsking(false);
     }
   }
-
-  const words = (
-    <button
-      type="button"
-      onClick={() => void tray.openTray()}
-      className="uz-rc-chip-tag is-button"
-      aria-label={`كلماتي (${tray.entries.length})`}
-    >
-      <Layers size={15} aria-hidden="true" />
-      كلماتي
-      {tray.entries.length > 0 && <span className="uz-rc-count">{tray.entries.length}</span>}
-    </button>
-  );
 
   return (
     <main
@@ -199,15 +180,7 @@ export function LessonNotes({
               )}
             </button>
           </div>
-          <div className="ft-island" role="group" aria-label="أدوات">
-            {words}
-          </div>
         </form>
-        {tray.latest && (
-          <p role="status" className="uz-rc-word is-small">
-            {tray.latest}
-          </p>
-        )}
       </div>
 
       {!started && (
@@ -215,7 +188,6 @@ export function LessonNotes({
           <RitaCube levelsRef={levels} mode={asking ? "thinking" : "idle"} label="يوزرا" />
         </FlyingCube>
       )}
-      <LearningTray tray={tray} />
     </main>
   );
 }

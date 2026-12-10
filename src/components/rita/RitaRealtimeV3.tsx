@@ -23,7 +23,6 @@ import {
   ArrowUp,
   AudioLines,
   Check,
-  Layers,
   Loader2,
   Mic,
   MicOff,
@@ -37,8 +36,6 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { isGermanItem, type LearningItem, type SaveTarget } from "@/lib/rita-learning";
-import { hasRitaLanguageLearningIntent } from "@/lib/rita-learning-intent";
 import { stripModelNotes } from "@/lib/rita-model-notes";
 import {
   asGrammarMark,
@@ -53,7 +50,6 @@ import { FreeTalkEmith, type BoardPick } from "./FreeTalkEmith";
 import { boardsFrom, hasBoardMarker } from "@/lib/free-talk-board";
 import { splitSheet } from "@/lib/rita-sheet";
 import { SentenceCoach } from "@/components/rita/SentenceCoach";
-import { matchSubject, subjectOptions } from "@/lib/rita-learning-tree";
 import {
   LearnerTurn,
   RitaReplyAccumulator,
@@ -67,8 +63,6 @@ import { PhraseDialog } from "./PhraseDialog";
 import { stopPhraseAudio } from "@/lib/phrase-cache";
 import { groupTurns, showCaption } from "./chat-text";
 import { skipsFiller } from "./short-turn";
-import { LearningTray } from "./LearningTray";
-import { useLearningTray } from "./useLearningTray";
 import { ProHeader } from "@/components/home/procreate/ProHeader";
 import { VoiceOrb } from "@/components/rita-live/VoiceOrb";
 import { RitaCube } from "@/components/rita-study/RitaCube";
@@ -260,12 +254,6 @@ type ClientHandle = {
   sendClientMessage(msgType: string, data?: unknown): void;
   readonly connected: boolean;
 };
-type ExtractionResult = {
-  learningItems?: LearningItem[];
-  saveRequest?: "none" | SaveTarget;
-  destinationName?: string;
-  rememberDestination?: boolean;
-};
 type PendingMetric = {
   name: string;
   valueMs?: number;
@@ -432,7 +420,6 @@ export function RitaRealtimeV3({
   // say which of two events that arrive in the same millisecond came first, and that order is what
   // shows whether a late piece of an old reply was glued onto a new one.
   const metricSeq = useRef(0);
-  const skipExtraction = useRef(false);
   const currentReplySource = useRef<RitaConversationSource>("voice");
 
   const attemptRef = useRef<VoiceAttempt | null>(null);
@@ -556,7 +543,6 @@ export function RitaRealtimeV3({
   useEffect(() => {
     if (mood === "talking") stopPhraseAudio();
   }, [mood]);
-  const tray = useLearningTray(user?.id);
 
   useEffect(() => {
     if (!loading && !user) void navigate({ to: "/login" });
@@ -1024,72 +1010,6 @@ export function RitaRealtimeV3({
     [sendMetric],
   );
 
-  // Callbacks created once read the latest tray through this ref.
-  const trayRef = useRef(tray);
-  trayRef.current = tray;
-
-  /**
-   * After a finished reply: if the learner asked what a word means or how to say it, note
-   * exactly that word in their list. A failure is shown, never swallowed.
-   */
-  const runExtraction = useCallback(async (spoken: string, reply: string) => {
-    if (!spoken.trim() || !reply.trim()) return;
-    if (!hasRitaLanguageLearningIntent(spoken)) return;
-    const current = () => trayRef.current;
-    try {
-      const response = await fetch("/api/rita/extract", {
-        method: "POST",
-        headers: await authHeaders(),
-        body: JSON.stringify({ spoken, reply }),
-      });
-      if (!response.ok) throw new Error("extract failed");
-      const data = (await response.json()) as ExtractionResult;
-      const items = data.learningItems ?? [];
-      if (!items.length) return;
-
-      const requestedTarget =
-        data.saveRequest && data.saveRequest !== "none" ? data.saveRequest : null;
-      if (!requestedTarget) {
-        current().add(items, spoken);
-        return;
-      }
-
-      // The learner asked to save straight into a subject.
-      const payload = await current().loadDestinations();
-      const options =
-        requestedTarget === "flashcards"
-          ? current().flashOptions
-          : payload.germanSubtopics.map((item) => ({
-              id: item.id,
-              depth: 0,
-              label: `${payload.germanSubjects.find((parent) => parent.id === item.subject_id)?.name ?? "German"} / ${item.name}`,
-            }));
-      const wanted = String(data.destinationName ?? "").trim();
-      const remembered = current().remembered;
-      const chosen =
-        (wanted ? matchSubject(options, wanted) : null) ??
-        (remembered && remembered.target === requestedTarget
-          ? { id: remembered.id, label: remembered.label }
-          : null);
-      if (!chosen) {
-        current().add(items, spoken);
-        current().setTarget(requestedTarget);
-        await current().openTray();
-        return;
-      }
-      if (data.rememberDestination)
-        current().setRemembered({ target: requestedTarget, id: chosen.id, label: chosen.label });
-      const germanOnly = requestedTarget === "german_lab";
-      const direct = germanOnly ? items.filter(isGermanItem) : items;
-      const rest = germanOnly ? items.filter((item) => !isGermanItem(item)) : [];
-      if (rest.length) current().add(rest, spoken);
-      if (direct.length)
-        await current().saveNamed(requestedTarget, chosen.id, chosen.label, direct);
-      await current().openTray();
-    } catch {
-      trayRef.current.flash("Could not note that word. Ask again in a moment.");
-    }
-  }, []);
 
   const cancelFiller = useCallback(() => {
     if (fillerTimer.current) clearTimeout(fillerTimer.current);
@@ -1310,8 +1230,6 @@ export function RitaRealtimeV3({
         ]);
       }
       learnerTurn.current = new LearnerTurn();
-      skipExtraction.current = false;
-      trayRef.current.closeTray();
       void Promise.allSettled([...pendingWrites.current]);
       let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
       try {
@@ -1351,17 +1269,6 @@ export function RitaRealtimeV3({
 
   useEffect(() => () => void endLesson(), [endLesson]);
 
-  // Uzyra's worker answers "open the list" / "turn them into flashcards" by voice, so it
-  // needs to know whether there is anything in the list.
-  const wordCount = tray.entries.length;
-  useEffect(() => {
-    if (!active) return;
-    try {
-      client.current?.sendClientMessage("rita-learning-count", { count: wordCount });
-    } catch {
-      // The count is a convenience for the voice commands only.
-    }
-  }, [active, wordCount]);
 
   useEffect(() => {
     // The voice client bundles are large; fetch them while the page is idle so Start is not delayed.
@@ -1579,9 +1486,7 @@ export function RitaRealtimeV3({
             interruptedAt,
           ),
         );
-        const asked = learnerTurn.current.take();
-        const wasCommand = skipExtraction.current;
-        skipExtraction.current = false;
+        learnerTurn.current.take();
         if (!visibleReply) return;
         void persistConversationMessage({
           client_message_id: replyId,
@@ -1593,9 +1498,6 @@ export function RitaRealtimeV3({
           delivery_status: interrupted ? "interrupted" : "completed",
           created_at: new Date().toISOString(),
         });
-        // A word the learner asked about counts even if they cut Uzyra off; only a spoken
-        // command to the list itself ("open the list", "turn them into flashcards") does not.
-        if (!wasCommand && reply) void runExtraction(asked || lastUserText.current, reply);
         if (interrupted) void metric("interrupted");
       };
       commitReplyRef.current = commitHeardReply;
@@ -1807,7 +1709,6 @@ export function RitaRealtimeV3({
               const message = data as {
                 type?: string;
                 action?: string;
-                target?: SaveTarget;
                 hint?: string;
                 text?: string;
                 act?: string;
@@ -1871,14 +1772,6 @@ export function RitaRealtimeV3({
                 });
                 return;
               }
-              if (message?.type !== "rita-ui") return;
-              skipExtraction.current = true;
-              if (message.action === "open_list") void trayRef.current.openTray();
-              if (message.action === "convert_list")
-                void trayRef.current.convertByVoice(
-                  message.target === "german_lab" ? "german_lab" : "flashcards",
-                  String(message.hint ?? ""),
-                );
             },
             onUserStoppedSpeaking: () => {
               speechEndedAt.current = performance.now();
@@ -1903,7 +1796,6 @@ export function RitaRealtimeV3({
                 crypto.randomUUID(),
                 new Date().toISOString(),
               );
-              skipExtraction.current = false;
               currentTurnHasFinalTranscript.current = true;
               const message = { id: turn.id, role: "you" as const, text: turnText };
               lastLearnerMessageId.current = message.id;
@@ -2403,18 +2295,6 @@ export function RitaRealtimeV3({
         className="uz-rc-input"
       />
     );
-    const wordsButton = (
-      <button
-        type="button"
-        onClick={() => void tray.openTray()}
-        className="uz-rc-chip-tag is-button"
-        aria-label={`كلماتي (${tray.entries.length})`}
-      >
-        <Layers size={15} aria-hidden="true" />
-        كلماتي
-        {tray.entries.length > 0 && <span className="uz-rc-count">{tray.entries.length}</span>}
-      </button>
-    );
     const stopButton = mood === "talking" && (
       <button
         type="button"
@@ -2699,7 +2579,6 @@ export function RitaRealtimeV3({
               <div className="ft-island" role="group" aria-label="أدوات المكالمة">
                 {micButton}
                 {stopButton}
-                {wordsButton}
                 {freeTalk && boardSide === "sheet" && (
                   <button
                     type="button"
@@ -2715,11 +2594,6 @@ export function RitaRealtimeV3({
                 {endButton}
               </div>
             </form>
-          )}
-          {tray.latest && (
-            <p role="status" className="uz-rc-word is-small">
-              {tray.latest}
-            </p>
           )}
         </div>
 
@@ -2742,7 +2616,6 @@ export function RitaRealtimeV3({
             phrase={phrase}
             onClose={closePhrase}
             onPlayingChange={phrasePlaying}
-            onWord={(item) => tray.add([item], item.term)}
           />
         )}
         {freeTalk &&
@@ -2776,7 +2649,6 @@ export function RitaRealtimeV3({
             if (freeTalk) void navigate({ to: "/rita-conversations" });
           }}
         />
-        <LearningTray tray={tray} />
       </Column>
     );
     if (study) return column;
@@ -2902,7 +2774,6 @@ export function RitaRealtimeV3({
             live={callOpen}
             onAsk={(text) => void sendLine(text)}
             phrasePlaying={phrasePlaying}
-            onWord={(item) => tray.add([item], item.term)}
           />
         )}
       </main>
@@ -3138,13 +3009,6 @@ export function RitaRealtimeV3({
                   </button>
                   <button
                     type="button"
-                    onClick={() => void tray.openTray()}
-                    className="rita-btn rita-btn-secondary rita-btn-sm gap-1.5"
-                  >
-                    <Layers size={16} /> My words ({tray.entries.length})
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => void finishConversation()}
                     className="rita-btn rita-btn-secondary rita-btn-sm ml-auto gap-1.5 !text-[var(--pp-accent-text)]"
                   >
@@ -3159,11 +3023,6 @@ export function RitaRealtimeV3({
                     <Send size={16} />
                   </button>
                 </div>
-                {tray.latest && (
-                  <p role="status" className="text-xs font-semibold text-[var(--pp-muted)]">
-                    {tray.latest}
-                  </p>
-                )}
               </form>
             )}
           </div>
@@ -3177,7 +3036,6 @@ export function RitaRealtimeV3({
           phrase={phrase}
           onClose={closePhrase}
           onPlayingChange={phrasePlaying}
-          onWord={(item) => tray.add([item], item.term)}
         />
       )}
 
@@ -3200,7 +3058,6 @@ export function RitaRealtimeV3({
         onPlans={() => setTimeOver(false)}
         onDone={() => setTimeOver(false)}
       />
-      <LearningTray tray={tray} />
     </main>
   );
 }

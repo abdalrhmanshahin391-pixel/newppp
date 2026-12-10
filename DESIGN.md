@@ -1739,8 +1739,9 @@ fails (see "During the call"). No voice orb; the orb stays only on spoken lesson
     side (`CallStage`: blue while Uzyra speaks, ink while the learner speaks, resting grey
     otherwise) and what she is doing («بسمعك…», «بتحكي…») beside it. Under the row, the white 56px
     field with a black round send. Under the card the call's tools on a black island: microphone
-    (white circle with a red sign when off), stop Uzyra (while she speaks), «كلماتي» with its count,
-    and ending the call as a red circle. The dock rises in (460ms) when the call is connected.
+    (white circle with a red sign when off), stop Uzyra (while she speaks), the board (when it is
+    a sheet) and ending the call as a red circle. «كلماتي» (the words list, its window and its
+    spoken commands) was removed in Dec 2026 at the owner's request. The dock rises in (460ms) when the call is connected.
   - **A message that did not save:** one red pill over the card, «ما انحفظت آخر رسالة. أعد
     المحاولة».
   - After the call the status row stays over the circle that starts again. On phones the card spans
@@ -1758,7 +1759,7 @@ cells, soft guide-tone head pills, a white «انتبه» tile). Before anything
 conversation's start screen with her cube, «◆ درس مع يوزرا», the lesson's name as the headline
 (24–38px; an English name keeps its word order) and «حدّد أي جزء من الملف واكبس على الدائرة، أو اكتب
 سؤالك تحت.». At the bottom the white field «اكتب سؤالك عن الدرس…» with the black send (a turning ring
-while she writes, and «يوزرا بتكتب…» in the column), and «كلماتي» on a black island under it. A written
+while she writes, and «يوزرا بتكتب…» in the column). A written
 question is answered from the lesson's guide in one to three sentences (`studyAskText`,
 `lesson-question.ts`), counted like one explanation from the circle and one Emith request. «أنا بشرح
 وإنتِ صححي» (needs a voice) is not offered. The answers are not kept after the visit. On a phone the
@@ -2186,7 +2187,10 @@ blue button; «إلغاء» beside it. After saving the row becomes a green line
   The read-only example shelf is never offered. Each question keeps four options, one right.
 - Cards go to the flashcards page's own board (the learning language's), the meaning on the back
   with the note under it; a card whose front is already in that sub-subject is skipped.
-- Uzyra's word tray saves flashcards onto the same board (subjects and sub-subjects by name,
+- Cards from a selection (a lesson, a book, Uzyra's board) always put the language being learned
+  on the front and its Arabic meaning on the back; in a table of Arabic and English the Arabic side
+  is only the meaning, and a card with an Arabic front is dropped (`mostlyArabic`, Dec 2026).
+- (Until Dec 2026) Uzyra's word tray saved flashcards onto the same board (subjects and sub-subjects by name,
   "General" when a whole subject is chosen), so the words show on `/study`. German Lab keeps its
   own subjects on the account. Two copies of the board on one page re-read each other's saves.
 

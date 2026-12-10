@@ -1031,14 +1031,6 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     async def on_client_message(rtvi, msg):
         # The learner's "Stop Uzyra" button: a sure way to interrupt that does not depend on
         # the microphone, the noise around them or what the speech recognizer heard.
-        if getattr(msg, "type", "") == "rita-learning-count":
-            # How many words the learner has in the list on screen ("open the list" needs it).
-            try:
-                count = int((getattr(msg, "data", None) or {}).get("count"))
-                state.learning_count = max(0, min(count, 1000))
-            except (TypeError, ValueError, AttributeError):
-                state.learning_count = None
-            return
         if getattr(msg, "type", "") == "rita-settings":
             # "Uzyra explains in" was changed on the website during the conversation. A free
             # conversation has no such choice: it follows the language the learner speaks.
