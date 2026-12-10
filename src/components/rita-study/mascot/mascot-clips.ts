@@ -1,5 +1,5 @@
 /**
- * Uzyra's moves: short keyframed clips for each mood, the eye shapes for each feeling, and the
+ * Uzywa's moves: short keyframed clips for each mood, the eye shapes for each feeling, and the
  * reactions to a tap.
  *
  * The rhythm and ranges follow the bots on x.ai/bot, read from their page: a full spin of 300–360°

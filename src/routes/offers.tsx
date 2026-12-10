@@ -13,13 +13,13 @@ import { currentProductCopy, productCopyFields } from "@/lib/brand";
 export const Route = createFileRoute("/offers")({
   head: () => ({
     meta: [
-      { title: "Get your free study toolkit | Uzyra" },
+      { title: "Get your free study toolkit | Uzywa" },
       {
         name: "description",
         content:
-          "Get free access to the Uzyra toolkit: flashcards, summaries and practice questions dropped straight into your account.",
+          "Get free access to the Uzywa toolkit: flashcards, summaries and practice questions dropped straight into your account.",
       },
-      { property: "og:title", content: "Get your free Uzyra toolkit" },
+      { property: "og:title", content: "Get your free Uzywa toolkit" },
       {
         property: "og:description",
         content: "One tap adds a study pack to your account. Free for three months, one per student.",
@@ -160,7 +160,7 @@ function OffersPage() {
             </h1>
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-muted-foreground">
               Flashcards, one-page summaries and practice questions land in your account the moment you
-              tap. No card, one per student, and it works right away in every Uzyra mode.
+              tap. No card, one per student, and it works right away in every Uzywa mode.
             </p>
           </div>
         </section>

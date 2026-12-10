@@ -1,4 +1,4 @@
-"""Deterministic language and teaching state for one Uzyra voice lesson."""
+"""Deterministic language and teaching state for one Uzywa voice lesson."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ ARABIC_ONLY_ON = re.compile(
     r"بلاش\s+(?:إنجليزي|انجليزي|انجلش|إنجلش)|بدون\s+(?:إنجليزي|انجليزي|انجلش)|"
     r"\b(?:speak|talk)\s+(?:to me\s+)?(?:in\s+)?arabic(?:\s+only)?\b"
 )
-#: The learner pushes back on Uzyra's questions ("what are these questions", "why do you keep asking").
+#: The learner pushes back on Uzywa's questions ("what are these questions", "why do you keep asking").
 PUSHBACK = re.compile(
     r"(?:شو|شوف|شوفي|شوفو|ليش)\s+(?:هاي|هدول|كل)?\s*(?:ال|هال)?(?:أسئلة|اسئلة)|بتسألني|بتسأليني|بطّل تسأل|بطل تسأل|"
     r"بطّلي تسألي|بطلي تسألي|بتحقيق|تحقيق معي|stop asking|why do you keep asking"
@@ -60,7 +60,7 @@ HARM_TALK = re.compile(
 )
 #: "No, I don't think of that": an answer to the harm question, not talk of harm.
 DENIES_HARM = re.compile(r"(?:^|\s)(?:لا|ما|مش)\s+(?:لا\s+)?(?:بفكر|في هيك|رح|بدي)|ما في هيك|\bno\b|\bnot\b|don'?t")
-#: Uzyra asked about thoughts of harm in a reply.
+#: Uzywa asked about thoughts of harm in a reply.
 HARM_QUESTION = re.compile(r"ت[ؤأا]ذ[يى]|[إا]يذاء|تضر|تختف[يى]|اختفاء|harm|hurt(?:ing)? yourself")
 
 
@@ -90,9 +90,9 @@ class LanguageSource(StrEnum):
     #: the learner ordered it in the conversation ("احكي معي بالإنجليزي")
     EXPLICIT = "explicit"
     STABLE_AUTO = "stable-auto"
-    #: nothing chosen yet; Uzyra follows the language the learner speaks
+    #: nothing chosen yet; Uzywa follows the language the learner speaks
     PROFILE = "profile"
-    #: chosen on the website ("Uzyra explains in"); only an order or a new choice changes it
+    #: chosen on the website ("Uzywa explains in"); only an order or a new choice changes it
     SITE = "site"
 
 
@@ -106,7 +106,7 @@ _GERMAN_MARKERS = re.compile(
 )
 # Thinking sounds are not words of any language: "Äh. You are so confused" is English.
 _THINKING_SOUNDS = re.compile(r"\b(?:äh+m?|ähm|uh+m?|hmm+)\b", re.IGNORECASE)
-# What the learner asked Uzyra to do, kept across short follow-ups ("كمّل", "مرة ثانية") so that
+# What the learner asked Uzywa to do, kept across short follow-ups ("كمّل", "مرة ثانية") so that
 # "continue" after "فصّلي كل كلمة" continues the breakdown instead of opening a new topic.
 _TASK_REQUESTS = (
     (
@@ -158,7 +158,7 @@ class RitaSessionState:
     #: this feelings turn has hopeless words about oneself / talk of harm or of disappearing
     hopeless_signal: bool = False
     harm_signal: bool = False
-    #: Uzyra already asked about thoughts of harm in this call (asked once, never again)
+    #: Uzywa already asked about thoughts of harm in this call (asked once, never again)
     harm_asked: bool = False
     #: they spoke of harm or of disappearing earlier in this call: help stays in view
     harm_seen: bool = False
@@ -167,7 +167,7 @@ class RitaSessionState:
     answers_only: bool = False
     #: the learner set that wish on this very turn
     answers_only_new: bool = False
-    #: the learner asked for Arabic only: no other language mixed into Uzyra's own words
+    #: the learner asked for Arabic only: no other language mixed into Uzywa's own words
     arabic_only: bool = False
     #: the learner asked for it on this very turn
     arabic_only_new: bool = False
@@ -186,21 +186,21 @@ class RitaSessionState:
     stop_count: int = 0
     # The learner asked how to say something; the reply stays in their own language.
     asked_how_to_say: bool = False
-    # Uzyra has already spoken (or been greeted by the scripted hello).
+    # Uzywa has already spoken (or been greeted by the scripted hello).
     assistant_turns: int = 0
     greeted: bool = False
     # The Arabic dialect of the learner's profile, restored when the site choice goes back to automatic.
     site_dialect: str = ""
-    # The reply language changed since Uzyra last answered (a live site choice or an order): she says
+    # The reply language changed since Uzywa last answered (a live site choice or an order): she says
     # so in one short sentence, in the new language.
     language_changed: bool = False
     _change_pending: bool = False
     # Interpretations explicitly rejected by the learner. Keep this tiny and bounded.
     rejected_interpretations: list[str] = field(default_factory=list)
-    # The request Uzyra is working on and the phrase she last quoted (for "كمّل", "مرة ثانية").
+    # The request Uzywa is working on and the phrase she last quoted (for "كمّل", "مرة ثانية").
     current_task: str = ""
     current_phrase: str = ""
-    #: The phrases in quotes Uzyra already gave in this call (newest last), so a new question gets a new one.
+    #: The phrases in quotes Uzywa already gave in this call (newest last), so a new question gets a new one.
     given_phrases: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -211,9 +211,9 @@ class RitaSessionState:
             self.consecutive_evidence = 2
 
     def set_site_language(self, value: object) -> bool:
-        """The learner changed "Uzyra explains in" on the website, possibly mid-conversation.
+        """The learner changed "Uzywa explains in" on the website, possibly mid-conversation.
 
-        It replaces whatever the conversation had set, takes effect from Uzyra's next answer, and
+        It replaces whatever the conversation had set, takes effect from Uzywa's next answer, and
         asks her to say so once. "automatic" gives the choice back to the language the learner speaks.
         Returns False for a value the worker does not know.
         """
@@ -487,7 +487,7 @@ class RitaSessionState:
         return ""
 
     def turn_note(self, *, dialogue: bool = False) -> str:
-        """The response type as a plain sentence, for types that change how Uzyra should answer,
+        """The response type as a plain sentence, for types that change how Uzywa should answer,
         followed by the learner's standing wish for answers only.
 
         Empty when the dialogue directive already says it (router on), so the model never reads
@@ -580,7 +580,7 @@ class RitaSessionState:
         return ""
 
     def reply_language(self) -> str | None:
-        """The language Uzyra writes explanations in this turn, or None when it is not known yet."""
+        """The language Uzywa writes explanations in this turn, or None when it is not known yet."""
 
         if self.active_language in LANGUAGE_NAMES:
             return self.active_language

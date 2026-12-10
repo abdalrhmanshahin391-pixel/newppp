@@ -3,7 +3,7 @@ import "./path-stop-art.css";
 import { guideArtSvg, stopArtSvg, type ArtKind, type ArtMood } from "@/lib/rita-path-art";
 
 /**
- * A stop of the lesson map drawn as a small object with Uzyra's eyes (the drawings and the moods
+ * A stop of the lesson map drawn as a small object with Uzywa's eyes (the drawings and the moods
  * are in `src/lib/rita-path-art.ts`). The SVG comes only from that module's own strings, and the
  * finish flag only ever shows a CEFR level, so it is set as markup.
  */
@@ -22,7 +22,7 @@ export function PathStopArt({
 
 const GUIDE = guideArtSvg();
 
-/** Uzyra's cube standing beside the learner's current stop. */
+/** Uzywa's cube standing beside the learner's current stop. */
 export function PathBuddy({ left, top }: { left: number; top: number }) {
   return (
     <span

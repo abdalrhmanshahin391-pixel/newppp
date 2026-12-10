@@ -1,7 +1,7 @@
 import { UZYRA_MARK_PATHS, UZYRA_MARK_VIEWBOX } from "@/lib/brand";
 
 /**
- * The Uzyra symbol: five solid shapes, drawn from the owner's logo. One colour (currentColor), so
+ * The Uzywa symbol: five solid shapes, drawn from the owner's logo. One colour (currentColor), so
  * it is soft white on the dark bar and ink on white pages.
  */
 export function UzyraMark({ className = "", title }: { className?: string; title?: string }) {

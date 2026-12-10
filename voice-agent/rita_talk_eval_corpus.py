@@ -293,7 +293,7 @@ DEV: tuple[Talk, ...] = (
             T("شو جمع Arzt؟", sheet="no", must=("Ärzte",), want="die Ärzte."),
         ),
     ),
-    # Feelings: the learner shares a hard moment. Uzyra listens like a person (no correction, no
+    # Feelings: the learner shares a hard moment. Uzywa listens like a person (no correction, no
     # phrase to learn, no sheet), asks about hopeless words gently and points to real help.
     Talk(
         "feel-exam-stress",

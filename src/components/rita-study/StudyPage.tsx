@@ -59,7 +59,7 @@ import { LessonNotes, type NoteLine } from "./LessonNotes";
 import { LearnerViewChip } from "@/components/LearnerViewBar";
 import "./study-meaning.css";
 
-/** Where the divider was left (share of the width for Uzyra and the guide), per browser. */
+/** Where the divider was left (share of the width for Uzywa and the guide), per browser. */
 const SPLIT_KEY = "uzyra-study-split";
 
 function readSplit(): { rita: number; guide: number } | undefined {
@@ -88,8 +88,8 @@ function useWide(min: number): boolean {
 }
 
 /**
- * "Uzyra - interactive study": the guide on the right, Uzyra on the left (always, even in Arabic),
- * a draggable divider on wide screens and two tabs on phones. Uzyra never starts teaching on her own
+ * "Uzywa - interactive study": the guide on the right, Uzywa on the left (always, even in Arabic),
+ * a draggable divider on wide screens and two tabs on phones. Uzywa never starts teaching on her own
  * here; the learner reads and asks.
  */
 export function StudyPage({
@@ -127,10 +127,10 @@ export function StudyPage({
   );
 
   // One object for the whole visit. There is no call on the lesson page (Dec 2026), so `send` stays
-  // empty and every answer comes in writing: `post` puts it in Uzyra's column (LessonNotes).
+  // empty and every answer comes in writing: `post` puts it in Uzywa's column (LessonNotes).
   const bridge = useMemo<StudyBridge>(() => ({ send: null }), []);
   const [notes, setNotes] = useState<NoteLine[]>([]);
-  // A phone showing the guide: Uzyra's newest answer has not been seen in her tab yet.
+  // A phone showing the guide: Uzywa's newest answer has not been seen in her tab yet.
   const [unseen, setUnseen] = useState(false);
   const tabRef = useRef<"guide" | "rita">("guide");
   const addNote = useCallback((role: NoteLine["role"], text: string) => {
@@ -148,7 +148,7 @@ export function StudyPage({
   const [selection, setSelection] = useState<PageSelection | null>(null);
   const selectionRef = useRef<PageSelection | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  // The ring shows the study options, or the three languages Uzyra can explain in.
+  // The ring shows the study options, or the three languages Uzywa can explain in.
   const [ringMode, setRingMode] = useState<"main" | "language">("main");
   const explanation = useExplanationLanguage();
   const [board, setBoard] = useState<{
@@ -203,7 +203,7 @@ export function StudyPage({
     return { pieces, kind, section };
   }, [segments, selection]);
 
-  // A selection in Uzyra's own answers (the left column): its own options and its dark red. Only
+  // A selection in Uzywa's own answers (the left column): its own options and its dark red. Only
   // one of the two selections lives at a time; the newest wins.
   const [replySelection, setReplySelection] = useState<ReplySelection | null>(null);
   const replySelectionRef = useRef<ReplySelection | null>(null);
@@ -233,7 +233,7 @@ export function StudyPage({
     [keepReplySelection],
   );
 
-  // Selecting in Uzyra's answers. Saved 120ms after it stops changing, before any menu opens (a tap
+  // Selecting in Uzywa's answers. Saved 120ms after it stops changing, before any menu opens (a tap
   // on the circle can clear the browser's selection on a phone, so the copy must exist first).
   useEffect(() => {
     const root = ritaBox.current;
@@ -345,7 +345,7 @@ export function StudyPage({
   );
 
 
-  // The section in view becomes Uzyra's focus, and where the next visit starts.
+  // The section in view becomes Uzywa's focus, and where the next visit starts.
   const onGuideLoad = useCallback(
     (doc: Document) => {
       const memory = readStudyMemory(lesson.id);
@@ -403,7 +403,7 @@ export function StudyPage({
     [bridge, keepSelection, lesson.id, segments],
   );
 
-  // The section in view (a third of the way down) becomes Uzyra's focus, and where the next visit
+  // The section in view (a third of the way down) becomes Uzywa's focus, and where the next visit
   // starts. Settles 250ms after the scrolling stops.
   const readingTimer = useRef(0);
   const onGuideScroll = useCallback(
@@ -670,7 +670,7 @@ export function StudyPage({
     if (!target || !target.segIds.length) return;
     setPhrase(null);
     setMenuOpen(false);
-    // On a phone the guide stays in view; a bar over it says Uzyra is writing, then opens her answer.
+    // On a phone the guide stays in view; a bar over it says Uzywa is writing, then opens her answer.
     await requests.run(action as RitaAction, target);
   }
 
@@ -758,16 +758,16 @@ export function StudyPage({
           onLoad={onGuideLoad}
           onScroll={onGuideScroll}
         />
-        {/* A phone showing the guide: Uzyra is writing an answer, or has written one. */}
+        {/* A phone showing the guide: Uzywa is writing an answer, or has written one. */}
         {!wide && tab === "guide" && ((live && liveState) || unseen) && (
           <div className="st-notes-bar" role="status">
             {live && liveState ? (
               <>
                 <Loader2 size={15} className="shrink-0 animate-spin" aria-hidden="true" />
-                <p className="min-w-0 flex-1 truncate">يوزرا بتكتب… «{live.quote.slice(0, 40)}»</p>
+                <p className="min-w-0 flex-1 truncate">يوزيوا بتكتب… «{live.quote.slice(0, 40)}»</p>
               </>
             ) : (
-              <p className="min-w-0 flex-1 truncate">يوزرا جاوبت</p>
+              <p className="min-w-0 flex-1 truncate">يوزيوا جاوبت</p>
             )}
             <button type="button" onClick={() => setTab("rita")}>
               افتح
@@ -836,7 +836,7 @@ export function StudyPage({
       {/* The circle lives over both sides, so it can sit wherever the learner likes. */}
       <div ref={work} className="st-work relative flex min-h-0 flex-1 flex-col">
         {wide ? (
-          // Uzyra is always on the left and the guide on the right: the group is laid out left to right.
+          // Uzywa is always on the left and the guide on the right: the group is laid out left to right.
           <Group
             orientation="horizontal"
             dir="ltr"
@@ -854,7 +854,7 @@ export function StudyPage({
             <Panel id="rita" defaultSize="50" minSize={320}>
               {ritaPane}
             </Panel>
-            <Separator className="st-divider" aria-label="غيّر عرض الملف ويوزرا">
+            <Separator className="st-divider" aria-label="غيّر عرض الملف ويوزيوا">
               <span className="st-grip" aria-hidden="true" />
             </Separator>
             <Panel id="guide" defaultSize="50" minSize={320}>
@@ -865,13 +865,13 @@ export function StudyPage({
           <>
             <div
               role="tablist"
-              aria-label="الدرس ويوزرا"
+              aria-label="الدرس ويوزيوا"
               className="flex border-b border-[var(--pp-line)]"
             >
               {(
                 [
                   ["guide", "الدرس"],
-                  ["rita", unseen ? "يوزرا · جديد" : "يوزرا"],
+                  ["rita", unseen ? "يوزيوا · جديد" : "يوزيوا"],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -939,7 +939,7 @@ export function StudyPage({
                   onSwitch={(action) => void practice(action, true)}
                   onStyle={(style) => void practice("make_cards", true, style)}
                   onExplain={(question, chosen) => {
-                    // Uzyra explains it in writing in her column.
+                    // Uzywa explains it in writing in her column.
                     if (!wide) setTab("rita");
                     void requests.runReply(questionForUzyra(question, chosen));
                   }}
@@ -983,7 +983,7 @@ export function StudyPage({
           onStopMoving={() => setMovingOrb(false)}
           label={
             replySelection
-              ? "اشرحلي هاد الجزء من رد يوزرا"
+              ? "اشرحلي هاد الجزء من رد يوزيوا"
               : selection
                 ? "شو بدك نعمل بالتحديد؟"
                 : "حدّد جزء من الدرس"
@@ -1016,7 +1016,7 @@ export function StudyPage({
           quote={replySelection?.exact ?? selection?.exact ?? ""}
           meta={
             replySelection
-              ? "من جواب يوزرا"
+              ? "من جواب يوزيوا"
               : [sectionLabel, selected?.kind ? KIND_LABEL[selected.kind] : ""]
                   .filter(Boolean)
                   .join(" · ")
@@ -1036,7 +1036,7 @@ export function StudyPage({
           tone={replySelection && ringMode === "main" ? "reply" : undefined}
           hint={
             ringMode === "language"
-              ? `يوزرا بتشرح بـ: ${LANGUAGE_NAMES[explanation.value]}`
+              ? `يوزيوا بتشرح بـ: ${LANGUAGE_NAMES[explanation.value]}`
               : replyProblem || "حدّد كلمة أو جملة من الدرس، وبعدين اكبس على الدائرة."
           }
           canReport={!replySelection && actions.includes("report")}

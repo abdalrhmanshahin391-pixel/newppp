@@ -105,7 +105,7 @@ import type { RitaConversationDelivery, RitaConversationSource } from "@/lib/rit
 import { ASSISTANT_NAME_AR, BRAND_NAME, FREE_CONVERSATION_OPENER } from "@/lib/brand";
 
 type Persona = "kind" | "direct" | "playful" | "strict";
-/** In a lesson Uzyra opens the lesson herself as soon as the call starts, so nobody has to say hello. */
+/** In a lesson Uzywa opens the lesson herself as soon as the call starts, so nobody has to say hello. */
 /** A request from the study circle is posted as "[label] «quote»"; this is its label. */
 const REQUEST_LINE = /^\[([^\]]{1,40})\]\s*([\s\S]*)$/;
 // How long a learner line waits for the reply that carries its mark before it shows «?».
@@ -200,7 +200,7 @@ function welcomeText(lessonId: string | undefined, study?: boolean) {
 }
 
 /**
- * How the study page talks to Uzyra's call (see src/components/rita-study). Uzyra fills `send` while
+ * How the study page talks to Uzywa's call (see src/components/rita-study). Uzywa fills `send` while
  * the call is ready and clears it when it ends; the page receives the worker's "rita-study-*"
  * messages and the speaking state.
  */
@@ -210,11 +210,11 @@ export type StudyBridge = {
   send: ((type: string, data: Record<string, unknown>) => boolean) | null;
   onMessage?: (message: Record<string, unknown>) => void;
   onEvent?: (event: "ready" | "ended" | "speaking" | "quiet") => void;
-  /** Set by Uzyra: adds a line to the chat (the learner's request, or a written answer). */
+  /** Set by Uzywa: adds a line to the chat (the learner's request, or a written answer). */
   post?: (role: "you" | "rita", text: string) => void;
 };
 
-/** An interactive study lesson: Uzyra sits beside the guide, in a column, without the page chrome. */
+/** An interactive study lesson: Uzywa sits beside the guide, in a column, without the page chrome. */
 export type StudyEmbed = {
   lessonId: string;
   preview?: boolean;
@@ -272,7 +272,7 @@ async function microphoneAllowed(): Promise<boolean> {
 async function authHeaders() {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  if (!token) throw new Error("Please sign in before starting Uzyra.");
+  if (!token) throw new Error("Please sign in before starting Uzywa.");
   return new Headers({ Authorization: `Bearer ${token}`, "Content-Type": "application/json" });
 }
 
@@ -283,7 +283,7 @@ function humanError(error: unknown) {
     const text = String(candidate.info ?? candidate.detail ?? candidate.message ?? "").trim();
     if (text) return text;
   }
-  return "Uzyra v3 could not start. No old voice system was used.";
+  return "Uzywa v3 could not start. No old voice system was used.";
 }
 
 export function RitaRealtimeV3({
@@ -298,7 +298,7 @@ export function RitaRealtimeV3({
   preview?: boolean;
   /** Admin preview of a built-in lesson with exercises. */
   sample?: SampleKey;
-  /** The study page's column. Without it Uzyra behaves exactly as before. */
+  /** The study page's column. Without it Uzywa behaves exactly as before. */
   study?: StudyEmbed;
 } = {}) {
   const studyLessonId = study?.lessonId;
@@ -324,7 +324,7 @@ export function RitaRealtimeV3({
   const traceId = useRef("");
   const pendingMetrics = useRef<PendingMetric[]>([]);
   const lastUserText = useRef("");
-  // The learner message Uzyra is answering and her latest reply, so a turn record from the worker
+  // The learner message Uzywa is answering and her latest reply, so a turn record from the worker
   // can be tied to the two bubbles it belongs to (best effort; the turn reference is the real key).
   const answeredUserMessageId = useRef("");
   // The free conversation's grammar mark: the learner's newest message (spoken or typed), the one
@@ -345,7 +345,7 @@ export function RitaRealtimeV3({
   // Checks that arrived during this visit: they popped in with the soft ding. The set only grows,
   // so a badge never loses its animation and plays it again.
   const [freshChecks, setFreshChecks] = useState<ReadonlySet<string>>(() => new Set());
-  // The grammar board (FreeTalkBoard.tsx): the reply Uzyra is writing a board in right now, the
+  // The grammar board (FreeTalkBoard.tsx): the reply Uzywa is writing a board in right now, the
   // board on screen, and on a phone whether its sheet is open.
   const [writingBoard, setWritingBoard] = useState<string | null>(null);
   const writingBoardRef = useRef<string | null>(null);
@@ -403,7 +403,7 @@ export function RitaRealtimeV3({
   const firstLlmTokenRecorded = useRef(false);
   const firstPartialRecorded = useRef(false);
   const firstRemoteAudioRecorded = useRef(false);
-  // Uzyra's first sound in this call (in a free conversation, her welcome) has been timed.
+  // Uzywa's first sound in this call (in a free conversation, her welcome) has been timed.
   const firstBotAudioRecorded = useRef(false);
   const interruptCandidateAt = useRef(0);
   const turnId = useRef("");
@@ -429,7 +429,7 @@ export function RitaRealtimeV3({
   const [mood, setMood] = useState<RitaMood>("ready");
   // Live audio levels for the orb. A ref, not state: they change dozens of times per second.
   const orbLevels = useRef<OrbLevels>({ input: 0, output: 0 });
-  // Uzyra's voice arrives as a remote WebRTC track that the page itself must play.
+  // Uzywa's voice arrives as a remote WebRTC track that the page itself must play.
   const botAudio = useRef<HTMLAudioElement | null>(null);
   const botAudioPlaying = useRef(false);
   const [soundBlocked, setSoundBlocked] = useState(false);
@@ -500,10 +500,10 @@ export function RitaRealtimeV3({
   // The natural defaults. The page no longer asks the learner to pick these.
   const personality: Persona = "kind";
   const mode: LessonMode = "free_conversation";
-  // How Uzyra is asked to explain (Arabic, English or like the learner speaks); a ref, so a change
+  // How Uzywa is asked to explain (Arabic, English or like the learner speaks); a ref, so a change
   // during a conversation never rebuilds the callbacks that talk to the call.
   const explanation = useExplanationLanguage();
-  // A lesson with exercises during a call: steps go to Uzyra, and what she hears comes back as
+  // A lesson with exercises during a call: steps go to Uzywa, and what she hears comes back as
   // lesson signals (answers are graded by the server, never by her).
   const sendToRita = useCallback((type: string, data?: unknown) => {
     client.current?.sendClientMessage(type, data);
@@ -547,7 +547,7 @@ export function RitaRealtimeV3({
     if (!loading && !user) void navigate({ to: "/login" });
   }, [loading, navigate, user]);
 
-  // The study page sends its requests through this while Uzyra is ready, and hears when she is not.
+  // The study page sends its requests through this while Uzywa is ready, and hears when she is not.
   const studyBridge = study?.bridge;
   useEffect(() => {
     if (!studyBridge) return;
@@ -1106,7 +1106,7 @@ export function RitaRealtimeV3({
   const ensureFreeConversation = useCallback(async () => {
     if (lessonId || studyLessonId) return "";
     if (activeConversationId.current) return activeConversationId.current;
-    if (!user) throw new Error("Please sign in before starting Uzyra.");
+    if (!user) throw new Error("Please sign in before starting Uzywa.");
     if (conversationCreating.current) return conversationCreating.current;
     const creating = (async () => {
       const { data, error: createError } = await supabase
@@ -1221,7 +1221,7 @@ export function RitaRealtimeV3({
       if (!preserveMessages && !activeConversationId.current) {
         setMessages([
           {
-            // The same id as the first welcome, so it is never taken for one of Uzyra's replies.
+            // The same id as the first welcome, so it is never taken for one of Uzywa's replies.
             id: "welcome",
             role: "rita",
             text: welcomeText(lessonId, Boolean(studyLessonId)),
@@ -1289,7 +1289,7 @@ export function RitaRealtimeV3({
     };
   }, []);
 
-  // A silent clip: playing it inside the Start tap lets Safari play Uzyra's stream later.
+  // A silent clip: playing it inside the Start tap lets Safari play Uzywa's stream later.
   const SILENT_WAV =
     "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
@@ -1429,7 +1429,7 @@ export function RitaRealtimeV3({
     setStarting(true);
     setError("");
     setConnectionPhase("connecting");
-    setStatus("Connecting Uzyra…");
+    setStatus("Connecting Uzywa…");
     try {
       // The conversation row and the voice libraries at the same time. The row is usually
       // already made, or being made, from halfway through the hold (HoldToStart's onWarm).
@@ -1462,7 +1462,7 @@ export function RitaRealtimeV3({
       botReadyAt.current = 0;
       botReadyMetricRecorded.current = false;
       firstBotAudioRecorded.current = false;
-      // A new call starts from nothing the learner said: Uzyra's welcome is not an answer to the
+      // A new call starts from nothing the learner said: Uzywa's welcome is not an answer to the
       // last call's question (no word extraction for it).
       lastUserText.current = "";
       void metric("start_clicked");
@@ -1594,12 +1594,12 @@ export function RitaRealtimeV3({
               botReady.current = false;
               setReadyForSpeech(false);
               // The microphone stays on from here. Turning it on only at bot-ready took a second
-              // or two to reach Uzyra while the page already said «بسمعك…», and its first noise
+              // or two to reach Uzywa while the page already said «بسمعك…», and its first noise
               // was sometimes read as a word. The worker drops this audio until it listens.
               client.current?.enableMic(!mutedRef.current && !phraseMuted.current);
               setActive(true);
               setConnectionPhase("waiting");
-              setStatus("Audio connected; waiting for Uzyra…");
+              setStatus("Audio connected; waiting for Uzywa…");
               setMood("ready");
               if (botReadyTimer.current) clearTimeout(botReadyTimer.current);
               botReadyTimer.current = setTimeout(() => {
@@ -1655,7 +1655,7 @@ export function RitaRealtimeV3({
               activeRef.current = true;
               setConnectionPhase("ready");
               if (!mutedRef.current && !phraseMuted.current) client.current?.enableMic(true);
-              setStatus("Uzyra is listening");
+              setStatus("Uzywa is listening");
               setMood("listening");
               if (!botReadyMetricRecorded.current) {
                 botReadyMetricRecorded.current = true;
@@ -1684,7 +1684,7 @@ export function RitaRealtimeV3({
               cancelFiller();
               currentTurnHasFinalTranscript.current = false;
               firstPartialRecorded.current = false;
-              // The learner went on before any of Uzyra's reply was heard: it was only a pause.
+              // The learner went on before any of Uzywa's reply was heard: it was only a pause.
               // The worker drops that reply, so its draft goes too and the bubble stays theirs.
               if (!botSpeaking.current && !replyHeard.current) dropUnheardReply();
               learnerTurn.current.speechStarted(crypto.randomUUID(), new Date().toISOString());
@@ -1776,7 +1776,7 @@ export function RitaRealtimeV3({
               speechEndedAt.current = performance.now();
               void metric("speech_end");
               if (botSpeaking.current) return;
-              setStatus("Uzyra is thinking…");
+              setStatus("Uzywa is thinking…");
               setMood("thinking");
               scheduleFiller();
             },
@@ -1829,7 +1829,7 @@ export function RitaRealtimeV3({
               firstLlmTokenRecorded.current = false;
               firstRemoteAudioRecorded.current = false;
               interruptCandidateAt.current = 0;
-              setStatus("Uzyra is answering…");
+              setStatus("Uzywa is answering…");
               void metric("llm_start");
             },
             onBotLlmText: ({ text }) => {
@@ -1859,7 +1859,7 @@ export function RitaRealtimeV3({
             },
             onBotLlmStopped: () => {
               if (writingBoardRef.current || boardCommit.current) finishBoard();
-              // A reply with nothing to say: the line was cut off, so Uzyra waits for the rest.
+              // A reply with nothing to say: the line was cut off, so Uzywa waits for the rest.
               if (
                 !botSpeaking.current &&
                 !pendingScriptedReply.current &&
@@ -1893,7 +1893,7 @@ export function RitaRealtimeV3({
               replyHeard.current = true;
               learnerTurn.current.replyStarted();
               void metric("bot_speaking_signal");
-              setStatus("Uzyra is speaking — say stop or tap Stop");
+              setStatus("Uzywa is speaking — say stop or tap Stop");
               setMood("talking");
             },
             onTrackStarted: (track, participant) => {
@@ -1920,7 +1920,7 @@ export function RitaRealtimeV3({
               if (!participant.local) orbLevels.current.output = level;
               if (participant.local || !botSpeaking.current || level < 0.02) return;
               if (!firstBotAudioRecorded.current) {
-                // From the end of the hold to Uzyra's first sound: the whole wait the learner had.
+                // From the end of the hold to Uzywa's first sound: the whole wait the learner had.
                 firstBotAudioRecorded.current = true;
                 const now = performance.now();
                 void metric("first_bot_audio", now - sessionStartedAt.current, {
@@ -1975,10 +1975,10 @@ export function RitaRealtimeV3({
               const microphoneMuted = mutedRef.current || !botReady.current;
               setStatus(
                 !botReady.current
-                  ? "Uzyra is getting ready…"
+                  ? "Uzywa is getting ready…"
                   : microphoneMuted
                     ? "Microphone muted"
-                    : "Uzyra is listening",
+                    : "Uzywa is listening",
               );
               setMood(microphoneMuted ? "ready" : "listening");
             },
@@ -2003,7 +2003,7 @@ export function RitaRealtimeV3({
       earlyDevices?.catch(() => undefined); // settled below, with the start request
       const headers = await authHeaders();
       if (!isCurrent()) return;
-      setStatus("Waking Uzyra's voice worker…");
+      setStatus("Waking Uzywa's voice worker…");
       // A started session this call will not use is ended at once (its time is given back).
       const endUnusedSession = (result: unknown) => {
         const started = result as { sessionId?: unknown; providerSessionId?: unknown } | undefined;
@@ -2095,7 +2095,7 @@ export function RitaRealtimeV3({
       void metric("start_call_returned", performance.now() - sessionStartedAt.current);
       setActive(true);
       activeRef.current = true;
-      if (!botReady.current) setStatus("Connected; waiting for Uzyra…");
+      if (!botReady.current) setStatus("Connected; waiting for Uzywa…");
     } catch (cause) {
       failConnection(cause, "client_start");
     } finally {
@@ -2104,8 +2104,8 @@ export function RitaRealtimeV3({
   }
 
   // A sure way to interrupt: it does not depend on the microphone or on what was heard.
-  // The learner changed "Uzyra explains in" while talking: tell the worker, which applies it from
-  // Uzyra's next answer. Before a conversation starts the value is simply sent with the start.
+  // The learner changed "Uzywa explains in" while talking: tell the worker, which applies it from
+  // Uzywa's next answer. Before a conversation starts the value is simply sent with the start.
   const explanationChanged = useCallback(
     (value: ExplanationLanguage) => {
       if (!activeRef.current) return;
@@ -2156,7 +2156,7 @@ export function RitaRealtimeV3({
     mutedRef.current = next;
     setMuted(next);
     if (next) cancelFiller();
-    setStatus(next ? "Microphone muted" : "Uzyra is listening");
+    setStatus(next ? "Microphone muted" : "Uzywa is listening");
     setMood(next ? "ready" : "listening");
   }
 
@@ -2168,7 +2168,7 @@ export function RitaRealtimeV3({
     await sendLine(text);
   }
 
-  /** The learner's typed words : shown, saved, and sent to Uzyra. */
+  /** The learner's typed words : shown, saved, and sent to Uzywa. */
   async function sendLine(text: string) {
     if (!client.current?.connected) return;
     lastUserText.current = text;
@@ -2190,7 +2190,7 @@ export function RitaRealtimeV3({
   }
 
   const freeTalkPage = !study && !lessonId && !sample;
-  // The grammar board: every reply of Uzyra's with a board, oldest first (the one being written
+  // The grammar board: every reply of Uzywa's with a board, oldest first (the one being written
   // shows as writing until its text ends).
   const boards = useMemo(
     () =>
@@ -2265,7 +2265,7 @@ export function RitaRealtimeV3({
 
   // Free conversation (no lesson) and the chat beside a lesson's guide (study) share one look
   // (FreeTalk.tsx, free-talk.css): the start screen in the home page's language, the learner's
-  // words in black bubbles, Uzyra's cube with her voice beside it and the call's tools on a black
+  // words in black bubbles, Uzywa's cube with her voice beside it and the call's tools on a black
   // island. The free conversation's own tools (the mark under a sentence, the grammar board, its
   // study circle over the chat) stay its own. The big voice orb is only for spoken lessons now.
   const freeTalk = freeTalkPage;
@@ -2274,7 +2274,7 @@ export function RitaRealtimeV3({
 
   if (study || freeTalk) {
     const turns = (freeTalk ? messages : groupTurns(messages)).filter((message) => message.id !== "welcome");
-    // The free conversation opens only when Uzyra can hear (the worker's bot-ready comes once the
+    // The free conversation opens only when Uzywa can hear (the worker's bot-ready comes once the
     // learner's audio reaches it): until then the start screen stays, its circle turning.
     const callOpen = active && readyForSpeech;
     const chatting = freeTalk
@@ -2288,8 +2288,8 @@ export function RitaRealtimeV3({
       <input
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        placeholder="اكتب ليوزرا…"
-        aria-label="اكتب ليوزرا"
+        placeholder="اكتب ليوزيوا…"
+        aria-label="اكتب ليوزيوا"
         dir="auto"
         className="uz-rc-input"
       />
@@ -2299,8 +2299,8 @@ export function RitaRealtimeV3({
         type="button"
         onClick={stopRita}
         className="uz-rc-icon"
-        aria-label="وقّف يوزرا"
-        title="وقّف يوزرا"
+        aria-label="وقّف يوزيوا"
+        title="وقّف يوزيوا"
       >
         <Square size={12} fill="currentColor" aria-hidden="true" />
       </button>
@@ -2382,11 +2382,11 @@ export function RitaRealtimeV3({
                   اكبس لتشغيل الصوت
                 </button>
               )}
-              {/* Uzyra opens the call with her welcome. Only if it has not come after a few
+              {/* Uzywa opens the call with her welcome. Only if it has not come after a few
                   seconds does the empty page invite the first line (the line fades in late). */}
               {freeTalk && turns.length === 0 && !caption && callOpen && (
                 <div className="ft-empty is-late">
-                  <p className="ft-empty-title">يوزرا بتستنّاك تحكي.</p>
+                  <p className="ft-empty-title">يوزيوا بتستنّاك تحكي.</p>
                   <p className="ft-empty-text">احكي أول جملة بصوتك، أو اكتبها تحت.</p>
                 </div>
               )}
@@ -2422,7 +2422,7 @@ export function RitaRealtimeV3({
                       <UzyraMark />
                     </span>
                     <div className="ft-reply-body">
-                      <span className="sr-only">يوزرا: </span>
+                      <span className="sr-only">يوزيوا: </span>
                       {requestLabel(turns[index - 1]) && (
                         <span className="ft-reply-tag">{requestLabel(turns[index - 1])}</span>
                       )}
@@ -2494,9 +2494,9 @@ export function RitaRealtimeV3({
             words={
               study
                 ? {
-                    kicker: "درس مع يوزرا",
+                    kicker: "درس مع يوزيوا",
                     headline: study.lessonTitle || "الدرس قدّامك",
-                    lead: "اسأل يوزرا عن أي إشي بالدرس، أو حدّد جزء من الملف واكبس على الدائرة.",
+                    lead: "اسأل يوزيوا عن أي إشي بالدرس، أو حدّد جزء من الملف واكبس على الدائرة.",
                   }
                 : undefined
             }
@@ -2532,7 +2532,7 @@ export function RitaRealtimeV3({
           {!callOpen ? (
             starting || active ? (
               // The circle has filled: a thin ring turns while the call connects (in a free
-              // conversation, until Uzyra can hear).
+              // conversation, until Uzywa can hear).
               <div className="uz-rc-connecting" role="status" aria-label="جاري الاتصال">
                 <span className="uz-rc-spinner" aria-hidden="true" />
               </div>
@@ -2606,7 +2606,7 @@ export function RitaRealtimeV3({
                   ? "thinking"
                   : "idle"
             }
-            label={active ? "يوزرا معك" : "يوزرا"}
+            label={active ? "يوزيوا معك" : "يوزيوا"}
           />
         </FlyingCube>
 
@@ -2699,7 +2699,7 @@ export function RitaRealtimeV3({
       />
     );
     // The free conversation fills the page under the site's top bar: a quiet row with the way back,
-    // then the chat column (the board beside it). Whether it is live shows under Uzyra's cube;
+    // then the chat column (the board beside it). Whether it is live shows under Uzywa's cube;
     // saving shows only when it fails (above the message field). The chat keeps its place in the
     // page whether the board shows or not, so the call's audio is never mounted again.
     return (
@@ -2816,7 +2816,7 @@ export function RitaRealtimeV3({
           <VoiceOrb
             levelsRef={orbLevels}
             mode={orbModeFor(active, mood)}
-            label={active ? "Uzyra is with you" : "Uzyra, your language tutor"}
+            label={active ? "Uzywa is with you" : "Uzywa, your language tutor"}
             className="h-[min(70vw,360px)] w-[min(70vw,360px)]"
           />
           <h2 className="-mt-4 text-[32px] leading-[36px] text-[var(--pp-ink)]">
@@ -2824,7 +2824,7 @@ export function RitaRealtimeV3({
               ? lessonRun.view.title_ar || lessonRun.view.title
               : lessonId
                 ? lesson.session?.lesson.title || lesson.session?.lesson.title_ar || "Lesson"
-                : "Talk with Uzyra"}
+                : "Talk with Uzywa"}
           </h2>
           <p className="mt-2 flex items-center gap-2 text-[16px] font-medium text-[var(--pp-muted)]">
             <span
@@ -2984,7 +2984,7 @@ export function RitaRealtimeV3({
                   {historyLoading
                     ? "Loading conversation…"
                     : lessonId
-                      ? "ابدأ الدرس مع يوزرا"
+                      ? "ابدأ الدرس مع يوزيوا"
                       : "Start talking"}
                 </button>
               </div>
@@ -2993,7 +2993,7 @@ export function RitaRealtimeV3({
                 <input
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
-                  placeholder="Ask Uzyra anything…"
+                  placeholder="Ask Uzywa anything…"
                   className="w-full border-0 bg-transparent px-3 py-3 text-[18px] text-[var(--pp-ink)] outline-none placeholder:text-[var(--pp-muted)]"
                 />
                 <div className="flex flex-wrap items-center gap-2 border-t border-[var(--pp-line)] pt-3">

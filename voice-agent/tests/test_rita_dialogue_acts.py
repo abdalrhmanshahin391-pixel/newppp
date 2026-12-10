@@ -41,7 +41,7 @@ class StopTests(unittest.TestCase):
                 self.assertEqual(classify(text).act, Act.STOP)
 
     def test_current_and_historical_names_do_not_break_a_stop_command(self):
-        for text in ("خلص يا يوزرا", "stop uzyra", "خلص يا ريتا", "stop rita"):
+        for text in ("خلص يا يوزيوا", "stop uzyra", "خلص يا ريتا", "stop rita"):
             with self.subTest(text=text):
                 self.assertEqual(classify(text).act, Act.STOP)
 
@@ -210,7 +210,7 @@ if __name__ == "__main__":
 
 
 class RealTurnsFromTheLongConversation(unittest.TestCase):
-    """Turns the old lexicons read as plain content, so Uzyra answered them as if nothing was wrong."""
+    """Turns the old lexicons read as plain content, so Uzywa answered them as if nothing was wrong."""
 
     def assertAct(self, text, act):
         self.assertEqual(classify(text).act, act, text)

@@ -821,7 +821,7 @@ function MadeCard({
         {talkOnly.length > 0 && !maker.running && (
           <div className="la-note mb-3 flex flex-wrap items-center gap-3">
             <span className="me-auto">
-              {talkOnly.length} درس محادثة قديم (يوزرا بس، بدون شرائح). «كمّل» بيحوّله لدرس شرائح،
+              {talkOnly.length} درس محادثة قديم (يوزيوا بس، بدون شرائح). «كمّل» بيحوّله لدرس شرائح،
               أو أرشفهم.
             </span>
             <button

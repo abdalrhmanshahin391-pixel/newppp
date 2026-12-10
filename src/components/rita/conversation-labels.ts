@@ -5,7 +5,7 @@ import type { RitaConversation } from "@/lib/rita-conversation";
 
 type Ui = "en" | "ar";
 
-/** The name a new conversation gets before the learner (or Uzyra) names it. */
+/** The name a new conversation gets before the learner (or Uzywa) names it. */
 export const DEFAULT_CONVERSATION_TITLE = "New conversation";
 
 export const numberLocale = (ui: Ui) => (ui === "ar" ? "ar-u-nu-latn" : "en");

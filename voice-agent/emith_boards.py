@@ -1,4 +1,4 @@
-"""Emith requests for the boards Uzyra writes in a free conversation (Dec 2026).
+"""Emith requests for the boards Uzywa writes in a free conversation (Dec 2026).
 
 A board (a grammar rule or a set of words after [[SHEET]]) is the long part of a call, so each one
 takes Emith requests (EMITH_BOARD_REQUESTS on the site: 5). The site takes them once per board name
@@ -18,7 +18,7 @@ from typing import Any
 #: The type of the page's message after each charged board (RitaRealtimeV3.tsx).
 BOARD_MESSAGE = "rita-emith-board"
 
-#: Told to Uzyra once the learner has no Emith requests left. A system note at the end of the
+#: Told to Uzywa once the learner has no Emith requests left. A system note at the end of the
 #: context, so the long prompt and the chat before it stay cached.
 BOARDS_OFF_NOTE = (
     "The learner's Emith requests have run out, so there is no grammar board for the rest of this "

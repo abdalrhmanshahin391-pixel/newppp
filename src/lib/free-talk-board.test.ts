@@ -28,7 +28,7 @@ const PRESENT = `# Present simple
 ! Watch out: after does the verb has no -s: Does she **work**?
 ع: بالعربي ما في فعل مساعد بالسؤال، بس بالإنجليزي لازم do أو does.`;
 
-test("Uzyra's lines become a lesson guide, in the order she wrote them", () => {
+test("Uzywa's lines become a lesson guide, in the order she wrote them", () => {
   const board = boardContent(PRESENT);
   assert.ok(board);
   if (!board) return;
@@ -127,7 +127,7 @@ test("nothing to lay out: no guide (the plain sheet shows instead)", () => {
   assert.equal(board?.arabic_note, "");
 });
 
-test("each of Uzyra's replies with a board is one board, oldest first", () => {
+test("each of Uzywa's replies with a board is one board, oldest first", () => {
   const boards = boardsFrom([
     { id: "1", role: "you", text: "اشرحلي present simple" },
     { id: "2", role: "rita", text: `هيني كتبتلك القاعدة على اليمين.\n[[SHEET]]\n${PRESENT}` },
@@ -145,7 +145,7 @@ test("each of Uzyra's replies with a board is one board, oldest first", () => {
   assert.ok(!hasBoardMarker("كتبت."));
 });
 
-test("the circle's voice slices reach Uzyra as a request line", () => {
+test("the circle's voice slices reach Uzywa as a request line", () => {
   assert.equal(circleLine("why_form", "work**s**"), "[ليش هيك؟] «work**s**»");
   assert.equal(
     circleLine("word_by_word", "Does  she «work»?", "en"),

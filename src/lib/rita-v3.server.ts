@@ -154,7 +154,7 @@ export async function syncRitaV3WorkerSecrets(
       return {
         synced: true,
         pending: false,
-        reason: "Worker secrets are ready in Pipecat. Redeploy Uzyra to use replacement values.",
+        reason: "Worker secrets are ready in Pipecat. Redeploy Uzywa to use replacement values.",
         status: latest.status,
         fields: latest.fields,
       };
@@ -300,7 +300,7 @@ export async function getRitaV3Readiness(privateKeyOverride?: string) {
   const unhealthy = /failed|error|unhealthy|not.?ready|inactive/i.test(health);
   checks.push({
     id: "agent",
-    label: "Uzyra voice worker",
+    label: "Uzywa voice worker",
     ok: Boolean(agent) && !unhealthy,
     message: agent
       ? `${env.agentName} is visible; reported state: ${sanitizePipecatDiagnostic(health)}.`
@@ -416,8 +416,8 @@ export async function probeRitaV3Worker() {
       ok: true,
       code: "probe_started",
       message: cleanupOk
-        ? "Pipecat started and stopped a real Uzyra worker session successfully."
-        : "Pipecat started a real Uzyra session, but automatic probe cleanup could not be confirmed.",
+        ? "Pipecat started and stopped a real Uzywa worker session successfully."
+        : "Pipecat started a real Uzywa session, but automatic probe cleanup could not be confirmed.",
       startupMs: Date.now() - startedAt,
       cleanupOk,
     };
@@ -427,7 +427,7 @@ export async function probeRitaV3Worker() {
       ok: false,
       code: timedOut ? "cold_start_timeout" : "pipecat_network_error",
       message: timedOut
-        ? "The Uzyra worker did not start within 45 seconds."
+        ? "The Uzywa worker did not start within 45 seconds."
         : "The live Pipecat probe could not reach the worker.",
       retryable: true,
     };
@@ -449,7 +449,7 @@ export async function requireRitaV3Access(request: Request) {
         {
           ok: false,
           code: allowance.reason,
-          message: "Uzyra voice is unavailable because its usage safety limit has been reached.",
+          message: "Uzywa voice is unavailable because its usage safety limit has been reached.",
         },
         { status: 429 },
       ),
@@ -491,7 +491,7 @@ export async function persistRitaV3Session(args: {
     })
     .select("id")
     .single();
-  if (error || !data?.id) throw new Error(error?.message || "Could not create Uzyra v3 session");
+  if (error || !data?.id) throw new Error(error?.message || "Could not create Uzywa v3 session");
   return String(data.id);
 }
 
@@ -533,7 +533,7 @@ export async function loadOwnedRitaConversation(args: {
 }
 
 /**
- * The language Uzyra should teach in this session, or null when there is none (no language chosen
+ * The language Uzywa should teach in this session, or null when there is none (no language chosen
  * yet, or a database that has not been migrated): then the session behaves as it always did.
  */
 export async function loadTargetLanguage(args: {
@@ -566,7 +566,7 @@ export async function loadTargetLanguage(args: {
       registry: (registry.data ?? []) as RegistryLanguage[],
     });
   } catch (error) {
-    console.warn("Uzyra target language could not be loaded", error);
+    console.warn("Uzywa target language could not be loaded", error);
     return null;
   }
 }

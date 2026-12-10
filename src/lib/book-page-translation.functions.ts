@@ -24,7 +24,7 @@ const Input = z.object({
 export type PageTranslationResult =
   { ok: true; blocks: ArabicBlock[] } | { ok: false; message: string };
 
-const LATE = "تأخرت يوزرا بالترجمة. جرّب مرة ثانية.";
+const LATE = "تأخرت يوزيوا بالترجمة. جرّب مرة ثانية.";
 
 export const bookTranslatePage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -61,7 +61,7 @@ export const bookTranslatePage = createServerFn({ method: "POST" })
 
     const { resolveRitaV3Key } = await import("@/lib/rita-v3.server");
     const key = await resolveRitaV3Key("groq", "GROQ_API_KEY");
-    if (!key) return { ok: false, message: "يوزرا مش متاحة هلأ. جرّب كمان شوي." };
+    if (!key) return { ok: false, message: "يوزيوا مش متاحة هلأ. جرّب كمان شوي." };
     const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
     const taken = await takeGroqRequestFor(context, PAGE_TRANSLATION_COST);
     if (!taken.ok) return { ok: false, message: taken.message };
@@ -82,7 +82,7 @@ export const bookTranslatePage = createServerFn({ method: "POST" })
         signal: AbortSignal.timeout(45_000),
       });
       if (response.status === 429)
-        return { ok: false, message: "يوزرا مشغولة شوي. جرّب كمان لحظات." };
+        return { ok: false, message: "يوزيوا مشغولة شوي. جرّب كمان لحظات." };
       if (!response.ok) return { ok: false, message: LATE };
       const json = await response.json();
       const blocks = readArabicBlocks(String(json?.choices?.[0]?.message?.content ?? ""));

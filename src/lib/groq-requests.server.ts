@@ -1,7 +1,7 @@
 /**
  * Emith (Groq) requests a month, by plan (20261128020000_groq_voice_plan_quotas.sql). Every written
- * answer from Uzyra's model counts once: a book explanation or translation, an exercise check, a
- * word game round, a whiteboard step. Voice calls are counted in minutes; only a board Uzyra writes
+ * answer from Uzywa's model counts once: a book explanation or translation, an exercise check, a
+ * word game round, a whiteboard step. Voice calls are counted in minutes; only a board Uzywa writes
  * in a call takes requests, charged by the voice worker (emith_board_take). Take one right before
  * the model is asked, with the learner's own Supabase client. When the month's own run out, bought
  * requests (top-ups, 20261204100000_emith_topups_board_requests.sql) are used.

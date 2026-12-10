@@ -33,7 +33,7 @@ type Rung = {
 const SYMBOL: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", JOD: "JD " };
 const money = (cents: number, currency = "USD") =>
   `${SYMBOL[currency] ?? `${currency} `}${(cents / 100).toFixed(2)}`;
-const shortName = (name: string) => name.replace(/^Uzyra\s+/i, "") || name;
+const shortName = (name: string) => name.replace(/^Uzywa\s+/i, "") || name;
 
 const COUNTRIES = [
   { code: "JO", name: "Jordan", flag: "🇯🇴", phone: "07 9012 3456" },
@@ -112,7 +112,7 @@ export function CheckoutDesign({
   // Signed in on a free plan: top-ups are for subscribers.
   const notSubscribed = Boolean(topUp && user && access.data && !access.data.canBuy);
   const isLoading = pack ? packs.isLoading : plansLoading;
-  // The paid plans with daily call time, cheapest first: Uzyra, Plus, Pro, Max. Books Reader (no
+  // The paid plans with daily call time, cheapest first: Uzywa, Plus, Pro, Max. Books Reader (no
   // calls) can be bought here too, but is not one of the switcher's steps.
   const paid = useMemo(() => (data ?? []).filter((p) => p.price_cents > 0), [data]);
   const rungs = useMemo(
@@ -250,7 +250,7 @@ export function CheckoutDesign({
             <span className="co-cube" aria-hidden="true">
               <RitaCube levelsRef={levels} mode="idle" label="" />
             </span>
-            <span className="co-brand-name">Uzyra</span>
+            <span className="co-brand-name">Uzywa</span>
           </div>
 
           {isLoading && !(pack ? topUp : plan) ? (
@@ -405,7 +405,7 @@ export function CheckoutDesign({
                     ) : (
                       <div>
                         <b>Books</b>
-                        <span>read with Uzyra beside you</span>
+                        <span>read with Uzywa beside you</span>
                       </div>
                     )}
                     <div>
@@ -606,8 +606,8 @@ export function CheckoutDesign({
 
           <p className="co-legal">
             {pack
-              ? "By paying, you authorise Uzyra to charge you once for this top-up. It does not renew; buy again whenever you like."
-              : "By subscribing, you authorise Uzyra to charge you according to the terms until you cancel."}
+              ? "By paying, you authorise Uzywa to charge you once for this top-up. It does not renew; buy again whenever you like."
+              : "By subscribing, you authorise Uzywa to charge you according to the terms until you cancel."}
           </p>
 
           <button type="submit" className="co-paybtn" disabled={notSubscribed}>

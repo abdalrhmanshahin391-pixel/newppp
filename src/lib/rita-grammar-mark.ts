@@ -1,4 +1,4 @@
-// The free conversation's mark under the learner's sentence (Dec 2026): Uzyra starts her reply with
+// The free conversation's mark under the learner's sentence (Dec 2026): Uzywa starts her reply with
 // [[OK]] when the sentence they said in the language they learn is right, [[FIX]] when it has a
 // real mistake or stops unfinished, and nothing for Arabic or mixed lines. The voice worker keeps
 // the mark out of her voice (rita_grammar_mark.py); the page reads it from the model's text and
@@ -6,7 +6,7 @@
 //
 // Every line shows a mark: a green check when right, and «?» otherwise. «?» covers a mistake
 // ("fix"), an Arabic or mixed line ("say": the panel shows it in the language being learned) and a
-// line Uzyra did not mark ("check": the panel judges it, and its answer becomes the saved mark).
+// line Uzywa did not mark ("check": the panel judges it, and its answer becomes the saved mark).
 
 export type GrammarMark = "ok" | "fix";
 
@@ -38,7 +38,7 @@ export function hasArabic(text: string): boolean {
 
 /**
  * The badge a learner's line shows. `learning` is the language being learned ("en", "de"…);
- * `waiting`: Uzyra has not started the reply that carries this line's mark yet.
+ * `waiting`: Uzywa has not started the reply that carries this line's mark yet.
  */
 export function shownMark(
   grammar: GrammarMark | null | undefined,

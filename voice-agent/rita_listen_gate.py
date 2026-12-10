@@ -1,4 +1,4 @@
-"""The learner's audio waits at the door until Uzyra says she is listening (Dec 2026).
+"""The learner's audio waits at the door until Uzywa says she is listening (Dec 2026).
 
 The page keeps the microphone on from the moment the call connects, so the learner's audio reaches
 the worker before bot-ready. This processor sits right after the transport's input: until the

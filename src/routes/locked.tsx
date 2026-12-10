@@ -10,14 +10,14 @@ import { toast } from "@/lib/toast";
 export const Route = createFileRoute("/locked")({
   head: () => ({
     meta: [
-      { title: "Account temporarily locked — Uzyra" },
+      { title: "Account temporarily locked — Uzywa" },
       {
         name: "description",
         content:
           "Your account is locked because it was opened on more devices than allowed. Contact us to receive a reactivation code.",
       },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Account temporarily locked — Uzyra" },
+      { property: "og:title", content: "Account temporarily locked — Uzywa" },
       { property: "og:description", content: "Enter your reactivation code to restore access." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

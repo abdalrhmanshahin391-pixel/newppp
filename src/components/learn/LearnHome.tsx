@@ -36,8 +36,8 @@ export function LearnHome() {
         title={lang === "ar" ? "احكي، تعلّم، وتدرّب." : "Talk, learn and practise."}
         lead={
           lang === "ar"
-            ? "احكي مع يوزرا، خذ درس قصير، أو ادرس بمادتك الخاصة."
-            : "Talk with Uzyra, take a short lesson, or study with your own material."
+            ? "احكي مع يوزيوا، خذ درس قصير، أو ادرس بمادتك الخاصة."
+            : "Talk with Uzywa, take a short lesson, or study with your own material."
         }
       />
       <main className="uz-learn-main">

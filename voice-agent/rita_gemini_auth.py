@@ -1,4 +1,4 @@
-"""Private, bounded Gemini TTS authentication diagnostics for Uzyra."""
+"""Private, bounded Gemini TTS authentication diagnostics for Uzywa."""
 
 from __future__ import annotations
 

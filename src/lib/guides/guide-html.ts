@@ -2,7 +2,7 @@
 // coloured pill headings, the cards and the Arabic note. Pure and string-based, so it runs on the
 // server and in node tests. Every piece of text is escaped here; a guide cannot carry HTML.
 // The look follows docs in DESIGN.md ("Guides"): ink titles, the site blue for headings and the
-// taught term, soft tinted cards, and the Uzyra mark with the name at the top right.
+// taught term, soft tinted cards, and the Uzywa mark with the name at the top right.
 import { BRAND_NAME, UZYRA_MARK_PATHS, UZYRA_MARK_VIEWBOX } from "../brand.ts";
 import { sectionId } from "./guide-blocks.ts";
 import {
@@ -327,7 +327,7 @@ ${last ? `${callout}\n${arabic}` : ""}
 </div>`;
     })
     .join("\n");
-  const body = `<header class="head"><h1${name("t", "t", content.title)}>${inline(content.title)}</h1><div class="brand" role="img" aria-label="${BRAND_NAME}">${markSvg}<span aria-hidden="true">UZYR${wordmarkA}</span></div></header>
+  const body = `<header class="head"><h1${name("t", "t", content.title)}>${inline(content.title)}</h1><div class="brand" role="img" aria-label="${BRAND_NAME}">${markSvg}<span aria-hidden="true">UZYW${wordmarkA}</span></div></header>
 ${slideHtml}`;
   return `<!doctype html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8">${policy}<title>${escapeHtml(content.title)}</title><style>${styles}</style></head><body>

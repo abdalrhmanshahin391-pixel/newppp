@@ -115,7 +115,7 @@ export function StudyPracticeBody({
   /** Makes (or shows again) the cards of another style from the same selection. */
   onStyle?: (style: CardStyle) => void;
   onClose: () => void;
-  /** Asks Uzyra to explain a practice question more (the lesson page, where Uzyra is). */
+  /** Asks Uzywa to explain a practice question more (the lesson page, where Uzywa is). */
   onExplain?: (question: StudyMcq, chosen: number | undefined) => void;
 }) {
   const cards = view.action === "make_cards";
@@ -463,7 +463,7 @@ function Questions({
   onMove: (index: number) => void;
   onAnswer: (option: number) => void;
   onRetryWrong: () => void;
-  /** Ask Uzyra to explain this question more (only where Uzyra is on the page). */
+  /** Ask Uzywa to explain this question more (only where Uzywa is on the page). */
   onExplain?: (question: StudyMcq, chosen: number | undefined) => void;
 }) {
   const question = questions[index];

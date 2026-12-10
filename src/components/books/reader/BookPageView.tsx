@@ -476,7 +476,7 @@ export const BookPageView = forwardRef<
         ))}
       {arabic?.status === "loading" && (
         <div className="bkr-ar is-loading" dir="rtl" role="status">
-          <p className="bkr-ar-wait">يوزرا عم تترجم الصفحة…</p>
+          <p className="bkr-ar-wait">يوزيوا عم تترجم الصفحة…</p>
           <div className="bkr-ar-lines" aria-hidden="true">
             {[92, 100, 86, 97, 64, 0, 95, 100, 89, 78, 0, 98, 91, 70].map((w, index) =>
               w ? <i key={index} style={{ width: `${w}%` }} /> : <b key={index} />,
@@ -502,7 +502,7 @@ export const BookPageView = forwardRef<
             })}
           </div>
           <p className="bkr-ar-foot">
-            صفحة {(view?.page ?? 0).toLocaleString("ar-EG")} · ترجمة يوزرا
+            صفحة {(view?.page ?? 0).toLocaleString("ar-EG")} · ترجمة يوزيوا
           </p>
         </div>
       )}

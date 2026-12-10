@@ -77,7 +77,7 @@ export const RadialMenu = forwardRef<
     meta: string;
     selectionHint?: string;
     hasSelection: boolean;
-    /** "reply": the selection is in Uzyra's own answers (dark red quote card). */
+    /** "reply": the selection is in Uzywa's own answers (dark red quote card). */
     tone?: "reply";
     hint: string;
     canReport: boolean;

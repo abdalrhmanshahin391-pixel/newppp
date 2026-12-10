@@ -42,7 +42,7 @@ export const Route = createFileRoute("/share/questions/new")({
   },
   head: () => ({
     meta: [
-      { title: "Share Exam Questions | Uzyra" },
+      { title: "Share Exam Questions | Uzywa" },
       {
         name: "description",
         content: "Publish question sets from Lecture Lab or Question Bank for fellow students.",

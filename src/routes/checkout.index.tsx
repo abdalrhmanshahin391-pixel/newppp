@@ -6,16 +6,16 @@ import { SUPPORT_EMAIL } from "@/lib/legal-content";
 export const Route = createFileRoute("/checkout/")({
   head: () => ({
     meta: [
-      { title: "Secure checkout — Uzyra" },
+      { title: "Secure checkout — Uzywa" },
       {
         name: "description",
         content:
-          "Finish your Uzyra purchase on a secure page: see exactly what your plan or Emith top-up includes before you pay.",
+          "Finish your Uzywa purchase on a secure page: see exactly what your plan or Emith top-up includes before you pay.",
       },
-      { property: "og:title", content: "Secure checkout — Uzyra" },
+      { property: "og:title", content: "Secure checkout — Uzywa" },
       {
         property: "og:description",
-        content: "Pay securely for your Uzyra plan or an Emith top-up.",
+        content: "Pay securely for your Uzywa plan or an Emith top-up.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

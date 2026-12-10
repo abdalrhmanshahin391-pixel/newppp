@@ -11,7 +11,7 @@ type Lang = "en" | "ar" | "de";
 type Word = { text: string; lang: Lang };
 
 const HEARD: Word[] = [
-  { text: "Uzyra,", lang: "en" },
+  { text: "Uzywa,", lang: "en" },
   { text: "how", lang: "en" },
   { text: "do", lang: "en" },
   { text: "I", lang: "en" },
@@ -122,18 +122,18 @@ function LiveTranscript() {
       </div>
 
       <p className="uz-ag-sr">
-        You say: {HEARD_TEXT} Uzyra replies: {REPLY_TEXT}
+        You say: {HEARD_TEXT} Uzywa replies: {REPLY_TEXT}
       </p>
 
       <div aria-hidden="true" className="uz-hood-demo-cols">
         <div>
-          <p className="uz-hood-label">What Uzyra hears, as you speak</p>
+          <p className="uz-hood-label">What Uzywa hears, as you speak</p>
           <p className="uz-hood-said">
             <Heard words={HEARD.slice(0, heard)} partialLast={!finishing} />
           </p>
         </div>
         <div className="uz-hood-reply">
-          <p className="uz-hood-label">Uzyra's reply, already on its way</p>
+          <p className="uz-hood-label">Uzywa's reply, already on its way</p>
           <p className="uz-hood-said">
             <Heard words={REPLY.slice(0, replied)} partialLast={false} />
           </p>
@@ -142,7 +142,7 @@ function LiveTranscript() {
 
       <div className="uz-hood-demo-foot">
         <p>
-          A dashed word is still being heard and can change. Uzyra starts to answer before the
+          A dashed word is still being heard and can change. Uzywa starts to answer before the
           question is over, and Arabic, English and German can sit in one sentence.
         </p>
         <button type="button" className="uz-hood-replay" onClick={() => setRun((n) => n + 1)}>
@@ -160,7 +160,7 @@ type Lane = { label: string; bars: Bar[] };
 
 const OVERLAP: Lane[] = [
   { label: "You speak", bars: [{ from: 0, to: 38, tone: "you" }] },
-  { label: "Uzyra listens", bars: [{ from: 1, to: 40, tone: "step" }] },
+  { label: "Uzywa listens", bars: [{ from: 1, to: 40, tone: "step" }] },
   { label: "Decides your turn is over", bars: [{ from: 36, to: 46, tone: "step" }] },
   { label: "Thinks of the answer", bars: [{ from: 44, to: 66, tone: "step" }] },
   { label: "Speaks", bars: [{ from: 52, to: 100, tone: "speaks" }] },
@@ -255,7 +255,7 @@ function TurnTimeline() {
         <h3 className="uz-hood-h3">One turn of conversation</h3>
         <p className="uz-hood-note">Illustration of the idea, not to scale</p>
       </div>
-      <p className="uz-hood-label uz-hood-strong">Uzyra: the steps overlap</p>
+      <p className="uz-hood-label uz-hood-strong">Uzywa: the steps overlap</p>
       <LaneRows lanes={OVERLAP} first={0} />
       <p className="uz-hood-label">A voice assistant that waits for each step</p>
       <LaneRows lanes={QUEUE} first={OVERLAP.length} />
@@ -332,7 +332,7 @@ function SpecGrid() {
       <Spec
         icon={<AudioLines />}
         title="Hears words as you say them"
-        text="Speech is recognised in a continuous stream, so Uzyra does not wait for you to stop before she starts to understand."
+        text="Speech is recognised in a continuous stream, so Uzywa does not wait for you to stop before she starts to understand."
       />
       <Spec
         icon={<Pause />}
@@ -372,7 +372,7 @@ export function UnderTheHood() {
         <Typed id="hood-heading" className="uz-hood-title" text="Fast enough to talk to." />
         <FadeText
           className="uz-hood-lead"
-          text="Uzyra does not wait for you to finish, then think, then speak. Listening, deciding and speaking overlap, so a reply can begin while she is still shaping the end of it."
+          text="Uzywa does not wait for you to finish, then think, then speak. Listening, deciding and speaking overlap, so a reply can begin while she is still shaping the end of it."
         />
       </header>
       <div className="uz-hood-stack">

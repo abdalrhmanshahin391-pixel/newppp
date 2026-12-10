@@ -33,7 +33,7 @@ test("only the last four lines of the chat go with the question", () => {
     role: i % 2 ? ("rita" as const) : ("you" as const),
     text: `line ${n}`,
   }));
-  assert.equal(recentChat(lines), "Uzyra: line 2\nLearner: line 3\nUzyra: line 4\nLearner: line 5");
+  assert.equal(recentChat(lines), "Uzywa: line 2\nLearner: line 3\nUzywa: line 4\nLearner: line 5");
 });
 
 test("the answer follows the explanation language and stays on the guide", () => {

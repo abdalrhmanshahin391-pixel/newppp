@@ -1,4 +1,4 @@
-"""bot-ready waits until Uzyra can really hear (rita_ready_gate.py)."""
+"""bot-ready waits until Uzywa can really hear (rita_ready_gate.py)."""
 
 import asyncio
 

@@ -13,13 +13,13 @@ import {
 export type SplashTone = "light" | "dark";
 const TONE: SplashTone = "dark";
 
-// UZYRA drawn as single lines, all one weight, on a 56 x 100 grid. The A has no bar (a pointed
-// arch), the R's leg starts apart from its bowl. Each path is drawn by its own stroke.
+// UZYWA drawn as single lines, all one weight, on a 56 x 100 grid. The A has no bar (a pointed
+// arch), the W's middle peak stops short of the top. Each path is drawn by its own stroke.
 export const LETTERS: { key: string; d: string }[] = [
   { key: "U", d: "M0 0 V72 A28 28 0 0 0 56 72 V0" },
   { key: "Z", d: "M0 0 H56 L0 100 H56" },
   { key: "Y", d: "M0 0 L28 52 L56 0 M28 52 V100" },
-  { key: "R", d: "M0 100 V0 H32 A25 25 0 0 1 32 50 H0 M30 56 L56 100" },
+  { key: "W", d: "M0 0 L13 100 L28 28 L43 100 L56 0" },
   { key: "A", d: "M0 100 L28 0 L56 100" },
 ];
 

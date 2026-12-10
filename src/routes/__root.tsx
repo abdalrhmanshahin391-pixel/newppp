@@ -32,7 +32,7 @@ import { alwaysMotionBootScript } from "@/lib/always-motion";
 // A stale deployment can make a lazy-loaded chunk unavailable. Retry once, then
 // stop with a readable page. The old pageshow handler cleared this guard on the
 // retry itself, which turned one persistent chunk error into an endless reload.
-const recoveryBootScript = `(function(){var m='rita-recovered-build';var ttl=300000;function clearLater(){try{if(sessionStorage.getItem(m)==='1'){setTimeout(function(){try{sessionStorage.removeItem(m)}catch(_){}},ttl)}}catch(_){}}function stale(e){var s=String((e&&e.reason&&e.reason.message)||(e&&e.message)||'');return /dynamically imported module|ChunkLoadError|Loading chunk|Importing a module script failed/i.test(s)}function recover(e){if(!stale(e))return;try{if(sessionStorage.getItem(m)!=='1'){sessionStorage.setItem(m,'1');location.reload();return}}catch(_){}document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:24px;font:15px/1.5 system-ui;background:#faf8f2;color:#181817"><div style="max-width:430px;text-align:center"><h1 style="font-size:24px">Uzyra needs a refresh</h1><p>The site was updated while this page was open. Try again after a moment, or return home.</p><button onclick="location.reload()" style="border:0;border-radius:999px;padding:12px 20px;background:#0071e3;color:white;font-weight:700">Reload Uzyra</button></div></main>'}clearLater();addEventListener('error',recover,true);addEventListener('unhandledrejection',recover);clearLater()})();`;
+const recoveryBootScript = `(function(){var m='rita-recovered-build';var ttl=300000;function clearLater(){try{if(sessionStorage.getItem(m)==='1'){setTimeout(function(){try{sessionStorage.removeItem(m)}catch(_){}},ttl)}}catch(_){}}function stale(e){var s=String((e&&e.reason&&e.reason.message)||(e&&e.message)||'');return /dynamically imported module|ChunkLoadError|Loading chunk|Importing a module script failed/i.test(s)}function recover(e){if(!stale(e))return;try{if(sessionStorage.getItem(m)!=='1'){sessionStorage.setItem(m,'1');location.reload();return}}catch(_){}document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:24px;font:15px/1.5 system-ui;background:#faf8f2;color:#181817"><div style="max-width:430px;text-align:center"><h1 style="font-size:24px">Uzywa needs a refresh</h1><p>The site was updated while this page was open. Try again after a moment, or return home.</p><button onclick="location.reload()" style="border:0;border-radius:999px;padding:12px 20px;background:#0071e3;color:white;font-weight:700">Reload Uzywa</button></div></main>'}clearLater();addEventListener('error',recover,true);addEventListener('unhandledrejection',recover);clearLater()})();`;
 
 function NotFoundComponent() {
   return (
@@ -102,25 +102,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Uzyra — flashcards, PDF summaries and AI study questions" },
+      { title: "Uzywa — flashcards, PDF summaries and AI study questions" },
       {
         name: "description",
         content:
-          "Uzyra is a calm study workspace: build flashcard decks, turn lecture PDFs into one-page summaries, generate practice questions and plan your day.",
+          "Uzywa is a calm study workspace: build flashcard decks, turn lecture PDFs into one-page summaries, generate practice questions and plan your day.",
       },
-      { name: "author", content: "Uzyra" },
+      { name: "author", content: "Uzywa" },
       { name: "google-site-verification", content: "U9UIGln2ZVhjR6-rfab8T6y0XwmD0zLbLQqcwmBL1Lg" },
       { name: "google-site-verification", content: "5x31hbQQtmr14Jhd9AbkN5YlijfbfFTulNvcHMs1Y_8" },
-      { name: "application-name", content: "Uzyra" },
+      { name: "application-name", content: "Uzywa" },
       { name: "theme-color", content: "#4a82f3" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Uzyra" },
+      { name: "apple-mobile-web-app-title", content: "Uzywa" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
 
       {
         property: "og:title",
-        content: "Uzyra — flashcards, PDF summaries and AI study questions",
+        content: "Uzywa — flashcards, PDF summaries and AI study questions",
       },
       {
         property: "og:description",
@@ -128,10 +128,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "A calm study workspace: flashcards, one-page PDF summaries, practice questions and a to-do board that keeps your streak alive.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Uzyra" },
+      { property: "og:site_name", content: "Uzywa" },
       {
         name: "twitter:title",
-        content: "Uzyra — flashcards, PDF summaries and AI study questions",
+        content: "Uzywa — flashcards, PDF summaries and AI study questions",
       },
       {
         name: "twitter:description",
@@ -166,17 +166,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             {
               "@type": "EducationalOrganization",
               "@id": "https://ritajet.com/#organization",
-              name: "Uzyra",
-              alternateName: ["Uzyra", "EdithLab", "Uzyra Study", "Uzyra study tools"],
+              name: "Uzywa",
+              alternateName: ["Uzywa", "EdithLab", "Uzywa Study", "Uzywa study tools"],
               url: "https://ritajet.com/",
               logo: "https://ritajet.com/favicon-512.png",
               description:
-                "Uzyra is a study workspace with flashcards, PDF summaries, AI practice questions and a study planner.",
+                "Uzywa is a study workspace with flashcards, PDF summaries, AI practice questions and a study planner.",
             },
             {
               "@type": "WebSite",
               "@id": "https://ritajet.com/#website",
-              name: "Uzyra",
+              name: "Uzywa",
               url: "https://ritajet.com/",
               publisher: { "@id": "https://ritajet.com/#organization" },
             },

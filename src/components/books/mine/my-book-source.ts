@@ -1,5 +1,5 @@
 // A reader's own private PDF as a page source for the full book reader (BookReader): the same
-// screen as a library book (Uzyra on one side, the page on the other, slides, the circle), with
+// screen as a library book (Uzywa on one side, the page on the other, slides, the circle), with
 // the pages drawn here on the device from the PDF instead of read from prepared pictures. The
 // file is opened in parts from a signed link, so only the pages being read are downloaded, and
 // pages are drawn one at a time so a tablet never draws a dozen at once. Bookmarks and the

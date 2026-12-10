@@ -77,7 +77,7 @@ export function boundedRitaHistory(
 }
 
 function displayRole(role: RitaConversationRole) {
-  return role === "user" ? "User" : "Uzyra";
+  return role === "user" ? "User" : "Uzywa";
 }
 
 function localTimestamp(value: string) {
@@ -91,7 +91,7 @@ export function ritaConversationMarkdown(
   sessions: RitaConversationSession[] = [],
 ) {
   const lines = [
-    "# Uzyra Free Conversation",
+    "# Uzywa Free Conversation",
     "",
     `Title: ${conversation.title}`,
     `Created: ${localTimestamp(conversation.created_at)}`,
@@ -204,7 +204,7 @@ export function ritaConversationPrintHtml(
       message.source !== "voice" ? message.source : "",
       message.delivery_status !== "completed" ? message.delivery_status : "",
     ].filter(Boolean);
-    const who = message.role === "user" ? "You" : "Uzyra";
+    const who = message.role === "user" ? "You" : "Uzywa";
     const spoken =
       message.role === "assistant" &&
       message.spoken_content &&
@@ -240,7 +240,7 @@ export function ritaConversationDiagnostic(
 ) {
   return {
     schemaVersion: 1,
-    purpose: "Uzyra free-conversation quality review",
+    purpose: "Uzywa free-conversation quality review",
     privacy: {
       rawAudioIncluded: false,
       credentialsIncluded: false,

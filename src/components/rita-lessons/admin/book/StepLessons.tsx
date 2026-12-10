@@ -16,7 +16,7 @@ import { useLessonMaker } from "./useLessonMaker";
 
 const keyOf = (item: TopicSuggestion) => `${item.topic}:${item.from_page}-${item.to_page}`;
 
-/** Book lessons are made without exercises: slides on the right and Uzyra on the left. */
+/** Book lessons are made without exercises: slides on the right and Uzywa on the left. */
 const NO_EXERCISES = false;
 
 /**
@@ -98,7 +98,7 @@ export function StepLessons({
         </h2>
         <p className="mt-1 text-[15px] text-[var(--pp-muted)]">
           هاي الدروس اللي اقترحناها من الكتاب. شيل الصح عن اللي ما بدك إياه، وبعدين اصنعها. كل درس
-          بيطلع شرائح يمين (قد ما القاعدة بدها، زي صفحات الكتاب) ويوزرا يسار.
+          بيطلع شرائح يمين (قد ما القاعدة بدها، زي صفحات الكتاب) ويوزيوا يسار.
         </p>
         {live.length > 0 && (
           <p className="mt-1 text-[15px] font-semibold">بالكتاب هلأ {live.length} درس.</p>

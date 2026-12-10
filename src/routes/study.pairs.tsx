@@ -5,7 +5,7 @@ import { PairsPage } from "@/components/pairs/PairsPage";
 export const Route = createFileRoute("/study/pairs")({
   head: () => ({
     meta: [
-      { title: "Pairs — Uzyra" },
+      { title: "Pairs — Uzywa" },
       {
         name: "description",
         content:

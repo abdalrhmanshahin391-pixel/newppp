@@ -93,7 +93,7 @@ test("printed: each slide starts a new page; on screen each slide is marked for 
   const screen = renderGuideHtml(guide, { anchors: true, screen: true });
   assert.match(screen, /data-slide="0"/);
   assert.match(screen, /data-slide="2"/);
-  // Section names stay global across slides: the wheel and Uzyra keep finding them.
+  // Section names stay global across slides: the wheel and Uzywa keep finding them.
   assert.match(screen, /data-section="s4"/);
   // The intro sits on the first slide, the callout and the Arabic note on the last one.
   const last = screen.slice(screen.indexOf('data-slide="2"'));

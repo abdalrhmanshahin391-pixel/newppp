@@ -3,7 +3,7 @@
 A reference chat (another app's answers to the same learner lines) has a style: how long a reply
 is, how often it asks a question, gives a phrase to say, corrects, writes a table, speaks Arabic
 or the language being learned. `profile` measures it on the text the learner sees and hears;
-`gaps` says, in plain sentences, where Uzyra differs; `limits` turns a reference into the length
+`gaps` says, in plain sentences, where Uzywa differs; `limits` turns a reference into the length
 and question limits the turn checks use instead of the fixed ones.
 """
 
@@ -89,15 +89,15 @@ def gaps(ours: dict[str, Any], reference: dict[str, Any]) -> list[str]:
     a, b = ours["words_mean"], reference["words_mean"]
     if b and abs(a - b) / b >= WORDS_GAP:
         found.append(
-            (abs(a - b) / b, f"length: Uzyra {a} words on average, the reference {b} ({'longer' if a > b else 'shorter'})")
+            (abs(a - b) / b, f"length: Uzywa {a} words on average, the reference {b} ({'longer' if a > b else 'shorter'})")
         )
     for key, english, _ in _RATES:
         x, y = ours.get(key, 0), reference.get(key, 0)
         if abs(x - y) >= RATE_GAP:
-            found.append((abs(x - y), f"{english}: Uzyra {x:.0%} of replies, the reference {y:.0%}"))
+            found.append((abs(x - y), f"{english}: Uzywa {x:.0%} of replies, the reference {y:.0%}"))
     x, y = ours.get("arabic_share", 0), reference.get("arabic_share", 0)
     if abs(x - y) >= RATE_GAP:
-        found.append((abs(x - y), f"Arabic in the explanation: Uzyra {x:.0%} of letters, the reference {y:.0%}"))
+        found.append((abs(x - y), f"Arabic in the explanation: Uzywa {x:.0%} of letters, the reference {y:.0%}"))
     return [text for _, text in sorted(found, reverse=True)]
 
 

@@ -1,4 +1,4 @@
-"""The learner's audio waits until Uzyra is listening, and is counted meanwhile (rita_listen_gate.py)."""
+"""The learner's audio waits until Uzywa is listening, and is counted meanwhile (rita_listen_gate.py)."""
 
 import asyncio
 import sys

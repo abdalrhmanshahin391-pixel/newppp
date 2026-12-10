@@ -1,12 +1,12 @@
 /**
  * A question the learner writes about the lesson (the study page's message field, Dec 2026). The
- * lesson page has no call any more: Uzyra answers the study circle and these questions in writing,
+ * lesson page has no call any more: Uzywa answers the study circle and these questions in writing,
  * from the lesson's own guide. Pure, so it is tested on its own (lesson-question.test.ts); the
  * server function is `studyAskText` in study-request.functions.ts.
  */
 
 export const MAX_QUESTION_CHARS = 500;
-/** The guide's text Uzyra reads for a question (the whole of a usual guide). */
+/** The guide's text Uzywa reads for a question (the whole of a usual guide). */
 export const MAX_GUIDE_CHARS = 7000;
 /** The chat before the question that goes with it, so "and the negative?" can be understood. */
 export const MAX_RECENT = 4;
@@ -54,13 +54,13 @@ export function recentChat(lines: ChatLine[]): string {
         0,
         MAX_RECENT_CHARS,
       );
-      return text ? `${line.role === "you" ? "Learner" : "Uzyra"}: ${text}` : "";
+      return text ? `${line.role === "you" ? "Learner" : "Uzywa"}: ${text}` : "";
     })
     .filter(Boolean)
     .join("\n");
 }
 
-/** What Uzyra does with a written question (after the shared identity prompt). */
+/** What Uzywa does with a written question (after the shared identity prompt). */
 export function askInstructions(language: string): string {
   const explainIn =
     language === "en"

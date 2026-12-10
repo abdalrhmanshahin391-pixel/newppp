@@ -4,13 +4,13 @@ import { ProHome } from "@/components/home/procreate/ProHome";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Uzyra: Learn. Recall. Pass." },
+      { title: "Uzywa: Learn. Recall. Pass." },
       {
         name: "description",
         content:
-          "Uzyra turns your notes and lecture PDFs into smart flashcards, clean one-page summaries and AI-written practice questions.",
+          "Uzywa turns your notes and lecture PDFs into smart flashcards, clean one-page summaries and AI-written practice questions.",
       },
-      { property: "og:title", content: "Uzyra: Learn. Recall. Pass." },
+      { property: "og:title", content: "Uzywa: Learn. Recall. Pass." },
       {
         property: "og:description",
         content:

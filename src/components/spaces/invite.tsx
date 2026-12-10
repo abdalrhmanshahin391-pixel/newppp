@@ -65,8 +65,8 @@ export function useInvite(spaceId: string, canManage: boolean) {
       if (typeof navigator.share === "function") {
         try {
           await navigator.share({
-            title: `Join ${name} on Uzyra`,
-            text: `Join ${name} on Uzyra`,
+            title: `Join ${name} on Uzywa`,
+            text: `Join ${name} on Uzywa`,
             url,
           });
         } catch (error) {

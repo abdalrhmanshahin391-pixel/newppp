@@ -37,7 +37,7 @@ export async function voiceRpc<T>(name: string, args: Record<string, unknown>): 
     // An unexpected failure (a missing function, a connection problem) is logged with its cause,
     // so «time unavailable» can be traced; a known refusal is ordinary.
     if (code === "free_talk_unavailable")
-      console.error("Uzyra voice time call failed", {
+      console.error("Uzywa voice time call failed", {
         name,
         code: error.code,
         message: error.message,
@@ -50,7 +50,7 @@ export const freeTalkBudget = (userId: string) =>
   voiceRpc<FreeTalkBudget>("free_talk_budget", { p_user: userId });
 
 /**
- * What a free conversation needs to know about Emith requests when it starts: a board Uzyra writes
+ * What a free conversation needs to know about Emith requests when it starts: a board Uzywa writes
  * takes some, and with nothing left she writes none. null when it cannot be read: boards stay on,
  * and each board is still charged as it is written.
  */

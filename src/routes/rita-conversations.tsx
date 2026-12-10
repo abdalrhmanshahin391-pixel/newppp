@@ -44,7 +44,7 @@ import {
 
 export const Route = createFileRoute("/rita-conversations")({
   head: () => ({
-    meta: [{ title: "Conversations — Uzyra" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Conversations — Uzywa" }, { name: "robots", content: "noindex" }],
   }),
   component: () => (
     <LanguageGate>
@@ -478,15 +478,15 @@ function RitaConversationsPage() {
       <div className="cv-top" dir={dir}>
         <Link to="/learn" hash="rita" className="cv-back">
           <ArrowLeft size={17} aria-hidden="true" />
-          {t("Uzyra", "يوزرا")}
+          {t("Uzywa", "يوزيوا")}
         </Link>
         <PageHero
           kicker={t("My conversations", "محادثاتي")}
           title={t("Pick up where you left off.", "كمّل من وين وقفت.")}
           lead={t(
             // Each account keeps its last four conversations (migration 20261209200000).
-            "Your last four talks with Uzyra are kept here; older ones are deleted on their own. Open one to carry on, or start a new one.",
-            "آخر 4 محادثات إلك مع يوزرا محفوظة هون، والأقدم بتنحذف لحالها. افتح وحدة وكمّل، أو ابدأ وحدة جديدة.",
+            "Your last four talks with Uzywa are kept here; older ones are deleted on their own. Open one to carry on, or start a new one.",
+            "آخر 4 محادثات إلك مع يوزيوا محفوظة هون، والأقدم بتنحذف لحالها. افتح وحدة وكمّل، أو ابدأ وحدة جديدة.",
           )}
         >
           <div className="cv-hero-actions">
@@ -594,7 +594,7 @@ function RitaConversationsPage() {
                         className={`cv-bubble${message.role === "user" ? " is-you" : ""}`}
                       >
                         <span className="cv-bubble-who">
-                          {message.role === "user" ? t("You", "إنت") : t("Uzyra", "يوزرا")}
+                          {message.role === "user" ? t("You", "إنت") : t("Uzywa", "يوزيوا")}
                           {message.delivery_status !== "completed"
                             ? ` · ${message.delivery_status}`
                             : ""}

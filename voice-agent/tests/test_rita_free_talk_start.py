@@ -1,4 +1,4 @@
-"""A free conversation opens with Uzyra's welcome, and a grammar rule always goes on the board."""
+"""A free conversation opens with Uzywa's welcome, and a grammar rule always goes on the board."""
 
 import sys
 from pathlib import Path
@@ -12,11 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_the_welcome_names_the_language_taught():
     assert free_talk_greeting({"code": "en"}) == (
-        "أهلاً وسهلاً! أنا يوزرا، معلّمتك للإنجليزي. عن شو بدك نحكي اليوم؟"
+        "أهلاً وسهلاً! أنا يوزيوا، معلّمتك للإنجليزي. عن شو بدك نحكي اليوم؟"
     )
     assert "معلّمتك للألماني." in free_talk_greeting({"code": "de"})
     # A language with no Jordanian name here: the welcome stays whole.
-    assert free_talk_greeting({"code": "nl"}) == "أهلاً وسهلاً! أنا يوزرا، معلّمتك. عن شو بدك نحكي اليوم؟"
+    assert free_talk_greeting({"code": "nl"}) == "أهلاً وسهلاً! أنا يوزيوا، معلّمتك. عن شو بدك نحكي اليوم؟"
     assert free_talk_greeting(None) == free_talk_greeting({"code": "en"})
 
 
@@ -38,4 +38,4 @@ def test_a_grammar_rule_is_never_explained_in_the_chat():
     # The opening rule no longer asks for the rule itself at the start of a reply.
     assert "(the fact, number, date or meaning)" in answer
     assert "always goes on the grammar board" in answer
-    assert "Learner: Can you explain for and since?\nUzyra: I wrote the rule on the right.\n[[SHEET]]" in prompt
+    assert "Learner: Can you explain for and since?\nUzywa: I wrote the rule on the right.\n[[SHEET]]" in prompt

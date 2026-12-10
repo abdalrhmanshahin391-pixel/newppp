@@ -16,13 +16,13 @@ import { useMySpaces, type SpaceKind } from "@/lib/spaces";
 export const Route = createFileRoute("/spaces/")({
   head: () => ({
     meta: [
-      { title: "Classrooms & study groups | Uzyra" },
+      { title: "Classrooms & study groups | Uzywa" },
       {
         name: "description",
         content:
           "Join classrooms and study groups, share flashcard decks with your classmates and keep everything organised in folders.",
       },
-      { property: "og:title", content: "Classrooms & study groups on Uzyra" },
+      { property: "og:title", content: "Classrooms & study groups on Uzywa" },
       {
         property: "og:description",
         content: "Study together: shared decks, members, announcements and optional chat.",
@@ -214,7 +214,7 @@ function SpacesPage() {
   );
 }
 
-/** Nothing yet: Uzyra's cube, a line, and the two ways to start. */
+/** Nothing yet: Uzywa's cube, a line, and the two ways to start. */
 function FirstSpace({ onMake }: { onMake: (kind: SpaceKind) => void }) {
   const levels = useRef({ input: 0, output: 0 });
   return (

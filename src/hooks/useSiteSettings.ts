@@ -59,7 +59,7 @@ export type SiteSettings = {
 
 const DEFAULTS: SiteSettings = {
   classic_colors: false,
-  site_name: "Uzyra",
+  site_name: "Uzywa",
   brand_style: "aqua-flow",
   header_style: "institutional",
   tagline: "Academy — Medical Question Bank & Study Materials",

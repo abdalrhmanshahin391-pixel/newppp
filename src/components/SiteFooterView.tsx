@@ -29,7 +29,7 @@ export function SiteFooterView({
     >
       <div className="uz-footer-inner">
         <div className="uz-footer-top">
-          <Link to="/" aria-label={ar ? "Uzyra الرئيسية" : "Uzyra home"} className="uz-footer-logo">
+          <Link to="/" aria-label={ar ? "Uzywa الرئيسية" : "Uzywa home"} className="uz-footer-logo">
             <UzyraWordmark size={23} />
           </Link>
           <button
@@ -64,8 +64,8 @@ export function SiteFooterView({
             </h2>
             <p>
               {ar
-                ? "احكي مع يوزرا، وادرس من مادّتك، وراجع اللي تعلّمته."
-                : "Speak with Uzyra. Study your material. Keep what you learn."}
+                ? "احكي مع يوزيوا، وادرس من مادّتك، وراجع اللي تعلّمته."
+                : "Speak with Uzywa. Study your material. Keep what you learn."}
             </p>
             <Link to="/learn" className="uz-footer-start">
               {ar ? "ابدأ التعلّم" : "Start learning"}

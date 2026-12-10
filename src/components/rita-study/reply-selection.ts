@@ -1,4 +1,4 @@
-// A selection in Uzyra's own answers (the left column). Only the text of one answer counts (each is
+// A selection in Uzywa's own answers (the left column). Only the text of one answer counts (each is
 // marked data-reply-text); the learner's words, buttons and the report link do not. The selected
 // text and the answer are read the same way (every text piece joined with a space), so the server
 // can check that the one is inside the other. The free conversation reads its chat the same way,
@@ -45,9 +45,9 @@ function textIn(scope: Element, range: Range | null): string {
 }
 
 /**
- * The selection when it is in Uzyra's answers inside `root`; a problem when it is there but not
+ * The selection when it is in Uzywa's answers inside `root`; a problem when it is there but not
  * usable (two answers, or the learner's own words with it); null when it is not in `root`.
- * `scope` names the lines that count (Uzyra's answers by default), `problem` what to say when a
+ * `scope` names the lines that count (Uzywa's answers by default), `problem` what to say when a
  * selection runs over two of them.
  */
 export function readReplySelection(
@@ -61,7 +61,7 @@ export function readReplySelection(
   if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) return null;
   const start = answerOf(range.startContainer, scope);
   const end = answerOf(range.endContainer, scope);
-  if (!start || start !== end) return { problem: options.problem ?? "حدّد من رد واحد ليوزرا." };
+  if (!start || start !== end) return { problem: options.problem ?? "حدّد من رد واحد ليوزيوا." };
   const exact = textIn(start, range);
   if (!exact) return null;
   return {
@@ -77,7 +77,7 @@ type HighlightWindow = Window & {
   Highlight?: new (...ranges: Range[]) => unknown;
 };
 
-/** Keeps the selected part of Uzyra's answer marked in dark red after the browser's selection goes. */
+/** Keeps the selected part of Uzywa's answer marked in dark red after the browser's selection goes. */
 export function markReplySelection(range: Range | null): void {
   const target = (typeof window === "undefined" ? null : window) as HighlightWindow | null;
   const highlights = target?.CSS?.highlights;

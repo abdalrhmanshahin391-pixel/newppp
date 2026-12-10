@@ -178,11 +178,11 @@ def test_reference_history_gives_each_turn_the_other_apps_earlier_replies():
     talk, replies = ref.talks[0], ref.replies["ref-cafe"]
     seen: list = []
     rows = asyncio.run(
-        play(_recording_client("Uzyra says this.", seen), talk, "reference", "", "", asyncio.Semaphore(1),
+        play(_recording_client("Uzywa says this.", seen), talk, "reference", "", "", asyncio.Semaphore(1),
              reference=replies, history_mode="reference", max_words=12)
     )
     second_turn_history = [m["content"] for m in seen[1] if m["role"] == "assistant"]
-    assert replies[0] in second_turn_history and "Uzyra says this." not in second_turn_history
+    assert replies[0] in second_turn_history and "Uzywa says this." not in second_turn_history
     assert rows[1]["reference"] == replies[1]
     assert all("raw" in r and "layer" in r and "kind" in r for r in rows)
 

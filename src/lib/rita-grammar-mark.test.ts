@@ -46,10 +46,10 @@ test("saved values", () => {
 test("every line shows a badge once its reply has started", () => {
   assert.equal(shownMark("ok", "I go there", "en", false), "ok");
   assert.equal(shownMark("fix", "I goes there", "en", false), "fix");
-  // Waiting for Uzyra's reply: no badge yet, unless the mark is already known.
+  // Waiting for Uzywa's reply: no badge yet, unless the mark is already known.
   assert.equal(shownMark(null, "I go there", "en", true), null);
   assert.equal(shownMark("ok", "I go there", "en", true), "ok");
-  // No mark from Uzyra: Arabic or mixed lines are shown in the language being learned…
+  // No mark from Uzywa: Arabic or mixed lines are shown in the language being learned…
   assert.equal(shownMark(null, "إيه، كيف ممكن أحكي.", "en", false), "say");
   assert.equal(shownMark(undefined, "I want أروح to the gym", "de", false), "say");
   // …and a line in that language is checked by the panel.

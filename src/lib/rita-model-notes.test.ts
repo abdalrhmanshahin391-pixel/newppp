@@ -26,7 +26,7 @@ test("ordinary sentences are untouched", () => {
 });
 
 test("renamed and historical assistant self-notes are both removed", () => {
-  for (const name of ["Uzyra", "Rita"]) {
+  for (const name of ["Uzywa", "Uzyra", "Rita"]) {
     assert.equal(stripModelNotes(`${name} should respond in Arabic.أهلين!`), "أهلين!");
   }
 });
@@ -49,7 +49,7 @@ test("the written sheet keeps its layout; only the spoken part is cleaned", () =
   );
 });
 
-test("the model's [[WAIT]] (a line cut off, Uzyra keeps listening) is never shown", () => {
+test("the model's [[WAIT]] (a line cut off, Uzywa keeps listening) is never shown", () => {
   assert.equal(stripModelNotes("[[WAIT]]"), "");
   assert.equal(stripModelNotes(" [[ wait ]] "), "");
   // Only a leading mark: the same letters inside a reply are the reply.

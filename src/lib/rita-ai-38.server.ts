@@ -1,4 +1,4 @@
-// Uzyra AI Model 3.8 — server-only helpers.
+// Uzywa AI Model 3.8 — server-only helpers.
 // The pipeline: 4 pages of text -> Gemini Flash finds question
 // borders -> we CUT each question out locally -> the cut questions go to the
 // Gemini batch endpoint (50% price) -> answers + long explanations come back
@@ -8,7 +8,7 @@ import { ASSISTANT_IDENTITY_PROMPT } from "./brand.ts";
 
 export const RITA_MODEL = "gemini-2.5-flash";
 
-/** Uzyra uses the same protected Gemini key as the other study tools. */
+/** Uzywa uses the same protected Gemini key as the other study tools. */
 export async function resolveRitaKey(supabase: any): Promise<string> {
   void supabase;
   const key = (process.env['GEMINI_API_KEY'] ?? "").trim();
@@ -18,7 +18,7 @@ export async function resolveRitaKey(supabase: any): Promise<string> {
 
 export function ritaKeyError(status: number, body: string): string {
   if (status === 401 || status === 403) {
-    return "Uzyra's Gemini key was rejected (401/403). The saved key looks like a Google OAuth token — it needs replacing with an AI Studio API key that starts with AIza.";
+    return "Uzywa's Gemini key was rejected (401/403). The saved key looks like a Google OAuth token — it needs replacing with an AI Studio API key that starts with AIza.";
   }
   if (status === 429) return "Gemini is rate limiting right now. Wait a minute and press Resume.";
   return `Gemini error ${status}: ${body.slice(0, 300)}`;

@@ -1,5 +1,5 @@
 /**
- * The owner's choice (Nov 2026): Uzyra always moves. The site's look depends on its motion, so a
+ * The owner's choice (Nov 2026): Uzywa always moves. The site's look depends on its motion, so a
  * device's "reduce motion" setting (Windows "Animation effects" off, Android "Remove animations",
  * battery savers) and Chrome's Data Saver no longer stop the cube, the fields, the films or the
  * videos. This runs in <head> before the app:

@@ -38,7 +38,7 @@ export function BlogPage({ article = false }: { article?: boolean }) {
   return (
     <div className="ub-page" dir={ar ? "rtl" : "ltr"} lang={ar ? "ar" : "en"}>
       <header className="ub-header uz-header-shell">
-        <Link to="/" aria-label={ar ? "يوزرا الرئيسية" : "Uzyra home"}>
+        <Link to="/" aria-label={ar ? "يوزيوا الرئيسية" : "Uzywa home"}>
           <UzyraWordmark size={16} />
         </Link>
         <MenuGroup
@@ -99,7 +99,7 @@ export function BlogPage({ article = false }: { article?: boolean }) {
                     ? "تخيّل أنك في المكتبة وتسأل عن كتاب. جرّب تقول الجملة من ذاكرتك، وبعدها افتح الصفحة وقارن. غيّر كلمة واحدة وجرّب مرة ثانية. ماذا ستقول لو كنت تبحث عن قاموس؟"
                     : "Picture yourself at the library desk. Say the sentence from memory, then check it against the page. Change one word and try again. What would you say if you were looking for a dictionary?"}
                 </p>
-                <Link to="/books">{ar ? "افتح مكتبة يوزرا ←" : "Open the Uzyra library →"}</Link>
+                <Link to="/books">{ar ? "افتح مكتبة يوزيوا ←" : "Open the Uzywa library →"}</Link>
               </div>
             ) : (
               <Link className="ub-read" to={articlePath}>

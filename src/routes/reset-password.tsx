@@ -5,13 +5,13 @@ import { ResetPanel } from "@/components/auth/AuthPanels";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Set a new password — Uzyra academy" },
+      { title: "Set a new password — Uzywa academy" },
       {
         name: "description",
-        content: "Choose a new password for your Uzyra academy account.",
+        content: "Choose a new password for your Uzywa academy account.",
       },
-      { property: "og:title", content: "Set a new password — Uzyra academy" },
-      { property: "og:description", content: "Finish resetting your Uzyra password." },
+      { property: "og:title", content: "Set a new password — Uzywa academy" },
+      { property: "og:description", content: "Finish resetting your Uzywa password." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

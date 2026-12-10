@@ -1,13 +1,13 @@
 // The free conversation's own look (free-talk.css): its start screen in the home page's language
-// (the field of marks gathered around Uzyra's cube, a headline that comes in word by word) and,
-// during the call, Uzyra's cube with a halo and two small bars of voice beside it. The chat beside
+// (the field of marks gathered around Uzywa's cube, a headline that comes in word by word) and,
+// during the call, Uzywa's cube with a halo and two small bars of voice beside it. The chat beside
 // a lesson's guide has the same look (Dec 2026), its start screen naming the lesson.
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
 import { useDotField } from "@/components/page-hero/useDotField";
 import type { OrbLevels } from "@/components/rita-live/VoiceOrb";
 import "./free-talk.css";
 
-const HEADLINE = "احكي، ويوزرا بتسمعك.";
+const HEADLINE = "احكي، ويوزيوا بتسمعك.";
 
 /** What the start screen says; a lesson gives its own (StudyPage.tsx through RitaRealtimeV3). */
 export type IntroWords = { kicker: string; headline: string; lead: string };
@@ -15,10 +15,10 @@ export type IntroWords = { kicker: string; headline: string; lead: string };
 const FREE_TALK_WORDS: IntroWords = {
   kicker: "محادثة حرة",
   headline: HEADLINE,
-  lead: "احكي بأي لغة وعن أي إشي. يوزرا بترد بلغتك وبتصحّحلك بلطف.",
+  lead: "احكي بأي لغة وعن أي إشي. يوزيوا بترد بلغتك وبتصحّحلك بلطف.",
 };
 
-// No language to choose (Dec 2026): Uzyra answers in the language the learner speaks, like a person.
+// No language to choose (Dec 2026): Uzywa answers in the language the learner speaks, like a person.
 export function FreeTalkIntro({ words: said = FREE_TALK_WORDS }: { words?: IntroWords }) {
   const hero = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -66,9 +66,9 @@ export function FreeTalkIntro({ words: said = FREE_TALK_WORDS }: { words?: Intro
 const BARS = 9;
 
 /**
- * Uzyra's cube during the call: its spot (the cube flies here), a soft halo behind it that grows
+ * Uzywa's cube during the call: its spot (the cube flies here), a soft halo behind it that grows
  * with the voice, and two short rows of bars beside it that move with whoever is speaking: blue
- * for Uzyra, ink for the learner. One animation-frame loop writes the bars' transforms and the
+ * for Uzywa, ink for the learner. One animation-frame loop writes the bars' transforms and the
  * `--lvl` level (0 to 1) straight to the page, so nothing re-renders.
  */
 export function CallStage({

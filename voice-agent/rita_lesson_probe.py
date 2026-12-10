@@ -1,6 +1,6 @@
-"""Ask the real model what a learner asks on the lesson page, and check what Uzyra writes.
+"""Ask the real model what a learner asks on the lesson page, and check what Uzywa writes.
 
-The lesson page has the guide on the right and Uzyra on the left (voice and text). This probe builds
+The lesson page has the guide on the right and Uzywa on the left (voice and text). This probe builds
 exactly the system prompt the worker builds there (`bot.build_prompt` with the study block), sends
 the same user line the worker adds for a request from the circle ("[اشرحلي] «…»") or a spoken
 question, with the same model and settings, and checks the reply with plain rules. Nothing is
@@ -9,7 +9,7 @@ graded by a model, so a run costs only the replies and the rules are the same ev
     GROQ_API_KEY=... python rita_lesson_probe.py           # from voice-agent/
     GROQ_API_KEY=... python rita_lesson_probe.py --runs 3  # each case three times (replies vary)
 
-The reply is split at [[SHEET]]: the spoken part (what Uzyra says) and the sheet (shown under it).
+The reply is split at [[SHEET]]: the spoken part (what Uzywa says) and the sheet (shown under it).
 Rules are checked on each part separately, like the learner meets them. The exit code is the number
 of failed runs.
 """
@@ -60,7 +60,7 @@ class Case:
     action: str = ""
     quote: str = ""
     context: str = ""
-    site_language: str = "ar"  # what "Uzyra explains in" is set to: automatic | ar | en
+    site_language: str = "ar"  # what "Uzywa explains in" is set to: automatic | ar | en
     state: str = "reading"
     # Rules on the spoken part
     spoken_max_sentences: int | None = 2

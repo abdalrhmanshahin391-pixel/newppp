@@ -2,7 +2,7 @@ import { useState, type ReactElement } from "react";
 import { UzyraMark } from "@/components/brand/UzyraMark";
 import { CATEGORY_COLORS, type Book, type CategoryColor, type CategoryIcon } from "@/lib/books";
 
-/** A small Uzyra mark: the one sign shown for every category and shelf (no per-category icons). */
+/** A small Uzywa mark: the one sign shown for every category and shelf (no per-category icons). */
 export function UzyraIcon({
   size = 16,
   className = "",
@@ -28,7 +28,7 @@ type IconComponent = (props: {
   className?: string;
 }) => ReactElement;
 
-/** Every category shows the Uzyra mark; the saved icon name is kept but no longer drawn. */
+/** Every category shows the Uzywa mark; the saved icon name is kept but no longer drawn. */
 export const CATEGORY_ICON: Record<CategoryIcon, IconComponent> = {
   book: UzyraIcon,
   heart: UzyraIcon,

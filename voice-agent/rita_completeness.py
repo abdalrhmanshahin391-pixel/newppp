@@ -121,7 +121,7 @@ SHORT_COMPLETE_PHRASES = frozenset(
 # --------------------------------------------------------------------------- where a turn stops
 # Learners stop mid-sentence to breathe or to find the next word ("People are free to." … "vote").
 # Soniox closes a segment at every such pause and puts a full stop on it, so the words alone have to
-# show that the sentence is still open. These lists decide how long Uzyra waits (rita_turn_policy).
+# show that the sentence is still open. These lists decide how long Uzywa waits (rita_turn_policy).
 
 #: Words a spoken sentence almost never ends on. Stopping on one means the learner is mid-sentence,
 #: whatever the voice sounds like.

@@ -37,16 +37,16 @@ export const Route = createFileRoute("/pricing")({
   },
   head: () => ({
     meta: [
-      { title: "Uzyra plans: talk with Uzyra every day, and every study tool" },
+      { title: "Uzywa plans: talk with Uzywa every day, and every study tool" },
       {
         name: "description",
         content:
-          "Start free, or get Uzyra for $23 a month: 30 minutes of voice calls with Uzyra every day, path lessons, book study, lecture questions and every study tool.",
+          "Start free, or get Uzywa for $23 a month: 30 minutes of voice calls with Uzywa every day, path lessons, book study, lecture questions and every study tool.",
       },
-      { property: "og:title", content: "Choose your smart study plan | Uzyra" },
+      { property: "og:title", content: "Choose your smart study plan | Uzywa" },
       {
         property: "og:description",
-        content: "30 minutes with Uzyra every day, path lessons, book study and every study tool.",
+        content: "30 minutes with Uzywa every day, path lessons, book study and every study tool.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -89,20 +89,20 @@ function money(cents: number, currency = "USD") {
 
 type Billing = "three_months" | "yearly" | "once";
 
-/** A plan's call time, as the card's first figure: minutes a day, or minutes to try Uzyra once. */
+/** A plan's call time, as the card's first figure: minutes a day, or minutes to try Uzywa once. */
 function callTime(p: FullPlan): { value: string; label: string } {
   const minutes = Math.round((p.free_talk_seconds ?? 0) / 60);
   if (p.free_talk_period === "daily")
     return { value: `${minutes} min`, label: "of calls every day" };
   if (p.free_talk_period === "lifetime")
-    return { value: `${minutes} min`, label: "of calls to try Uzyra" };
+    return { value: `${minutes} min`, label: "of calls to try Uzywa" };
   return { value: `${minutes} min`, label: "of calls a month" };
 }
 
-/** The plan has voice calls with Uzyra (Books Reader has none). */
+/** The plan has voice calls with Uzywa (Books Reader has none). */
 const talks = (p: FullPlan) => (p.free_talk_seconds ?? 0) > 0;
 
-/** Books Reader: a plan for readers, shown in a card of its own under the Uzyra plans. */
+/** Books Reader: a plan for readers, shown in a card of its own under the Uzywa plans. */
 const BOOKS_READER = "books_reader";
 
 /** The most call time in a month, for the table: a day's minutes × 30. */
@@ -122,9 +122,9 @@ function groqRequests(p: FullPlan): string {
 
 /** What every plan includes; plans differ only in call time and Emith requests. */
 const INCLUDED = [
-  "Free conversation with Uzyra",
+  "Free conversation with Uzywa",
   "Path lessons by voice",
-  "Book study with Uzyra",
+  "Book study with Uzywa",
   "Path exercises",
 ];
 
@@ -135,7 +135,7 @@ const COMPARE: {
   rows: { label: string; value: (p: FullPlan) => string | true; topUp?: boolean }[];
 }[] = [
   {
-    title: "Calls with Uzyra",
+    title: "Calls with Uzywa",
     rows: [
       {
         label: "Every day",
@@ -144,7 +144,7 @@ const COMPARE: {
       { label: "In a month, at most", value: callsAMonth },
       { label: "Free conversation", value: (p) => (talks(p) ? true : "—") },
       { label: "Path lessons by voice", value: (p) => (talks(p) ? true : "—") },
-      { label: "Book study with Uzyra by voice", value: (p) => (talks(p) ? true : "—") },
+      { label: "Book study with Uzywa by voice", value: (p) => (talks(p) ? true : "—") },
     ],
   },
   {
@@ -167,22 +167,22 @@ const COMPARE: {
   },
 ];
 
-/** The services, under the table. Keep every line true for Uzyra. */
+/** The services, under the table. Keep every line true for Uzywa. */
 const SERVICES: { icon: LucideIcon; title: string; text: string }[] = [
   {
     icon: Phone,
     title: "Free conversation",
-    text: "Talk with Uzyra about anything, in Jordanian Arabic and the language you learn. She answers out loud and corrects you kindly.",
+    text: "Talk with Uzywa about anything, in Jordanian Arabic and the language you learn. She answers out loud and corrects you kindly.",
   },
   {
     icon: GraduationCap,
     title: "Path lessons by voice",
-    text: "Lessons made from real books, level by level. Uzyra opens each one and teaches it out loud.",
+    text: "Lessons made from real books, level by level. Uzywa opens each one and teaches it out loud.",
   },
   {
     icon: BookOpen,
     title: "Book study",
-    text: "Read a guide with Uzyra beside it. Select a line to have it explained, translated or broken down.",
+    text: "Read a guide with Uzywa beside it. Select a line to have it explained, translated or broken down.",
   },
   {
     icon: ListChecks,
@@ -206,7 +206,7 @@ const COUNTING: { icon: LucideIcon; title: string; text: string; examples: strin
   {
     icon: Sparkles,
     title: "Emith requests",
-    text: "Every written answer from Emith, Uzyra's study partner, is one request. In a call, talking never uses requests; a board Uzyra writes for you (a rule or a word list) counts as 5. Requests come back on the 1st of every month (Amman time).",
+    text: "Every written answer from Emith, Uzywa's study partner, is one request. In a call, talking never uses requests; a board Uzywa writes for you (a rule or a word list) counts as 5. Requests come back on the 1st of every month (Amman time).",
     examples: [
       "Explaining or translating a line in a book",
       "Checking an exercise, a word game round or a whiteboard step",
@@ -215,7 +215,7 @@ const COUNTING: { icon: LucideIcon; title: string; text: string; examples: strin
   },
 ];
 
-/** Questions under the services. Edit the wording here; keep every answer true for Uzyra. */
+/** Questions under the services. Edit the wording here; keep every answer true for Uzywa. */
 const QUESTIONS: {
   q: string;
   a: string | ((pack: EmithPack) => string);
@@ -232,7 +232,7 @@ const QUESTIONS: {
   },
   {
     q: "What is an Emith request?",
-    a: "One written answer from Emith: explaining or translating a line in a book, checking an exercise, a word game round, a whiteboard step. In a call, talking is counted in minutes; a board Uzyra writes for you (a rule or a word list) counts as 5 requests. Requests come back on the 1st of every month.",
+    a: "One written answer from Emith: explaining or translating a line in a book, checking an exercise, a word game round, a whiteboard step. In a call, talking is counted in minutes; a board Uzywa writes for you (a rule or a word list) counts as 5 requests. Requests come back on the 1st of every month.",
   },
   {
     q: "What if my Emith requests run out?",
@@ -270,7 +270,7 @@ const DEMO_PLANS: FullPlan[] = [
     free_talk_seconds: 600,
     free_talk_period: "lifetime",
     name: "Free",
-    tagline: "For trying Uzyra. No card needed.",
+    tagline: "For trying Uzywa. No card needed.",
     price_cents: 0,
     yearly_cents: 0,
     max_flashcards: 100,
@@ -435,7 +435,7 @@ function PricingPage() {
     (p) => (p.billing_kind ?? "monthly") === (lifetime ? "lifetime" : "monthly"),
   );
   const hasPacks = packsVisible && published.some((p) => p.billing_kind === "lifetime");
-  // The Uzyra plans in a row; Books Reader in its own card under them.
+  // The Uzywa plans in a row; Books Reader in its own card under them.
   const ladder = live.filter((p) => p.slug !== BOOKS_READER);
   const reader = live.find((p) => p.slug === BOOKS_READER);
 
@@ -450,7 +450,7 @@ function PricingPage() {
       ),
   );
   const hasYearly = recurring.some((p) => (p.yearly_cents ?? 0) > 0);
-  // Uzyra renews every month; the switch says "Monthly" once every paid plan does.
+  // Uzywa renews every month; the switch says "Monthly" once every paid plan does.
   const allMonthly = recurring
     .filter((p) => (p.price_cents ?? 0) > 0)
     .every((p) => planBillingMonths(p) === 1);
@@ -851,7 +851,7 @@ function PricingPage() {
             id="services-title"
             className="text-[28px] font-[450] leading-[1.06] tracking-[-0.035em] md:text-[34px]"
           >
-            What you can do with Uzyra
+            What you can do with Uzywa
           </h2>
           <p className="mt-3 max-w-xl text-[14.5px] leading-[1.5] text-white/45">
             Every plan has all of it. Bigger plans give more minutes and requests.

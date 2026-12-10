@@ -1,5 +1,5 @@
 /**
- * Uzyra, alive: plays the clips of its mood one after another (a little faster than they are
+ * Uzywa, alive: plays the clips of its mood one after another (a little faster than they are
  * written), blends from wherever it is into the next one (never jumping), blinks, changes its eyes
  * inside a blink so the swap is never seen, follows the pointer with its eyes and then its body,
  * reacts to taps, and moves with the voices in a conversation.
@@ -313,7 +313,7 @@ export function createMascot(options: MascotOptions = {}) {
 
 export type Mascot = ReturnType<typeof createMascot>;
 
-/** Uzyra at rest: the first paint, the still frame, and what the intro film's dots draw. */
+/** Uzywa at rest: the first paint, the still frame, and what the intro film's dots draw. */
 export function restFrame(size = 200): MascotFrame {
   return mascotFrame(REST_POSE, FACES.neutral, {
     samples: Math.round(clamp(size * 0.6, 48, 168)),

@@ -1,6 +1,6 @@
 // The practice questions in a real browser: answering plays the right or wrong sound, colours the
 // options, shows why (and why a wrong pick is wrong), fills the progress dots, and at the end shows
-// the score and "try the wrong ones again"; "explain it more" hands the question to Uzyra.
+// the score and "try the wrong ones again"; "explain it more" hands the question to Uzywa.
 // The sounds are recorded instead of played. Needs Playwright with Chromium (CI installs it; locally
 // set PLAYWRIGHT_MODULE to an installed copy if `playwright` is not in node_modules).
 import assert from "node:assert/strict";
@@ -141,7 +141,7 @@ test("questions: sounds, colours, why and why-not, dots, score, retry, explain m
     await page.getByText("y قبلها ساكن: ies مش ys.").waitFor();
     assert.equal(await dot(0).getAttribute("data-state"), "wrong");
 
-    // "Explain it more" hands the question and the pick to Uzyra.
+    // "Explain it more" hands the question and the pick to Uzywa.
     await page.getByRole("button", { name: /اشرحلي أكثر/ }).click();
     const explained = await page.evaluate(
       () => (window as unknown as { __explained: unknown }).__explained,

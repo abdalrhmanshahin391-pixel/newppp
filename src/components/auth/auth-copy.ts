@@ -48,11 +48,11 @@ const EN = {
   forgotLink: "Forgot your password?",
   signIn: "Sign in",
   signingIn: "Signing in…",
-  newHere: "New to Uzyra?",
+  newHere: "New to Uzywa?",
   createAccountLink: "Create account",
   fillBoth: "Please fill in your email and password.",
   offline:
-    "Uzyra cannot reach its account service right now. Your password was not rejected; please try again in a moment.",
+    "Uzywa cannot reach its account service right now. Your password was not rejected; please try again in a moment.",
   unverified:
     "Your email isn't verified yet. Open the verification link we sent you, then sign in again. Check your spam folder too.",
   mismatch: "That email and password don't match.",
@@ -64,8 +64,8 @@ const EN = {
   close: "Close",
   // sign up
   signupGoogle: "Sign up with Google",
-  googleAgree: "By continuing with Google you agree to Uzyra's",
-  agree: "I agree to Uzyra's",
+  googleAgree: "By continuing with Google you agree to Uzywa's",
+  agree: "I agree to Uzywa's",
   createAccount: "Create account",
   creating: "Creating your account…",
   haveAccountQ: "Already have an account?",
@@ -74,7 +74,7 @@ const EN = {
   fixOne: "Let's fix one thing",
   checkInfo: "Please check your information.",
   usernameTaken: "That username is already in use",
-  usernameTakenHint: "Usernames are unique on Uzyra. Here are a few that are free right now:",
+  usernameTakenHint: "Usernames are unique on Uzywa. Here are a few that are free right now:",
   phoneTaken: "This phone number already has an account",
   phoneTakenHint:
     "You can sign in with that account, or leave the phone field empty and add a different number later.",
@@ -106,7 +106,7 @@ const EN = {
   // forgot
   enterEmail: "Please enter your email address.",
   resetOffline:
-    "Uzyra cannot reach its account service right now. No reset email was sent; please try again in a moment.",
+    "Uzywa cannot reach its account service right now. No reset email was sent; please try again in a moment.",
   resetSentA: "If an account exists for",
   resetSentB: "a reset link is on its way.",
   resetLine: "Enter the email you signed up with and we'll send you a link to set a new password.",
@@ -175,7 +175,7 @@ const AR: AuthCopy = {
   forgotLink: "نسيت كلمة السر؟",
   signIn: "تسجيل الدخول",
   signingIn: "جاري الدخول…",
-  newHere: "جديد على Uzyra؟",
+  newHere: "جديد على Uzywa؟",
   createAccountLink: "أنشئ حساب",
   fillBoth: "اكتب إيميلك وكلمة السر.",
   offline: "ما قدرنا نوصل لخدمة الحسابات هلأ. كلمة السر ما انرفضت، جرّب كمان شوي.",

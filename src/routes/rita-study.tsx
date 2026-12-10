@@ -11,7 +11,7 @@ type StudySearch = { lesson?: string; preview?: boolean };
 
 export const Route = createFileRoute("/rita-study")({
   head: () => ({
-    meta: [{ title: "دراسة تفاعلية — Uzyra" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "دراسة تفاعلية — Uzywa" }, { name: "robots", content: "noindex" }],
   }),
   validateSearch: (search: Record<string, unknown>): StudySearch => {
     const lesson = typeof search.lesson === "string" ? search.lesson.trim() : "";

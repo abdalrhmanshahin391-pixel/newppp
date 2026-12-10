@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 export const SPLIT_KEY = "uzyra-book-split";
 
-/** The reader's saved split between Uzyra and the book (percentages), if any. */
+/** The reader's saved split between Uzywa and the book (percentages), if any. */
 export function readSplit(): { rita: number; book: number } | undefined {
   try {
     const raw = JSON.parse(window.localStorage.getItem(SPLIT_KEY) ?? "null") as unknown;

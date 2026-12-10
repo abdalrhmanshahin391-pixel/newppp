@@ -13,7 +13,7 @@ const entry = `
 import React from 'react';import {createRoot} from 'react-dom/client';
 import {UltraHero} from './src/components/home/procreate/UltraHero';
 import {IntroCard} from './src/components/home/procreate/IntroCard';
-function Home(){return <main className="uz-home rita-cream edith-light edith-premium relative min-h-screen overflow-clip bg-black text-white" style={{fontFamily:'var(--font-grotesk)'}}><UltraHero/><IntroCard/><div className="qa-tail">Uzyra · Learn at your pace</div></main>}
+function Home(){return <main className="uz-home rita-cream edith-light edith-premium relative min-h-screen overflow-clip bg-black text-white" style={{fontFamily:'var(--font-grotesk)'}}><UltraHero/><IntroCard/><div className="qa-tail">Uzywa · Learn at your pace</div></main>}
 createRoot(document.getElementById('app')).render(<Home/>);
 `;
 const result = await build({
@@ -227,7 +227,7 @@ try {
     assert.equal(await opacity(page, ".uz-intro-word >> nth=1"), 1, "the name is in");
     assert.equal(
       (await page.locator(".uz-intro-lockup").innerText()).replace(/\s+/g, " ").trim(),
-      "Uzyra Ultra",
+      "Uzywa Ultra",
     );
     const shot = resolve(out, engine + "-intro-" + width + ".png");
     await page.screenshot({ path: shot });

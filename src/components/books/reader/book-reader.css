@@ -1789,7 +1789,7 @@
 
 /* ==================================================================================================
    The home page's look for the reader (Nov 2026). Everything below is scoped to `.bkr-shell` (the
-   reader and its opening screen) and `.uz-rc-book` (Uzyra's column beside a book), so the study
+   reader and its opening screen) and `.uz-rc-book` (Uzywa's column beside a book), so the study
    page keeps its own. Google Sans Flex (Graphik Arabic for Arabic letters), black and white, round
    pills; the mechanics above are unchanged.
    ================================================================================================== */
@@ -1870,7 +1870,7 @@
   transition: stroke-dashoffset 320ms var(--bkr-ease);
 }
 
-/* Phones: «الكتاب | يوزرا» as one switch of two pills, the chosen one black. */
+/* Phones: «الكتاب | يوزيوا» as one switch of two pills, the chosen one black. */
 .bkr-switch {
   display: flex;
   flex: none;
@@ -2183,7 +2183,7 @@
   border-color: var(--bkr-ink);
 }
 
-/* Uzyra's column beside a book. */
+/* Uzywa's column beside a book. */
 .uz-rc.uz-rc-book {
   --rc-page: #fff;
   isolation: isolate;
@@ -2316,7 +2316,7 @@
 .uz-rc-book .uz-rc-word.is-small {
   font-size: 12.5px;
 }
-/* The conversation: Uzyra's answers bigger (15px) for reading; the reader's words in a soft
+/* The conversation: Uzywa's answers bigger (15px) for reading; the reader's words in a soft
    bubble with a black tag. */
 .uz-rc-book .uz-rc-chat {
   gap: 28px;

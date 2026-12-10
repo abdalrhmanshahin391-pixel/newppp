@@ -5,7 +5,7 @@ import { joinSheet, splitSheet } from "./rita-sheet.ts";
 // The voice worker drops it before speech; this removes it from what the page shows, so the
 // live chat never displays it either. Only specific openings match, so normal sentences pass.
 const NOTE_OPENING =
-  /^(?:the\s+)?(?:user|learner)\s+(?:wants?|asks?|asked|said|says|is|needs?|has|would)\b|^(?:we|uzyra|rita|assistant)\s+(?:should|must|need to|needs to)\s+(?:respond|answer|reply|continue|explain)\b|^(?:learner_act|directive|last_question|topic_paused|response_type|teaching_strategy)\b|^(?:respond|answer|reply)\s+in\s+(?:arabic|jordanian)\b/i;
+  /^(?:the\s+)?(?:user|learner)\s+(?:wants?|asks?|asked|said|says|is|needs?|has|would)\b|^(?:we|uzywa|uzyra|rita|assistant)\s+(?:should|must|need to|needs to)\s+(?:respond|answer|reply|continue|explain)\b|^(?:learner_act|directive|last_question|topic_paused|response_type|teaching_strategy)\b|^(?:respond|answer|reply)\s+in\s+(?:arabic|jordanian)\b/i;
 
 // [[WAIT]]: the model's "they have not finished" (the worker swallows it before it is spoken or
 // sent; this only keeps it off the page if one ever slips through).

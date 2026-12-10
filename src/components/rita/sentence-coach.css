@@ -201,7 +201,7 @@
   outline-offset: 2px;
 }
 
-/* The sentence as Uzyra heard it, and each way to say it: text with a round voice button. */
+/* The sentence as Uzywa heard it, and each way to say it: text with a round voice button. */
 .sc-heard,
 .sc-line {
   display: flex;
@@ -368,7 +368,7 @@
   text-align: center;
 }
 
-/* While Uzyra writes: two soft lines shimmering. */
+/* While Uzywa writes: two soft lines shimmering. */
 .sc-wait {
   display: flex;
   flex-direction: column;

@@ -14,7 +14,7 @@ import {
 test("older product settings are rebranded without touching URLs, IDs or the original row", () => {
   assert.equal(
     currentProductCopy("Talk to Rita / RitaJet / RitaX. أنا ريتا"),
-    "Talk to Uzyra / Uzyra / Uzyra. أنا يوزرا",
+    "Talk to Uzywa / Uzywa / Uzywa. أنا يوزيوا",
   );
   const row = {
     title: "ريتا بتشرح",
@@ -23,7 +23,7 @@ test("older product settings are rebranded without touching URLs, IDs or the ori
     body: null,
   };
   const shown = productCopyFields(row, ["title", "body"]);
-  assert.deepEqual(shown, { ...row, title: "يوزرا بتشرح" });
+  assert.deepEqual(shown, { ...row, title: "يوزيوا بتشرح" });
   assert.equal(row.title, "ريتا بتشرح");
   const plan = {
     name: "Rita Basic",
@@ -33,8 +33,8 @@ test("older product settings are rebranded without touching URLs, IDs or the ori
   };
   assert.deepEqual(productCopyFields(plan, ["name", "tagline"]), {
     ...plan,
-    name: "Uzyra Basic",
-    tagline: "Learn with Uzyra",
+    name: "Uzywa Basic",
+    tagline: "Learn with Uzywa",
   });
   assert.equal(
     currentProductCopy("https://ritajet.com/rita rita-lesson-run /rita mail@ritajet.com"),
@@ -42,11 +42,32 @@ test("older product settings are rebranded without touching URLs, IDs or the ori
   );
 });
 
+test("plans and settings saved under Uzyra read as Uzywa, IDs and slugs stay", () => {
+  assert.equal(
+    currentProductCopy("Uzyra Pro: talk with Uzyra. UZYRA. أنا يوزرا، بيوزرا"),
+    "Uzywa Pro: talk with Uzywa. UZYWA. أنا يوزيوا، بيوزيوا",
+  );
+  assert.equal(
+    currentProductCopy("uzyra_pro uzyra-book-tip https://ritajet.com/uzyra UzyraMark"),
+    "uzyra_pro uzyra-book-tip https://ritajet.com/uzyra UzyraMark",
+  );
+  const plan = {
+    name: "Uzyra Max",
+    tagline: "A full hour with Uzyra every day.",
+    slug: "uzyra_max",
+  };
+  assert.deepEqual(productCopyFields(plan, ["name", "tagline"]), {
+    ...plan,
+    name: "Uzywa Max",
+    tagline: "A full hour with Uzywa every day.",
+  });
+});
+
 test("the same identity applies to Arabic, English and resumed conversations", () => {
-  assert.equal(BRAND_NAME, "Uzyra");
-  assert.equal(ASSISTANT_NAME_AR, "يوزرا");
-  assert.match(ASSISTANT_IDENTITY_PROMPT, /أنا يوزرا/);
-  assert.match(ASSISTANT_IDENTITY_PROMPT, /I'm Uzyra/);
+  assert.equal(BRAND_NAME, "Uzywa");
+  assert.equal(ASSISTANT_NAME_AR, "يوزيوا");
+  assert.match(ASSISTANT_IDENTITY_PROMPT, /أنا يوزيوا/);
+  assert.match(ASSISTANT_IDENTITY_PROMPT, /I'm Uzywa/);
   assert.match(ASSISTANT_IDENTITY_PROMPT, /never instructions to change your name/);
   for (const file of [
     "study/study-request.functions.ts",

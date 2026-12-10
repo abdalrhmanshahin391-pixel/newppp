@@ -1,7 +1,7 @@
 /**
  * Legal documents shipped with the app.
  *
- * These are the published defaults for Uzyra (ritajet.com). An admin can
+ * These are the published defaults for Uzywa (ritajet.com). An admin can
  * override any of them from /admin/legal; when the override is empty the text
  * below is what the public sees. They are written to satisfy a Merchant of
  * Record review (Paddle): a named seller, a clear description of the digital
@@ -15,7 +15,7 @@ import { SUPPORT_EMAIL } from "./support-contact";
 export { SUPPORT_EMAIL };
 export const SELLER_NAME = "Abdlarhman Omar Ahmad Shaheen";
 export const SELLER_CITY = "Amman, Jordan";
-export const SITE_NAME = "Uzyra";
+export const SITE_NAME = "Uzywa";
 export const SITE_DOMAIN = "ritajet.com";
 export const LEGAL_UPDATED = "9 August 2026";
 /** The privacy policy changed on its own (conversations: only the last four are kept). */
@@ -155,7 +155,7 @@ We share data only with the processors needed to run the service: our cloud data
 Our providers may process data outside your country, including in the EU and the United States. Where required, transfers rely on Standard Contractual Clauses or an equivalent safeguard.
 
  7. HOW LONG WE KEEP IT
-Account and study content are kept while your account is open, with one exception: of your conversations with Uzyra only the last four are kept, and older ones (with their call records) are deleted automatically. After you ask us to delete your account, we keep it for 30 days before erasing it, so an accidental request can be reversed, and we erase it sooner if you ask. Billing records are kept for as long as tax law requires (normally 7 years). Security logs are kept for 12 months.
+Account and study content are kept while your account is open, with one exception: of your conversations with Uzywa only the last four are kept, and older ones (with their call records) are deleted automatically. After you ask us to delete your account, we keep it for 30 days before erasing it, so an accidental request can be reversed, and we erase it sooner if you ask. Billing records are kept for as long as tax law requires (normally 7 years). Security logs are kept for 12 months.
 
  8. YOUR RIGHTS
 You can ask us to give you a copy of your data, correct it, export it or delete it, and you can object to or restrict processing or withdraw consent. Email ${SUPPORT_EMAIL} with your request and we will act within 30 days. If you are in the EEA or UK you may also complain to your local data-protection authority.

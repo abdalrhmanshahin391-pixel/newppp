@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { UZYRA_MARK_PATHS, UZYRA_MARK_VIEWBOX } from "@/lib/brand";
 
 /**
- * The drawings on the two Uzyra cards at the top of /learn. Flat shapes with a darker "lip" under
- * each one, like the white button below them; the Uzyra mark is the hero, never a character.
+ * The drawings on the two Uzywa cards at the top of /learn. Flat shapes with a darker "lip" under
+ * each one, like the white button below them; the Uzywa mark is the hero, never a character.
  * Decorative only: the card's link carries the name.
  */
 
@@ -49,7 +49,7 @@ function TypingBubble({
   );
 }
 
-/** Free talk: the Uzyra mark in a big speech bubble, with two "typing" bubbles beside it. */
+/** Free talk: the Uzywa mark in a big speech bubble, with two "typing" bubbles beside it. */
 export function TalkCardArt() {
   return (
     <svg
@@ -70,7 +70,7 @@ export function TalkCardArt() {
   );
 }
 
-/** Lessons: a yellow book with the Uzyra mark on its cover, a pink ribbon and a green book behind. */
+/** Lessons: a yellow book with the Uzywa mark on its cover, a pink ribbon and a green book behind. */
 export function LessonsCardArt() {
   return (
     <svg
@@ -124,7 +124,7 @@ function Card({
   );
 }
 
-/** Flashcards: a fanned stack, the front card showing the Uzyra mark. */
+/** Flashcards: a fanned stack, the front card showing the Uzywa mark. */
 export function FlashcardsCardArt() {
   return (
     <svg
@@ -146,7 +146,7 @@ export function FlashcardsCardArt() {
 
 /**
  * Repeat: two sentence cards, one above the other. The top one is said (dark words, a green tick);
- * the bottom one is being said: its first words dark, the rest grey, Uzyra's mark speaking beside it.
+ * the bottom one is being said: its first words dark, the rest grey, Uzywa's mark speaking beside it.
  */
 export function RepeatCardArt() {
   const bars = (x: number, y: number, dark: number, widths: number[]) => {

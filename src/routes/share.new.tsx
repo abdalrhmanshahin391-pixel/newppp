@@ -21,13 +21,13 @@ export const Route = createFileRoute("/share/new")({
   },
   head: () => ({
     meta: [
-      { title: "Share your flashcards | Uzyra" },
+      { title: "Share your flashcards | Uzywa" },
       {
         name: "description",
         content:
           "Pick the subjects and sub-subjects you want to share and publish them as a flashcard deck other students can study.",
       },
-      { property: "og:title", content: "Share your flashcards on Uzyra" },
+      { property: "og:title", content: "Share your flashcards on Uzywa" },
       {
         property: "og:description",
         content: "Publish your subjects as a deck other students can study and save.",
@@ -205,7 +205,7 @@ function ShareNew() {
               toSpace ? "bg-[#f4f4f8] text-[#1a4ba8]" : "bg-[#f4f4f8] text-[#8a5200]"
             }`}
           >
-            {toSpace ? "🔒 Space members only" : "🌍 Everyone on Uzyra"}
+            {toSpace ? "🔒 Space members only" : "🌍 Everyone on Uzywa"}
           </span>
         </div>
 

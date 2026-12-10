@@ -4,7 +4,7 @@ export const ALLOWED_EVENTS = new Set([
   "speech_start",
   "speech_end",
   "start_clicked",
-  // The steps from the end of the hold to Uzyra's first sound (Dec 2026): the voice libraries
+  // The steps from the end of the hold to Uzywa's first sound (Dec 2026): the voice libraries
   // with the conversation row, that row alone (made during the hold when it could be), and her
   // first audible audio (in a free conversation, her welcome).
   "imports_ready",

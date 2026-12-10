@@ -1,4 +1,4 @@
-// Hand-drawn geometry for Uzyra's board: straight strokes bow a little, gentle curves (a wave, an
+// Hand-drawn geometry for Uzywa's board: straight strokes bow a little, gentle curves (a wave, an
 // arc) are drawn smooth instead of as a chain of corners, loops overshoot where they close, and a
 // circled word sits in a hand-drawn rounded box. Deterministic: the same step always draws the
 // same way (the seed is the stroke's place on the board).

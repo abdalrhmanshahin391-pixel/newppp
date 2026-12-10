@@ -1,4 +1,4 @@
-/* The stops of the lesson map as small illustrated objects with Uzyra's eyes. The drawings are
+/* The stops of the lesson map as small illustrated objects with Uzywa's eyes. The drawings are
    in src/lib/rita-path-art.ts; this file moves them. Only transform and opacity animate, and each
    stop starts its blink at its own moment (--i) so the road never blinks in step. */
 
@@ -246,7 +246,7 @@
   background: #c5cad6;
 }
 
-/* Uzyra's cube beside the current stop (lp-buddy: .lp-guide is the unit guide sheet). */
+/* Uzywa's cube beside the current stop (lp-buddy: .lp-guide is the unit guide sheet). */
 .lp-buddy {
   position: absolute;
   top: 0;

@@ -345,8 +345,8 @@ export function ConversationLibrary(props: Props) {
           </h3>
           <p className="cv-empty-text">
             {t(
-              "Talk with Uzyra about anything. Every conversation is saved here, ready to continue.",
-              "احكي مع يوزرا عن أي إشي. كل محادثة بتنحفظ هون وبتقدر تكمّلها وقت ما بدك.",
+              "Talk with Uzywa about anything. Every conversation is saved here, ready to continue.",
+              "احكي مع يوزيوا عن أي إشي. كل محادثة بتنحفظ هون وبتقدر تكمّلها وقت ما بدك.",
             )}
           </p>
           <button

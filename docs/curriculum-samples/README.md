@@ -1,4 +1,4 @@
-# Sample curriculum for Uzyra lessons
+# Sample curriculum for Uzywa lessons
 
 Two small A1 English books for testing the curriculum flow without spending AI credits.
 

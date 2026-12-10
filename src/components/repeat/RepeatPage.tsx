@@ -24,7 +24,7 @@ type Lang = "en" | "ar";
 type Step = "intro" | "play" | "end";
 type Result = { sentence: RepeatSentence; result: "right" | "skipped" };
 
-/** Repeat: Uzyra says a sentence, the learner says it back, each word turns black as it is said. */
+/** Repeat: Uzywa says a sentence, the learner says it back, each word turns black as it is said. */
 export function RepeatPage() {
   const lang = useUiLanguage();
   // The sentences follow the learning language: German learners repeat German sentences.
@@ -142,23 +142,23 @@ function Intro({
       </h1>
       <p className="rp-hero-line">
         {t(
-          `Uzyra says a sentence in ${speech === "de" ? "German" : "English"}, you say it back. Every word you say right turns black.`,
-          `Uzyra بتحكي جملة ${speech === "de" ? "بالألماني" : "بالإنجليزي"}، وإنت بتكررها بصوتك. كل كلمة بتلفظها صح بتصير سودا.`,
+          `Uzywa says a sentence in ${speech === "de" ? "German" : "English"}, you say it back. Every word you say right turns black.`,
+          `Uzywa بتحكي جملة ${speech === "de" ? "بالألماني" : "بالإنجليزي"}، وإنت بتكررها بصوتك. كل كلمة بتلفظها صح بتصير سودا.`,
         )}
       </p>
       <span className="rp-hero-art" aria-hidden="true">
         <RepeatCardArt />
       </span>
       <ol className="rp-hero-steps">
-        <li>{t("Listen to Uzyra", "اسمع Uzyra")}</li>
+        <li>{t("Listen to Uzywa", "اسمع Uzywa")}</li>
         <li>{t("Say it back", "كررها بصوتك")}</li>
         <li>{t("10 cards", "10 بطاقات")}</li>
       </ol>
       {mode === "none" ? (
         <p className="rp-note" role="alert">
           {t(
-            "This browser can't hear the microphone. Open Uzyra in Safari or Chrome to play.",
-            "هاد المتصفح ما بيقدر يسمع المايك. افتح Uzyra على سفاري أو كروم عشان تلعب.",
+            "This browser can't hear the microphone. Open Uzywa in Safari or Chrome to play.",
+            "هاد المتصفح ما بيقدر يسمع المايك. افتح Uzywa على سفاري أو كروم عشان تلعب.",
           )}
         </p>
       ) : (
@@ -169,8 +169,8 @@ function Intro({
       {blocked && (
         <p className="rp-note" role="alert">
           {t(
-            "Uzyra needs your microphone to hear you. Allow it for this site in the browser settings, then tap Start again.",
-            "Uzyra بدها المايك عشان تسمعك. اسمح للموقع يستخدم المايك من إعدادات المتصفح، وبعدين اضغط ابدأ كمان مرة.",
+            "Uzywa needs your microphone to hear you. Allow it for this site in the browser settings, then tap Start again.",
+            "Uzywa بدها المايك عشان تسمعك. اسمح للموقع يستخدم المايك من إعدادات المتصفح، وبعدين اضغط ابدأ كمان مرة.",
           )}
         </p>
       )}
@@ -380,7 +380,7 @@ function RepeatGame({
     [hear, newRun, round, speech],
   );
 
-  // Each new card: Uzyra says it, then listens.
+  // Each new card: Uzywa says it, then listens.
   useEffect(() => {
     setShowAr(false);
     setTried(false);
@@ -425,7 +425,7 @@ function RepeatGame({
 
   const label =
     phase === "speaking"
-      ? t("Uzyra is speaking…", "Uzyra عم تحكي…")
+      ? t("Uzywa is speaking…", "Uzywa عم تحكي…")
       : phase === "listening"
         ? t("Say the sentence…", "كرر العبارة…")
         : phase === "right"
@@ -433,9 +433,9 @@ function RepeatGame({
           : phase === "paused"
             ? t("Paused", "متوقف")
             : problem === "denied"
-              ? t("Uzyra can't use the microphone", "Uzyra مش قادرة تستخدم المايك")
+              ? t("Uzywa can't use the microphone", "Uzywa مش قادرة تستخدم المايك")
               : problem === "failed"
-                ? t("Uzyra couldn't hear you", "Uzyra ما قدرت تسمعك")
+                ? t("Uzywa couldn't hear you", "Uzywa ما قدرت تسمعك")
                 : t("Not all of it yet. Try again", "لسا مش كاملة. جرّب كمان مرة");
 
   const resume = () => {

@@ -9,15 +9,15 @@ import { AiEnginePanel } from "@/components/admin/AiEnginePanel";
 export const Route = createFileRoute("/admin/ai")({
   head: () => ({
     meta: [
-      { title: "AI engine — Uzyra admin" },
+      { title: "AI engine — Uzywa admin" },
       {
         name: "description",
-        content: "One page to give every Uzyra AI tool its Gemini key, model and live test.",
+        content: "One page to give every Uzywa AI tool its Gemini key, model and live test.",
       },
-      { property: "og:title", content: "AI engine — Uzyra admin" },
+      { property: "og:title", content: "AI engine — Uzywa admin" },
       {
         property: "og:description",
-        content: "Keys, models and live tests for every Uzyra AI tool.",
+        content: "Keys, models and live tests for every Uzywa AI tool.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -68,7 +68,7 @@ function AiEnginePage() {
             to="/admin/rita-voice"
             className="inline-flex items-center gap-2 rounded-2xl bg-violet-500 px-4 py-3 text-sm font-bold text-white hover:bg-violet-400"
           >
-            <Key className="h-4 w-4" /> Uzyra Realtime Voice v3
+            <Key className="h-4 w-4" /> Uzywa Realtime Voice v3
           </Link>
           <Link
             to="/admin/ai-keys"

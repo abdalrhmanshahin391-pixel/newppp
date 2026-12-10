@@ -5,12 +5,12 @@ export const Route = createFileRoute("/forgot-password")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Reset your password — Uzyra" },
+      { title: "Reset your password — Uzywa" },
       {
         name: "description",
-        content: "Send yourself a password reset link for your Uzyra account.",
+        content: "Send yourself a password reset link for your Uzywa account.",
       },
-      { property: "og:title", content: "Reset your password — Uzyra" },
+      { property: "og:title", content: "Reset your password — Uzywa" },
       { property: "og:description", content: "Get a reset link by email and set a new password." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

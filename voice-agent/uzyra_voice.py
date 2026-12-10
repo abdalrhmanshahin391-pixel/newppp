@@ -1,4 +1,4 @@
-"""Uzyra's voice (Cartesia, sonic-3.6): one place for the whole worker.
+"""Uzywa's voice (Cartesia, sonic-3.6): one place for the whole worker.
 
 Huda ("Approachable Speaker") since Dec 2026, chosen by the owner after Layan. The live call
 (bot.py), the whiteboard narration and the study circle's recorded lines (uzyra_voice_lines.py)

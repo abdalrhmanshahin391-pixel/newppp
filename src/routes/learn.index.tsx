@@ -4,16 +4,16 @@ import { LearnHome } from "@/components/learn/LearnHome";
 export const Route = createFileRoute("/learn/")({
   head: () => ({
     meta: [
-      { title: "Start Learning — Uzyra Study Hub" },
+      { title: "Start Learning — Uzywa Study Hub" },
       {
         name: "description",
         content:
-          "Talk to Uzyra and open every study tool from one place: flashcards, summaries, question bank, planner and German.",
+          "Talk to Uzywa and open every study tool from one place: flashcards, summaries, question bank, planner and German.",
       },
-      { property: "og:title", content: "Start Learning — Uzyra Study Hub" },
+      { property: "og:title", content: "Start Learning — Uzywa Study Hub" },
       {
         property: "og:description",
-        content: "Uzyra, your flashcards, your plan and every study tool in one place.",
+        content: "Uzywa, your flashcards, your plan and every study tool in one place.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

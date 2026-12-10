@@ -397,7 +397,7 @@ export async function askPracticeModel(
 
 /** What the learner reads for each failure. */
 export const PRACTICE_FAILURE_TEXT: Record<PracticeFailure, string> = {
-  busy: "يوزرا مشغولة شوي. جرّب كمان لحظات.",
+  busy: "يوزيوا مشغولة شوي. جرّب كمان لحظات.",
   slow: "تأخر الرد هالمرة. جرّب مرة ثانية.",
   failed: "ما زبطت هالمرة. جرّب مرة ثانية.",
   no_key: "التدريب مش مفعّل على الموقع لسا. هاد إعداد عند الإدارة، وإعادة المحاولة ما بتفيد.",
@@ -745,7 +745,7 @@ export function retryWrong(
   return { answers: kept, first: Math.max(0, first) };
 }
 
-/** The learner's words to Uzyra for "explain it more": the question, the options and the answer. */
+/** The learner's words to Uzywa for "explain it more": the question, the options and the answer. */
 export function questionForUzyra(
   question: StudyMcq,
   chosen: number | undefined,

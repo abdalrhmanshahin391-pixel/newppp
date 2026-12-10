@@ -41,7 +41,7 @@ export type LessonLike = {
 export type LessonReadiness = "published" | "ready" | "warnings" | "no_slides" | "archived";
 
 /**
- * A book lesson's state in the review list. Book lessons are slides on the right and Uzyra on the
+ * A book lesson's state in the review list. Book lessons are slides on the right and Uzywa on the
  * left, so a lesson is ready once its slides are linked. "warnings": the review of the slides
  * raised points to look at (it can still be published). "no_slides": the slides are not made or
  * not linked yet, so it cannot be published.

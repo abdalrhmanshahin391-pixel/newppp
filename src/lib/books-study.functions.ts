@@ -1,8 +1,8 @@
-// Uzyra's circle on a book page: a written explanation, flashcards and four-option questions about
+// Uzywa's circle on a book page: a written explanation, flashcards and four-option questions about
 // what the reader selected. The server reads the page's own text (with the reader's session, so
 // only published books are readable), checks that the selection is really on that page, counts the
 // request against the same generous limits as the lessons (books_take_study_quota), then asks the
-// model. Uzyra reads the page's text, never the browser's: a selection cannot carry instructions.
+// model. Uzywa reads the page's text, never the browser's: a selection cannot carry instructions.
 import { ASSISTANT_IDENTITY_PROMPT } from "@/lib/brand";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -53,7 +53,7 @@ const BookInput = z.object({
    * A reader's own private book (user_books): its pages are read on the device from the PDF, so
    * the page's text comes with the request (the server checks the book is theirs and the
    * selection is in that text). A library book read from its PDF sends the page's text too, and a
-   * selection in one of Uzyra's answers sends that answer.
+   * selection in one of Uzywa's answers sends that answer.
    */
   own: z.boolean().optional(),
   /** Flashcards only: the selection's important words, or its whole sentences. */
@@ -132,7 +132,7 @@ async function resolveBookRequest(
     else return unavailable;
     book = found;
   }
-  // A selection in one of Uzyra's answers comes with that answer as its text (as in the lessons).
+  // A selection in one of Uzywa's answers comes with that answer as its text (as in the lessons).
   const found =
     pageQuote(data.selection, pageText) ??
     (data.pageText && data.pageText !== pageText ? pageQuote(data.selection, data.pageText) : null);
@@ -177,14 +177,14 @@ async function resolveBookRequest(
   );
   if (error) {
     const missing = NOT_APPLIED.test(`${error.code ?? ""} ${error.message ?? ""}`);
-    // A private book is only counted once its migration is applied; until then Uzyra says so
+    // A private book is only counted once its migration is applied; until then Uzywa says so
     // (a library book before its migration has no pages to read either).
     if (data.own && missing)
       return {
         result: {
           ok: false,
           code: "unavailable",
-          message: "يوزرا لسا مش مفعّلة على كتبك الخاصة. جرّب بعدين.",
+          message: "يوزيوا لسا مش مفعّلة على كتبك الخاصة. جرّب بعدين.",
         },
       };
     if (!missing) console.warn("Book study quota check failed", error.message);
@@ -258,7 +258,7 @@ export const bookStudyText = createServerFn({ method: "POST" })
     if ("result" in outcome) return outcome.result;
     const { resolveRitaV3Key } = await import("@/lib/rita-v3.server");
     const key = await resolveRitaV3Key("groq", "GROQ_API_KEY");
-    if (!key) return { ok: false, code: "failed", message: "يوزرا مش متاحة هلأ. جرّب كمان شوي." };
+    if (!key) return { ok: false, code: "failed", message: "يوزيوا مش متاحة هلأ. جرّب كمان شوي." };
     const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
     const taken = await takeGroqRequestFor(context);
     if (!taken.ok) return { ok: false, code: "failed", message: taken.message };
@@ -284,16 +284,16 @@ export const bookStudyText = createServerFn({ method: "POST" })
         signal: AbortSignal.timeout(data.action === "translate" ? 30_000 : 15_000),
       });
       if (response.status === 429)
-        return { ok: false, code: "failed", message: "يوزرا مشغولة شوي. جرّب كمان لحظات." };
+        return { ok: false, code: "failed", message: "يوزيوا مشغولة شوي. جرّب كمان لحظات." };
       if (!response.ok)
-        return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+        return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
       const json = await response.json();
       const text = String(json?.choices?.[0]?.message?.content ?? "").trim();
       if (!text)
-        return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+        return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
       return { ok: true, quote: outcome.quote, text: text.slice(0, 8000) };
     } catch {
-      return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+      return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
     }
   });
 

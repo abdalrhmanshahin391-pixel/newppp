@@ -1,6 +1,6 @@
-# DESIGN.md — the visual system of Uzyra
+# DESIGN.md — the visual system of Uzywa
 
-## Home top (Uzyra Ultra)
+## Home top (Uzywa Ultra)
 
 The first thing on `/` (`UltraHero`). White page; behind it a field of small black marks on a loose
 grid (24px, 20px on phones). A soft ring follows the pointer, or drifts slowly on its own; marks
@@ -8,7 +8,7 @@ under it grow into short dashes that point away from its centre and are pushed o
 back to faint dots. Black only, never coloured. Plain WebGL, no library; it draws only while on
 screen and holds still with reduced motion.
 
-Order: «Meet», Uzyra's cube (30px, its usual idle life) and «Uzyra Ultra» on one line; the headline
+Order: «Meet», Uzywa's cube (30px, its usual idle life) and «Uzywa Ultra» on one line; the headline
 «Learn a language by speaking it.», typed in letter by letter with a caret that blinks out; then
 the cube again, large (168–264px). No buttons here: «Start learning» stays in the top bar and the
 next sections. The headline is the page's only `h1`, in Google Sans Flex 450 with its own size
@@ -29,8 +29,8 @@ section. We used its numbers and behaviour, not its code or video.
   - 0–0.5s: dots fly in and draw the cube's resting outline.
   - 0.35–1.2s: the cube grows to 46% of the card's height, with a soft white glow behind it.
   - 1.2–1.7s: it shrinks into its place beside the name.
-  - Around 1.6s: the live Uzyra (blue body, white eyes) takes over from the white dots.
-  - «Uzyra», then «Ultra», wipe in from the left.
+  - Around 1.6s: the live Uzywa (blue body, white eyes) takes over from the white dots.
+  - «Uzywa», then «Ultra», wipe in from the left.
   - Behind everything, a slanted ring of dots turns slowly.
   - The film repeats every 12s. It starts when 40% of the card is in view and stops off screen.
 - **Controls:**
@@ -49,7 +49,7 @@ section. We used its numbers and behaviour, not its code or video.
 Under the intro card. Its layout and motion follow the reference landing page's statement and
 feature sections: we used their sizes and timings, not their code, words, icons or product screens.
 
-- **Statement:** "Uzyra is a voice tutor and a study space in one…", 54px (34px on phones), typed
+- **Statement:** "Uzywa is a voice tutor and a study space in one…", 54px (34px on phones), typed
   in at 0.02s a letter with a caret once its top is 80% down the screen. Above it, a row of 98px
   circles (70px on phones) with seven lucide icons: mic, file, layers, games, star, headphones,
   graduation cap.
@@ -65,7 +65,7 @@ feature sections: we used their sizes and timings, not their code, words, icons 
     letter: 0.1s each, 0.005s apart.
 - **Pictures:**
   - **Talk:** on black, the learner's line («كيف أحكي بدي ماي بالألماني؟»), the live cube speaking,
-    then Uzyra's reply. The German in it is a button: it opens its meaning and how to say it (it
+    then Uzywa's reply. The German in it is a button: it opens its meaning and how to say it (it
     opens by itself the first time).
   - **Keep every word:** the saved words fill in one by one, then fold into a fanned stack of
     flashcards. The button switches between the list and the cards.
@@ -92,12 +92,12 @@ that would break their joined shapes.
   - The demo sits in a 36px card with larger text; the language being heard is a black pill.
   - In the timeline, each bar draws itself with the scroll: it grows from its start as the card
     rises from 90% to 30% of the screen, one lane a little after the one above. Your speech is
-    grey, Uzyra's steps light grey, and her speech black.
+    grey, Uzywa's steps light grey, and her speech black.
   - The six facts are 36px cards with letter-by-letter text. The measured number counts up from 0
     to 75 the first time it is seen.
 - **Removed:** the old "Practise out loud" trio (`FeatureTrio`), and the lecture row in favour of
   "Keep every word". All blue on these sections is now black or grey. In Nov 2026 the owner also
-  asked for the end of the home page to go: «Ask Uzyra anything» (`AskAnything`), the voice band
+  asked for the end of the home page to go: «Ask Uzywa anything» (`AskAnything`), the voice band
   (`VoiceBand`), the sticker shelf (`StickerShelf`), the questions (`HomeFaq`) and the closing
   invitation (`FinalCta`). The home now runs UltraHero, IntroCard, FeatureExplorer, the topic
   pills, the library window and Under the hood, then the footer. Do not bring them back unasked.
@@ -110,14 +110,14 @@ The last section before the footer, after Under the hood. A big black card (36px
 phones, 6px from the page edges) in the spirit of the closing card on antigravity.google: their
 look studied, our own code.
 
-- **Emith**, Uzyra's study partner in lessons and books, stands large on the right (on phones
+- **Emith**, Uzywa's study partner in lessons and books, stands large on the right (on phones
   and tablets above the words). Her eight poses are cut from the owner's pixel-art sheet, with the
   white background removed and a 7px white sticker edge added (`public/media/home/emith`, WebP,
   about 20 KB each, loaded lazily): wave, idea, teach, think, laptop, listen, cheer, stand. She plays
   the next one every 2.8s while the card is on screen, landing with a small hop (0.44s squash and
   stretch); a tap plays the next one at once and throws the dashes outwards. A soft blue light sits
   behind her so her navy suit reads on the black; she floats 8px up and down.
-- **The field:** blue dashes (`#3C82F6`, Uzyra's blue) turn slowly round her, slower further out,
+- **The field:** blue dashes (`#3C82F6`, Uzywa's blue) turn slowly round her, slower further out,
   longer and brighter on a ring around her and near the mouse (which also pushes them aside). It
   is a 2D canvas, dashes batched by brightness, up to 900 (420 on narrow screens); behind the words
   most dashes are left out so the text stays easy to read.
@@ -129,10 +129,10 @@ look studied, our own code.
 
 ## Who can open what
 
-Signed out, a visitor can read about Uzyra but not use it. Open to everyone: the home page, the
+Signed out, a visitor can read about Uzywa but not use it. Open to everyone: the home page, the
 games list, the library list, the learning hub, prices and offers, the blog, about, the legal pages,
 support, and the sign-in pages. Everything else needs an account: the games themselves (Wordcraft,
-Pairs, Repeat), every study tool, talking to Uzyra, lessons, books, and shared decks, question sets
+Pairs, Repeat), every study tool, talking to Uzywa, lessons, books, and shared decks, question sets
 and summaries (a shared link asks the visitor to sign in first).
 
 - **Gate:** `RequireSignIn` sends a signed-out visitor to the site's own sign-in page (the welcome
@@ -146,7 +146,7 @@ and summaries (a shared link asks the visitor to sign in first).
 - **Their look (Nov 2026, `AuthFrame` in `src/components/auth/AuthPage.tsx`, `auth.css`):** the home
   page's language: the shared top bar (Home on the welcome page, Back on the forms), the home
   hero's field of black marks behind the whole page, Google Sans Flex. The welcome page is a
-  centred hero: «[cube] Welcome to Uzyra», the headline in light 450 rising word by word, a black
+  centred hero: «[cube] Welcome to Uzywa», the headline in light 450 rising word by word, a black
   «Get started →» pill and a white «I already have an account» pill (stacked on phones), and the
   terms line. Every form (sign in, sign up, reset, new password) sits in one white card (28px
   corners, hairline, soft shadow) that starts with the cube: a muted hint, a 32px light title, soft
@@ -157,7 +157,7 @@ and summaries (a shared link asks the visitor to sign in first).
 - **No profile step:** there is no «let's set up your profile» page after sign-up. A new account
   gets its name and username when it is made (the `handle_new_user` trigger); the rest is in
   Settings. Old links to `/welcome` go straight on to where they were heading.
-- **No install prompt:** the account menu has no «Install app» item and no «Keep Uzyra one tap
+- **No install prompt:** the account menu has no «Install app» item and no «Keep Uzywa one tap
   away» sheet.
 - **Check:** `scripts/check-guest-routes.mjs` fails CI when a route is neither on its short public
   list nor guarded.
@@ -169,13 +169,13 @@ request; they were too visible and redrew a full-screen layer 12 times a second 
 
 The home top (`UltraHero`, above) is the only hero: the earlier tap-a-word hero (headline with
 sticker pills, orbit rings, word chips, the two big buttons) was removed in Nov 2026 because the
-new top replaced it; do not bring its rings or chips back. Uzyra is a flat soft blue cube (#3C82F6) with
+new top replaced it; do not bring its rings or chips back. Uzywa is a flat soft blue cube (#3C82F6) with
 white eyes, no shadow or texture; it and its level driver stop offscreen or in hidden tabs, and
 reduced motion makes it static. Use `scripts/check-home-cube.mjs` for isolated Chromium/WebKit
 component checks, screenshots and phone/tablet videos; it uses local account/reader fixtures, not
 production voice or database.
 
-### How Uzyra moves (`RitaCube`, engine in `src/components/rita-study/mascot`)
+### How Uzywa moves (`RitaCube`, engine in `src/components/rita-study/mascot`)
 
 The look and the rhythm follow the bots on x.ai/bot, as the owner asked: the soft square shape of
 their red bot, in the blue of their blue bot (`#3C82F6`, the owner asked for exactly that blue; it
@@ -214,7 +214,7 @@ ours; none of their drawings or animation files are used.
   whole turns are folded away first so it never unwinds. A test runs 60 s of moods and voices at
   60 fps and checks no frame moves more than 5 units or turns more than 24°.
 - **Voices.** Listening: the learner's voice presses it down and tips it forward. Speaking: it
-  rises and stretches with Uzyra's voice.
+  rises and stretches with Uzywa's voice.
 - **No pointer, no taps.** By the owner's choice it does not follow the mouse or react to taps;
   it only plays its own clips.
 - **Cost.** Three SVG paths written only when they change; nothing offscreen or in hidden tabs;
@@ -257,14 +257,14 @@ Flex at 450–500, ink and white with neutral greys, round pills, 20–28px corn
 picking a conversation up again.
 
 - **Top:** `PageHero` («[cube] My conversations», «Pick up where you left off.» / «كمّل من وين
-  وقفت.», one muted line that says only the last four are kept: «آخر 4 محادثات إلك مع يوزرا محفوظة
+  وقفت.», one muted line that says only the last four are kept: «آخر 4 محادثات إلك مع يوزيوا محفوظة
   هون، والأقدم بتنحذف لحالها.») with a black 50px «+ New conversation» pill under it.
 - **Last four (Dec 2026, the owner's choice):** each account keeps its four newest conversations
   with messages, in every language together; older ones (pinned too), hidden ones and empty ones
   older than an hour are deleted from the database with their messages and their calls' turn
   records, by a trigger when a conversation gets its first message
   (`20261209200000_keep_last_four_conversations.sql`, tested in `supabase/tests/conversations`).
-  The call rows stay, for the daily voice time. The privacy policy says so. «← Uzyra» is a
+  The call rows stay, for the daily voice time. The privacy policy says so. «← Uzywa» is a
   quiet pill pinned over the hero's top corner (the arrow turns in Arabic).
 - **Admin tools** (admins only): a closed grey pill under the hero; the dashed admin strip opens
   under it.
@@ -284,12 +284,12 @@ picking a conversation up again.
   and the arrow in a grey circle in the bottom corner (3 a row at 1280, 2 at 768, 1 on phones).
   A conversation with no messages has a dashed white square and a «Not started» / «ما بلّشت» chip; an
   untouched «New conversation» title shows as «محادثة جديدة» in Arabic.
-- **States:** grey bones while loading; nothing yet shows Uzyra's cube, «Your first conversation
+- **States:** grey bones while loading; nothing yet shows Uzywa's cube, «Your first conversation
   starts here» and a black «Start a conversation»; a search with no match says so with «Clear
   search»; a failed load is a soft red line with «Try again». Admins see the review count as a
   small grey chip under each conversation.
 - **Reading one:** a 680px window with 28px corners (a sheet from the bottom on phones): the title,
-  date and count, ✕; your lines in black bubbles at the end, Uzyra's in grey at the start.
+  date and count, ✕; your lines in black bubbles at the end, Uzywa's in grey at the start.
 - **Rename and delete:** a 28px-corner window with the ✕ at the end of the title's line, white
   «Cancel» and a black «Save name» or red «Delete» pill (stacked, full width, on phones). Deleting
   names the conversation and says its saved messages go too. Exports stay in the menu's submenu.
@@ -339,8 +339,8 @@ burgundy tint with the text colour preserved. An answer selection stays within o
 excludes surrounding controls, follows scrolling/resizing and clears when a guide selection wins.
 Finger swipes still scroll before the hold threshold; a second touch cancels selection for zoom.
 
-**Uzyra's recorded lines.** Every circle action (lessons and books) has two short spoken lines in
-Jordanian Arabic («البطاقات جاهزة.», «هاي الفكرة ببساطة.», …), recorded once with Uzyra's call voice
+**Uzywa's recorded lines.** Every circle action (lessons and books) has two short spoken lines in
+Jordanian Arabic («البطاقات جاهزة.», «هاي الفكرة ببساطة.», …), recorded once with Uzywa's call voice
 (Cartesia, Huda since Dec 2026, sonic-3.6; `voice-agent/uzyra_voice.py`, `uzyra_voice_lines.py`, made again by the content-probe
 workflow's «voice-lines» task) and served from `public/sounds/uzyra/` (24 files, ~540 KB). They never
 read the answer and avoid masculine or feminine "you" forms. `voice-lines.ts` picks the line when
@@ -348,7 +348,7 @@ the action is chosen and decodes it while the answer is written (all lines are d
 time the circle opens); it plays in the same moment the answer, the cards, the questions or the
 meaning card shows, starting from the voice (the files' ~0.13 s of silence is skipped), and a line
 not ready within 250 ms is dropped rather than played late. The two lines take turns; the circle's
-sound switch silences them; nothing plays on a failure or during a call (Uzyra speaks then).
+sound switch silences them; nothing plays on a failure or during a call (Uzywa speaks then).
 Reduced motion disables selection animations. The call-start hold uses a quiet sine pad with a
 small pitch lift and a soft two-note completion; release, cancellation, blur and mute fade the
 hold sound out immediately while its visual fill may drain. Existing hold timing is unchanged.
@@ -370,14 +370,14 @@ slides back on closing; on a phone the wheel shrinks (104–142px radius) but st
 circle and move towards a slice and let go: only the direction counts (a short move up is
 «اشرحلي»); tapping a slice, and arrows/Enter/Esc work too, and every slice plays its note. The
 language choice and «في غلط بالدرس؟» are tools in the selection strip; the language choices open as
-four slices in the same wheel. In Uzyra's answers (dark red) the explain slice becomes «اشرحلي
+four slices in the same wheel. In Uzywa's answers (dark red) the explain slice becomes «اشرحلي
 ببساطة» and the others dim. Reduced motion keeps only fades.
 
 **On a book page the wheel has three slices** (same look, places from the top): «ترجملي»
 (blue, Languages icon), «معنى ونطق», «فلاش كاردز». The other five stay in the lessons only.
 «ترجملي» is a faithful, professional translation of the selection into standard Arabic (English
 for an Arabic book): every sentence in order, nothing added, no explanation; it takes up to 3000
-characters (a paragraph or two), where the other slices stop at 600. On a selection in Uzyra's
+characters (a paragraph or two), where the other slices stop at 600. On a selection in Uzywa's
 answers the top slice is «اشرحلي» again (dark red). The book's flashcards open in the same floating
 window as the lessons (grows from the circle, moves, slides off the right edge with a tab, X hides
 it and ••• brings it back), with its own saved place (`uzyra-window-rect:book-practice`).
@@ -427,7 +427,7 @@ In a call it speaks one short warning and puts the same three lines in a small w
 All the services share the existing loading, stop, retry and request-replacement behaviour.
 
 This is the source of truth for every visual change. It was written from the code that is
-already shipped (`src/styles.css`, section "Home page theme", and the Uzyra components), not
+already shipped (`src/styles.css`, section "Home page theme", and the Uzywa components), not
 invented. When a design request conflicts with this file, say so first, then follow the owner's
 decision and update this file.
 
@@ -436,14 +436,14 @@ Process for any design request: `docs/design-workflow.md`. Product context: `PRO
 ## Identity
 
 Clean white page, ink text, one blue action colour, dark top bar. Friendly and clear, never
-generic SaaS. Uzyra herself carries the personality (the orb and the Little Light Wanderer);
+generic SaaS. Uzywa herself carries the personality (the orb and the Little Light Wanderer);
 the page stays calm around her. Arabic and English are both first-class (RTL per paragraph).
 
 ## Where it applies
 
 Scope class `.edith-premium` (home, `/rita`, `/rita-live`, lesson screens, admin curricula).
 Pricing, study and admin keep their own palettes unless the owner asks otherwise. New screens
-on the Uzyra side must sit inside `.edith-premium` and use its tokens, never raw hex values.
+on the Uzywa side must sit inside `.edith-premium` and use its tokens, never raw hex values.
 
 ## Tokens (use these, do not add look-alikes)
 
@@ -477,7 +477,7 @@ Page `#fff`; dark device screen `linear-gradient(162deg, #26252e, #121117)`.
 - h1 48/52 on phones, 64/68 from 1024px. h2 line-height 1.08.
 - Body 16px minimum for anything the learner reads or types (no smaller inputs: iOS zooms).
   Helper text 12–14px only for secondary notes.
-- Direction follows the content: `dir="auto"` on user/Uzyra text, per paragraph.
+- Direction follows the content: `dir="auto"` on user/Uzywa text, per paragraph.
 
 ## Shape and spacing
 
@@ -485,18 +485,18 @@ Page `#fff`; dark device screen `linear-gradient(162deg, #26252e, #121117)`.
 - Buttons: 2px ink border, blue fill, white text, `.rita-btn` / `.rita-btn-primary` /
   `.rita-btn-secondary`, small `.rita-btn-sm` (40px). Selects: `.rita-select` (48px). On the
   home page and the app pages the calm scale applies (see "App pages": 42px / 1.5px / 15px).
-- Small choice of two to four options (the live page's "Uzyra explains in"): `.rita-choice`, radio
+- Small choice of two to four options (the live page's "Uzywa explains in"): `.rita-choice`, radio
   buttons in one row, 44px high, 8px radius, hairline border; the chosen one has a 2px
   `--pp-accent` border, `--pp-accent-soft` fill and `--pp-accent-text`. Arrow keys move the
   choice. Use it instead of a select when every option should stay visible.
   `.rita-choice-stack` stacks the same group in one column for longer labels (the "Report a
-  problem" reasons under a Uzyra reply, which expand inline, never as a window).
+  problem" reasons under a Uzywa reply, which expand inline, never as a window).
 - Admin quality screens (`/admin/rita-quality`): a row of four number cards (`--pp-grey`, 16px
   radius, value 34px/600, a muted note, and a change line that says "Better by"/"Worse by" in
   words, never colour alone), a list of problem cards (hairline border, title first, one meta
-  line), and Uzyra's reply beside the reference reply (grey card next to `--pp-accent-soft` card,
+  line), and Uzywa's reply beside the reference reply (grey card next to `--pp-accent-soft` card,
   stacked on phones). Small samples are said out loud, not hidden.
-- Admin tool screens (Uzyra quality and the admin strip): one blue primary action per view; everything
+- Admin tool screens (Uzywa quality and the admin strip): one blue primary action per view; everything
   else is `.rita-btn-soft` (hairline outline) or `.rita-btn-quiet` (no outline until hovered); icon
   buttons use `.rita-btn-icon` (44px square). Several secondary actions go into a menu (Radix
   DropdownMenu with the `rita-menu` look: 12px radius, 44px rows, a small grey line under each
@@ -538,9 +538,13 @@ that is just a list, text under 12px, low-contrast grey on grey.
 
 ## Name and logo
 
-The site and its assistant are **Uzyra** in English and **يوزرا** in Arabic, including lessons,
+The site and its assistant are **Uzywa** in English and **يوزيوا** in Arabic, including lessons,
 free conversation, written answers, exports and admin screens. The assistant introduces herself as
-"أنا يوزرا" / "I'm Uzyra" when asked. Historical conversation labels never override this identity.
+"أنا يوزيوا" / "I'm Uzywa" when asked. Historical conversation labels never override this identity.
+Renamed from Uzyra / يوزرا in Dec 2026 (before that, Rita): copy saved under an earlier name (plan
+names and taglines, site settings, announcements, lesson titles) reads as the current one through
+`currentProductCopy`, and the call still hears «يا يوزرا» as well as «يا يوزيوا». Font family names
+(«Uzyra Arabic», «Uzyra Quiz Inter»…) and the `Uzyra…` component names are internal and keep theirs.
 Legacy technical identifiers, URLs (including ritajet.com), tables, events and asset paths keep their
 names for compatibility; they are not public assistant names. The logo is the owner's symbol (five
 solid shapes, `UzyraMark`) beside the name in wide-tracked capitals with an A drawn without its crossbar
@@ -555,8 +559,8 @@ Printed grammar guides, one rule per page, in a booklet size (439 x 621 pt). Adm
 content is data (`src/lib/guides/guide-content.ts`); the look is one template
 (`src/lib/guides/guide-html.ts`), so a guide never carries layout or colour.
 
-- **Header:** the title in capitals (Inter Tight 700) on the left; the Uzyra symbol and name on the right
-  in ink (no Uzyra face); a 1pt hairline under it.
+- **Header:** the title in capitals (Inter Tight 700) on the left; the Uzywa symbol and name on the right
+  in ink (no Uzywa face); a 1pt hairline under it.
 - **Body:** Figtree 10 to 11pt. The taught term is blue (`#2b6df0`), bold, italic. Section headings are
   blue and centred ("Form", "Usage").
 - **Tables:** header cells are pills: neutral (grey), positive (green), negative (red), question (blue).
@@ -567,7 +571,7 @@ content is data (`src/lib/guides/guide-content.ts`); the look is one template
   italic with the stressed form in bold.
 - **Arabic note:** a thin bordered box tagged AR, right to left, Noto Sans Arabic, plain Arabic; Latin
   words inside it keep their own direction.
-- **Footer:** "Uzyra · Grammar guide" with "draft for review" until the owner approves, and the page number.
+- **Footer:** "Uzywa · Grammar guide" with "draft for review" until the owner approves, and the page number.
 - **Fonts** (all OFL, in `guides-worker/fonts`): Figtree, Inter Tight, Outfit, Noto Sans Arabic; embedded.
 - **Admin screen** (book workspace, step 2 "الدروس", `GuidesPanel`): next to "اصنع الدروس المختارة" there is
   a soft button "اصنع دليل PDF (N)" for the ticked suggestions; below the list an always-visible section
@@ -579,10 +583,10 @@ content is data (`src/lib/guides/guide-content.ts`); the look is one template
 
 ## Closing footer
 
-The global footer uses the ink surface and existing soft-white Uzyra mark. Five
+The global footer uses the ink surface and existing soft-white Uzywa mark. Five
 groups of real links and the existing legal destinations stay available. Short
 opening copy and Start learning sit beside the links on desktop; on phones they
-stack above two link columns. A large decorative Uzyra wordmark closes the page,
+stack above two link columns. A large decorative Uzywa wordmark closes the page,
 with one thin blue learning thread behind its letters. Existing bundled Noto Sans
 Arabic supports Arabic copy. No new font assets, image downloads, scroll listeners
 or automatic animations. Links have 44px hit areas,
@@ -597,7 +601,7 @@ header, and a pale `#efeeed` wordmark. Layout, links and the blue thread are unc
 
 The study header keeps Back to lessons and optional PDF download. The lesson
 title and admin-preview notice remain available to screen readers. Visible sample
-headings, sample-switch and challenge shortcuts are removed. Idle copy below Uzyra's
+headings, sample-switch and challenge shortcuts are removed. Idle copy below Uzywa's
 cube is omitted; connecting, failed and active statuses remain visible.
 
 ## Top bar and menus
@@ -612,7 +616,7 @@ it fades in once loaded; a photo that fails shows the initial. A chevron sits be
 short 22px line separates it from the tools before it.
 
 
-## Uzyra's board (`StudyWhiteboard`, «اشرحلي» on the lesson page)
+## Uzywa's board (`StudyWhiteboard`, «اشرحلي» on the lesson page)
 
 Since Nov 2026 the board is one full-screen sheet on a soft light-blue sky (a radial gradient, lighter
 in the middle), drawn by hand (`board-sketch.ts`): straight strokes bow a little, gentle point lists
@@ -622,7 +626,7 @@ are weight 400. Each section's title is a quiet centred line above its drawing; 
 dimmed (60%). The selected text is one quiet italic line at the top («من الفقرة …»).
 The pen starts at once and keeps its own quick pace (about a quarter of a second a stroke, 1.2–3.5 s
 for a section); the voice plays alongside and never holds the pen back. Pausing stops both.
-- Top left: Uzyra's cube in a white ring with a soft blue glow (thinking while the board is being made,
+- Top left: Uzywa's cube in a white ring with a soft blue glow (thinking while the board is being made,
   speaking while the voice plays), then round dark 46px buttons: play/pause, «نص الشرح» (the words
   as a white subtitle above the question bar; on by itself when there is no voice), and «نزّل السبورة
   كصورة» (the open section as a PNG on the same sky, with its title; the SVG if the browser refuses).
@@ -636,7 +640,7 @@ for a section); the voice plays alongside and never holds the pen back. Pausing 
 
 Since Nov 2026 the checkout is drawn in two halves like a hosted card checkout, in the home page's
 language (`src/components/checkout/`). Left, near-black (#141414): the home hero's field of marks in
-white (`useDotField(..., "#ffffff")`), «← [cube] Uzyra», «Subscribe to <plan>», the price at 52px
+white (`useDotField(..., "#ffffff")`), «← [cube] Uzywa», «Subscribe to <plan>», the price at 52px
 weight 450, a pill switcher between the paid plans (white pill for the chosen one), the plan line with
 two figures (call minutes a day, Groq requests a month), Subtotal, «Add promotion code», Tax and
 Total due today. Right, white: Apple Pay and PayPal buttons, OR, Contact information (the account's
@@ -682,11 +686,11 @@ and as a soft light behind its header. No coloured banners.
   together, in one room.») with the **join bar** under it: one wide pill that takes a bare code or
   a whole invite link, a Paste button and a black «Join» pill, and says plainly what is wrong.
   Then two **start cards** side by side: an ink one for a classroom (a room of seats with a board;
-  hovering fills the seats, one seat is Uzyra's blue) and a grey one for a study group (three
+  hovering fills the seats, one seat is Uzywa's blue) and a grey one for a study group (three
   people and a dashed «+» that make room on hover); the whole card is the button. «Your spaces»
   has a filter pill (All / Classrooms / Study groups, with counts), a search above six spaces, and
   white cards: mark, kind and role chips, the name (two lines at most), the line about it, then
-  members and decks with an arrow. Loading shows grey bones; nothing yet shows Uzyra's cube with
+  members and decks with an arrow. Loading shows grey bones; nothing yet shows Uzywa's cube with
   both ways to start. «How it works» is three numbered steps on a hairline, not cards.
 - **Making one:** a window (a sheet on phones): the kind as a two-way switch, a live preview of
   the card, then name (counter), a line about it (optional), sixteen emojis and six colours. The
@@ -727,7 +731,7 @@ and as a soft light behind its header. No coloured banners.
 
 ## Pricing (`/pricing`): four monthly plans
 
-Since Nov 2026 the page sells four monthly plans beside the free one: Uzyra $23, Plus $30, Pro $40
+Since Nov 2026 the page sells four monthly plans beside the free one: Uzywa $23, Plus $30, Pro $40
 and Max $50 (`plans.billing_months = 1`). Since Dec 2026 their Emith requests are 500, 750, 1,000
 and 1,500 a month (Books Reader keeps 10,000), with top-ups for more (below). Plans differ only in two allowances: minutes of calls a
 day (`free_talk_seconds`, `free_talk_period = 'daily'`) and Groq AI requests a month
@@ -738,18 +742,18 @@ day (`free_talk_seconds`, `free_talk_period = 'daily'`) and Groq AI requests a m
   price, tagline, then two figure tiles (white 6% fill, 16px corners, 22px figure and a 13px
   label): «30 min / of calls every day» and «500 / Emith requests a month», then the four
   services with checks and the pill. The popular plan has a thin white ring.
-- «Compare plans»: Calls with Uzyra (every day, in a month at most, the three call kinds) and Emith
+- «Compare plans»: Calls with Uzywa (every day, in a month at most, the three call kinds) and Emith
   requests (a month, what they cover, «A board in a call: 5 requests», and «Top up when you run
   out», a check for paid plans, shown while a top-up is on sale), scrolling sideways on phones.
 - «How we count»: two cards, call minutes and Emith requests, each with three examples (a board in
   a call is 5 requests; talking never uses requests).
-- «What you can do with Uzyra»: four tiles (free conversation, path lessons by voice, book study,
+- «What you can do with Uzywa»: four tiles (free conversation, path lessons by voice, book study,
   path exercises), then the questions.
 The older 3-month plans are hidden, not deleted.
 
-Public pages never name the AI providers behind Uzyra (Groq, Soniox, Gemini and the like): the
+Public pages never name the AI providers behind Uzywa (Groq, Soniox, Gemini and the like): the
 request allowance is called **Emith requests** («Emith requests a month», «What is an Emith
-request?»), after Uzyra's study partner. The provider names stay in code and the admin only.
+request?»), after Uzywa's study partner. The provider names stay in code and the admin only.
 
 Besides the monthly number, Emith requests have a speed limit for each account: **15 in any
 minute and 250 in any hour** (`groq_request_take_for`, 20261130090000). It is checked in the
@@ -808,7 +812,7 @@ through the existing header dismissal behavior.
 
 ## Learning home (`/learn`)
 
-One section at a time, three sections: Talk to Uzyra (free talk and Lessons), My study space
+One section at a time, three sections: Talk to Uzywa (free talk and Lessons), My study space
 (Flashcards, Lecture Lab, To-do and Exams: four equal cards, two to a row from 640px, one below)
 and Together (Shared decks and Spaces, the same two-to-a-row grid). Memory Lab, PDF summary, All
 in one, Question bank and the German section are retired from the hub, the header menu and the
@@ -822,11 +826,11 @@ layout. Real due-card and lesson counts remain optional account data, never inve
   (`--uz-on-tile-muted: #b9b9c2`). The selected rail entry uses the existing ink token and white
   text. This exception is local to `/learn`; other screens retain their existing action colour.
   No gradients, image blending, animated shadows or continuous decorative motion.
-- **The two Uzyra cards (game-card look, first pair of the card redesign):** "Free talk with Uzyra"
+- **The two Uzywa cards (game-card look, first pair of the card redesign):** "Free talk with Uzywa"
   and Lessons are solid blue cards (`#2b73c7`, one colour, no gradient; white text 4.9:1), 32px
   corners, a big centred title (30–40px, 700), one line, a flat drawing at the bottom and a white
   button with 16px corners and a 6px `#d5d9e3` lip over the bottom of the drawing. The drawings
-  (`PlayCardArt.tsx`) use the Uzyra mark as the hero: in a white speech bubble with two "typing"
+  (`PlayCardArt.tsx`) use the Uzywa mark as the hero: in a white speech bubble with two "typing"
   bubbles (yellow, green), and on a yellow book cover with a pink ribbon. No characters, no
   microphone, no stars. Second round, same blue and button: Flashcards (a fanned stack, the mark on
   the white front card), Memory Lab (a 2 × 2 memory board, two tiles turned to show the mark) and
@@ -897,7 +901,7 @@ free conversation, shared decks). Do not call it "language" on its own: the site
   (title in `rh-app-title`, grey panel, no dead end). Guests see the pages as before. The German section,
   its side-list item on `/learn` and the footer link were retired (the German Lab page itself stays).
 - **Admin** (`/admin/languages`, Arabic, RTL): one card per language with its flag, "visible to learners",
-  "Uzyra voice" and a country menu for the flag (names from `Intl.DisplayNames`), up/down order, counts,
+  "Uzywa voice" and a country menu for the flag (names from `Intl.DisplayNames`), up/down order, counts,
   and an add form with a live flag preview. A language that has content is
   disabled, not deleted.
 
@@ -910,7 +914,7 @@ Kept per language, so switching shows the other language's own copy (nothing is 
 | Flashcards, their subjects board, the due counter | `rita_@<code>_` keys (`langKey`, `scopedKey`); review counts only the active set |
 | Pairs, practice questions, Memory Lab | the same per-language keys (`rita_@<code>_mem_`, `_q_`) |
 | Conversation word tray (`useLearningTray`) | one stored list, shown and saved per language (`entriesIn`); another language's words wait for it |
-| Words saved by Uzyra to subjects | the server offers only the active language's subjects and stamps the language on the row |
+| Words saved by Uzywa to subjects | the server offers only the active language's subjects and stamps the language on the row |
 | Lessons, free conversation, shared decks | the language column on the rows (lesson books must name their language) |
 | Games (Wordcraft, Repeat) | English or German word lists and sentences, chosen by the learning language |
 | Library shelves and «آخر كتب قرأتها» | books in the learning language first; "every language" shows all. Own PDFs always show |
@@ -997,7 +1001,7 @@ Since Nov 2026 in the flashcards page's look: the same `fc-` classes (`flashcard
 
 A matching game made from the learner's own flashcards (`src/components/pairs`, rules in `src/lib/pairs/game.ts`).
 
-- **Three steps:** the big card (name, one line, the Uzyra logo (`UzyraMark` with the `UzyraWordmark` name under
+- **Three steps:** the big card (name, one line, the Uzywa logo (`UzyraMark` with the `UzyraWordmark` name under
   it, white) between two puzzle pieces, and a white "Play" button with a lip), then "Choose what to play" (the flashcards `PickerBoard`, read-only, with a sticky bar: how many
   cards are ready and "Start", which needs 5 cards), then the game, then the result.
 - **Game palette (a documented exception, like Wordcraft's word colours):** the big card and the result card use a
@@ -1031,8 +1035,8 @@ A speaking game on `/games` (`src/components/repeat`, matching and sentences in 
 
 - **Flow:** an intro (title «كرر», one line, the card drawing, three step pills, a teal "Start" button with a lip;
   the tap wakes the audio and asks for the microphone), then ten cards, then a result list.
-- **A card:** white, 24px corners, on a soft blue wash. Uzyra says the sentence (label «Uzyra عم تحكي…», words
-  near-black `#14141f`); then the microphone opens (a soft tick, label «كرر العبارة…» in Uzyra blue with a pulsing
+- **A card:** white, 24px corners, on a soft blue wash. Uzywa says the sentence (label «Uzywa عم تحكي…», words
+  near-black `#14141f`); then the microphone opens (a soft tick, label «كرر العبارة…» in Uzywa blue with a pulsing
   red dot) and the words turn grey `#a7acbd`. Each word turns near-black the moment it is heard, in order, and
   stays black. All said: a green tick `#1f9d57`, «أحسنت! إجابة صحيحة» / «رائع», a two-note ding, and after 1.1 s
   the card stays above (with its Arabic meaning) and the next one rises in below (420ms, fade only with reduced
@@ -1076,7 +1080,7 @@ A word-path game for learning English words (`src/components/wordcraft`, engine 
   words apart on the board and in their slots. This is the one place a page uses colours besides the accent, and it is
   allowed because the colour is never the only sign: the slot also fills with the letters and gets a tick.
 - **Slots:** one row of small grey boxes per word with its Arabic meaning under it; two columns.
-- **Guide:** the Uzyra mark (`UzyraMark`, white in a 44px ink circle) with a speech bubble (a live region): grey for
+- **Guide:** the Uzywa mark (`UzyraMark`, white in a 44px ink circle) with a speech bubble (a live region): grey for
   guidance, soft green for a found word,
   soft amber for a miss. Messages say what happened: "right word, but that route blocks the grid", "a real word,
   not one of this round's", "not one of the words".
@@ -1228,7 +1232,7 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
   (Standard Ebooks); «The Book of Five Rings» is a draft with a drawn cover until the admin uploads
   a file they have the right to use. Covers are 2:3 and show their own title band: no overlay is
   added by the page.
-- **Labels are black and white:** the Uzyra mark replaces every category and shelf icon; the book sheet's
+- **Labels are black and white:** the Uzywa mark replaces every category and shelf icon; the book sheet's
   category label is a black pill with the white mark and name; shelf heads show the white mark on a small black
   square; category buttons have black dots; shelf boards and sheet backgrounds lose the category tint. Covers
   without a picture keep their category's cloth colour.
@@ -1250,16 +1254,16 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
   - Deleting: a 36px bin (44px target) on each cover, and «احذف الكتاب» in the book's window; one confirmation
     («متأكد بدك تحذف الكتاب؟» with the name; «احذف» red, «لا» focused). The file goes first, then the row.
   - The book's window: the cover, «كتابك · خاص», pages and size, «اقرأ» (blue), «غيّر الاسم», «احذف الكتاب».
-  - Reading (`/books/mine/<book>`): the same full reader as a library book (Uzyra on the left, the page on
+  - Reading (`/books/mine/<book>`): the same full reader as a library book (Uzywa on the left, the page on
     the right with the divider; two tabs on phones; slides, the circle, explain / cards / questions, the
     contents from the PDF's outline, search, bookmarks). The pages are drawn on the device from the PDF
     (`my-book-source.ts`: one page at a time, at the width the screen needs, the page on screen first);
-    bookmarks and the reading place stay on the device. Uzyra's answers send the page's text with the
+    bookmarks and the reading place stay on the device. Uzywa's answers send the page's text with the
     request; the server checks the book is the reader's own and ready, and counts it in the same
     allowance as library books (`books_take_my_study_quota`, migration
-    `20261120120000_books_my_book_study.sql`). Before that migration Uzyra says it is not active yet.
-  - Opening (`BookOpening.tsx`): the reader's own layout at once (top bar, Uzyra's column at the saved split
-    beside an empty sheet that breathes), with Uzyra's cube thinking in its usual place and one line under it:
+    `20261120120000_books_my_book_study.sql`). Before that migration Uzywa says it is not active yet.
+  - Opening (`BookOpening.tsx`): the reader's own layout at once (top bar, Uzywa's column at the saved split
+    beside an empty sheet that breathes), with Uzywa's cube thinking in its usual place and one line under it:
     «عم بفتح الكتاب…», «عم بنزّل الكتاب… 40%», «عم بجهّز أول صفحة…». The reader then takes its place with the
     cube where it was. No spinner screen.
   - Speed: the file is kept on the device (Cache Storage, `my-book-file.ts`) right after an upload, or
@@ -1330,17 +1334,17 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
   only has the earlier migrations (the lists are then built in the browser, with a dashed notice
   for admins).
 - **Reader** (`/books/<book>/read`, migration `20261113120000_books_reader.sql`): the study page's
-  layout for a book — the same top bar (back to «المكتبة», the book's name as a 15px line), Uzyra on
+  layout for a book — the same top bar (back to «المكتبة», the book's name as a 15px line), Uzywa on
   the left and the page on the right with the draggable divider (40/60), two tabs «الكتاب» /
-  «يوزرا» on phones, and the floating circle over both.
+  «يوزيوا» on phones, and the floating circle over both.
   - **Look (Nov 2026, the home page's):** Google Sans Flex (Graphik Arabic for Arabic letters) in
-    the top bar, Uzyra's column and the page bar; black and white with round pills; all of it in
+    the top bar, Uzywa's column and the page bar; black and white with round pills; all of it in
     `book-reader.css` under `.bkr-shell` / `.uz-rc-book`, so the study page keeps its own.
     - Top bar 54px: «المكتبة» a soft grey pill, the book's name 15/500, and at its end a small ring
       with the share read («4%»; the progress line stays the slider).
-    - Uzyra's column: white with the home's field of black marks (`useDotField(..., "rest")`: it
+    - Uzywa's column: white with the home's field of black marks (`useDotField(..., "rest")`: it
       wakes under the pointer or a finger and fades a moment after it stops; still with reduced
-      motion), «يوزرا · مساعدة القراءة» in a hairline pill, the cube, «اقرأ، حدّد، واسأل يوزرا.»
+      motion), «يوزيوا · مساعدة القراءة» in a hairline pill, the cube, «اقرأ، حدّد، واسأل يوزيوا.»
       (26–34px, weight 450, its words come in one after another), the hint, and three numbered
       steps (01 حدّد النص · 02 اكبس الدائرة · 03 اشرح · معنى ونطق · بطاقات). The cube's spot sits a
       set distance from the top, so the words under it never move it. After the first question the
@@ -1354,7 +1358,7 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
       earlier than the old bar's (minutes left under 800px, «صفحة» under 660px, button words under
       610px). Narrower than 470px (phones) it takes two rows: the tools on top (40px), turning
       under them, nearest the thumb.
-    - Phones: «الكتاب | يوزرا» is a switch of two pills, the open one black. The opening screen
+    - Phones: «الكتاب | يوزيوا» is a switch of two pills, the open one black. The opening screen
       takes the same look.
   - **The page:** one sheet of paper (4px corners, a hairline ring and a soft deep shadow) on the
     study grey, with 12px around it (8px on phones). By default the page is as wide as its pane
@@ -1427,7 +1431,7 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
     database has bookmarks. Below 640px the bar drops the word «صفحة».
   - **Highlights and notes («ظلّل»):** through the circle, never a bar over the selection. With a
     page selection the book wheel has a fourth slice, «ظلّل» (highlighter, yellow light, on the
-    left), after ترجملي · معنى ونطق · فلاش كاردز; it is dimmed on a selection in Uzyra's answers.
+    left), after ترجملي · معنى ونطق · فلاش كاردز; it is dimmed on a selection in Uzywa's answers.
     It opens a second ring the way «لغة الشرح» does: أصفر · أخضر · أزرق · وردي (the highlighter
     icon in each colour; the colour of the highlight the selection sits in is checked) ·
     «ملاحظة» · «امسح» (dimmed when nothing selected is highlighted) · «رجوع». A colour saves at
@@ -1457,12 +1461,12 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
     floats at the top centre of the page area: a 26px blue (#3C82F6) circle with the languages
     icon, «ترجم الصفحة» bold, and a muted «١٠ طلبات» chip. While it works the pill says «عم
     تترجم…» with a spinner, and the page fades under frosted paper with shimmering right-aligned
-    lines under «يوزرا عم تترجم الصفحة…» (blue tint pill). Then the pill becomes «الأصل |
+    lines under «يوزيوا عم تترجم الصفحة…» (blue tint pill). Then the pill becomes «الأصل |
     العربية», a white thumb sliding under the side shown (240ms), and the page turns into its
     own Arabic page over the printed one: warm paper (#fffdf9), right to left in the site's
     Arabic face, headings centred over a short blue rule, justified paragraphs with a first-line
     indent, set-apart passages with a blue start bar on a faint blue tint, «صفحة n · ترجمة
-    يوزرا» small and grey at the foot; the blocks rise in 40ms apart. The text takes the largest
+    يوزيوا» small and grey at the foot; the blocks rise in 40ms apart. The text takes the largest
     size that fits the page (parts of its width, 12px at least); past the smallest it scrolls
     inside the page. Turning the page shows the next one as printed; a page translated before is
     kept on the device (60 pages), so «العربية» comes back at once and costs nothing. A failure
@@ -1485,14 +1489,14 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
     word and drags, a finger holds a quarter of a second then drags (a plain swipe still turns or
     scrolls), a double tap picks the sentence and a single tap clears. Every selected word gets
     a thin glowing blue box (#2b6df0) joined to the next by a wire, each new word makes a short
-    «تي» and the end a chirp; the browser's own selection colour is hidden. In Uzyra's answers
+    «تي» and the end a chirp; the browser's own selection colour is hidden. In Uzywa's answers
     (left column) the same selection is dark red (#8e1b2b), the circle and its ring turn red, and
     a request about it sends that answer as the text (as in the lessons).
   - **Hints:** on the first visit an ink pill at the top of the page area says «حدّد أي كلمة أو
     جملة بإصبعك أو بالماوس، وبعدين اكبس على الدائرة» (× closes it; the first selection retires it
     for good). A picture-only page carries a small dark pill «صفحة صورة بدون نص، ما بتنحدد».
   - **The circle:** «اشرحلي», «معنى ونطق», «فكّك الجملة», «ليش هيك؟», «بالعربي», «فلاش كاردز» and
-    «تمارين اختيار». Uzyra answers in writing in her column (the request as a grey bubble with its
+    «تمارين اختيار». Uzywa answers in writing in her column (the request as a grey bubble with its
     tag, her answer under her mark with «صفحة n»); cards and questions open in the lessons' practice
     window.
   - The place is saved for the reader and kept in the address (`?page=`). The book's sheet says
@@ -1501,9 +1505,9 @@ under its shelf (8 fixed tones in `src/lib/books.ts`). No points, coins, streaks
   books): a library book is read from its PDF, opened in parts from a 12-hour signed link, each
   page drawn on the device with its words (selectable from the first page). There is nothing to
   prepare: a book can be read as soon as its file is saved. While it opens, the reader's layout
-  shows Uzyra's cube with «عم بفتح الكتاب…» / «عم بنزّل الكتاب… n%» / «عم بجهّز أول صفحة…». The
+  shows Uzywa's cube with «عم بفتح الكتاب…» / «عم بنزّل الكتاب… n%» / «عم بجهّز أول صفحة…». The
   place and bookmarks stay on the reader's account; a selection sends the page's own text to
-  Uzyra. After the first page shows, the file is kept on the device (Cache Storage
+  Uzywa. After the first page shows, the file is kept on the device (Cache Storage
   `uzyra-library-books`, books up to 50 MB, the three most recent), so the next open does not use
   the network. A book with only prepared pictures and no file still reads its pictures. pdf.js'
   page words need `src/lib/pdf-stream-polyfills.ts` on Safari (without it: «undefined is not a
@@ -1556,7 +1560,7 @@ phones), the question in Google Sans Flex 450 (40px down to 26px), black pills f
 - **Top:** back to the path (asks first if answers would be lost), the stop's name, a sound switch
   (the shared `tech-sound` setting). Under it, one 6px segment per question: ink for the current
   one, green when answered right, red when wrong.
-- **Question:** Uzyra's cube (48px, 56px from 1024px) beside «Question 3 of 10»; it thinks while
+- **Question:** Uzywa's cube (48px, 56px from 1024px) beside «Question 3 of 10»; it thinks while
   the answer is checked, hops on a right answer and shakes its head on a wrong one.
 - **Answers:** 16px cards with a hairline border and a letter in a circle. The chosen one gets a 2px
   ink border. After checking: the right answer green with ✓, a wrong choice red with ✗, the rest
@@ -1628,7 +1632,7 @@ the exercises to a draft.
 Making lessons and publishing them are two separate pages, each a full page (no side panels), built
 like the home page (`lesson-admin.css`, classes `.la-*`; shared pieces in
 `src/components/rita-lessons/admin/HomeBits.tsx`):
-- **Colour:** black, white and neutral greys only; Uzyra's cube is the one colour. States are words
+- **Colour:** black, white and neutral greys only; Uzywa's cube is the one colour. States are words
   and marks, never tints: ink chip = published, outlined chip = ready, a chip with «!» = needs a
   look; red only for a real failure. Book covers without a picture are black/grey.
 - **Type:** Google Sans Flex throughout. Page headline 72px (40px on phones) at weight 450, section
@@ -1664,7 +1668,7 @@ like the home page (`lesson-admin.css`, classes `.la-*`; shared pieces in
   A black closing card follows when lessons wait («درسين جاهزين للمراجعة.» with a white pill
   «المراجعة والنشر») or when all are published («شوف المسار»). «أدوات متقدمة» stays folded.
 - The factory never asks for a lesson kind, a guide to link or exercises: new lessons are the
-  guide + Uzyra kind, and exercises live on the path as stops of their own.
+  guide + Uzywa kind, and exercises live on the path as stops of their own.
 
 **Review & publish** is the last step, apart from making.
 - The field with «المراجعة والنشر», «شوف الدرس، وانشره للكل.», a lead and pills to the factory and
@@ -1678,7 +1682,7 @@ like the home page (`lesson-admin.css`, classes `.la-*`; shared pieces in
   «منشور · بالمسار بمستوى A1» and «إلغاء النشر»).
 - A lesson opens on its own page (`?lesson=`): its picture large on one side, the title, chips and
   three counted numbers (goals, words, pages) on the other; then two grey cards, «جاهزيته» (slides
-  linked, goals for Uzyra, review notes, book status, where it goes on the path, as black / outlined
+  linked, goals for Uzywa, review notes, book status, where it goes on the path, as black / outlined
   / grey marks, red only when the slides are missing) and «شو بيتعلّم الطالب» (goals, words,
   pages), and a sticky bar: «انشر للكل», «شوفه كطالب», «⋯» with «تعديل متقدم» (the full lesson
   editor on its own page in a white card, `?edit=true`) and «احذف الدرس».
@@ -1692,13 +1696,13 @@ path; its pieces (reader, lesson maker, review rules) are reused by the new page
 
 Every lesson is one of two kinds, and one colour marks it everywhere on the book page (tokens
 `--kind-*` in `src/styles.css`, section "The two lesson kinds"):
-- Red (`--kind-classic` `#d6453a`, text `#a3261c` on `#fdeceb`): "درس يوزرا", Uzyra's lesson with
+- Red (`--kind-classic` `#d6453a`, text `#a3261c` on `#fdeceb`): "درس يوزيوا", Uzywa's lesson with
   exercises, as lessons always were. The default for new lessons.
-- Green (`--kind-study` `#1f9d55`, text `#136c3c` on `#e4f5eb`): "ملف + يوزرا", the PDF guide on the
-  right and Uzyra on the left. One press makes it in full: the lesson, its exercises, its guide, then
+- Green (`--kind-study` `#1f9d55`, text `#136c3c` on `#e4f5eb`): "ملف + يوزيوا", the PDF guide on the
+  right and Uzywa on the left. One press makes it in full: the lesson, its exercises, its guide, then
   the guide checked and linked, with the steps shown under the row (`.uz-pipe`). Rules:
   `src/lib/study/lesson-maker.ts`.
-The choice is two cards (`.kind-card`, a small picture each: chat lines for red, a page beside Uzyra
+The choice is two cards (`.kind-card`, a small picture each: chat lines for red, a page beside Uzywa
 for green); a lesson carries a pill (`.lesson-kind`) and its row a 4px edge (`.lesson-row`). A green
 lesson whose guide is not linked says "بدون دليل مربوط" and offers «كمّل» (learners get the red lesson
 until it is linked). The kind can be changed later in the lesson window, tab «الدراسة التفاعلية».
@@ -1708,35 +1712,35 @@ The free conversation (`/rita-live` without a lesson) uses this same column as a
 to `.uz-rc-shell` / `.uz-rc-page`). Since Dec 2026 a lesson's chat beside its guide has the same look
 (below). White page; under
 the site's top bar only «محادثاتي» (back). Since Dec 2026 there is no «مباشر» pill and no «المحادثة
-محفوظة» line up there: whether Uzyra is connected shows under her cube, and saving shows only when it
+محفوظة» line up there: whether Uzywa is connected shows under her cube, and saving shows only when it
 fails (see "During the call"). No voice orb; the orb stays only on spoken lessons with exercises
 (`/rita-live?lesson=`).
 
-- **Start screen:** the home hero's field of marks behind the top, its ring hugging Uzyra's cube
+- **Start screen:** the home hero's field of marks behind the top, its ring hugging Uzywa's cube
   (`useDotField(…, around)`: the ring is measured against the cube, ×2.6) and fading out before the
   controls. The cube large (88–140px, by the screen's width and height) inside a hairline orbit with
   one ink mark riding it (24s a turn) and a soft shadow breathing under it; «◆ محادثة حرة» in a white
-  pill; the headline «احكي، ويوزرا بتسمعك.» (Google Sans Flex / Graphik Arabic 450, 30–56px) whose
-  words come in one after another; one muted line, «احكي بأي لغة وعن أي إشي. يوزرا بترد بلغتك وبتصحّحلك
-  بلطف.». No language to choose (since Dec 2026): Uzyra answers in the language the learner speaks,
+  pill; the headline «احكي، ويوزيوا بتسمعك.» (Google Sans Flex / Graphik Arabic 450, 30–56px) whose
+  words come in one after another; one muted line, «احكي بأي لغة وعن أي إشي. يوزيوا بترد بلغتك وبتصحّحلك
+  بلطف.». No language to choose (since Dec 2026): Uzywa answers in the language the learner speaks,
   as a person would (Arabic in Jordanian, English or German in that language), and keeps to a
-  language when asked for one; the «يوزرا بتشرح بـ» choice stays for lessons and books only. On short
+  language when asked for one; the «يوزيوا بتشرح بـ» choice stays for lessons and books only. On short
   screens the lead (≤720px tall) steps aside; whatever is left scrolls, and the cube moves with it. A failed or starting call
   says so right above the circle. There are no topic pills: the site has none, so do not add them back.
 - **Hold to start:** the circle is 92px and thin rings pulse out of it while it waits; held, they
   close in on it with the fill (`HoldToStart rings`, the fill in `--fill`) and vanish when it is full.
-- **Opening the call (Dec 2026):** the call opens only when Uzyra can hear. Until her bot-ready
+- **Opening the call (Dec 2026):** the call opens only when Uzywa can hear. Until her bot-ready
   comes (the worker sends it once the learner's audio is reaching it, `rita_listen_gate.py`), the
-  start screen stays: the thin ring turns where the circle was, with «عم نوصلك بيوزرا…» and then
-  «يوزرا عم تتجهّز…» above it; no chat, field, island or board yet. Then the cube flies to the
-  console, the dock rises in, the board slides in on a wide screen, and Uzyra says her welcome
-  («أهلاً وسهلاً! أنا يوزرا، معلّمتك للإنجليزي. عن شو بدك نحكي اليوم؟», or «أهلاً من جديد! …» in a
+  start screen stays: the thin ring turns where the circle was, with «عم نوصلك بيوزيوا…» and then
+  «يوزيوا عم تتجهّز…» above it; no chat, field, island or board yet. Then the cube flies to the
+  console, the dock rises in, the board slides in on a wide screen, and Uzywa says her welcome
+  («أهلاً وسهلاً! أنا يوزيوا، معلّمتك للإنجليزي. عن شو بدك نحكي اليوم؟», or «أهلاً من جديد! …» in a
   conversation that goes on), which is her first line in the chat. Only if no welcome came after
-  2.6s does the empty page say «يوزرا بتستنّاك تحكي.» (it fades in late). The microphone is on from
-  the moment the call connects; what it hears before Uzyra listens is dropped by the worker.
+  2.6s does the empty page say «يوزيوا بتستنّاك تحكي.» (it fades in late). The microphone is on from
+  the moment the call connects; what it hears before Uzywa listens is dropped by the worker.
 - **During the call (Dec 2026):** the column is 720px wide with 28px between turns; it fades in
   under the row with the way back (a 24px mask) and fades out under the dock.
-  - **Uzyra's answers** (`.ft-reply`): no bubble and no «يوزرا» line repeated on every answer. Her
+  - **Uzywa's answers** (`.ft-reply`): no bubble and no «يوزيوا» line repeated on every answer. Her
     mark in a 24px black circle (22px on phones) sits beside the first line on the page's start side,
     then the text, 16.5px at 1.9 (16px on phones). The request it answers, if any, is a small grey
     pill over the text. Reporting an answer is a flag that appears on hover with a mouse (and on
@@ -1746,11 +1750,11 @@ fails (see "During the call"). No voice orb; the orb stays only on spoken lesson
     blinking blue caret.
   - **The dock:** one frosted-glass card (`.ft-console`: radius 28, #F4F4F6 at 78% with a 20px blur,
     a hairline and a soft shadow) holds the status row and the message field. The status row has
-    Uzyra's cube (38px) in the middle with a halo that grows with the voice and nine bars on each
-    side (`CallStage`: blue while Uzyra speaks, ink while the learner speaks, resting grey
+    Uzywa's cube (38px) in the middle with a halo that grows with the voice and nine bars on each
+    side (`CallStage`: blue while Uzywa speaks, ink while the learner speaks, resting grey
     otherwise) and what she is doing («بسمعك…», «بتحكي…») beside it. Under the row, the white 56px
     field with a black round send. Under the card the call's tools on a black island: microphone
-    (white circle with a red sign when off), stop Uzyra (while she speaks), the board (when it is
+    (white circle with a red sign when off), stop Uzywa (while she speaks), the board (when it is
     a sheet) and ending the call as a red circle. «كلماتي» (the words list, its window and its
     spoken commands) was removed in Dec 2026 at the owner's request. The dock rises in (460ms) when the call is connected.
   - **A message that did not save:** one red pill over the card, «ما انحفظت آخر رسالة. أعد
@@ -1760,28 +1764,28 @@ fails (see "During the call"). No voice orb; the orb stays only on spoken lesson
     spot when the composer or a line under it changes, and once the composer has risen in
     (`FlyingCube` watches the part it sits in, and its animations ending).
 
-The study page's Uzyra column (`LessonNotes.tsx`, `.uz-rc-page.uz-rc-study.uz-rc-notes`) has no call
-since Dec 2026, by the owner's choice: no microphone, no circle to hold, no voice from Uzyra (her
+The study page's Uzywa column (`LessonNotes.tsx`, `.uz-rc-page.uz-rc-study.uz-rc-notes`) has no call
+since Dec 2026, by the owner's choice: no microphone, no circle to hold, no voice from Uzywa (her
 short recorded lines are off here too; a word's pronunciation in «معنى ونطق» stays). The guide with
-the study circle is the lesson; Uzyra answers in writing, in the free conversation's look: her mark
+the study circle is the lesson; Uzywa answers in writing, in the free conversation's look: her mark
 beside each answer and no name over it, the circle request it answers as a grey pill, the learner's
 black bubbles, and a long answer's sheet under her words (a #EFEFED card, radius 16, white table
 cells, soft guide-tone head pills, a white «انتبه» tile). Before anything is asked: the free
-conversation's start screen with her cube, «◆ درس مع يوزرا», the lesson's name as the headline
+conversation's start screen with her cube, «◆ درس مع يوزيوا», the lesson's name as the headline
 (24–38px; an English name keeps its word order) and «حدّد أي جزء من الملف واكبس على الدائرة، أو اكتب
 سؤالك تحت.». At the bottom the white field «اكتب سؤالك عن الدرس…» with the black send (a turning ring
-while she writes, and «يوزرا بتكتب…» in the column). A written
+while she writes, and «يوزيوا بتكتب…» in the column). A written
 question is answered from the lesson's guide in one to three sentences (`studyAskText`,
 `lesson-question.ts`), counted like one explanation from the circle and one Emith request. «أنا بشرح
 وإنتِ صححي» (needs a voice) is not offered. The answers are not kept after the visit. On a phone the
-guide stays in view when the circle is used: an ink pill over it says «يوزرا بتكتب… «…»», then
-«يوزرا جاوبت» with a white «افتح», and the tab reads «يوزرا · جديد» until it is opened.
-Uzyra's cube (RitaCube) is a flat black block (no shading, no
+guide stays in view when the circle is used: an ink pill over it says «يوزيوا بتكتب… «…»», then
+«يوزيوا جاوبت» with a white «افتح», and the tab reads «يوزيوا · جديد» until it is opened.
+Uzywa's cube (RitaCube) is a flat black block (no shading, no
 shadow; a touch wider than tall, slightly uneven corners) with two white rounded eyes, alive from
 springs that overshoot and settle: waiting, it does a small random action every 2–4 s (a hop with
 anticipation, squash and stretch, a double bounce, a lean, a wiggle, a glance) and blinks fast; it
 squashes hard with the learner's voice, rocks with circling eyes while thinking, hops on the beats of
-Uzyra's voice, and hops on every change of mood; only the blink stays with reduced motion.
+Uzywa's voice, and hops on every change of mood; only the blink stays with reduced motion.
 circle («لغة الشرح» opens three choices, the current one ticked).
 
 ## Language-change splash (`LanguageSplash`)
@@ -1791,7 +1795,7 @@ choice), a full-screen white moment plays for about 3.4 seconds. It is only a pi
 has already happened, nothing waits for it, and a tap anywhere or Escape closes it.
 
 - White page, ink text, one blue accent, no glow, almost no words: only the word and the language.
-- "Uzyra" is set in Instrument Serif (`public/fonts/brand`, family "Uzyra Serif"), a serious
+- "Uzywa" is set in Instrument Serif (`public/fonts/brand`, family "Uzyra Serif"), a serious
   display serif, never a script or signature face. Letter-spacing +0.07em and a thin ink stroke
   (1.6px phones, 2.2px wide) make it read clearly. Always left to right, even on Arabic pages.
 - Motion, in order: the letters rise one after another, each coming out of a light blur (0.9s,
@@ -1808,7 +1812,7 @@ has already happened, nothing waits for it, and a tap anywhere or Escape closes 
 ## Entering a lesson (`LessonIntro`)
 
 Opening a lesson (`/rita-study`, and the admin's sample at `/admin/study-sample`) shows no spinner.
-The language-change picture in its dark form plays instead: UZYRA drawn in fine white lines on deep
+The language-change picture in its dark form plays instead: UZYWA drawn in fine white lines on deep
 navy (0.8s per letter, 80ms apart; the letters spread from the centre with a transform, never by
 animating the gap) and a hairline opening under it at 0.85s (the same `LETTERS` and `.uz-splash`
 pieces). A soft sound starts with it (filtered noise rising, then an open chord as the line opens;
@@ -1852,7 +1856,7 @@ the user's zoom are never changed.
 - Hero buttons 42px tall, 15px text, 1.5px border.
 - Header on the home page: the blog’s 60px bar, 16px wordmark and 14px link and button type.
   Signed-in controls show a fixed-width voice timer, a globe with the learning language code, and a rounded-square account photo. On phones, the account menu opens from the bottom.
-- Uzyra's orb 280px (380 from 768) on a stage 320/360px tall and at most 840px wide; rings 1px.
+- Uzywa's orb 280px (380 from 768) on a stage 320/360px tall and at most 840px wide; rings 1px.
   The orb sits in a positioned wrapper (the orb itself is `position: relative`).
 - Word tags around the orb: 14–17px, weight 600, 1px border, radius 12, a 44px touch area.
 - The hero is `dir="ltr" lang="en"` (its words are English), so punctuation stays right in Arabic.
@@ -1865,9 +1869,9 @@ the user's zoom are never changed.
   app window stays labelled «Sample screen». Body copy 15–16px; eyebrow labels 13px.
 
 
-`AppWindow.tsx` replaces the old lesson-path strip. A window built from real markup (no screenshots) that starts tilted (desktop only) and flattens as it scrolls to the middle of the screen, then plays a short story once: the path fills, the lesson in progress shows, two words are saved, Uzyra listens.
+`AppWindow.tsx` replaces the old lesson-path strip. A window built from real markup (no screenshots) that starts tilted (desktop only) and flattens as it scrolls to the middle of the screen, then plays a short story once: the path fills, the lesson in progress shows, two words are saved, Uzywa listens.
 
-- Only `transform` is written on scroll (one rAF, no state); the story uses transitions. The wave on Uzyra's bar runs four times, then stops (the orb stays the only continuous motion).
+- Only `transform` is written on scroll (one rAF, no state); the story uses transitions. The wave on Uzywa's bar runs four times, then stops (the orb stays the only continuous motion).
 - Calm motion and no-JS show the finished window flat. Replay is a 44px button.
 - Content is sample content and says so ("Sample screen", "Sample lessons and words"). No counts, no users, no testimonials.
 - Decorative for assistive tech: `aria-hidden` plus a one-paragraph `sr-only` description.
@@ -1876,7 +1880,7 @@ the user's zoom are never changed.
 
 The same calm scale as the home page: the heavy pieces smaller and lighter, nothing shrunk below
 reading size. The header takes the home page's lower bar (60px, 14px links, 38px buttons). Rail:
-14px/600 pills (still 44px tall, the touch target), an 11.5rem column from 1024px. Section titles 22/600. "Talk to Uzyra" stage:
+14px/600 pills (still 44px tall, the touch target), an 11.5rem column from 1024px. Section titles 22/600. "Talk to Uzywa" stage:
 30px title on phones, 36px from 768px (weight 600), 15px line, 42px button, 320/340px tall, orb
 100px. Tiles: names 16/600 (the lead tile 20), lines 14px, tags 11.5px, 22px corners, 32px go
 button, 40px light buttons. Measured at 1180px: stage title 46 to 36, rail 16 to 14, tile name 19 to
@@ -1884,7 +1888,7 @@ button, 40px light buttons. Measured at 1180px: stage title 46 to 36, rail 16 to
 
 ### Home hero words
 
-Tapping one of the words around Uzyra's orb (Guten Morgen, Danke…) plays a small sound from the
+Tapping one of the words around Uzywa's orb (Guten Morgen, Danke…) plays a small sound from the
 study circle's family (`wordTapSound` in `tech-sound.ts`: a soft falling "pop", then two bell notes a
 fifth apart, each word on its own pitch, so tapping them in turn plays a little tune) and the word
 gives a springy pop (the `scale` property, so its tilt stays). The sound follows the same on/off
@@ -1892,7 +1896,7 @@ setting as the study page; reduced motion keeps the word still.
 
 ## Home "Under the hood" band
 
-`src/components/home/procreate/UnderTheHood.tsx`, after the lesson path. Speed story for Uzyra, told in three parts: a scripted mixed-language transcript demo, an overlap timeline, and five capability cells (one is the measured figure).
+`src/components/home/procreate/UnderTheHood.tsx`, after the lesson path. Speed story for Uzywa, told in three parts: a scripted mixed-language transcript demo, an overlap timeline, and five capability cells (one is the measured figure).
 
 - Honest numbers only. The one measured figure (about 75 ms) is the voice engine alone, with its date, region and "not end to end" stated next to it. Latency goals are not shown on the page; add an end-to-end figure only when recorded calls back it.
 - Every number is defined where it appears (what is measured, from where to where).
@@ -1917,7 +1921,7 @@ with up to 350 GPU layers. The fixes keep every animation and its look; they mak
   caret appear with `visibility`, never `opacity`. An opacity animation held at its end
   (`forwards`/`both`) keeps the element on its own GPU layer for good; one per letter was ~350
   layers. A one-off entrance that ends on the element's own style uses `backwards`, not `both`
-  (the hero's cube). Exception: the hero lockup («Meet Uzyra Ultra») keeps `both`, because it is
+  (the hero's cube). Exception: the hero lockup («Meet Uzywa Ultra») keeps `both`, because it is
   the page's largest paint and Chrome dates a held animation from its start but one that lets go
   from its end (LCP 0.7 s later). Checks test a typed letter with `visibility === "visible"`.
   A typed letter turns visible through a delayed `visibility` transition (not a held animation), so
@@ -1970,10 +1974,10 @@ many items and very long text; loading and error states.
 
 A zig-zag road of round stops on white, with only what the learner needs on arrival: the header
 (back, the language and level, a small «ترتيب حر» pill that opens every lesson in any order, and for
-admins «تعديل المسار»), the title «دروسك مع يوزرا» (24/600), and the road. No stars, stats card,
+admins «تعديل المسار»), the title «دروسك مع يوزيوا» (24/600), and the road. No stars, stats card,
 colour legend or slogan on this page (stars are still kept in the database). Each kind of stop has
 one colour, used for its 4px ring and its small pill: green «PDF + صوت» (a study lesson: guide +
-Uzyra's voice), blue «محادثة» (a conversation lesson), orange «تمارين» (an exercises stop: only its look
+Uzywa's voice), blue «محادثة» (a conversation lesson), orange «تمارين» (an exercises stop: only its look
 for now) and purple «ملفات» (a resources stop that opens a sheet of files and links). Stops are 88px,
 196px apart, titles 14/700 and a 11.5px line. The road is a 6px grey line; the part already walked
 (up to the current lesson) is blue, and the current lesson carries a small bobbing «إنت هون» tag.
@@ -2001,15 +2005,15 @@ is moved like any stop. After the highest level a dashed grey «قريباً» b
 and the current lesson moves to the first unfinished lesson of that level (kept on the device, per
 language; «ابدأ من الأول» on the first banner undoes it). The header shows the language's flag, its
 name and the learner's level; a tap opens the other languages. With no lessons yet the page shows
-the language's flag and offers switching language or a free talk with Uzyra. While editing, only the
+the language's flag and offers switching language or a free talk with Uzywa. While editing, only the
 banners stay on the road, and a + at a level's edge sits above the next banner (it adds to the
 level before).
 
 **Redesign (Nov 2026): the home page's language.** The top bar is white glass with a round back
 button and outline pills (black when on). A hero opens the page: a grey pill with the level and the
-flag, «دروسك مع يوزرا» in Google Sans Flex 450 (56px down to 34px), «خلّصت N من M دروس بـ A1» over a
-6px ink progress bar, a black «كمّل · <the current lesson>» pill, and Uzyra's cube (120px, 76px on
-phones) floating beside it. Each kind of stop is a small illustrated object with Uzyra's eyes (Dec 2026, after the owner's
+flag, «دروسك مع يوزيوا» in Google Sans Flex 450 (56px down to 34px), «خلّصت N من M دروس بـ A1» over a
+6px ink progress bar, a black «كمّل · <the current lesson>» pill, and Uzywa's cube (120px, 76px on
+phones) floating beside it. Each kind of stop is a small illustrated object with Uzywa's eyes (Dec 2026, after the owner's
 references of code-drawn animated characters: Rive-style layered parts, a gentle idle, expressions
 that follow state, restraint), drawn as inline SVG in `src/lib/rita-path-art.ts` and moved by
 `path-stop-art.css`, in the hero art's style (flat colour, 3px ink outline at 120 units): PDF + voice
@@ -2020,7 +2024,7 @@ hill (gold with twinkles once the level is done), an admin's unit = a signpost. 
 state: asleep and grey (locked, or an exercise or files stop with nothing in it yet), awake and
 blinking (each stop at its own moment), happy arcs once done (with the ink ✓). The current lesson
 hops every few seconds and plays its own detail (sound waves, typing dots); exercises write a line,
-the clapperboard claps and the folder's paper peeks while awake; the finish flag always waves. Uzyra's
+the clapperboard claps and the folder's paper peeks while awake; the finish flag always waves. Uzywa's
 cube (ink-outlined, legs, waving) stands beside the current lesson on the side towards the middle.
 Each drawing sits on a pad in its tint with a white backing, so the road passes behind it; a press
 sinks it 3px. The kind word sits at the drawing's bottom corner (grey when asleep; none on the finish
@@ -2056,7 +2060,7 @@ level is cut every 5 lessons, quizzes, films and files staying with the lesson b
   black card with a white «افتح الوحدة 3» pill. Moving between units: the road rises in (or drops in,
   going back) in 600ms, the hero text fades up.
 - A unit finished since the last visit gets its moment once (per device, language and level): a
-  white card over a blurred page, Uzyra's cube hopping, a burst of ink and blue sparks, «خلّصت
+  white card over a blurred page, Uzywa's cube hopping, a burst of ink and blue sparks, «خلّصت
   الوحدة!» (or «خلّصت A1!»), and «افتح الوحدة n» / «انتقل إلى A2» with «بعدين».
 - «دليل الوحدة»: a side sheet (from the bottom on phones) with the level's goal and each lesson of the
   unit with its own goals (from the lesson's objectives), done ones ticked.
@@ -2067,7 +2071,7 @@ level is cut every 5 lessons, quizzes, films and files staying with the lesson b
 ## Floating window (study page, `FloatingWindow`)
 
 A dark window over the study work area in the manner of iPadOS windows, opened from the circle (the
- trial item «معاينة الأسئلة» opens the local question preview below). Titled «Uzyra» with its
+ trial item «معاينة الأسئلة» opens the local question preview below). Titled «Uzywa» with its
 mark. Background #141416, continuous (squircle) corners drawn as an SVG clip path (Safari has no
 `corner-shape` yet; `window-geometry.ts` holds the Figma corner-smoothing construction, radius 26,
 smoothing 0.6), a hairline light edge and a deep soft shadow. A grey grabber pill above moves it (a
@@ -2110,7 +2114,7 @@ in the top bar and a new practice bring it back. The book reader still shows pra
 - The work area clips sideways (`overflow-x: clip`), so the page never scrolls sideways.
 
 Type on the study page follows pro tools and the owner's UI research (Nov 2026): 13px for UI text and
-12px for small words (top bar, state word, window); Uzyra's replies are the free conversation's
+12px for small words (top bar, state word, window); Uzywa's replies are the free conversation's
 16.5px since Dec 2026 (they were 13px, smaller than the research's 16–18px); a thin 46px top bar;
 the circle 56px and its options 50px (labels 12px, the quote 14px).
 
@@ -2198,10 +2202,10 @@ blue button; «إلغاء» beside it. After saving the row becomes a green line
   The read-only example shelf is never offered. Each question keeps four options, one right.
 - Cards go to the flashcards page's own board (the learning language's), the meaning on the back
   with the note under it; a card whose front is already in that sub-subject is skipped.
-- Cards from a selection (a lesson, a book, Uzyra's board) always put the language being learned
+- Cards from a selection (a lesson, a book, Uzywa's board) always put the language being learned
   on the front and its Arabic meaning on the back; in a table of Arabic and English the Arabic side
   is only the meaning, and a card with an Arabic front is dropped (`mostlyArabic`, Dec 2026).
-- (Until Dec 2026) Uzyra's word tray saved flashcards onto the same board (subjects and sub-subjects by name,
+- (Until Dec 2026) Uzywa's word tray saved flashcards onto the same board (subjects and sub-subjects by name,
   "General" when a whole subject is chosen), so the words show on `/study`. German Lab keeps its
   own subjects on the account. Two copies of the board on one page re-read each other's saves.
 
@@ -2212,7 +2216,7 @@ onto the board.
 ## Temporary question design preview
 
 The circle's «معاينة الأسئلة» item replaces the old Hello world demo. It opens the existing
-draggable/resizable floating window with a dark Uzyra title bar and a white question workspace.
+draggable/resizable floating window with a dark Uzywa title bar and a white question workspace.
 This is a client-only preview: three questions sampled once from six original English grammar
 fixtures, no AI request, no save destination, no database writes and no changes to lesson progress.
 The real generation actions remain unchanged. Closing for good discards the preview; hiding and
@@ -2220,7 +2224,7 @@ restoring it preserves the current question, selected/submitted answers and revi
 
 Questionosis's standard session view is the visual reference: dark navy toolbar, question position,
 previous/next arrows and a flag, an outlined question, 59px-minimum answer rows with A-D discs,
-12px corners and a full-width dark Submit Answer button. The Uzyra mark replaces the reference's
+12px corners and a full-width dark Submit Answer button. The Uzywa mark replaces the reference's
 identity; its questions, watermark and logos are not copied. Inter is self-hosted for this workspace
 only (Fontsource variable Inter 5.3.0, Latin wght, SIL OFL license in `public/fonts/quiz`). Its
 palette lives in `.qp` component tokens. Arabic uses the existing bundled Noto Sans Arabic.
@@ -2240,7 +2244,7 @@ are inert fixtures. It asserts no outgoing remote requests. Captures at 390/768/
 Arabic/English, navigation, submit locking, scoring and hide/restore are reproducible in Chromium
 and WebKit. Physical iPad/Apple Pencil feel still requires hardware.
 
-## Uzyra's written sheet (`RitaSheet`)
+## Uzywa's written sheet (`RitaSheet`)
 
 A long answer is said in one short sentence; the details are written under it as a small white
 page in the study guide's style, never read aloud. The model writes them after the line `[[SHEET]]`
@@ -2252,29 +2256,29 @@ a blue-soft «انتبه / Watch out» card. Each line reads in its own directio
 left). 12.5px body, 12px cells, 10px head pills, 13.5px title, radius 16, no shadow; it rises in once (reduced motion: no
 movement). A sheet the model wrote badly still shows as plain lines. Short answers have no sheet.
 
-### Explaining a part of Uzyra's answer
+### Explaining a part of Uzywa's answer
 
-A part of one of Uzyra's answers (her words or her sheet) can be selected in the left column. That
+A part of one of Uzywa's answers (her words or her sheet) can be selected in the left column. That
 selection is dark red (#8E1B2B, white text), never the guide's blue, and stays marked when the browser's
 own selection goes. The circle takes a dark red ring, the quote strip a dark red edge with «من جواب
-يوزرا», and the wheel's explain slice becomes «اشرحلي ببساطة» (the other slices dim). She
+يوزيوا», and the wheel's explain slice becomes «اشرحلي ببساطة» (the other slices dim). She
 answers that part as to a complete beginner: one very simple sentence and a small sheet. A selection
-across two answers, or with the learner's own words, shows «حدّد من رد واحد ليوزرا.» The newest
+across two answers, or with the learner's own words, shows «حدّد من رد واحد ليوزيوا.» The newest
 selection wins: selecting in the guide clears the left one, and the other way round.
 
 
 ## Sentence marks and the sentence panel (free conversation, `SentenceCoach`)
 
-In a free conversation Uzyra starts each reply to a sentence in the language being learned with a
+In a free conversation Uzywa starts each reply to a sentence in the language being learned with a
 hidden `[[OK]]` or `[[FIX]]` (`voice-agent/rita_grammar_mark.py` keeps it from the voice;
 `src/lib/rita-grammar-mark.ts` reads it). It costs nothing more: it comes with the reply. Since
-Dec 2026 every learner line gets a badge once Uzyra's reply starts (none while the line waits, at
+Dec 2026 every learner line gets a badge once Uzywa's reply starts (none while the line waits, at
 most 12 s). The badge is 22px and round, on the bubble's lower edge at the outer end, with a 2.5px
 white ring. It has two looks only:
 - A green check on #e7f6ec: the sentence is right.
 - A bold amber «?» on #fdf0dc for everything else (amber, not red, so it never feels like a
   failure). It covers a mistake or an unfinished sentence (`[[FIX]]`), an Arabic or mixed line
-  (the panel shows how to say it in the language being learned), and a line Uzyra did not mark
+  (the panel shows how to say it in the language being learned), and a line Uzywa did not mark
   (the panel judges it, and that answer becomes its saved mark).
 
 A check that arrives during the call pops in: scale .3 → 1 with a small overshoot (460ms,
@@ -2291,7 +2295,7 @@ sheet on phones and a centred 560px card from 700px wide, over a 32% ink scrim. 
 260ms on the drawer curve. Inside, in order:
 - A status chip («جملتك صح» green / «? فيها غلطة» amber / «? كيف بتنقال بالإنجليزي» amber for an
   Arabic line).
-- The sentence as Uzyra heard it, on #f4f4f5, with «هيك سمعتك يوزرا.» under it (no voice button
+- The sentence as Uzywa heard it, on #f4f4f5, with «هيك سمعتك يوزيوا.» under it (no voice button
   on an Arabic line: the phrase voice speaks the language being learned).
 - When it was marked: «الصح», the corrected sentence on #fffaf0 with an amber start edge, and the
   reason in one or two lines.
@@ -2302,7 +2306,7 @@ Every sentence has a 38px round voice button (blue icon on white, solid blue whi
 the phrase voice. Cost: the first open asks for the correction and «عادي» together (one Emith
 request). «عامّي» and «رسمي» each show a dashed «اطلع الطريقة … · طلب واحد من إيمث» button and are
 asked for only when tapped. Every answer is kept on the device (200 at most), so opening the panel
-again is free. While Uzyra writes, two soft shimmering lines show; a failure says why, with
+again is free. While Uzywa writes, two soft shimmering lines show; a failure says why, with
 «جرّب مرة ثانية».
 
 The panel shows the learner's Emith requests: on the dashed button («طلب واحد من إيمث · باقيلك ٤
@@ -2314,17 +2318,17 @@ the call ends. The voice-time counter still changes only on a reload.
 
 ## The grammar board (free conversation, `FreeTalkBoard`)
 
-Since Dec 2026, a grammar rule asked for in a free conversation is not written in the chat. Uzyra
+Since Dec 2026, a grammar rule asked for in a free conversation is not written in the chat. Uzywa
 says one line («هيني كتبتلك القاعدة على اليمين.», or «…على اللوح.» on a phone) and writes the rule
 on the board after `[[SHEET]]`, in a few plain lines (`voice-agent/rita_free_talk_prompt.py`). The
 page turns those lines into a lesson guide (`src/lib/free-talk-board.ts`) and draws it with the
-lessons' own template (`GuideFrame`): the same title in capitals with the Uzyra mark, coloured pill
+lessons' own template (`GuideFrame`): the same title in capitals with the Uzywa mark, coloured pill
 heads (+ green, − red, ? blue; other heads grey, green, blue in turn), the blue usage card, rules
 with italic examples, the grey «Watch out» box and the Arabic note. A board that cannot be laid out
-as a guide still shows, as Uzyra's plain sheet (`RitaSheet`). Grammar rules and sets of words go
+as a guide still shows, as Uzywa's plain sheet (`RitaSheet`). Grammar rules and sets of words go
 to the board: a word list (about four words or more: words on a topic, terms, useful phrases) or
 example sentences for several words is written there without being asked, as a table | Arabic |
-the word | with the word in bold (8 rows a table, then a second one), and Uzyra says «هيني كتبتلك
+the word | with the word in bold (8 rows a table, then a second one), and Uzywa says «هيني كتبتلك
 الكلمات على اليمين.» / "I wrote the words on the right." (Dec 2026: a learner had to say "put it on
 the right"). A word's meaning, a translation, corrections and chat stay in the chat.
 
@@ -2334,29 +2338,29 @@ Where it is:
   has boards. Default 42% of the width (28–62%, at least 340px, the chat keeps 380px). Drag the
   divider or use the arrow keys when it is focused; the width is kept per browser.
 - Below 900px: a sheet from below (88% of the height, 22px corners, 32% ink scrim). It opens by
-  itself as Uzyra starts writing; a pen button in the call's island opens it (a pulsing blue dot
+  itself as Uzywa starts writing; a pen button in the call's island opens it (a pulsing blue dot
   while she writes). At its foot a black pill shows the call's state and «رجوع للمحادثة».
 - The chat keeps the same place in the page with or without the board, so the call's audio element
   is never mounted again.
 
 The board's states:
-- Empty (call started, nothing asked yet): a white ruled page with the Uzyra mark, a pen in a blue
+- Empty (call started, nothing asked yet): a white ruled page with the Uzywa mark, a pen in a blue
   tile, «هون بتنكتب القواعد والكلمات», one line on how it works (any part of it, or of the chat,
   goes to Emith), and three things to ask for in the language being learned: two rules and a word
-  list («كلمات عن المطبخ») (white pills; a tap sends the line to Uzyra; dimmed with no call).
+  list («كلمات عن المطبخ») (white pills; a tap sends the line to Uzywa; dimmed with no call).
 - Writing: a «عم تكتب…» tab with a pulsing dot, and a page whose lines draw themselves in.
 - Written: the guide on the grey page, rising 12px and its parts settling in order (the guide's
   `reveal` option; nothing moves with reduced motion). Each rule of the call is a tab (ink when
   chosen); a «PDF» button prints it in the lessons' print layout.
 
-In the chat, Uzyra's reply shows her line and a card instead of the rule: a small page thumbnail,
+In the chat, Uzywa's reply shows her line and a card instead of the rule: a small page thumbnail,
 the title in capitals, how many parts, and «على اللوح ←» (wide) or «افتح اللوح» (phone). A tap shows
 that rule on the board.
 
 Each board takes **5 Emith requests** (Dec 2026): the voice worker charges it once it is written
 (`voice-agent/emith_boards.py`, `emith_board_take`), the month's requests first, then bought ones,
 and the page reads the counter again (and warns once a month at a fifth left). With nothing left the
-call goes on but Uzyra writes no new boards (a note to her, so she answers briefly aloud and points
+call goes on but Uzywa writes no new boards (a note to her, so she answers briefly aloud and points
 to the top-up once), and a band shows above the board's paper: «خلصت طلبات Emith تبعتك», one line
 (the call goes on without new boards; a board is 5 requests) and a blue pill «اشحن طلبات Emith»
 that opens the checkout in a new tab, so the call is not cut. The band is pale blue (#eef3fe, a
@@ -2371,8 +2375,8 @@ the learner's side above the message field (the conversation keeps 112px at its 
 line is never under it); while the board's sheet is open it sits on the board, in its bottom-left
 corner. Each place keeps where the learner left it.
 
-It works on what is selected on the board or in the chat: any part of one line, Uzyra's or the
-learner's (hold and drag, a pen or a mouse, as on the board; a double tap on Uzyra's line takes the
+It works on what is selected on the board or in the chat: any part of one line, Uzywa's or the
+learner's (hold and drag, a pen or a mouse, as on the board; a double tap on Uzywa's line takes the
 sentence). A chat selection glows in the board's blue (brighter on the learner's black bubble). The
 newest selection wins; one over two lines makes the wheel say «حدّد من رسالة وحدة.». The wheel's
 quote card says where it is from («من المحادثة · عبارة», «القسم 1 · خلايا من جدول»).
@@ -2384,7 +2388,7 @@ it one row per line. Only a bigger selection is «التحديد كبير: حد�
 a table's head and three rows were already too big and every slice stayed dimmed).
 
 The wheel is the lessons' wheel: the same eight places and colours. The lessons' whiteboard place
-(top) is «جرّبها بصوتك» here: Uzyra asks for a sentence of the learner's own with the selected part,
+(top) is «جرّبها بصوتك» here: Uzywa asks for a sentence of the learner's own with the selected part,
 and their answer gets its mark. «معنى ونطق» opens the word window; «فلاش كاردز» and «تمارين» open the
 practice window (one Emith request each, as in the lessons). «بالعربي», «ليش هيك؟», «فكّك الجملة»,
 «انتبه للغلطة» and «جرّبها بصوتك» are answered aloud in the call: the request is sent as the

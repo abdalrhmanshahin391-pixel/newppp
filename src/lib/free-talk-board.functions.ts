@@ -1,6 +1,6 @@
 // The free conversation's study circle (Emith): flashcards and four-option questions from what the
 // learner selected on the grammar board or in the chat, one Emith request each, as in the lessons.
-// Both are the learner's own conversation (Uzyra wrote the board in their call), so the selection
+// Both are the learner's own conversation (Uzywa wrote the board in their call), so the selection
 // and the lines around it come from the page, capped in length (a whole table of the board fits,
 // laid out in rows: free-talk-emith.ts); the checks on what comes back are the lessons'
 // (study-practice.ts). Nothing is stored.

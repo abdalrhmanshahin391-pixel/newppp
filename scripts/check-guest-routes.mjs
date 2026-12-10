@@ -14,11 +14,11 @@ import { resolve } from "node:path";
 const root = process.cwd();
 const routesDir = resolve(root, "src/routes");
 
-/** Pages that only describe Uzyra or let you in, so they stay open. Keep this list short. */
+/** Pages that only describe Uzywa or let you in, so they stay open. Keep this list short. */
 const PUBLIC = new Map([
   ["__root", "the app shell"],
   ["index", "home page"],
-  ["about", "about Uzyra"],
+  ["about", "about Uzywa"],
   ["blog.index", "blog"],
   ["blog.from-page-to-practice", "blog post"],
   ["books", "library list (reading needs an account)"],

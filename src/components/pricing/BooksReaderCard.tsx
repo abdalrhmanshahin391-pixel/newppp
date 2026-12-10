@@ -1,4 +1,4 @@
-// Books Reader on the pricing page: not a fifth card in the row of Uzyra plans but a wide one of
+// Books Reader on the pricing page: not a fifth card in the row of Uzywa plans but a wide one of
 // its own under them. It keeps the page's language (24px corners, 16px figure tiles, the pill,
 // the grotesk) but inverts it: an ink card with the home page's faint dot field and a small shelf
 // of books in white and grey, one of them in the brand blue, that lifts on hover. No voice calls.

@@ -18,11 +18,11 @@ import {LearnSections} from './src/components/learn/LearnHomeView';
 import {UzyraWordmark} from './src/components/brand/UzyraWordmark';
 const lang=new URLSearchParams(location.search).get('lang')==='ar'?'ar':'en';
 function Header(){return <header className="qa-header"><UzyraWordmark size={22}/><nav><Link to="/">Home</Link><Link to="/learn">Learn</Link><Link to="/reader">Reader</Link><Link to="/dark">Dark</Link></nav></header>}
-function Home(){return <main className="uz-home rita-cream edith-light edith-premium relative min-h-screen overflow-hidden bg-black text-white" style={{fontFamily:'var(--font-grotesk)'}}><Header/><UltraHero/><div className="qa-tail">Uzyra · Learn at your pace</div></main>}
+function Home(){return <main className="uz-home rita-cream edith-light edith-premium relative min-h-screen overflow-hidden bg-black text-white" style={{fontFamily:'var(--font-grotesk)'}}><Header/><UltraHero/><div className="qa-tail">Uzywa · Learn at your pace</div></main>}
 function Learn(){return <div className="edith-premium edith-light uz-learn min-h-screen"><Header/><main className="uz-learn-main"><LearnSections lang={lang} showGerman={true} chips={{flashcards:null,lessons:null}}/></main></div>}
-function Reader(){return <main className="edith-premium qa-reader"><Header/><div className="qa-reader-grid"><section><h1>{lang==='ar'?'اسأل يوزرا':'Ask Uzyra'}</h1><p>{lang==='ar'?'حدّد النص واقرأ بهدوء.':'Select the text and read at your pace.'}</p><button>Open menu</button><details><summary>Reader menu</summary><button>Bookmark</button></details><textarea aria-label="Ask Uzyra" placeholder="Ask Uzyra"/></section><article className="qa-paper"><h2>THIRD PERSON -S AND -ES</h2><p>With he, she and it, the present simple verb changes its ending.</p><p>She studies at night and watches a film on Fridays.</p></article></div></main>}
+function Reader(){return <main className="edith-premium qa-reader"><Header/><div className="qa-reader-grid"><section><h1>{lang==='ar'?'اسأل يوزيوا':'Ask Uzywa'}</h1><p>{lang==='ar'?'حدّد النص واقرأ بهدوء.':'Select the text and read at your pace.'}</p><button>Open menu</button><details><summary>Reader menu</summary><button>Bookmark</button></details><textarea aria-label="Ask Uzywa" placeholder="Ask Uzywa"/></section><article className="qa-paper"><h2>THIRD PERSON -S AND -ES</h2><p>With he, she and it, the present simple verb changes its ending.</p><p>She studies at night and watches a film on Fridays.</p></article></div></main>}
 const r=createRootRoute({component:()=> <Outlet/>});
-const pages=[['/',Home],['/learn',Learn],['/reader',Reader],['/dark',()=> <main className="qa-dark edith-premium"><Header/><h1>Uzyra at night</h1><p>The page’s own dark background.</p></main>]].map(([path,component])=>createRoute({getParentRoute:()=>r,path,component}));
+const pages=[['/',Home],['/learn',Learn],['/reader',Reader],['/dark',()=> <main className="qa-dark edith-premium"><Header/><h1>Uzywa at night</h1><p>The page’s own dark background.</p></main>]].map(([path,component])=>createRoute({getParentRoute:()=>r,path,component}));
 const router=createRouter({routeTree:r.addChildren(pages)});createRoot(document.getElementById('app')).render(<RouterProvider router={router}/>);
 `;
 const result = await build({
@@ -196,8 +196,8 @@ try {
     assert.equal(await page.locator("h1").count(), 1, "one h1");
     assert.equal(
       (await page.locator(".uz-ultra-lockup").innerText()).replace(/\s+/g, " ").trim(),
-      "Meet Uzyra Ultra",
-      "the first line reads Meet, the cube, Uzyra Ultra",
+      "Meet Uzywa Ultra",
+      "the first line reads Meet, the cube, Uzywa Ultra",
     );
     assert.equal(
       await page.locator(".uz-ultra .uz-cube").count(),
@@ -240,7 +240,7 @@ try {
       fullPage: false,
     });
     await page.getByRole("link", { name: "Reader", exact: true }).click();
-    await page.getByRole("textbox", { name: "Ask Uzyra" }).fill("Can I still select and type?");
+    await page.getByRole("textbox", { name: "Ask Uzywa" }).fill("Can I still select and type?");
     await page.locator("summary").click();
     assert.ok(await page.getByRole("button", { name: "Bookmark" }).isVisible());
     assert.equal(

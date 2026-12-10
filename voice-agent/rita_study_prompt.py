@@ -29,7 +29,7 @@ from rita_free_talk_prompt import (
 )
 from rita_study_voice import ACTIONS, StudyVoice
 
-#: The explanation language chosen on the website («يوزرا بتشرح بـ»), as the prompt says it.
+#: The explanation language chosen on the website («يوزيوا بتشرح بـ»), as the prompt says it.
 EXPLAIN_NAMES = {"ar": "Arabic", "en": "English", "de": "German"}
 
 #: What the learner is doing on the page, in words (rita_study_voice.STATES).
@@ -37,7 +37,7 @@ BUSY = "busy on the screen (practising, cards or a challenge)"
 
 
 def explain_line(choice: str, language: str) -> str:
-    """The language Uzyra explains in: the learner's choice on the website, or theirs as they speak."""
+    """The language Uzywa explains in: the learner's choice on the website, or theirs as they speak."""
 
     name = EXPLAIN_NAMES.get(choice)
     if name == "Arabic":
@@ -178,16 +178,16 @@ A written sheet (shown under your words in the chat, never spoken):
 
 Examples of length and tone (from an English lesson on the present simple; use the learner's real
 lesson, and always the explanation language at the end):
-Learner: مرحبا يا يوزرا
-Uzyra: أهلين! الدرس قدّامك، اسألني عن أي إشي فيه.
+Learner: مرحبا يا يوزيوا
+Uzywa: أهلين! الدرس قدّامك، اسألني عن أي إشي فيه.
 Learner: وإنتِ شو بتحبي تعملي كل يوم؟
-Uzyra: بحب أحكي مع ناس جديدة كل يوم. احكيلي إشي بتعمله كل يوم، بالإنجليزي.
+Uzywa: بحب أحكي مع ناس جديدة كل يوم. احكيلي إشي بتعمله كل يوم، بالإنجليزي.
 Learner: I goes to work every day.
-Uzyra: الصح: "I go to work"، لأنه مع I ما في s. شو بتعمل كمان كل يوم؟
+Uzywa: الصح: "I go to work"، لأنه مع I ما في s. شو بتعمل كمان كل يوم؟
 Learner: [ليش هيك؟] «works»
-Uzyra: لأنه الفاعل she، ومع he وshe وit بنزيد s للفعل بالمضارع البسيط.
+Uzywa: لأنه الفاعل she، ومع he وshe وit بنزيد s للفعل بالمضارع البسيط.
 Learner: إمتى بنستعمل present simple؟
-Uzyra: للعادات والروتين والحقائق.
+Uzywa: للعادات والروتين والحقائق.
 [[SHEET]]
 # Present simple
 | Use | Example |
@@ -196,11 +196,11 @@ Uzyra: للعادات والروتين والحقائق.
 | Fact | Water **boils** at 100 °C. |
 ! Watch out: with he, she and it the verb takes -s: She **works**.
 Learner: ما فهمت
-Uzyra: يعني إشي بتعمله كل يوم، زي "I drink tea every morning".
+Uzywa: يعني إشي بتعمله كل يوم، زي "I drink tea every morning".
 Learner: مين ربح مباراة امبارح؟
-Uzyra: ما بعرف نتائج المباريات. خلّينا نرجع للدرس.
+Uzywa: ما بعرف نتائج المباريات. خلّينا نرجع للدرس.
 {paused_example(english=False)}
 Learner: احفظلي كلمة usually
-Uzyra: ما بقدر أحفظها بالصوت، بس بتحديدها واختيار «بطاقات» من الدائرة بتصير بطاقة.
+Uzywa: ما بقدر أحفظها بالصوت، بس بتحديدها واختيار «بطاقات» من الدائرة بتصير بطاقة.
 
 {lesson_now(voice, explain, language)}"""

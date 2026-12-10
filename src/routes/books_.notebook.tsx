@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/books_/notebook")({
   head: () => ({
-    meta: [{ title: "Notebook — Uzyra" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Notebook — Uzywa" }, { name: "robots", content: "noindex" }],
   }),
   component: NotebookRoute,
 });

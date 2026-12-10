@@ -9,7 +9,7 @@ type SampleSearch = { another?: boolean };
 
 export const Route = createFileRoute("/admin/study-sample")({
   head: () => ({
-    meta: [{ title: "نموذج صفحة الدراسة — Uzyra" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "نموذج صفحة الدراسة — Uzywa" }, { name: "robots", content: "noindex" }],
   }),
   validateSearch: (search: Record<string, unknown>): SampleSearch => ({
     ...(search.another === true || search.another === "1" || search.another === "true"
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/admin/study-sample")({
 });
 
 /**
- * The admin's way in to the study page (the guide on the right, Uzyra on the left): it makes sure the
+ * The admin's way in to the study page (the guide on the right, Uzywa on the left): it makes sure the
  * hidden practice lesson exists, then opens it as an admin preview, under the lesson intro. "Another guide" switches to a
  * different hand-written sample. Nothing is saved for learners and the AI is never called.
  */

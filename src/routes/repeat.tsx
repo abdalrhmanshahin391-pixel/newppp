@@ -5,11 +5,11 @@ import { RepeatPage } from "@/components/repeat/RepeatPage";
 export const Route = createFileRoute("/repeat")({
   head: () => ({
     meta: [
-      { title: "Repeat — Uzyra" },
+      { title: "Repeat — Uzywa" },
       {
         name: "description",
         content:
-          "Repeat: Uzyra says an English sentence and you say it back. Every word you say right turns black, ten cards a round.",
+          "Repeat: Uzywa says an English sentence and you say it back. Every word you say right turns black, ten cards a round.",
       },
     ],
   }),

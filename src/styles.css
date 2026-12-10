@@ -2251,7 +2251,7 @@ hairline borders and generous radii.
 }
 
 /* ===========================================================================
-   Uzyra dark scope (home page, header, footer)
+   Uzywa dark scope (home page, header, footer)
    Black surface, white ink, white as the single accent. Scoped so the cream
    pages (pricing, study, admin) keep their own palette.
    =========================================================================== */
@@ -2410,7 +2410,7 @@ hairline borders and generous radii.
 }
 
 /* ===========================================================================
-   Uzyra light scope (home page): white surface, ink text, blue accent.
+   Uzywa light scope (home page): white surface, ink text, blue accent.
    Reuses the cream remapping (.rita-cream) by overriding its variables, so the
    original layout and device shells are untouched; only colour changes.
    =========================================================================== */
@@ -4909,7 +4909,7 @@ html.rita-app,
   }
 }
 
-/* Interactive study: the floating Uzyra circle over the study area (56px target). */
+/* Interactive study: the floating Uzywa circle over the study area (56px target). */
 .edith-premium .st-orb {
   position: absolute;
   z-index: 20;
@@ -6002,7 +6002,7 @@ html.rita-app,
 .uz-msg-in {
   animation: uz-msg-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
-/* Uzyra (RitaCube): a flat soft blue cube (#3C82F6, no shading, no shadow) with two white eyes.
+/* Uzywa (RitaCube): a flat soft blue cube (#3C82F6, no shading, no shadow) with two white eyes.
    It is drawn by its engine (src/components/rita-study/mascot): the outline and the eyes are SVG
    paths written frame by frame. Its moves may reach past its box (hops, spins, flips). */
 .uz-cube {
@@ -6059,7 +6059,7 @@ html.rita-app,
     animation: none;
   }
 }
-/* The language-change splash (LanguageSplash). The word UZYRA is drawn in fine single lines, its
+/* The language-change splash (LanguageSplash). The word UZYWA is drawn in fine single lines, its
    letters drift apart as they are drawn, a hairline opens, then the language rolls in. */
 .uz-splash {
   --uz-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -6353,7 +6353,7 @@ html.rita-app,
   display: grid;
   gap: 16px;
 }
-/* The two Uzyra cards (talk and lessons), in the game-card look: one solid blue (white text on it
+/* The two Uzywa cards (talk and lessons), in the game-card look: one solid blue (white text on it
    is 4.9:1), a big centred title, one line, the drawing at the bottom, and a white button with a
    6px lip that sits over the bottom of the drawing. */
 .uz-play {
@@ -6699,7 +6699,7 @@ html.rita-app,
 .st-top-btn:hover {
   background: #f2f2f5;
 }
-/* A phone showing the guide: Uzyra is writing an answer, or wrote one (StudyPage). */
+/* A phone showing the guide: Uzywa is writing an answer, or wrote one (StudyPage). */
 .st-notes-bar {
   position: absolute;
   inset-inline: 12px;
@@ -7211,7 +7211,7 @@ html.rita-app,
   }
 }
 
-/* Starting a call (HoldToStart): an 84px black circle with the Uzyra mark at the bottom of Rita's
+/* Starting a call (HoldToStart): an 84px black circle with the Uzywa mark at the bottom of Rita's
    column, where the message field will be. Held, a white disc grows from its centre to the edge
    (only its transform moves, so it stays smooth while the page works); the white mark turns black
    where the white covers it (difference blend). Full, it shrinks away and a thin ring turns while

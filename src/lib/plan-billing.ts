@@ -1,5 +1,5 @@
 /**
- * How often a plan's subscription renews, from `plans.billing_months`: Uzyra every month, the
+ * How often a plan's subscription renews, from `plans.billing_months`: Uzywa every month, the
  * older plans every 3 months (the column's default). Pure, so the pricing page, the checkout and
  * the Paddle sync read it the same way.
  */

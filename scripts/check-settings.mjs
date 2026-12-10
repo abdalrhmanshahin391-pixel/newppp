@@ -69,7 +69,7 @@ const bundle = await build({
             return {
               loader: "tsx",
               resolveDir: root,
-              contents: `import React from 'react';export function SiteHeader(){return <header className="qa-settings-header"><strong>UZYRA</strong><span>Offline design preview</span></header>}`,
+              contents: `import React from 'react';export function SiteHeader(){return <header className="qa-settings-header"><strong>UZYWA</strong><span>Offline design preview</span></header>}`,
             };
           if (path.endsWith("avatars"))
             return {

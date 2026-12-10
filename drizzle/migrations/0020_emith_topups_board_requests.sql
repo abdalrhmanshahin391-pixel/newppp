@@ -1,13 +1,13 @@
 -- Cloud compatibility: plain user UUIDs; explicit grants immediately after table creation.
 -- Transaction boundaries are managed by the migration tool.
 -- Emith top-ups, and boards in calls counted as Emith requests (Dec 2026):
--- * The call plans' Emith requests a month are halved: Uzyra 500, Plus 750, Pro 1,000, Max 1,500.
+-- * The call plans' Emith requests a month are halved: Uzywa 500, Plus 750, Pro 1,000, Max 1,500.
 --   Books Reader keeps 10,000 and the free plan 30.
 -- * A top-up (emith_packs): 250 Emith requests for $3, bought once, for subscribers. Bought requests
 --   never expire; they are used only after the month's own requests run out. As for plans, only
 --   live payments count (a sandbox purchase is recorded but adds nothing).
 --   emith_pack_grant(user, pack, transaction, environment) records a purchase once per payment.
--- * A board Uzyra writes in a free conversation (a rule or a list of words) takes 5 requests:
+-- * A board Uzywa writes in a free conversation (a rule or a list of words) takes 5 requests:
 --   emith_board_take(session, ref, amount), called by the voice worker through the site. Once per
 --   board, with no speed limit, and it takes only what is left: a board already written is never
 --   refused. 'boardsOff' says nothing is left, so the worker stops writing boards in that call.

@@ -291,7 +291,7 @@
   min-height: 0;
 }
 /* Emith requests used up: no new boards in this call. A quiet band above the paper, in the
-   board's own type, with the top-up in Uzyra's blue (it opens in a new tab; the call goes on). */
+   board's own type, with the top-up in Uzywa's blue (it opens in a new tab; the call goes on). */
 .ft-board-topup {
   display: flex;
   flex: none;
@@ -372,7 +372,7 @@
   text-align: center;
 }
 
-/* While Uzyra writes: a page whose lines draw themselves in, one after another. */
+/* While Uzywa writes: a page whose lines draw themselves in, one after another. */
 .ft-board-writing {
   display: flex;
   height: 100%;
@@ -578,7 +578,7 @@
   color: #8a8f99;
   font-size: 12.5px;
 }
-/* A board the guide template could not lay out: Uzyra's sheet as she wrote it. */
+/* A board the guide template could not lay out: Uzywa's sheet as she wrote it. */
 .ft-board-plain {
   height: 100%;
   overflow: auto;
@@ -688,7 +688,7 @@
   font-weight: 700;
 }
 
-/* The island's way to the board on a phone, with a dot while Uzyra writes on it. */
+/* The island's way to the board on a phone, with a dot while Uzywa writes on it. */
 .ft-island-board {
   position: relative;
 }

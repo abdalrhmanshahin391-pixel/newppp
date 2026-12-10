@@ -38,8 +38,8 @@ const gamesFor = (german: boolean) => [
     Art: RepeatCardArt,
     name: { en: "Repeat", ar: "كرر" },
     line: {
-      en: `Uzyra says a ${german ? "German" : "English"} sentence, you say it back. Every word you get right turns black.`,
-      ar: `Uzyra بتحكي جملة ${german ? "بالألماني" : "بالإنجليزي"} وإنت بتكررها. كل كلمة بتلفظها صح بتصير سودا.`,
+      en: `Uzywa says a ${german ? "German" : "English"} sentence, you say it back. Every word you get right turns black.`,
+      ar: `Uzywa بتحكي جملة ${german ? "بالألماني" : "بالإنجليزي"} وإنت بتكررها. كل كلمة بتلفظها صح بتصير سودا.`,
     },
   },
 ];

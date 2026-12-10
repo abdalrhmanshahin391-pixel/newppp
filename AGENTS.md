@@ -39,7 +39,7 @@
 - Lovable's Vite wrapper already supplies React/TanStack/Tailwind/Nitro plugins; see
   `vite.config.ts` before changing build configuration to avoid duplicate plugins.
 
-- Public product and assistant identity is Uzyra / يوزرا. Historical `rita` routes, tables, keys and event names remain compatibility contracts. Do not edit historical user messages.
+- Public product and assistant identity is Uzywa / يوزيوا. Historical `rita` routes, tables, keys and event names remain compatibility contracts. Do not edit historical user messages.
 
 ## Read when relevant
 - For identity/prompt changes: read [the identity contract](docs/uzyra-identity.md).

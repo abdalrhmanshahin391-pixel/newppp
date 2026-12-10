@@ -1,6 +1,6 @@
 // A film & GIF stop on a page of its own, in three stages: watch each clip (captions in English,
 // Arabic or both, replay, slow), understand it (meaning, listening, the fitting sentence) and
-// practise it (fill the gap, word order, speaking, matching the words). Sounds and Uzyra's cube
+// practise it (fill the gap, word order, speaking, matching the words). Sounds and Uzywa's cube
 // answer each check; the result lists the words learnt and offers to redo only the mistakes.
 import {
   useCallback,

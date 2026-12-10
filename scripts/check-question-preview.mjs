@@ -31,8 +31,8 @@ function Preview(){
  return <div ref={box} className="edith-premium relative h-[100dvh]" dir="rtl">
   <StudyPage data={data}/>
   <button ref={launcher} type="button" className="st-top-btn is-soft" style={{position:'absolute',top:8,left:64,zIndex:40,display:win?.shown?'none':undefined}} onClick={()=>{const area=box.current;setWin({shown:true,at:{x:area.clientWidth*.53,y:area.clientHeight*.9}})}}>افتح معاينة الفحص</button>
-  {win&&<FloatingWindow title="Uzyra" variant="questions" origin={win.at} shown={win.shown} onHidden={()=>{setWin(current=>current&&{...current,shown:false});launcher.current?.focus()}}><QuestionPreview/></FloatingWindow>}
-  {win&&!win.shown&&<WindowDots title="Uzyra" onShow={()=>setWin(current=>current&&{...current,shown:true})} onClose={()=>setWin(null)}/>}
+  {win&&<FloatingWindow title="Uzywa" variant="questions" origin={win.at} shown={win.shown} onHidden={()=>{setWin(current=>current&&{...current,shown:false});launcher.current?.focus()}}><QuestionPreview/></FloatingWindow>}
+  {win&&!win.shown&&<WindowDots title="Uzywa" onShow={()=>setWin(current=>current&&{...current,shown:true})} onClose={()=>setWin(null)}/>}
  </div>;
 }
 const r=createRootRoute({component:()=> <Outlet/>});
@@ -63,7 +63,7 @@ const result = await build({
           (args) => ({ path: args.path, namespace: "fixture" }),
         );
         b.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => {
-          // Uzyra's written column (LessonNotes) is the column the study page shows now.
+          // Uzywa's written column (LessonNotes) is the column the study page shows now.
           if (path.endsWith("LessonNotes"))
             return {
               loader: "tsx",
@@ -272,7 +272,7 @@ try {
       assert.equal(await p.locator(".qp-save-menu").count(), 0);
       await p.getByRole("button", { name: "أخفِ النافذة", exact: true }).click();
       await p.getByRole("button", { name: "النوافذ المخفية", exact: true }).click();
-      await p.getByRole("menuitem", { name: "Uzyra", exact: true }).click();
+      await p.getByRole("menuitem", { name: "Uzywa", exact: true }).click();
       await p.locator(".qp-feedback").waitFor({ state: "visible" });
       await p.waitForTimeout(550);
       assert.equal(await p.getByRole("progressbar").getAttribute("aria-valuenow"), "1");

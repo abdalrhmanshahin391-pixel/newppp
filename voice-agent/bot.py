@@ -1,4 +1,4 @@
-"""Uzyra Realtime Voice Engine v3 production worker.
+"""Uzywa Realtime Voice Engine v3 production worker.
 
 Daily WebRTC -> Soniox stt-rt-v6 -> Smart Turn v3 ->
 Groq openai/gpt-oss-120b -> Cartesia Sonic 3.6 TTS -> Daily WebRTC.
@@ -120,7 +120,7 @@ LLM_MAX_COMPLETION_TOKENS = int(os.getenv("RITA_LLM_MAX_COMPLETION_TOKENS", "900
 # about 40 explanation probes empty. Quick answers keep the small budget and low effort.
 LLM_EXPLAIN_MAX_COMPLETION_TOKENS = int(os.getenv("RITA_LLM_EXPLAIN_MAX_COMPLETION_TOKENS", "2000"))
 LLM_EXPLAIN_REASONING_EFFORT = os.getenv("RITA_LLM_EXPLAIN_REASONING_EFFORT", "medium")
-# A free-talk line the model reads as cut off gets [[WAIT]]: Uzyra stays quiet. If the learner is
+# A free-talk line the model reads as cut off gets [[WAIT]]: Uzywa stays quiet. If the learner is
 # still quiet this long afterwards, she helps them go on (kept between 2 and 6 s).
 try:
     WAIT_HELP_SECS = min(6.0, max(2.0, float(os.getenv("RITA_WAIT_HELP_SECS", "3"))))
@@ -132,7 +132,7 @@ ANSWER_RETRY_SECS = 0.15
 TTS_PROVIDER = os.getenv("RITA_TTS_PROVIDER", "cartesia").strip().casefold()
 
 TTS_MODEL = "sonic-3.6"
-# Uzyra's voice (uzyra_voice.py: Huda since Dec 2026). Voice IDs are not credentials; the
+# Uzywa's voice (uzyra_voice.py: Huda since Dec 2026). Voice IDs are not credentials; the
 # Cartesia API key remains only in Modal's secret store. RITA_CARTESIA_VOICE_ID, when set in the
 # Modal secret, still overrides it (the call logs which voice it speaks with).
 TTS_VOICE_ID = os.getenv("RITA_CARTESIA_VOICE_ID", UZYRA_VOICE_ID).strip()
@@ -216,15 +216,15 @@ How to run it:
 
 
 def opens_lesson(body: dict[str, Any]) -> bool:
-    """True when this call is a curriculum lesson, which Uzyra opens herself."""
+    """True when this call is a curriculum lesson, which Uzywa opens herself."""
     return bool(lesson_section(body))
 
 
 def opening_message(body: dict[str, Any]) -> dict[str, str]:
-    """The context's first message. In a lesson it is a note to Uzyra, not a question to the learner:
+    """The context's first message. In a lesson it is a note to Uzywa, not a question to the learner:
     the free-conversation opener made her act as if the learner should choose the topic."""
     if lesson_engine_enabled(body):
-        # The website sends the first step as soon as the call is ready; Uzyra opens the lesson then.
+        # The website sends the first step as soon as the call is ready; Uzywa opens the lesson then.
         return {
             "role": "system",
             "content": "The call has started. Wait for the website's lesson step, then follow it.",
@@ -267,7 +267,7 @@ FREE_TALK_TURN_NOTE = (
 
 
 def free_talk_section(body: dict[str, Any], target: dict[str, str] | None) -> str:
-    """How Uzyra keeps a free conversation going (no lesson, not the lesson page or a book)."""
+    """How Uzywa keeps a free conversation going (no lesson, not the lesson page or a book)."""
 
     if not is_free_talk(body):
         return ""
@@ -381,15 +381,15 @@ TEACHING
 
 EXAMPLES (the sound to aim for, not lines to copy)
 Learner: اليوم كان طويل وما إلي خلق أدرس
-Uzyra: اه، يوم طويل بيهد الحيل. بدك نحكي شوي عادي بدون دراسة؟
+Uzywa: اه، يوم طويل بيهد الحيل. بدك نحكي شوي عادي بدون دراسة؟
 Learner: كيف بقول بدي الفاتورة بالإنجليزي
-Uzyra: "Can I have the bill, please?"
+Uzywa: "Can I have the bill, please?"
 Learner: I goed to the market yesterday
-Uzyra: الصح: "I went to the market"، لأنه go بالماضي بتصير went. شو اشتريت؟
+Uzywa: الصح: "I went to the market"، لأنه go بالماضي بتصير went. شو اشتريت؟
 Learner: شو يعني جت لاك
-Uzyra: "Jet lag" هو التعب ولخبطة النوم بعد سفر طويل لبلد توقيتها غير.
+Uzywa: "Jet lag" هو التعب ولخبطة النوم بعد سفر طويل لبلد توقيتها غير.
 Learner: احكي معي عربي، ليش بتخلط؟
-Uzyra: معك حق، من هلأ عربي بس.
+Uzywa: معك حق، من هلأ عربي بس.
 
 {SHEET_PROMPT}
 {lesson_engine_section(body, lesson_voice) or lesson_section(body)}
@@ -407,7 +407,7 @@ def saved_conversation_history(body: dict[str, Any]) -> list[dict[str, str]]:
     selected_newest_first: list[dict[str, str]] = []
     characters = 0
     # Budget from newest to oldest so a long conversation never pushes the
-    # immediately preceding turn out of Uzyra's active context.
+    # immediately preceding turn out of Uzywa's active context.
     for item in reversed(raw[-24:]):
         if not isinstance(item, dict):
             continue
@@ -473,7 +473,7 @@ def stt_language_hints(body: dict[str, Any]) -> list[Language]:
 
 async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str, Any]):
     if TTS_PROVIDER != "cartesia":
-        raise RuntimeError("Uzyra v3 production is configured only for Cartesia TTS")
+        raise RuntimeError("Uzywa v3 production is configured only for Cartesia TTS")
     if not TTS_VOICE_ID:
         raise RuntimeError("Required Cartesia voice ID is missing")
     latency = RitaLatencyRecorder(session_id, str(body.get("traceId") or ""))
@@ -491,16 +491,16 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     )
     ledger = TurnLedger(session_id, learn_language=target["code"] if target else None)
     ledger_meta = {"prompt_hash": ""}
-    logger.bind(session_id=session_id).info("Starting Uzyra v3 session build={}", build_id())
+    logger.bind(session_id=session_id).info("Starting Uzywa v3 session build={}", build_id())
     logger.bind(session_id=session_id).info(
-        "Uzyra voice voice_id={} default={}", TTS_VOICE_ID, TTS_VOICE_ID == UZYRA_VOICE_ID
+        "Uzywa voice voice_id={} default={}", TTS_VOICE_ID, TTS_VOICE_ID == UZYRA_VOICE_ID
     )
     router_state = router_mode()
     # Patience: a turn that stops mid-sentence waits for the rest (rita_turn_policy.py); 0 = off.
     patience = patience_secs(body)
     hold_secs = thinking_hold_secs(body, patience)
     logger.bind(router=router_state.value, interrupt_gate=gate_mode()).info(
-        "Uzyra turn-taking configuration patience_secs={} thinking_hold_secs={}",
+        "Uzywa turn-taking configuration patience_secs={} thinking_hold_secs={}",
         patience,
         hold_secs,
     )
@@ -508,7 +508,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     transport = DailyTransport(
         room_url,
         token,
-        "Uzyra",
+        "Uzywa",
         DailyParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
@@ -534,7 +534,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             enable_speaker_diarization=False,
             context=SonioxContextObject(
                 general=[
-                    SonioxContextGeneralItem(key="product", value="Uzyra language tutor"),
+                    SonioxContextGeneralItem(key="product", value="Uzywa language tutor"),
                     SonioxContextGeneralItem(key="languages", value=languages),
                     SonioxContextGeneralItem(
                         key="mode", value=str(body.get("mode", "free_conversation"))
@@ -542,6 +542,9 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                     SonioxContextGeneralItem(key="speech", value=speech),
                 ],
                 terms=[
+                    "Uzywa",
+                    "يوزيوا",
+                    # The earlier name: learners may still call her by it.
                     "Uzyra",
                     *(["Lamine Yamal", "FC Barcelona"] if is_free_talk(body) else []),
                     "German Lab",
@@ -573,7 +576,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         api_key=require_secret("GROQ_API_KEY"),
         latency_recorder=latency,
         turn_options=None if raw_chat else (lambda: explain_options(state)),
-        # A line that reads cut off gets [[WAIT]]: Uzyra stays quiet and keeps listening.
+        # A line that reads cut off gets [[WAIT]]: Uzywa stays quiet and keeps listening.
         on_wait=(lambda: on_model_wait()) if raw_chat and patience > 0 else None,
         settings=GroqLLMService.Settings(
             model=LLM_MODEL,
@@ -604,7 +607,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     )
 
     saved_history = saved_conversation_history(body)
-    # A lesson with exercises: the website's engine sends the steps; Uzyra follows them.
+    # A lesson with exercises: the website's engine sends the steps; Uzywa follows them.
     lesson_voice = LessonVoice() if lesson_engine_enabled(body) else None
     # An interactive study lesson: the guide is on screen; the website sends the learner's requests.
     study_voice = StudyVoice.from_body(body) if study_enabled(body) else None
@@ -687,7 +690,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         # language was locked, what the turn was read as, and how long the learner's turn was.
         # The fields are in the message itself: Modal's log lines do not show bound extras.
         logger.info(
-            "Uzyra learner turn language={} language_source={} turn_language={} act={} "
+            "Uzywa learner turn language={} language_source={} turn_language={} act={} "
             "response_type={} words={} how_to_say={}",
             state.active_language,
             state.language_source.value,
@@ -759,7 +762,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             pending.cancel()
 
     async def on_learner_resumed() -> None:
-        """The learner went on before any of Uzyra's answer was heard: it was only a pause."""
+        """The learner went on before any of Uzywa's answer was heard: it was only a pause."""
         cancel_quiet_help()
         listening["helping"] = listening["answering"] = False
         open_turn = ledger.newest_open_turn()
@@ -769,7 +772,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             # The two lines become one; what the rhythm learns waits for the words (on_line_joined).
             router.join_next_with_previous()
         logger.bind(session_id=session_id, turn_id=latency.turn).info(
-            "Uzyra kept listening: the learner went on before the answer was heard extra_ms={}",
+            "Uzywa kept listening: the learner went on before the answer was heard extra_ms={}",
             round(stop_strategy.rhythm.extra * 1000),
         )
 
@@ -788,7 +791,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         else:
             stop_strategy.rhythm.cut_in()
         logger.bind(session_id=session_id, turn_id=latency.turn).info(
-            "Uzyra joined the learner's lines repeat={} extra_ms={}",
+            "Uzywa joined the learner's lines repeat={} extra_ms={}",
             repeat,
             round(stop_strategy.rhythm.extra * 1000),
         )
@@ -797,7 +800,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         router.on_join = on_line_joined
 
     async def on_reply_heard() -> None:
-        """Uzyra's answer became audible; a turn that needed no help counts as a clean one."""
+        """Uzywa's answer became audible; a turn that needed no help counts as a clean one."""
         if raw_chat and not listening["helping"]:
             stop_strategy.rhythm.clean_turn()
         listening["helping"] = listening["answering"] = False
@@ -816,7 +819,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         last["content"] = with_answer_note(last["content"])
         router.rerun_without_new_turn()
         logger.bind(session_id=session_id, turn_id=latency.turn).info(
-            "Uzyra answers a finished line she had waited on"
+            "Uzywa answers a finished line she had waited on"
         )
         await task.queue_frames([LLMRunFrame()])
 
@@ -828,7 +831,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         return reads_finished(strip_notes(last["content"]))
 
     async def help_after_quiet() -> None:
-        """After [[WAIT]] the learner stayed quiet: Uzyra helps them go on, once."""
+        """After [[WAIT]] the learner stayed quiet: Uzywa helps them go on, once."""
         try:
             await asyncio.sleep(WAIT_HELP_SECS)
         except asyncio.CancelledError:
@@ -842,7 +845,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         listening["helping"] = True
         router.rerun_without_new_turn()
         logger.bind(session_id=session_id, turn_id=latency.turn).info(
-            "Uzyra helps after a quiet spell"
+            "Uzywa helps after a quiet spell"
         )
         await task.queue_frames([LLMRunFrame()])
 
@@ -853,15 +856,15 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             ledger.note(open_turn, waited=True)
         if study_voice is not None and study_voice.quiet:
             # The learner is busy on the lesson page (practising, cards): what they said was not
-            # for Uzyra, so no help and no second try.
+            # for Uzywa, so no help and no second try.
             cancel_quiet_help()
             listening["helping"] = listening["answering"] = False
             logger.bind(session_id=session_id, turn_id=latency.turn).info(
-                "Uzyra stays quiet: the learner is busy on the lesson page"
+                "Uzywa stays quiet: the learner is busy on the lesson page"
             )
             return
         logger.bind(session_id=session_id, turn_id=latency.turn).info(
-            "Uzyra waits: the line reads unfinished helping={}", listening["helping"]
+            "Uzywa waits: the line reads unfinished helping={}", listening["helping"]
         )
         if listening["helping"]:
             # Her help came back as [[WAIT]] too: stay quiet rather than ask again.
@@ -896,12 +899,12 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         message = await boards.charge()
         log = logger.bind(session_id=session_id, trace_id=latency.trace_id or None)
         if message is None:
-            log.warning("Uzyra board not charged; boards stay on")
+            log.warning("Uzywa board not charged; boards stay on")
             return
         if message["boardsOff"] and boards.turn_off():
             context.add_message({"role": "system", "content": BOARDS_OFF_NOTE})
         log.info(
-            "Uzyra board charged taken={} boards_off={}", message["taken"], message["boardsOff"]
+            "Uzywa board charged taken={} boards_off={}", message["taken"], message["boardsOff"]
         )
         try:
             await task.rtvi.send_server_message(message)
@@ -921,7 +924,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         )
     )
 
-    # «بسمعك» only once Uzyra can hear: bot-ready waits until every service has started (Soniox's
+    # «بسمعك» only once Uzywa can hear: bot-ready waits until every service has started (Soniox's
     # socket is open) and the learner's audio is arriving; until then that audio is counted and
     # dropped (rita_ready_gate.py, rita_listen_gate.py).
     ready_gate = ReadyGate()
@@ -940,7 +943,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             RitaWordJoiner(),
             RitaSpeechCleaner(help_needed=state.help_needed, raw=raw_chat),
             tts,
-            # Holds Uzyra's first sound a moment if the learner starts again before it.
+            # Holds Uzywa's first sound a moment if the learner starts again before it.
             thinking_hold,
             transport.output(),
             assistant_aggregator,
@@ -958,7 +961,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 {"name": item.processor_name, "duration_ms": round(item.duration_secs * 1000, 2)}
                 for item in report.processor_timings
             ],
-        ).info("Uzyra worker startup timing")
+        ).info("Uzywa worker startup timing")
 
     @startup_observer.event_handler("on_transport_timing_report")
     async def on_transport_timing_report(observer, report):
@@ -970,7 +973,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 else None
             ),
             client_connected_ms=round(report.client_connected_secs * 1000, 2),
-        ).info("Uzyra transport timing")
+        ).info("Uzywa transport timing")
 
     @user_bot_observer.event_handler("on_latency_measured")
     async def on_user_bot_latency(observer, latency_seconds):
@@ -978,7 +981,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             session_id=session_id,
             turn_id=latency.turn,
             latency_ms=round(latency_seconds * 1000, 2),
-        ).info("Uzyra user-to-bot speaking signal latency")
+        ).info("Uzywa user-to-bot speaking signal latency")
 
     task = PipelineTask(
         pipeline,
@@ -1001,11 +1004,11 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
         latency.session_mark("bot_ready_released", waited_ms=waited_ms, complete=ready)
         if not ready:
             logger.bind(session_id=session_id, missing=missing).warning(
-                "Uzyra bot-ready sent before the pipeline was fully listening"
+                "Uzywa bot-ready sent before the pipeline was fully listening"
             )
 
     async def greet_learner() -> None:
-        # A free conversation opens with Uzyra's welcome, said the moment she can listen (in
+        # A free conversation opens with Uzywa's welcome, said the moment she can listen (in
         # Arabic, with its own voice settings; the learner's first turn sets them again).
         if not free_conversation:
             return
@@ -1024,15 +1027,15 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     async def on_client_ready(rtvi):
         # A lesson opens with the lesson; a free conversation with her welcome (greet_learner).
         if opens_lesson(body) and not saved_history:
-            logger.info("Uzyra opens the lesson")
+            logger.info("Uzywa opens the lesson")
             await task.queue_frames([LLMRunFrame()])
 
     @task.rtvi.event_handler("on_client_message")
     async def on_client_message(rtvi, msg):
-        # The learner's "Stop Uzyra" button: a sure way to interrupt that does not depend on
+        # The learner's "Stop Uzywa" button: a sure way to interrupt that does not depend on
         # the microphone, the noise around them or what the speech recognizer heard.
         if getattr(msg, "type", "") == "rita-settings":
-            # "Uzyra explains in" was changed on the website during the conversation. A free
+            # "Uzywa explains in" was changed on the website during the conversation. A free
             # conversation has no such choice: it follows the language the learner speaks.
             if is_free_talk(body):
                 return
@@ -1045,7 +1048,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                     refresh_prompt()
                     context.add_message({"role": "system", "content": explain_changed_note(value)})
                 logger.info(
-                    "Uzyra explanation language changed on the website language={} source={}",
+                    "Uzywa explanation language changed on the website language={} source={}",
                     state.active_language,
                     state.language_source.value,
                 )
@@ -1058,7 +1061,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 return
             refresh_prompt()
             logger.info(
-                "Uzyra lesson step phase={} revision={} action={}",
+                "Uzywa lesson step phase={} revision={} action={}",
                 lesson_voice.phase,
                 data.get("revision"),
                 data.get("action"),
@@ -1096,19 +1099,19 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 refresh_prompt()
             if effects.user_line:
                 context.add_message({"role": "user", "content": effects.user_line})
-                logger.info("Uzyra study action message={}", message_type)
+                logger.info("Uzywa study action message={}", message_type)
             if effects.ack:
                 await task.rtvi.send_server_message(effects.ack)
             if effects.run_model:
                 await task.queue_frames([LLMRunFrame()])
             return
         if getattr(msg, "type", "") == "rita-stop":
-            logger.info("Uzyra stopped by the learner's button")
+            logger.info("Uzywa stopped by the learner's button")
             state.topic_paused = True
             await rtvi.interrupt_bot()
 
     def ledger_state() -> dict[str, object]:
-        """What Uzyra had read from the learner's turn, copied from state that already exists."""
+        """What Uzywa had read from the learner's turn, copied from state that already exists."""
 
         return {
             "lang": state.active_language,
@@ -1124,11 +1127,11 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
     async def send_ledger(record: dict[str, object]) -> None:
         """One realtime message and one log line per turn; never on the audio path."""
 
-        logger.info("Uzyra turn ledger {}", json.dumps(record, ensure_ascii=False, separators=(",", ":")))
+        logger.info("Uzywa turn ledger {}", json.dumps(record, ensure_ascii=False, separators=(",", ":")))
         try:
             await task.rtvi.send_server_message(record)
         except Exception as error:  # diagnostics must never disturb the conversation
-            logger.warning("Uzyra turn ledger could not be sent error={}", type(error).__name__)
+            logger.warning("Uzywa turn ledger could not be sent error={}", type(error).__name__)
 
     @user_aggregator.event_handler("on_user_turn_started")
     async def on_user_turn_started(aggregator, strategy):
@@ -1186,7 +1189,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
                 if router.last_routed_context_size >= committed_context_size:
                     return
                 logger.warning(
-                    "Uzyra recovering committed turn that missed the router "
+                    "Uzywa recovering committed turn that missed the router "
                     "context_size={} last_routed_context_size={}",
                     committed_context_size,
                     router.last_routed_context_size,
@@ -1204,14 +1207,14 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             response_type=state.response_type,
             language=state.active_language,
             dialect=state.active_dialect,
-        ).info("Uzyra user turn committed")
+        ).info("Uzywa user turn committed")
 
     @assistant_aggregator.event_handler("on_assistant_turn_stopped")
     async def on_assistant_turn_stopped(aggregator, message):
         state.observe_assistant_turn(message.content)
         sheet = sheet_splitter.take_sheet()
         if sheet:
-            # Uzyra remembers what she wrote, not only what she said, so she can build on it.
+            # Uzywa remembers what she wrote, not only what she said, so she can build on it.
             for item in reversed(context.get_messages()):
                 if item.get("role") == "assistant" and isinstance(item.get("content"), str):
                     item["content"] = f"{item['content'].rstrip()}\n{MARKER_LINE}\n{sheet}"
@@ -1254,7 +1257,7 @@ async def run_bot(*, room_url: str, token: str, session_id: str, body: dict[str,
             trace_id=latency.trace_id or None,
             turn_id=latency.turn,
             spoken_characters=len(message.content),
-        ).info("Uzyra assistant turn committed")
+        ).info("Uzywa assistant turn committed")
 
     @transport.event_handler("on_first_participant_joined")
     async def on_first_participant_joined(transport, participant):

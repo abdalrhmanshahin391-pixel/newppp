@@ -1,12 +1,12 @@
 // Lecture Lab — turn one lecture PDF into a quick quiz.
-// Light sibling of Uzyra AI 3.8: short 2-3 line explanations, runs on the page.
+// Light sibling of Uzywa AI 3.8: short 2-3 line explanations, runs on the page.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/legacy-auth-middleware";
 import { z } from "zod";
 
 import type { ChatTarget } from "@/lib/mode-ai.server";
 
-/** Where this mode sends its request: the owner's own key, or shared Uzyra AI. */
+/** Where this mode sends its request: the owner's own key, or shared Uzywa AI. */
 async function target(supabase: any): Promise<ChatTarget> {
   const { resolveChatTarget } = await import("@/lib/mode-ai.server");
   return await resolveChatTarget(supabase, "lecture");

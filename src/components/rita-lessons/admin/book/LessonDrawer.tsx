@@ -28,7 +28,7 @@ import { BidiText, LessonKindBadge, ReadinessChip } from "./BookBits";
 
 /**
  * One book lesson, opened from the review list: its slides first (what the learner studies, with
- * Uzyra beside them), then its goals and plan, and its resources. Preview and publish are always at
+ * Uzywa beside them), then its goals and plan, and its resources. Preview and publish are always at
  * the top. Book lessons have no exercises and no old talk-only slideshow any more.
  */
 export type DrawerTab = "plan" | "resources" | "study";
@@ -52,7 +52,7 @@ export function LessonDrawer({
   initialTab?: DrawerTab;
   /** A ready guide is linked: "preview" opens the study page, as learners will get it. */
   studyLinked?: boolean;
-  /** Red (Uzyra's lesson) or green (guide + Uzyra), shown next to the state. */
+  /** Red (Uzywa's lesson) or green (guide + Uzywa), shown next to the state. */
   kind?: LessonKind;
   readiness: LessonReadiness;
   bookPublished: boolean;

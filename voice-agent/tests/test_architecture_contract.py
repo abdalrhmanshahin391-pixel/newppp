@@ -9,7 +9,7 @@ def test_approved_provider_contract_is_locked():
     assert 'LLM_MODEL = "openai/gpt-oss-120b"' in source
     assert 'TTS_MODEL = "sonic-3.6"' in source
     assert 'TTS_PROVIDER = os.getenv("RITA_TTS_PROVIDER", "cartesia")' in source
-    # Uzyra's voice (Huda) has one home, read by the call, the recorded lines and the checks.
+    # Uzywa's voice (Huda) has one home, read by the call, the recorded lines and the checks.
     voice = (ROOT / "uzyra_voice.py").read_text(encoding="utf-8")
     assert 'VOICE_ID = "002622d8-19d0-4567-a16a-f99c7397c062"' in voice
     assert 'os.getenv("RITA_CARTESIA_VOICE_ID", UZYRA_VOICE_ID)' in source
@@ -209,7 +209,7 @@ def test_the_deployed_commit_reaches_the_worker():
 
 
 def test_the_reviewer_knows_the_dialect_rules_the_worker_uses():
-    """The AI review judges replies against src/lib/rita-tutor-contract.ts. When Uzyra's dialect
+    """The AI review judges replies against src/lib/rita-tutor-contract.ts. When Uzywa's dialect
     prompt changes, update that file (and raise RUBRIC_VERSION), then the hash there."""
 
     import hashlib

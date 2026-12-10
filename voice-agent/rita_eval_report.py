@@ -94,7 +94,7 @@ def report(result: dict[str, Any]) -> str:
     style = result.get("style", {})
     if style.get("reference"):
         u, r = style["uzyra"], style["reference"]
-        lines += ["", "## Style against the reference", "", "| | Uzyra | Reference |", "| --- | --- | --- |"]
+        lines += ["", "## Style against the reference", "", "| | Uzywa | Reference |", "| --- | --- | --- |"]
         for key, label in (
             ("words_mean", "words per reply (mean)"),
             ("words_p90", "words, long replies (p90)"),
@@ -123,7 +123,7 @@ def report(result: dict[str, Any]) -> str:
         )
         if judge.get("better"):
             bt = judge["better"]
-            lines.append(f"\nAgainst the reference: Uzyra better {bt['uzyra']}, tie {bt['tie']}, reference better {bt['reference']}")
+            lines.append(f"\nAgainst the reference: Uzywa better {bt['uzyra']}, tie {bt['tie']}, reference better {bt['reference']}")
         lines.append("\nThe judge is a model of the same family: read the replies before trusting a score.")
 
     rows = [r for r in result.get("rows", []) if r.get("problems") or (r.get("judge") or {}).get("better") == "reference"]
@@ -136,7 +136,7 @@ def report(result: dict[str, Any]) -> str:
                 f"**{row['talk']}#{row['turn']}{run}** ({row.get('kind')}, reply type {row.get('type')}):"
                 f" {_cut(row['text'], 120)}"
             )
-            lines.append(f"- Uzyra: {_cut(row.get('spoken', ''))}")
+            lines.append(f"- Uzywa: {_cut(row.get('spoken', ''))}")
             if row.get("sheet"):
                 lines.append(f"- Sheet: {_cut(row['sheet'], 140)}")
             if row.get("reference"):

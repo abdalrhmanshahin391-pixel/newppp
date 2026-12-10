@@ -45,21 +45,21 @@ function rowOf(tool: ToolDef): Row {
 const tool = (key: string) => TOOLS.find((t) => t.key === key)!;
 
 /**
- * Every destination in one list, in three sections: Uzyra, the learner's own study space (cards,
+ * Every destination in one list, in three sections: Uzywa, the learner's own study space (cards,
  * lectures and their plan, four equal cards) and studying with others.
  */
 function buildSections(chips: { flashcards: Bi | null; lessons: Bi | null }): SectionDef[] {
   return [
     {
       id: "rita",
-      title: { en: "Talk to Uzyra", ar: "تحدث مع يوزرا" },
+      title: { en: "Talk to Uzywa", ar: "تحدث مع يوزيوا" },
       rows: [
         {
           key: "rita-conversations",
           name: { en: "Free conversation", ar: "محادثة حرة" },
           line: {
-            en: "Talk about anything. Uzyra answers out loud and corrects you gently.",
-            ar: "تحدث عن أي شيء. يوزرا ترد بصوتها وتصحح لك بلطف.",
+            en: "Talk about anything. Uzywa answers out loud and corrects you gently.",
+            ar: "تحدث عن أي شيء. يوزيوا ترد بصوتها وتصحح لك بلطف.",
           },
           to: "/rita-conversations",
         },
@@ -94,7 +94,7 @@ function buildSections(chips: { flashcards: Bi | null; lessons: Bi | null }): Se
 }
 
 const RAIL: { id: (typeof SECTION_IDS)[number]; label: Bi }[] = [
-  { id: "rita", label: { en: "Talk to Uzyra", ar: "تحدث مع يوزرا" } },
+  { id: "rita", label: { en: "Talk to Uzywa", ar: "تحدث مع يوزيوا" } },
   { id: "study", label: { en: "My study space", ar: "مساحتي الدراسية" } },
   { id: "together", label: { en: "Together", ar: "مع غيري" } },
 ];
@@ -205,7 +205,7 @@ function ToolTile({ row, lang, lead }: { row: Row; lang: Lang; lead: boolean }) 
   return <PlayCard row={row} play={PLAY[row.key] ?? FALLBACK} lang={lang} lead={lead} />;
 }
 
-/** Uzyra's two cards: free talk (the section's heading) and lessons. */
+/** Uzywa's two cards: free talk (the section's heading) and lessons. */
 function RitaStage({ section, lang }: { section: SectionDef; lang: Lang }) {
   const talk = section.rows.find((row) => row.key === "rita-conversations");
   const lessons = section.rows.find((row) => row.key === "rita-lessons");
@@ -218,7 +218,7 @@ function RitaStage({ section, lang }: { section: SectionDef; lang: Lang }) {
           lang={lang}
           title={
             <h2 id="rita-title" className="uz-play-title">
-              {lang === "ar" ? "محادثة حرة مع يوزرا" : "Free talk with Uzyra"}
+              {lang === "ar" ? "محادثة حرة مع يوزيوا" : "Free talk with Uzywa"}
             </h2>
           }
         />

@@ -35,7 +35,7 @@ export function HighlightNote({
   const field = useRef<HTMLTextAreaElement | null>(null);
   // Rendered inside the reader (not at the end of <body>), so the site's colour tokens apply.
   const [host, setHost] = useState<HTMLElement | null>(null);
-  // On an iPad or a computer the card sits over the book's pane (not across Uzyra's column).
+  // On an iPad or a computer the card sits over the book's pane (not across Uzywa's column).
   const [place, setPlace] = useState<CSSProperties | undefined>(undefined);
   useEffect(() => {
     setHost(anchor.current?.closest<HTMLElement>(".edith-premium") ?? null);

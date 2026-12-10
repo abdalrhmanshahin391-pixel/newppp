@@ -78,14 +78,14 @@ def test_a_cut_off_line_is_waited_for_not_asked_about():
     english = free_talk_prompt({"code": "en", "name": "English", "speech_code": "en"})
     assert (
         "Learner: Let's talk about. [paused here: this may be unfinished]\n"
-        "Uzyra: [[WAIT]]\n"
+        "Uzywa: [[WAIT]]\n"
         "Learner: People are free to. [long pause: they stopped mid-sentence and are still quiet]\n"
-        "Uzyra: Free to…? Take your time."
+        "Uzywa: Free to…? Take your time."
     ) in english
     # Each call gets examples in its own language (an Arabic one was once copied after English).
-    assert "Uzyra: عن شو؟ على راحتك." not in english
+    assert "Uzywa: عن شو؟ على راحتك." not in english
     german = free_talk_prompt({"code": "de", "name": "German", "speech_code": "de"})
-    assert "Uzyra: عن شو؟ على راحتك." in german
+    assert "Uzywa: عن شو؟ على راحتك." in german
 
 
 def test_the_call_sends_the_note_only_in_free_talk():

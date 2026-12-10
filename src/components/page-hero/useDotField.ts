@@ -3,7 +3,7 @@
 // its own; marks under it grow into short dashes pushed outwards. It draws only while on screen and
 // in a visible tab, and holds still (drawn once) with reduced motion. With an `around` element the
 // ring drifts close around that element instead of over the whole field (the free conversation
-// gathers it around Uzyra's cube).
+// gathers it around Uzywa's cube).
 //
 // Modes: "live" (the home's: the ring drifts on its own when the pointer rests), "rest" (beside a
 // book: the ring wakes under the pointer or a finger and fades out a moment after it stops, then

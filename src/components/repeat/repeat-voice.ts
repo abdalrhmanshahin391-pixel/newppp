@@ -1,5 +1,5 @@
 // Repeat's voice and ears.
-// - Uzyra says each sentence with the site's natural voice (the same speech model the "tap a
+// - Uzywa says each sentence with the site's natural voice (the same speech model the "tap a
 //   word" window uses, through /api/german/tts with lang "en"). Each sentence's audio is kept
 //   on the device after the first time, so it is fetched and paid for once. Guests, or a failed
 //   request, get the browser's own English voice instead.
@@ -37,7 +37,7 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
-/** Called from the "Start" tap: wakes the audio so Uzyra's first sentence is not silent. */
+/** Called from the "Start" tap: wakes the audio so Uzywa's first sentence is not silent. */
 export function wakeAudio(): void {
   const c = audio();
   if (!c) return;
@@ -49,7 +49,7 @@ export function wakeAudio(): void {
   source.start();
 }
 
-// ---------- Uzyra's voice --------------------------------------------------------------------
+// ---------- Uzywa's voice --------------------------------------------------------------------
 
 const loading = new Map<string, Promise<AudioBuffer | null>>();
 // English keeps the address it always had, so sentences already kept are not fetched again.

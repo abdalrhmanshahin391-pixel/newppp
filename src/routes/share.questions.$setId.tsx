@@ -48,7 +48,7 @@ import {
 export const Route = createFileRoute("/share/questions/$setId")({
   head: () => ({
     meta: [
-      { title: "Shared question set | Uzyra" },
+      { title: "Shared question set | Uzywa" },
       {
         name: "description",
         content: "Study questions shared by students, test your knowledge, and save into your own subjects.",
@@ -148,7 +148,7 @@ function QuestionSetDetailPage() {
       await setQuestionSetAudience(set.id, newAudience);
       toast.success(
         newAudience === "public"
-          ? "Question set is now shared publicly with everyone on Uzyra!"
+          ? "Question set is now shared publicly with everyone on Uzywa!"
           : "Question set is now restricted to your space members only.",
       );
       qc.invalidateQueries({ queryKey: ["share-qset", setId] });
