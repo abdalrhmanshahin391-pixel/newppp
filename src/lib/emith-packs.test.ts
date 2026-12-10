@@ -9,6 +9,7 @@ import {
   packPrice,
   stepsTotal,
   topUpHref,
+  type EmithPack,
 } from "./emith-packs.ts";
 import {
   EMITH_BOARD_REQUESTS,
@@ -18,7 +19,7 @@ import {
   type GroqRequestStatus,
 } from "./groq-requests.ts";
 
-const pack = {
+const pack: EmithPack = {
   slug: "emith_250",
   name: "Emith top-up",
   requests: 250,
