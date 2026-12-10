@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/legacy-auth-middleware";
-import { isPaidPlan, type EmithPack, type EmithTopUpAccess } from "@/lib/emith-packs";
+import { isPaidPlan, maxSteps, type EmithPack, type EmithTopUpAccess } from "@/lib/emith-packs";
 
 // Emith top-ups on the server: what is sold (read with the server's key, the table is server only)
 // and whether the signed-in learner may buy one (a paid plan, or an admin).
@@ -10,12 +10,21 @@ let cachedPacks: { at: number; data: EmithPack[] } | null = null;
 
 async function readPacks(): Promise<EmithPack[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/legacy-client.server");
+  // `*`, not a column list: max_quantity exists only after 20261210150000, and the packs must still
+  // show before that is applied (20 steps then).
   const { data, error } = await (supabaseAdmin.from as any)("emith_packs")
-    .select("slug,name,requests,price_cents,currency")
+    .select("*")
     .eq("active", true)
     .order("sort");
   if (error) throw new Error(error.message);
-  return (data ?? []) as EmithPack[];
+  return ((data ?? []) as Record<string, any>[]).map((p) => ({
+    slug: String(p.slug),
+    name: String(p.name),
+    requests: Number(p.requests),
+    price_cents: Number(p.price_cents),
+    currency: String(p.currency ?? "USD"),
+    max_quantity: maxSteps({ max_quantity: p.max_quantity }),
+  }));
 }
 
 /** The top-ups on sale; empty when none can be read (the pricing page then shows none). */

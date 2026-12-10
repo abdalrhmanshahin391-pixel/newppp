@@ -18,7 +18,6 @@ import { useGroqRequests } from "@/hooks/useGroqRequests";
 import { useEmithPack } from "@/hooks/useEmithPack";
 import { latestStatus } from "@/hooks/useEmithServerFn";
 import { groqRequestLevel } from "@/lib/groq-requests";
-import { packPrice } from "@/lib/emith-packs";
 import {
   ArrowUp,
   AudioLines,
@@ -2681,7 +2680,7 @@ export function RitaRealtimeV3({
               </p>
               {/* A new tab: the call goes on here. */}
               <a href={`/checkout?pack=${emithPack.slug}`} target="_blank" rel="noopener">
-                اشحن {emithPack.requests} طلب بـ<bdi dir="ltr">{packPrice(emithPack)}</bdi>
+                اشحن طلبات Emith
               </a>
             </div>
           ) : null

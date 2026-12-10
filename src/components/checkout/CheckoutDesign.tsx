@@ -3,18 +3,20 @@
 // Look only, for now: nothing is charged and no field is sent anywhere. The pay button, the express
 // buttons and promotion codes say payments open soon. When Paddle is linked, the card fields move
 // into Paddle's own frame (Paddle does not take card numbers from our fields).
-// The same page sells an Emith top-up (?pack=emith_250): requests on top of a plan, paid once and
-// for subscribers only; the plan stays as it is.
+// The same page sells an Emith top-up (?pack=emith_250&qty=4): requests on top of a plan, for
+// subscribers only, in steps of the pack (250 for $3 a step) chosen here with − / +; the plan stays as
+// it is, and the learner may buy again whenever they like.
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ChevronDown, CreditCard, LockKeyhole, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, CreditCard, LockKeyhole, Minus, Plus, X } from "lucide-react";
 import { RitaCube } from "@/components/rita-study/RitaCube";
 import { useDotField } from "@/components/page-hero/useDotField";
 import { useAuth } from "@/hooks/useAuth";
 import { EMITH_BOARD_REQUESTS } from "@/lib/groq-requests";
 import { listEmithPacks, myEmithTopUp } from "@/lib/emith-packs.functions";
+import { clampSteps, maxSteps, stepsTotal } from "@/lib/emith-packs";
 import { listPlans } from "@/lib/plans.functions";
 import "./checkout.css";
 
@@ -71,7 +73,16 @@ function expiry(raw: string) {
   return digits.length > 2 ? `${digits.slice(0, 2)} / ${digits.slice(2)}` : digits;
 }
 
-export function CheckoutDesign({ slug, pack = "" }: { slug: string; pack?: string }) {
+export function CheckoutDesign({
+  slug,
+  pack = "",
+  qty = 1,
+}: {
+  slug: string;
+  pack?: string;
+  /** Steps of the top-up asked for (from the pricing page); changed here with − / +. */
+  qty?: number;
+}) {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const fetchPlans = useServerFn(listPlans);
@@ -95,6 +106,9 @@ export function CheckoutDesign({ slug, pack = "" }: { slug: string; pack?: strin
     queryFn: () => fetchTopUp(),
   });
   const topUp = pack ? (packs.data ?? []).find((p) => p.slug === pack) : undefined;
+  const [stepsAsked, setSteps] = useState(qty);
+  const steps = topUp ? clampSteps(topUp, stepsAsked) : 1;
+  const order = topUp ? stepsTotal(topUp, steps) : null;
   // Signed in on a free plan: top-ups are for subscribers.
   const notSubscribed = Boolean(topUp && user && access.data && !access.data.canBuy);
   const isLoading = pack ? packs.isLoading : plansLoading;
@@ -135,7 +149,9 @@ export function CheckoutDesign({ slug, pack = "" }: { slug: string; pack?: strin
     navigate({
       to: "/login",
       search: {
-        next: pack ? `/checkout?pack=${pack}` : `/checkout?plan=${plan?.slug ?? slug}`,
+        next: pack
+          ? `/checkout?pack=${pack}${steps > 1 ? `&qty=${steps}` : ""}`
+          : `/checkout?plan=${plan?.slug ?? slug}`,
       } as never,
     });
 
@@ -249,13 +265,13 @@ export function CheckoutDesign({ slug, pack = "" }: { slug: string; pack?: strin
                 <h1 className="co-sub">Top up Emith</h1>
                 <div className="co-price-row">
                   <p className="co-price">
-                    <span key={topUp.slug} className="co-price-num">
-                      {money(topUp.price_cents, topUp.currency)}
+                    <span key={order!.price_cents} className="co-price-num">
+                      {money(order!.price_cents, order!.currency)}
                     </span>
                     <span className="co-per">
-                      one
+                      {order!.requests.toLocaleString("en-US")}
                       <br />
-                      time
+                      requests
                     </span>
                   </p>
                   <button
@@ -269,32 +285,59 @@ export function CheckoutDesign({ slug, pack = "" }: { slug: string; pack?: strin
                 </div>
 
                 <div className="co-more">
+                  <div className="co-qty" role="group" aria-label="How many Emith requests">
+                    <button
+                      type="button"
+                      aria-label={`${topUp.requests.toLocaleString("en-US")} fewer`}
+                      disabled={steps <= 1}
+                      onClick={() => setSteps(steps - 1)}
+                    >
+                      <Minus size={16} aria-hidden="true" />
+                    </button>
+                    <span aria-live="polite">
+                      {order!.requests.toLocaleString("en-US")} requests
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`${topUp.requests.toLocaleString("en-US")} more`}
+                      disabled={steps >= maxSteps(topUp)}
+                      onClick={() => setSteps(steps + 1)}
+                    >
+                      <Plus size={16} aria-hidden="true" />
+                    </button>
+                    <small>
+                      {money(topUp.price_cents, topUp.currency)} for every{" "}
+                      {topUp.requests.toLocaleString("en-US")}
+                    </small>
+                  </div>
                   <div className="co-item">
                     <div className="co-item-top">
                       <div>
                         <p className="co-item-name">
-                          {topUp.requests.toLocaleString("en-US")} Emith requests
+                          {order!.requests.toLocaleString("en-US")} Emith requests
                         </p>
-                        <p className="co-muted">One-time top-up, your plan stays the same</p>
+                        <p className="co-muted">A top-up, your plan stays the same</p>
                         <p className="co-muted">Used after your monthly requests</p>
                       </div>
                       <span className="co-item-price">
-                        {money(topUp.price_cents, topUp.currency)}
+                        {money(order!.price_cents, order!.currency)}
                       </span>
                     </div>
                     <div className="co-figs">
                       <div>
-                        <b>{topUp.requests.toLocaleString("en-US")}</b>
+                        <b>{order!.requests.toLocaleString("en-US")}</b>
                         <span>Emith requests</span>
                       </div>
                       <div>
-                        <b>{Math.floor(topUp.requests / EMITH_BOARD_REQUESTS)}</b>
+                        <b>{Math.floor(order!.requests / EMITH_BOARD_REQUESTS)}</b>
                         <span>boards in calls</span>
                       </div>
                     </div>
-                    <p className="co-muted co-keep">They don't expire while you're subscribed.</p>
+                    <p className="co-muted co-keep">
+                      They don't expire while you're subscribed. Buy again whenever you like.
+                    </p>
                   </div>
-                  {orderLines(money(topUp.price_cents, topUp.currency))}
+                  {orderLines(money(order!.price_cents, order!.currency))}
                 </div>
               </>
             )
@@ -563,14 +606,14 @@ export function CheckoutDesign({ slug, pack = "" }: { slug: string; pack?: strin
 
           <p className="co-legal">
             {pack
-              ? "By paying, you authorise Uzyra to charge you once for this top-up. It does not renew."
+              ? "By paying, you authorise Uzyra to charge you once for this top-up. It does not renew; buy again whenever you like."
               : "By subscribing, you authorise Uzyra to charge you according to the terms until you cancel."}
           </p>
 
           <button type="submit" className="co-paybtn" disabled={notSubscribed}>
             <LockKeyhole size={17} />{" "}
             {pack
-              ? `Pay ${topUp ? money(topUp.price_cents, topUp.currency) : ""}`
+              ? `Pay ${order ? money(order.price_cents, order.currency) : ""}`
               : "Pay and subscribe"}
           </button>
           {note && (

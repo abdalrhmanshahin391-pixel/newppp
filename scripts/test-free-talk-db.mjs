@@ -646,9 +646,37 @@ try {
     `insert into public.free_talk_sessions(id,user_id,period_key,reserved_seconds,deadline,room_name) values('${id(432)}','${id(300)}','x',60,clock_timestamp()+interval '10 minutes','uzq-${"b".repeat(32)}')`,
   );
   await expect(boardTake(432, "board-ref-admin", "unlimited"), "true");
+  // Top-ups in any amount (20261210150000_emith_top_up_any_amount.sql): steps of 250 in one payment.
+  const anyAmount = await readFile(
+    new URL("../supabase/migrations/20261210150000_emith_top_up_any_amount.sql", import.meta.url),
+    "utf8",
+  );
+  await db.exec(anyAmount);
+  await db.exec(anyAmount);
+  checks++;
+  await expect("select max_quantity from public.emith_packs where slug='emith_250'", 20);
+  await exec(`insert into auth.users values('${id(424)}',now())`);
+  const packSteps = (u, tx, steps, field = "bought") =>
+    `select public.emith_pack_grant('${id(u)}','emith_250','${tx}','live',${steps})->>'${field}'`;
+  // Four steps in one payment: 1,000 requests, once per payment.
+  await expect(packSteps(424, "txn_steps_1", 4), "1000");
+  await expect(packSteps(424, "txn_steps_1", 4, "granted"), "false");
+  await expect(
+    `select quantity from public.emith_pack_purchases where transaction_id='txn_steps_1'`,
+    4,
+  );
+  // Buying again adds on top; a call without a quantity is one step.
+  await expect(
+    `select public.emith_pack_grant('${id(424)}','emith_250','txn_steps_2','live')->>'bought'`,
+    "1250",
+  );
+  await expect(packSteps(424, "txn_steps_3", 20), "6250");
+  await denied(packSteps(424, "txn_steps_4", 21), "emith_pack_bad_quantity");
+  await denied(packSteps(424, "txn_steps_5", 0), "emith_pack_bad_quantity");
+  await expect(emithStatus(424, "bought"), "6250");
   // Who may call what: all of it is the server's.
   await expect(
-    `select not has_function_privilege('authenticated','public.emith_board_take(uuid, text, integer)','EXECUTE') and not has_function_privilege('authenticated','public.emith_pack_grant(uuid, text, text, text)','EXECUTE') and not has_function_privilege('authenticated','public.emith_bought_left(uuid)','EXECUTE') and not has_table_privilege('authenticated','public.emith_pack_purchases','SELECT') and not has_table_privilege('anon','public.emith_packs','SELECT')`,
+    `select not has_function_privilege('authenticated','public.emith_board_take(uuid, text, integer)','EXECUTE') and not has_function_privilege('authenticated','public.emith_pack_grant(uuid, text, text, text, integer)','EXECUTE') and not has_function_privilege('anon','public.emith_pack_grant(uuid, text, text, text, integer)','EXECUTE') and not has_function_privilege('authenticated','public.emith_bought_left(uuid)','EXECUTE') and not has_table_privilege('authenticated','public.emith_pack_purchases','SELECT') and not has_table_privilege('anon','public.emith_packs','SELECT')`,
   );
   await exec("update public.plans set max_groq_requests=1000 where slug='starter'");
   // Voice time with the learner's own sign-in: the same numbers as the server's reading.
