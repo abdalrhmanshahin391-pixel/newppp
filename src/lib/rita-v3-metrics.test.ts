@@ -25,7 +25,7 @@ test("metadata that is too large is cut instead of stored whole", () => {
   assert.ok(String(event.metadata.preview).length <= 12_000);
 });
 
-test("the steps from the hold to Uzyra's first sound are stored", () => {
+test("the steps from the hold to Uzywa's first sound are stored", () => {
   for (const name of ["start_clicked", "imports_ready", "conversation_ready", "first_bot_audio"]) {
     assert.equal(ALLOWED_EVENTS.has(name), true, name);
   }

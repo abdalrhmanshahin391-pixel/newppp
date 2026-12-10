@@ -1,4 +1,4 @@
-"""Listen while thinking: Uzyra's first sound waits a moment if the learner starts again."""
+"""Listen while thinking: Uzywa's first sound waits a moment if the learner starts again."""
 
 import asyncio
 import sys

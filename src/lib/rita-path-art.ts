@@ -1,4 +1,4 @@
-// The drawings on the lesson map. Each kind of stop is a small illustrated object with Uzyra's
+// The drawings on the lesson map. Each kind of stop is a small illustrated object with Uzywa's
 // eyes, drawn as inline SVG in the house style of the map's hero art (flat colour, ink outline):
 // a book wearing headphones (PDF + voice lesson), two speech bubbles (conversation), a pencil
 // (exercises), a light bulb (quiz), a clapperboard (films and GIFs), a folder of papers (files),
@@ -217,7 +217,7 @@ export function stopArtSvg(
   );
 }
 
-/** Uzyra's cube, standing beside the learner's current stop and waving now and then. */
+/** Uzywa's cube, standing beside the learner's current stop and waving now and then. */
 export function guideArtSvg(): string {
   return (
     `<svg class="lpa-guide" viewBox="0 0 80 92" aria-hidden="true" focusable="false">` +

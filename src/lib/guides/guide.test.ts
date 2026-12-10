@@ -98,11 +98,11 @@ test("normalize: a wrong rule is left exactly as written (the checker must see i
   assert.equal(out.sections[0].items[0].example, "She {{go}} to school.");
 });
 
-test("html: a page is made at the booklet size with the Uzyra mark and name, and no script", () => {
+test("html: a page is made at the booklet size with the Uzywa mark and name, and no script", () => {
   const html = renderGuideHtml(SAMPLE_GUIDES[0].content);
   assert.match(html, new RegExp(`size:${PAGE_WIDTH_PT}pt ${PAGE_HEIGHT_PT}pt`));
-  assert.match(html, /aria-label="Uzyra"/);
-  assert.match(html, /UZYR<svg class="a"/);
+  assert.match(html, /aria-label="Uzywa"/);
+  assert.match(html, /UZYW<svg class="a"/);
   assert.doesNotMatch(html, /<script/i);
   assert.match(html, /draft for review/);
   assert.doesNotMatch(

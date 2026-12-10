@@ -79,7 +79,7 @@ test("the film: dots, a big cube, it settles, the cube takes over, then the name
   assert.equal(named.second, 1);
   assert.equal(named.ring, 1);
   assert.equal(named.glow, 0);
-  // "Uzyra" leads "Ultra".
+  // "Uzywa" leads "Ultra".
   const writing = filmAt(2.2);
   assert.ok(writing.first > writing.second);
 });

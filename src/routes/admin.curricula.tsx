@@ -18,7 +18,7 @@ type CurriculaSearch = { book?: string; step?: BookStep };
 
 export const Route = createFileRoute("/admin/curricula")({
   head: () => ({
-    meta: [{ title: "مصنع الدروس — Uzyra Admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "مصنع الدروس — Uzywa Admin" }, { name: "robots", content: "noindex" }],
   }),
   validateSearch: (search: Record<string, unknown>): CurriculaSearch => {
     const book =

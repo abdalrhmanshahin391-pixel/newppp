@@ -15,13 +15,13 @@ import { KIND_LABEL, joinByCode, previewInvite, refreshSpace } from "@/lib/space
 export const Route = createFileRoute("/join/$code")({
   head: () => ({
     meta: [
-      { title: "Join a classroom or study group | Uzyra" },
+      { title: "Join a classroom or study group | Uzywa" },
       {
         name: "description",
         content:
-          "Open your invite link to join a Uzyra classroom or study group and get its shared flashcard decks.",
+          "Open your invite link to join a Uzywa classroom or study group and get its shared flashcard decks.",
       },
-      { property: "og:title", content: "You're invited to a Uzyra space" },
+      { property: "og:title", content: "You're invited to a Uzywa space" },
       {
         property: "og:description",
         content: "Join the classroom or study group and start studying together.",

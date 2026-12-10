@@ -1,5 +1,5 @@
-// What a book shows while it opens: the reader's own layout (the top bar, Uzyra's column beside an
-// empty page), with Uzyra's cube thinking in its usual place and one line saying what is
+// What a book shows while it opens: the reader's own layout (the top bar, Uzywa's column beside an
+// empty page), with Uzywa's cube thinking in its usual place and one line saying what is
 // happening. When the book is ready the reader takes its place with the cube where it already was,
 // so opening feels like one screen settling rather than a loading screen and then another page.
 import { Link } from "@tanstack/react-router";

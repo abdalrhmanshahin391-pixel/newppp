@@ -1,6 +1,6 @@
 /* The free conversation (RitaRealtimeV3 without a lesson, FreeTalk.tsx) in the home page's look:
    a white page, ink type, a Google Sans Flex 450 headline, the hero's field of marks gathered
-   around Uzyra's cube, white and black pills. Scoped to `.uz-rc-shell` / `.uz-rc-page`. The chat
+   around Uzywa's cube, white and black pills. Scoped to `.uz-rc-shell` / `.uz-rc-page`. The chat
    beside a lesson's guide (`.uz-rc-study`, the study page) has the same look since Dec 2026; only
    its start screen is sized for a column. */
 main.uz-rc-shell,
@@ -155,7 +155,7 @@ main.uz-rc-shell .uz-rc-back {
   font-size: 15px;
 }
 /* The lesson's column has no call (LessonNotes.tsx): the field and «كلماتي» under it, and a quiet
-   line while Uzyra writes. */
+   line while Uzywa writes. */
 .uz-rc-page .ft-bar.uz-rc-notes-bar {
   margin-top: 12px;
 }
@@ -205,7 +205,7 @@ main.uz-rc-shell .uz-rc-back {
   font-size: 12.5px;
   line-height: 1.5;
 }
-/* "Uzyra explains in" as one track with a black pill sliding under the choice. */
+/* "Uzywa explains in" as one track with a black pill sliding under the choice. */
 .xl-seg-wrap {
   display: flex;
   flex-direction: column;
@@ -377,7 +377,7 @@ main.uz-rc-shell .uz-rc-back {
   color: var(--ft-muted);
   font-size: 15px;
 }
-/* The call opens with Uzyra's welcome; this line shows only if it has not come by then. */
+/* The call opens with Uzywa's welcome; this line shows only if it has not come by then. */
 .ft-empty.is-late {
   animation-delay: 2600ms;
 }
@@ -386,7 +386,7 @@ main.uz-rc-shell .uz-rc-back {
   font-size: 15.5px;
   line-height: 1.9;
 }
-/* Uzyra's answer: her small mark beside the first line, then the text, with no name repeated on
+/* Uzywa's answer: her small mark beside the first line, then the text, with no name repeated on
    every answer. Reporting an answer stays out of the way: shown on hover with a mouse, faint on
    touch. */
 .uz-rc-page .uz-rc-rita.ft-reply {
@@ -537,7 +537,7 @@ main.uz-rc-shell .uz-rc-back {
   transform: none;
 }
 /* Its glowing word boxes, in the same blue (tech-select.ts draws them in the layer the lessons use
-   for Uzyra's answers, dark red there). */
+   for Uzywa's answers, dark red there). */
 .uz-rc-shell .st-selection-fx[data-tone="reply"] {
   --sel-stroke: #2b6df0;
   --sel-fill: rgb(43 109 240 / 0.09);
@@ -570,7 +570,7 @@ main.uz-rc-shell .uz-rc-back {
   height: 46px;
   margin: 0;
 }
-/* The halo behind the cube: blue with Uzyra's voice, grey with the learner's. */
+/* The halo behind the cube: blue with Uzywa's voice, grey with the learner's. */
 .ft-dock-spot::before {
   content: "";
   position: absolute;
@@ -614,7 +614,7 @@ main.uz-rc-shell .uz-rc-back {
   color: var(--ft-soft);
   font-size: 12.5px;
 }
-/* What Uzyra is doing, in one row: the small cube between its waves in the middle, and the word
+/* What Uzywa is doing, in one row: the small cube between its waves in the middle, and the word
    beside it. */
 .ft-console-status {
   display: grid;

@@ -4,7 +4,7 @@ name: Rita content probe
 # writes (wrong German rules, numbered lists, the wrong reply language, forced follow-ups).
 # The second step plays whole free conversations and measures how long each spoken reply is.
 # Run it by hand after a prompt change: Actions > Rita content probe > Run workflow.
-# Task "voice-lines" instead records the study circle's short spoken lines with Uzyra's call
+# Task "voice-lines" instead records the study circle's short spoken lines with Uzywa's call
 # voice (voice-agent/uzyra_voice_lines.py, CARTESIA_API_KEY from the same Modal secret) and
 # commits them to the branch it runs on (public/sounds/uzyra/).
 # Task "talk-eval" plays the Jordanian learners' conversations (voice-agent/rita_talk_eval_corpus.py),
@@ -55,7 +55,7 @@ on:
         type: string
         default: ""
       history:
-        description: "talk-eval with a reference: whose replies go into the history (own = Uzyra's, a real chat)"
+        description: "talk-eval with a reference: whose replies go into the history (own = Uzywa's, a real chat)"
         type: choice
         options: [reference, own]
         default: reference
@@ -88,7 +88,7 @@ jobs:
       - name: Run the content probe inside Modal
         working-directory: voice-agent
         run: modal run modal_app.py::content_probe
-      - name: Hold the free conversations inside Modal (how long Uzyra talks)
+      - name: Hold the free conversations inside Modal (how long Uzywa talks)
         if: always()
         working-directory: voice-agent
         run: modal run modal_app.py::talk_probe
@@ -172,5 +172,5 @@ jobs:
             echo "No change in the lines."
             exit 0
           fi
-          git commit -m "Uzyra's circle lines, recorded with her call voice"
+          git commit -m "Uzywa's circle lines, recorded with her call voice"
           git push origin "HEAD:${GITHUB_REF_NAME}"

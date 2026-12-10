@@ -35,8 +35,8 @@ function restDots() {
 
 /**
  * Under the home hero: a black card that grows as it scrolls into view, with a short film inside.
- * Dots fly in and draw Uzyra's cube, it grows, then settles beside the name and hands over to the
- * live cube while "Uzyra Ultra" wipes in; a slanted ring of dots turns behind. The film starts when
+ * Dots fly in and draw Uzywa's cube, it grows, then settles beside the name and hands over to the
+ * live cube while "Uzywa Ultra" wipes in; a slanted ring of dots turns behind. The film starts when
  * the card is in view, stops when it leaves, and plays again every few seconds. Tapping the card
  * replays it; the round button pauses it. On a mouse, the pointer becomes a "Replay intro" pill.
  *
@@ -362,7 +362,7 @@ export function IntroCard() {
   };
 
   return (
-    <section ref={section} className="uz-intro" dir="ltr" lang="en" aria-label="Uzyra Ultra">
+    <section ref={section} className="uz-intro" dir="ltr" lang="en" aria-label="Uzywa Ultra">
       <div ref={card} className="uz-intro-card">
         <div
           ref={stage}
@@ -372,7 +372,7 @@ export function IntroCard() {
             : {
                 role: "button",
                 tabIndex: 0,
-                "aria-label": "Replay the Uzyra intro",
+                "aria-label": "Replay the Uzywa intro",
                 onClick: () => replayRef.current(),
                 onKeyDown: (event: KeyboardEvent) => {
                   if (event.key === "Enter" || event.key === " ") {
@@ -393,7 +393,7 @@ export function IntroCard() {
               />
             </span>
             <span ref={first} className="uz-intro-word">
-              Uzyra
+              Uzywa
             </span>
             <span ref={second} className="uz-intro-word">
               Ultra

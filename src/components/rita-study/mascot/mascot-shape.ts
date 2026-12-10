@@ -1,5 +1,5 @@
 /**
- * Uzyra's body and eyes, drawn in the 100 × 100 box the SVG uses.
+ * Uzywa's body and eyes, drawn in the 100 × 100 box the SVG uses.
  *
  * The body is a soft cube: a squircle with some thickness and fully rounded edges, like a thick
  * cookie. Mathematically it is a squircle slab, widened by a ball (the rounded edges). For any direction, the point of such a body

@@ -27,10 +27,10 @@ Five of the twenty are strategy and wisdom; the rest are stories.
 - **«The Book of Five Rings»:** every English translation in circulation (Harris 1974, Cleary,
   Bennett, Wilson…) is protected. An Internet Archive copy carries a "public domain" label, but its
   first pages show it is Victor Harris's 1974 translation, so it is **not** used. The book is added
-  as a **draft** (hidden from readers, no rights check) with a cover drawn for Uzyra
+  as a **draft** (hidden from readers, no rights check) with a cover drawn for Uzywa
   (`docs/books-starter-library/five-rings-cover.html`). To publish it, upload a text you have the
   right to use, then tick the rights check in the book's editor.
-- **Descriptions:** written for Uzyra.
+- **Descriptions:** written for Uzywa.
 - The rights check is set on the 19 public-domain books by the migration, on the basis of Standard
   Ebooks' public-domain determination (United States law). The admin decides if that is enough for
   their audience.

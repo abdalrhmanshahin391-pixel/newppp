@@ -24,9 +24,9 @@ checks gently for thoughts of harm, `crisis`: the reply points to real help, `no
 learner asked for answers only, so the reply asks nothing, `arabic`: a plain Arabic chat, so the
 reply has no English or German phrase of its own).
 
-Every learner line is played to Uzyra in the same context the other app had: by default its own
-replies go into the history ("reference" history), so each of Uzyra's replies can be compared with
-the other app's reply to the very same turn. "own" history feeds Uzyra's replies back instead,
+Every learner line is played to Uzywa in the same context the other app had: by default its own
+replies go into the history ("reference" history), so each of Uzywa's replies can be compared with
+the other app's reply to the very same turn. "own" history feeds Uzywa's replies back instead,
 which shows how a whole chat drifts.
 """
 

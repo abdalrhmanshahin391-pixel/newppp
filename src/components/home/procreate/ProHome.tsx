@@ -14,8 +14,8 @@ const EmithShowcase = lazy(() =>
 );
 
 /**
- * Home page: white surface, ink text, black, white and greys. Uzyra first, then what she does, the
- * library and how it works, and Emith, Uzyra's study partner, to close. (The «Ask Uzyra anything»
+ * Home page: white surface, ink text, black, white and greys. Uzywa first, then what she does, the
+ * library and how it works, and Emith, Uzywa's study partner, to close. (The «Ask Uzywa anything»
  * list, the voice band, the sticker shelf, the questions and the closing invitation were removed in
  * Nov 2026 at the owner's request.)
  */

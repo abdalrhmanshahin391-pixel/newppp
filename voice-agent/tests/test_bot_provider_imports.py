@@ -1,4 +1,4 @@
-"""Regression checks for provider names used while constructing Uzyra's pipeline."""
+"""Regression checks for provider names used while constructing Uzywa's pipeline."""
 
 import ast
 from pathlib import Path

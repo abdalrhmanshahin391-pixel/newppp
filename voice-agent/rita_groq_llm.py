@@ -115,7 +115,7 @@ class RitaGroqLLMService(GroqLLMService):
             try:
                 await self._on_wait()
             except Exception as error:  # noqa: BLE001 - waiting must never break the call
-                logger.bind(error=repr(error)).warning("Uzyra wait handler failed")
+                logger.bind(error=repr(error)).warning("Uzywa wait handler failed")
 
     def build_chat_completion_params(self, params_from_context):
         params = super().build_chat_completion_params(params_from_context)

@@ -4,7 +4,7 @@
 // twice; every target word is used once; together the words cover every tile exactly once. A
 // puzzle is published only when the exact cover is unique for its target words.
 //
-// Ported from the Uzyra research engine (wordcraft_engine.py): Warnsdorff DFS with a
+// Ported from the Uzywa research engine (wordcraft_engine.py): Warnsdorff DFS with a
 // connectivity check builds a full path, the path is cut into the words' lengths, and an
 // exact-cover solver (bitmasks, fewest-options-first) proves there is one and only one cover.
 // Puzzles are generated offline (scripts/wordcraft-generate.ts) and shipped as checked packs;

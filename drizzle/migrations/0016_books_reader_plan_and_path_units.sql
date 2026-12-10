@@ -4,7 +4,7 @@ create temp table books_reader_plan on commit drop as
 update pg_temp.books_reader_plan set
   slug = 'books_reader',
   name = 'Books Reader',
-  tagline = 'For readers: Uzyra beside every page, 10,000 times a month.',
+  tagline = 'For readers: Uzywa beside every page, 10,000 times a month.',
   price_cents = 1700,
   yearly_cents = 0,
   once_cents = 0,
@@ -16,7 +16,7 @@ update pg_temp.books_reader_plan set
   free_talk_period = 'daily',
   rita_voice_minutes_monthly = 0,
   max_groq_requests = 10000,
-  perks = array['Book study with Uzyra', 'Explain any line', 'Meaning and pronunciation', 'Flashcards from any page'],
+  perks = array['Book study with Uzywa', 'Explain any line', 'Meaning and pronunciation', 'Flashcards from any page'],
   paddle_price_monthly = null,
   paddle_price_yearly = null,
   paddle_price_once = null,

@@ -1,7 +1,7 @@
 import { UzyraMark } from "./UzyraMark";
 
 /**
- * "UZYRA": capitals, wide letter-spacing, a geometric sans at weight 600, and an A drawn without its
+ * "UZYWA": capitals, wide letter-spacing, a geometric sans at weight 600, and an A drawn without its
  * crossbar. The symbol sits before it. Colour is the surrounding text colour, so the same component
  * serves the black header, the black footer and any white surface.
  */
@@ -17,7 +17,7 @@ export function UzyraWordmark({
   return (
     <span
       role="img"
-      aria-label="Uzyra"
+      aria-label="Uzywa"
       className={`select-none whitespace-nowrap ${className}`}
       style={{
         display: "inline-flex",
@@ -33,9 +33,9 @@ export function UzyraWordmark({
       }}
     >
       {withMark && <UzyraMark className="shrink-0 h-[1.55em] w-auto" />}
-      {/* Always left to right: in Arabic pages the drawn A otherwise jumps in front ("AUZYR"). */}
+      {/* Always left to right: in Arabic pages the drawn A otherwise jumps in front ("AUZYW"). */}
       <span aria-hidden="true" dir="ltr" style={{ display: "inline-flex", alignItems: "center" }}>
-        UZYR
+        UZYW
         <svg
           viewBox="0 0 10 9"
           focusable="false"

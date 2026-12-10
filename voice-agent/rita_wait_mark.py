@@ -3,9 +3,9 @@
 When the learner's line reads cut off ("In my opinion." with the pause note, "The aspect that."),
 the model answers only [[WAIT]] (rita_free_talk_prompt.py). The language-model service holds the
 start of every answer until it is clearly [[WAIT]] or clearly not, and swallows a [[WAIT]] answer
-whole, so nothing is spoken, nothing reaches the page or the chat history, and Uzyra keeps
+whole, so nothing is spoken, nothing reaches the page or the chat history, and Uzywa keeps
 listening (bot.py). The learner's next words then join the same line (rita_turn_router.py), or,
-after more quiet, Uzyra helps them go on in a few words (the long-pause note, rita_pause_note.py).
+after more quiet, Uzywa helps them go on in a few words (the long-pause note, rita_pause_note.py).
 
 The mark can arrive split across stream pieces ("[[WA" + "IT]]"), and the model may put its grammar
 mark first ("[[FIX]] [[WAIT]]") although the prompt says a [[WAIT]] has none: both are a wait. Any

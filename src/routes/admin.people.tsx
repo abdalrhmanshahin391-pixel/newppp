@@ -21,11 +21,11 @@ import {
 export const Route = createFileRoute("/admin/people")({
   head: () => ({
     meta: [
-      { title: "People Intelligence — Uzyra" },
-      { name: "description", content: "Growth, activity, revenue, retention and data backup for every Uzyra account." },
+      { title: "People Intelligence — Uzywa" },
+      { name: "description", content: "Growth, activity, revenue, retention and data backup for every Uzywa account." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "People Intelligence — Uzyra" },
-      { property: "og:description", content: "Admin analytics console for Uzyra accounts." },
+      { property: "og:title", content: "People Intelligence — Uzywa" },
+      { property: "og:description", content: "Admin analytics console for Uzywa accounts." },
     ],
   }),
   component: PeoplePage,
@@ -114,7 +114,7 @@ function PeoplePage() {
             <p className="text-xs font-black uppercase tracking-[0.28em] text-primary">Admin · Intelligence</p>
             <h1 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight text-foreground">People Intelligence</h1>
             <p className="mt-2 text-muted-foreground">
-              Everyone who joined Uzyra — growth, activity, money and retention in one console.
+              Everyone who joined Uzywa — growth, activity, money and retention in one console.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -571,7 +571,7 @@ function PersonDrawer({ row, reveal, onClose }: { row: DirectoryRow; reveal: boo
           </p>
         )}
 
-        <Section title="Their work on Uzyra">
+        <Section title="Their work on Uzywa">
           <div className="grid grid-cols-4 gap-2 text-center text-sm">
             {[
               ["Decks", history?.decks],
@@ -712,7 +712,7 @@ function BackupPanel() {
     setLog([]);
     try {
       const parsed = JSON.parse(await file.text());
-      if (parsed?.format !== "ritajet.people") throw new Error("This file is not a Uzyra people archive.");
+      if (parsed?.format !== "ritajet.people") throw new Error("This file is not a Uzywa people archive.");
       const lines: string[] = [];
       for (const t of IMPORTABLE_TABLES) {
         const rows = parsed.tables?.[t] ?? [];

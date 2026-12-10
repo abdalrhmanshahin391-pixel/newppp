@@ -13,7 +13,7 @@ export const Route = createFileRoute("/wordcraft")({
     LEVEL_IDS.includes(search.d as Level) ? { d: search.d as Level } : {},
   head: () => ({
     meta: [
-      { title: "Wordcraft — Uzyra" },
+      { title: "Wordcraft — Uzywa" },
       {
         name: "description",
         content:

@@ -84,8 +84,8 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
 
 /**
  * The top of the home page: a quiet field of black marks with a soft ring that follows the
- * pointer (or drifts on its own) and lifts the marks under it into dashes; Uzyra's mark and
- * name; the headline typed in letter by letter; and Uzyra's cube, large, below it.
+ * pointer (or drifts on its own) and lifts the marks under it into dashes; Uzywa's mark and
+ * name; the headline typed in letter by letter; and Uzywa's cube, large, below it.
  *
  * The field is plain WebGL (no library), draws only while on screen, and holds still with reduced
  * motion. Without WebGL the page is simply white.
@@ -271,7 +271,7 @@ export function UltraHero() {
           <span className="uz-ultra-mark" aria-hidden="true">
             <RitaCube levelsRef={levels} mode="idle" label="" active={moving} />
           </span>
-          <span>Uzyra Ultra</span>
+          <span>Uzywa Ultra</span>
         </p>
         <h1 id="uz-ultra-title" className="uz-ultra-title">
           <span className="uz-ultra-sr">{HEADLINE}</span>
@@ -294,7 +294,7 @@ export function UltraHero() {
           </span>
         </h1>
         <div className="uz-ultra-cube">
-          <RitaCube levelsRef={levels} mode="idle" label="Uzyra" active={moving} />
+          <RitaCube levelsRef={levels} mode="idle" label="Uzywa" active={moving} />
         </div>
       </div>
     </section>

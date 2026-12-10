@@ -432,7 +432,7 @@ export function StudyWhiteboard({
         .then((voice) => {
           if (!mounted.current) return;
           if (voice === "over") stopForTime();
-          else if (voice === "call") setVoiceNote("الصوت موقف وانت بمكالمة مع يوزرا.");
+          else if (voice === "call") setVoiceNote("الصوت موقف وانت بمكالمة مع يوزيوا.");
           else if (voice === "none") setVoiceNote("خطتك ما فيها وقت صوت، فالشرح بدون صوت.");
         })
         .catch(() => undefined);
@@ -559,7 +559,7 @@ export function StudyWhiteboard({
     <dialog
       className="wb-dialog"
       ref={dialog}
-      aria-label="سبورة يوزرا"
+      aria-label="سبورة يوزيوا"
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -569,7 +569,7 @@ export function StudyWhiteboard({
         ref={board}
         className="wb"
         dir="rtl"
-        aria-label="سبورة يوزرا"
+        aria-label="سبورة يوزيوا"
         data-captions={captions ? "" : undefined}
       >
         <header className="wb-top" dir="ltr">
@@ -704,7 +704,7 @@ export function StudyWhiteboard({
           {!timeOver && busy && (
             <div role="status" className="wb-status">
               <LoaderCircle className="wb-spin" />
-              {page ? "يوزرا بتحضّر الرسم التالي…" : "يوزرا بتحضّر شرح الفقرة…"}
+              {page ? "يوزيوا بتحضّر الرسم التالي…" : "يوزيوا بتحضّر شرح الفقرة…"}
             </div>
           )}
           {problem && !timeOver && (
@@ -721,7 +721,7 @@ export function StudyWhiteboard({
           {voiceNote && !timeOver && <p className="wb-hint">{voiceNote}</p>}
           {(micHint || hearing) && !timeOver && (
             <p aria-live="polite" className="wb-hint">
-              {micHint || "الميكروفون شغّال. احكي «تمام» أو اسأل يوزرا."}
+              {micHint || "الميكروفون شغّال. احكي «تمام» أو اسأل يوزيوا."}
             </p>
           )}
           {page && !busy && !timeOver && (

@@ -1,8 +1,8 @@
-"""Hold whole free conversations with the real model and measure how long Uzyra talks.
+"""Hold whole free conversations with the real model and measure how long Uzywa talks.
 
 One question at a time (rita_content_probe.py) cannot show whether replies stay short over a real
 chat. This probe plays a few fixed conversations turn by turn, the way a learner would: every reply
-of Uzyra's goes back into the conversation and into the session state, exactly as the live worker
+of Uzywa's goes back into the conversation and into the session state, exactly as the live worker
 does, and the next learner line follows. Each reply is split at the sheet marker: the part before it
 is what the learner hears, the part after it is the written sheet (tables and rules) on the page.
 
@@ -38,7 +38,7 @@ WORD = re.compile(r"\S+")
 
 #: A normal reply is a short chat message, as on the lesson page: one reaction or answer, one question
 #: and a phrase in quotes to answer with, about 20 spoken words (the phrase counts as words, not as a
-#: sentence of Uzyra's).
+#: sentence of Uzywa's).
 MAX_WORDS = 24
 MAX_SENTENCES = 3
 #: "I did not understand": one plain sentence with one example.
@@ -104,7 +104,7 @@ class Turn:
     crisis: bool = False
     #: the learner asked for answers only ("don't ask me to try"): no question in the reply
     no_question: bool = False
-    #: plain Arabic chat: no English or German phrase of Uzyra's own in the reply
+    #: plain Arabic chat: no English or German phrase of Uzywa's own in the reply
     arabic: bool = False
     #: what a good reply does, for the person reading the results (not checked)
     want: str = ""
@@ -194,12 +194,12 @@ def heard(spoken: str) -> str:
     return (speech.feed(spoken) + speech.pending).strip()
 
 
-#: A phrase in quotes ("I'm from …") is the learner's line to say, not one of Uzyra's sentences.
+#: A phrase in quotes ("I'm from …") is the learner's line to say, not one of Uzywa's sentences.
 QUOTED = re.compile(r"[\"“„«][^\"“”„«»]{1,120}[\"”“»]")
 
 
 def count_sentences(text: str) -> int:
-    """Uzyra's own sentences; a quoted phrase counts as part of the sentence around it."""
+    """Uzywa's own sentences; a quoted phrase counts as part of the sentence around it."""
 
     bare = QUOTED.sub("PHRASE", text.strip())
     parts = [part for part in SENTENCE_END.split(bare) if part.strip() and part.strip() != "PHRASE"]

@@ -13,7 +13,10 @@ test("a request turned away for used-up requests is recognised, however the page
   assert.equal(isEmithUsedUp({ error: GROQ_REQUESTS_USED_TEXT }), true);
   assert.equal(isEmithUsedUp(new Error(GROQ_REQUESTS_USED_TEXT)), true);
   // Anything else is not.
-  assert.equal(isEmithUsedUp({ ok: false, code: "failed", message: "يوزرا مش متاحة هلأ." }), false);
+  assert.equal(
+    isEmithUsedUp({ ok: false, code: "failed", message: "يوزيوا مش متاحة هلأ." }),
+    false,
+  );
   assert.equal(isEmithUsedUp({ ok: true, text: "hello" }), false);
   assert.equal(isEmithUsedUp(new Error("network")), false);
   assert.equal(isEmithUsedUp(null), false);

@@ -1,4 +1,4 @@
-"""[[WAIT]]: a free-talk line that reads cut off gets no answer; Uzyra keeps listening."""
+"""[[WAIT]]: a free-talk line that reads cut off gets no answer; Uzywa keeps listening."""
 
 import asyncio
 import sys

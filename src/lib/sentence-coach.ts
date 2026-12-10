@@ -1,11 +1,11 @@
 // The free conversation's sentence panel (Dec 2026): a tap on the learner's own sentence shows, on
-// the first tap, the correction (when Uzyra marked it "fix") and how it is said casually; slang
+// the first tap, the correction (when Uzywa marked it "fix") and how it is said casually; slang
 // and professional come only when asked. An Arabic or mixed line ("say") shows how it is said in
 // the language being learned instead. Each answer costs one Emith request and is kept on the
 // device, so opening it again is free. Pure parts, tested with node (sentence-coach.test.ts).
 import type { GrammarMark } from "./rita-grammar-mark.ts";
 
-/** Uzyra's mark, or "say" for a line said in Arabic (or mixing Arabic in). */
+/** Uzywa's mark, or "say" for a line said in Arabic (or mixing Arabic in). */
 export type CoachMark = GrammarMark | "say";
 export const COACH_MARKS = ["ok", "fix", "say"] as const;
 
@@ -67,7 +67,7 @@ export function coachPrompt(
     'Answer with JSON only: {"corrected": string|null, "why": string|null, "version": string, "note": string}';
   if (mark === "say") {
     const target = name ?? "the language they are learning";
-    return `You are Uzyra, a language tutor. A learner of ${target} said the line below in Arabic, or mixing Arabic with ${target} (it came from speech recognition, so ignore punctuation).
+    return `You are Uzywa, a language tutor. A learner of ${target} said the line below in Arabic, or mixing Arabic with ${target} (it came from speech recognition, so ignore punctuation).
 - Set "corrected" and "why" to null.
 - Set "version" to what they meant, said fully in ${target}, ${STYLE_BRIEF[style]}. One sentence, natural, never word-for-word. If the line stops mid-sentence, finish it in the most likely way.
 - Set "note" to a few words in ${explain} on when to say it that way.
@@ -84,7 +84,7 @@ ${json}`;
         explain +
         " on what was wrong. If it is correct, set both to null."
     : '- Set "corrected" and "why" to null.';
-  return `You are Uzyra, a language tutor. A learner said the sentence below in ${language} (it came from speech recognition, so ignore punctuation and capital letters).
+  return `You are Uzywa, a language tutor. A learner said the sentence below in ${language} (it came from speech recognition, so ignore punctuation and capital letters).
 ${correction}
 - Set "version" to the same meaning said in that same language, ${STYLE_BRIEF[style]}. One sentence, natural, never word-for-word.
 - Set "note" to a few words in ${explain} on when to say it that way.

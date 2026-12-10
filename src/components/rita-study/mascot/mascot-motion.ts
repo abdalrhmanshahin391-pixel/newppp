@@ -1,5 +1,5 @@
 /**
- * Timing tools for Uzyra's motion: CSS-style Bézier easing (the curves the moves use), a damped
+ * Timing tools for Uzywa's motion: CSS-style Bézier easing (the curves the moves use), a damped
  * spring, an easing toward a target by half-life, and a small seeded random source.
  */
 

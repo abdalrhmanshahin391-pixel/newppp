@@ -6,7 +6,7 @@ import { getStudyLesson, type StudyPageResult } from "./study.functions";
  * starting its own after sign-in has settled. A lesson opened once stays in memory for a few minutes,
  * so going back into it is instant; an admin's preview is kept only briefly because it is being
  * edited. What the lessons list already knows (the title) is remembered too, so the lesson intro can
- * show it together with the UZYRA word from the first moment. Nothing here runs on a timer: every
+ * show it together with the UZYWA word from the first moment. Nothing here runs on a timer: every
  * request starts from a tap or from the lesson page itself.
  */
 

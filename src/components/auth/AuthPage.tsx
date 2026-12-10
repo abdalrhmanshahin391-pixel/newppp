@@ -29,7 +29,7 @@ function Rising({ text, className }: { text: string; className: string }) {
   );
 }
 
-/** Uzyra's cube, in its idle life, at the size its wrapper gives it. */
+/** Uzywa's cube, in its idle life, at the size its wrapper gives it. */
 function Cube({ className }: { className: string }) {
   const levels = useRef({ input: 0, output: 0 });
   return (
@@ -64,7 +64,7 @@ export function AuthFrame({
     >
       <header className="rh-bar">
         <div className="rh-bar-inner uz-header-shell">
-          <Link to="/" aria-label="Uzyra" className="rh-logo shrink-0">
+          <Link to="/" aria-label="Uzywa" className="rh-logo shrink-0">
             <UzyraWordmark size={16} />
           </Link>
           {welcome ? (
@@ -98,7 +98,7 @@ export function AuthFrame({
 
 /**
  * The welcome page and the sign-in, sign-up and reset pages. The welcome page is the home hero's
- * top: «[cube] Welcome to Uzyra», a light headline, one black pill and one white. The forms switch
+ * top: «[cube] Welcome to Uzywa», a light headline, one black pill and one white. The forms switch
  * pages and finish through this page; sign-up asks two things per card (see SignUpPanel).
  */
 export function AuthPage({ mode, next }: { mode: AuthStep; next?: string }) {
@@ -154,7 +154,7 @@ export function AuthPage({ mode, next }: { mode: AuthStep; next?: string }) {
         <div className="ua-welcome">
           <p className="ua-kicker">
             <Cube className="ua-kicker-cube" />
-            {t.welcomeTo} {ar ? "يوزرا" : "Uzyra"}
+            {t.welcomeTo} {ar ? "يوزيوا" : "Uzywa"}
           </p>
           <Rising text={t.startHeadline} className="ua-display" />
           <div className="ua-actions">

@@ -25,7 +25,7 @@ let startedAt: number | null = null;
 export type IntroLesson = { title: string; titleAr: string; sections: number };
 
 /**
- * Entering a lesson: the same picture as the language change (UZYRA drawn in fine lines on deep
+ * Entering a lesson: the same picture as the language change (UZYWA drawn in fine lines on deep
  * navy, a hairline opening under it), then the lesson itself rolls in (its title in English and
  * Arabic, and one small dot per section of its guide lighting up in turn), with a soft sound as the
  * word starts. While the lesson is still loading the hairline breathes. Only transforms, opacity and

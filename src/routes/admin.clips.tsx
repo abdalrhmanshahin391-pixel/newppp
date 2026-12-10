@@ -7,7 +7,7 @@ import { ClipsLibrary } from "@/components/rita-lessons/clips/ClipsLibrary";
 
 export const Route = createFileRoute("/admin/clips")({
   head: () => ({
-    meta: [{ title: "Uzyra clips — Admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Uzywa clips — Admin" }, { name: "robots", content: "noindex" }],
   }),
   component: AdminClips,
 });
@@ -37,7 +37,7 @@ function AdminClips() {
     >
       <header className="border-b border-[var(--pp-line)] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-3">
-          <p className="text-[15px] font-semibold">مكتبة مقاطع يوزرا</p>
+          <p className="text-[15px] font-semibold">مكتبة مقاطع يوزيوا</p>
           <div className="flex items-center gap-1">
             <Link to="/rita-lessons" className="rita-btn rita-btn-quiet rita-btn-sm">
               مسار الطالب

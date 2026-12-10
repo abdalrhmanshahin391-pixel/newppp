@@ -5,7 +5,7 @@ the voice) has not agreed yet: a line that ends on a full stop after a short wai
 mark that reads as finished, the 1.5 s net after Smart Turn heard an unfinished voice, and the
 controller's outer timer. On those paths the learner may have stopped to think («إيه، كيف ممكن
 أحكي.»). The free-talk model then gets the line with a short note at the end. If the line reads
-cut off it answers only [[WAIT]] (rita_wait_mark.py): Uzyra says nothing and keeps listening, and
+cut off it answers only [[WAIT]] (rita_wait_mark.py): Uzywa says nothing and keeps listening, and
 the learner's next words join the same line. The prompt says the note is not the learner's words.
 
 A question or a greeting never gets the short note (needs_note), and if the model still answers it
@@ -13,7 +13,7 @@ with [[WAIT]] it is asked once more with ANSWER_NOTE (bot.py): such a line is ne
 
 A line that stopped mid-sentence and stayed quiet through the whole patience wait (3.5 s, the
 "patience" path), or a [[WAIT]] line followed by more quiet (bot.py), gets the long-pause note
-instead: then Uzyra helps them go on in a few words, never "you didn't finish".
+instead: then Uzywa helps them go on in a few words, never "you didn't finish".
 """
 
 from __future__ import annotations
@@ -123,7 +123,7 @@ def is_repeat(earlier: str, later: str) -> bool:
 
 
 def joined_line(earlier: str, later: str) -> str:
-    """Two pieces of one learner sentence (they went on before Uzyra's answer was heard).
+    """Two pieces of one learner sentence (they went on before Uzywa's answer was heard).
 
     A line said again because no answer came is kept once: «مرحبا، كيف حالك؟» twice is one line.
     """

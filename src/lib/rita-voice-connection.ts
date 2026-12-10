@@ -75,13 +75,13 @@ const REFUSALS: Array<[RegExp, string, string]> = [
   ],
   [
     /usage safety limit|\b(?:daily|monthly|hourly|usage|budget|safety)_?limit|\bdisabled\b/i,
-    "صوت يوزرا وصل حد الاستخدام الآمن حالياً. جرّب بعد شوي.",
-    "Uzyra's voice has reached its safety limit for now. Try again a little later.",
+    "صوت يوزيوا وصل حد الاستخدام الآمن حالياً. جرّب بعد شوي.",
+    "Uzywa's voice has reached its safety limit for now. Try again a little later.",
   ],
   [
     /voice_not_available_for_language/i,
-    "صوت يوزرا مش متاح لهاي اللغة لسا.",
-    "Uzyra's voice is not available for this language yet.",
+    "صوت يوزيوا مش متاح لهاي اللغة لسا.",
+    "Uzywa's voice is not available for this language yet.",
   ],
   [
     /conversation_unavailable|invalid_conversation/i,
@@ -126,17 +126,17 @@ export function voiceErrorMessage(error: unknown, arabic: boolean): string {
       : "The voice connection failed. Reconnect to continue; your conversation stays on this page.";
   }
   return arabic
-    ? "توقّف اتصال يوزرا. اضغط «إعادة الاتصال» للمحاولة من جديد."
-    : "Uzyra's connection stopped. Reconnect to try again.";
+    ? "توقّف اتصال يوزيوا. اضغط «إعادة الاتصال» للمحاولة من جديد."
+    : "Uzywa's connection stopped. Reconnect to try again.";
 }
 
 export function voiceStateWord(phase: VoicePhase, mood: string, muted: boolean): string {
   if (phase === "failed") return "الاتصال متوقّف";
-  if (phase === "connecting") return "عم نوصلك بيوزرا…";
-  // Connected, Uzyra not listening yet (her bot-ready waits until she can hear).
-  if (phase === "waiting") return "يوزرا عم تتجهّز…";
+  if (phase === "connecting") return "عم نوصلك بيوزيوا…";
+  // Connected, Uzywa not listening yet (her bot-ready waits until she can hear).
+  if (phase === "waiting") return "يوزيوا عم تتجهّز…";
   if (phase === "ended") return "انتهت المكالمة";
-  if (phase === "idle") return "ابدأ مع يوزرا";
+  if (phase === "idle") return "ابدأ مع يوزيوا";
   if (mood === "talking" || mood === "laughing") return "بتحكي…";
   if (mood === "thinking") return "بتفكر…";
   return muted ? "المايك مسكّر" : "بسمعك…";

@@ -1,6 +1,6 @@
-"""The grammar mark at the start of a free-conversation reply, kept out of Uzyra's voice (Dec 2026).
+"""The grammar mark at the start of a free-conversation reply, kept out of Uzywa's voice (Dec 2026).
 
-Uzyra starts her reply with [[OK]] when the learner's sentence in the language they learn is right
+Uzywa starts her reply with [[OK]] when the learner's sentence in the language they learn is right
 and [[FIX]] when it has a real mistake (rita_free_talk_prompt.py). The website reads the mark from
 the model's text (the bot-llm-text messages carry it before this processor changes anything) and
 shows a small check or "!" under the learner's sentence. Here it is removed from the stream before

@@ -1,4 +1,4 @@
-// Loads the lesson notes that the voice worker adds to Uzyra's prompt.
+// Loads the lesson notes that the voice worker adds to Uzywa's prompt.
 import { ritaV3UserClient } from "@/lib/rita-v3.server";
 import { currentProductCopy } from "@/lib/brand";
 import {

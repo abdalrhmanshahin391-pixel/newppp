@@ -18,7 +18,7 @@ import { Letters, Typed } from "./ag-motion";
 import "./feature-explorer.css";
 
 const STATEMENT =
-  "Uzyra is a voice tutor and a study space in one. Speak a new language out loud, and learn your own lectures with her.";
+  "Uzywa is a voice tutor and a study space in one. Speak a new language out loud, and learn your own lectures with her.";
 
 /** The circles under the statement: what you can do here, in icons. */
 const ICONS: LucideIcon[] = [Mic, FileText, Layers, Gamepad2, Star, Headphones, GraduationCap];
@@ -38,10 +38,10 @@ const FEATURES: Feature[] = [
   {
     id: "talk",
     title: "Talk it through",
-    text: "Speak English or German out loud and Uzyra answers in Jordanian Arabic, in a sentence or two. Tap any foreign word in her reply to see what it means and how to say it.",
+    text: "Speak English or German out loud and Uzywa answers in Jordanian Arabic, in a sentence or two. Tap any foreign word in her reply to see what it means and how to say it.",
     to: "/rita-conversations",
     label:
-      "A learner asks Uzyra how to say something in German, and taps the answer for its meaning",
+      "A learner asks Uzywa how to say something in German, and taps the answer for its meaning",
     live: true,
     media: <TalkScene />,
   },
@@ -49,7 +49,7 @@ const FEATURES: Feature[] = [
     id: "words",
     title: "Keep every word",
     // Dec 2026: the words list («كلماتي») is gone; cards come from what the learner selects.
-    text: "Select words in a lesson, a book or Uzyra's board, and Emith turns them into flashcards with their meaning, in the subject you choose.",
+    text: "Select words in a lesson, a book or Uzywa's board, and Emith turns them into flashcards with their meaning, in the subject you choose.",
     to: "/learn",
     label: "Selected words turning into flashcards",
     live: true,
@@ -57,10 +57,10 @@ const FEATURES: Feature[] = [
   },
   {
     id: "study",
-    title: "Study with Uzyra",
-    text: "Open a lecture or a book: the page on one side, a step-by-step guide on the other, and Uzyra explaining it out loud. Select any line and ask her about it.",
+    title: "Study with Uzywa",
+    text: "Open a lecture or a book: the page on one side, a step-by-step guide on the other, and Uzywa explaining it out loud. Select any line and ask her about it.",
     to: "/books",
-    label: "The study page: a guide to the lesson and Uzyra beside it",
+    label: "The study page: a guide to the lesson and Uzywa beside it",
     media: <StudyScene />,
   },
   {
@@ -239,7 +239,7 @@ function Row({ feature, reduced }: { feature: Feature; reduced: boolean }) {
 }
 
 /**
- * Under the intro card: a typed statement of what Uzyra is, then one row per feature (the title
+ * Under the intro card: a typed statement of what Uzywa is, then one row per feature (the title
  * and a short description on one side, a picture of it on the other), ending with a way in.
  * The layout and motion follow the reference landing page's feature section; the code, words and
  * pictures are our own. Reduced motion shows everything at once and keeps it still.
@@ -249,7 +249,7 @@ export function FeatureExplorer() {
   return (
     <div className="uz-fx" dir="ltr" lang="en">
       <Statement reduced={reduced} />
-      <section className="uz-fx-features" aria-label="What you can do with Uzyra">
+      <section className="uz-fx-features" aria-label="What you can do with Uzywa">
         <div className="uz-fx-list">
           {FEATURES.map((feature) => (
             <Row key={feature.id} feature={feature} reduced={reduced} />
@@ -301,14 +301,14 @@ function useSteps(times: number[]) {
 }
 
 /**
- * The learner asks in Arabic, Uzyra answers with the German sentence, and the German is a word you
+ * The learner asks in Arabic, Uzywa answers with the German sentence, and the German is a word you
  * can tap: it opens its meaning and how to say it (it opens by itself the first time).
  */
 function TalkScene() {
   const levels = useRef({ input: 0, output: 0 });
   const { host, step, setStep } = useSteps([300, 1300, 2700]);
   const [live, setLive] = useState(false);
-  // Uzyra "speaks" while her line is on screen: a soft, made-up voice level for the cube.
+  // Uzywa "speaks" while her line is on screen: a soft, made-up voice level for the cube.
   useEffect(() => {
     const el = host.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

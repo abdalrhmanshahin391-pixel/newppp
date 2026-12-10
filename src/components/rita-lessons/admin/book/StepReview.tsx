@@ -179,7 +179,7 @@ export function StepReview({
           {talkOnly.length > 0 && (
             <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[var(--pp-grey)] p-3 text-[14px]">
               <p className="min-w-0 flex-1">
-                {talkOnly.length} درس محادثة قديم (يوزرا بس، بدون شرائح). إما «كمّل» لكل واحد ليصير
+                {talkOnly.length} درس محادثة قديم (يوزيوا بس، بدون شرائح). إما «كمّل» لكل واحد ليصير
                 درس شرائح، أو أرشفهم.
               </p>
               <button

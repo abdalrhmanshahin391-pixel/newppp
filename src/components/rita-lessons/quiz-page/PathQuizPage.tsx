@@ -1,5 +1,5 @@
 // The quiz of a path quiz stop on a page of its own: one question at a time, instant marking
-// with a sound and a short reaction from Uzyra's cube, and a result page at the end.
+// with a sound and a short reaction from Uzywa's cube, and a result page at the end.
 // Marking happens on the server (answer_path_quiz); the page never holds the answer key.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";

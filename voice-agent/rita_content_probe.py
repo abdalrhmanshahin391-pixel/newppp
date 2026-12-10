@@ -29,7 +29,7 @@ SENTENCE_END = re.compile(r"[.!?؟]+(?:\s|$)")
 class Case:
     id: str
     text: str
-    site_language: str = "automatic"  # what "Uzyra explains in" is set to: automatic | ar | en
+    site_language: str = "automatic"  # what "Uzywa explains in" is set to: automatic | ar | en
     forbid: tuple[str, ...] = ()
     #: checked only in what is spoken (before the sheet marker); the written sheet may use them
     forbid_spoken: tuple[str, ...] = ()

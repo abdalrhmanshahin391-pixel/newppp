@@ -79,7 +79,7 @@ export function PairsPage() {
   );
 }
 
-/** The big blue card: the name, one line, the Uzyra logo between two puzzle pieces, and Play. */
+/** The big blue card: the name, one line, the Uzywa logo between two puzzle pieces, and Play. */
 function Hero({ lang, onPlay }: { lang: Lang; onPlay: () => void }) {
   const t = (en: string, ar: string) => (lang === "ar" ? ar : en);
   return (

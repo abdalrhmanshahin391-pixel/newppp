@@ -26,7 +26,7 @@ export const Route = createFileRoute("/books_/mine/$bookId")({
     };
   },
   head: () => ({
-    meta: [{ title: "Your book — Uzyra" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Your book — Uzywa" }, { name: "robots", content: "noindex" }],
   }),
   component: MyBookRoute,
 });

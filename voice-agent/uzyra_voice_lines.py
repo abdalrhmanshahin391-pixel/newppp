@@ -1,4 +1,4 @@
-"""Uzyra's short spoken lines for the study circle, recorded once with her call voice.
+"""Uzywa's short spoken lines for the study circle, recorded once with her call voice.
 
 Every action in the circle (lessons and books) has two short lines in Jordanian Arabic that
 play the moment its result shows ("the cards are ready"), never the content itself. They are
@@ -96,7 +96,7 @@ async def narrate_board_step(text: str, language: str) -> str | None:
 
 
 async def render_lines(api_key: str, only: str = "") -> dict[str, Any]:
-    """Every line as MP3 (base64), made with Uzyra's call voice; never returns the key."""
+    """Every line as MP3 (base64), made with Uzywa's call voice; never returns the key."""
 
     import aiohttp
 

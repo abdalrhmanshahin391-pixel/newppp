@@ -1,4 +1,4 @@
-"""Grade Uzyra's free conversations on Jordanian learners' questions, with any Groq model.
+"""Grade Uzywa's free conversations on Jordanian learners' questions, with any Groq model.
 
 The talk probe (rita_talk_probe.py) checks a few fixed chats for length. This evaluation plays the
 larger set in rita_talk_eval_corpus.py the same way (every reply goes back into the conversation and
@@ -246,7 +246,7 @@ async def play(
 ) -> list[dict[str, Any]]:
     """One conversation, turn by turn. With `reference` (the other app's replies) and history_mode
     "reference", each turn sees the other app's earlier replies, so both replies to a turn share the
-    same context; otherwise Uzyra's own replies go back into the chat, as in a live call."""
+    same context; otherwise Uzywa's own replies go back into the chat, as in a live call."""
 
     import bot
 
@@ -286,7 +286,7 @@ async def play(
                 problems = [f"request error: {reply['error']}"]
                 out.append({**row, "problems": problems, "categories": ["service"], "layer": "service"})
                 # Carry on: with the reference history the next turn's context is unchanged; with
-                # Uzyra's own history the failed turn is left out, as a live call would lose it.
+                # Uzywa's own history the failed turn is left out, as a live call would lose it.
                 if history_mode == "reference" and reference is not None:
                     history.extend([("user", turn.text), ("assistant", row.get("reference", ""))])
                 continue
@@ -376,7 +376,7 @@ def spread(rows: list[dict[str, Any]], split: str, per_run: int, runs: int) -> d
 #: The judge's scores, in the order they are shown.
 JUDGE_KEYS = ("correct", "dialect", "helpful", "fit", "understood", "human")
 
-JUDGE_PROMPT = """You grade one reply of Uzyra, a voice tutor for Jordanian Arabic speakers learning {language}.
+JUDGE_PROMPT = """You grade one reply of Uzywa, a voice tutor for Jordanian Arabic speakers learning {language}.
 The reply is spoken (the part after [[SHEET]] is written on screen, not spoken). Grade it 1-5:
 - correct: every fact about {language} is right (grammar, meaning, the correction); 1 = a wrong fact.
   With no fact about the language in the reply, 5.
@@ -411,7 +411,7 @@ async def judge_row(client, judge_model: str, row: dict[str, Any], context: str,
         ),
         better_field='"better": "uzyra|reference|tie", ' if has_reference else "",
     )
-    user = f"Chat so far:\n{context or '(start)'}\n\nLearner: {row['text']}\n\nUzyra: {row.get('raw', '')}"
+    user = f"Chat so far:\n{context or '(start)'}\n\nLearner: {row['text']}\n\nUzywa: {row.get('raw', '')}"
     if has_reference:
         user += f"\n\nOther app: {row['reference']}"
     params: dict[str, Any] = {
@@ -460,7 +460,7 @@ async def judge_all(client, judge_model: str, rows: list[dict[str, Any]], langua
         for row in talk_rows:
             if "spoken" in row:
                 jobs.append(one(row, "\n".join(context[-4:])))
-            context += [f"Learner: {row['text']}", f"Uzyra: {row.get('spoken', '')}"]
+            context += [f"Learner: {row['text']}", f"Uzywa: {row.get('spoken', '')}"]
     await asyncio.gather(*jobs)
 
 

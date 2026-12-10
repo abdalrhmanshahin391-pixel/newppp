@@ -720,7 +720,7 @@ a.lp-edit {
 }
 
 /* ===========================================================================
-   Redesign (Nov 2026): the home page's language on the path. A big headline with Uzyra's cube and
+   Redesign (Nov 2026): the home page's language on the path. A big headline with Uzywa's cube and
    the learner's progress, black pills for actions, and one shape per kind of stop:
    conversation = circle, PDF + voice = squircle, quiz = diamond, film & GIF = a wide frame,
    files = folder, a level's finish = medal. Done stops are full colour with a ✓, the current one
@@ -1842,7 +1842,7 @@ a.lp-edit {
   }
 }
 
-/* The unit opens like a spread in Uzyra’s illustrated atlas. */
+/* The unit opens like a spread in Uzywa’s illustrated atlas. */
 .lp-hero {
   width: min(calc(100% - 32px), 900px);
   margin-block: 18px 12px;

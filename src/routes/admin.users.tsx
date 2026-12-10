@@ -41,7 +41,7 @@ import { UsersPlanDirectory } from "@/components/admin/UsersPlanDirectory";
 export const Route = createFileRoute("/admin/users")({
   head: () => ({
     meta: [
-      { title: "Users & Roles — Uzyra" },
+      { title: "Users & Roles — Uzywa" },
       {
         name: "description",
         content:

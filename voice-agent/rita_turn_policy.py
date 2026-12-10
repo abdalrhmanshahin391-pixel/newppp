@@ -1,11 +1,11 @@
-"""End-of-turn policy: the voice decides how fast Uzyra answers, the words decide how patient she is.
+"""End-of-turn policy: the voice decides how fast Uzywa answers, the words decide how patient she is.
 
 Smart Turn is audio-only and can answer INCOMPLETE for a finished question. When that happens a
 short, bounded commit for complete-looking final transcripts keeps the answer quick (the "quick",
 "period", "short_phrase" and "unpunctuated" paths). New speech cancels any pending commit.
 
 Patience (Dec 2026). A learner who stopped mid-sentence to breathe or to find a word ("People are
-free to." … "vote") used to be cut off by the controller's fixed 1.5 s timer, and Uzyra then said
+free to." … "vote") used to be cut off by the controller's fixed 1.5 s timer, and Uzywa then said
 "Looks like you didn't finish" over their next words. Now:
 
 - A turn whose words hang (it ends on "to", "that", "the", "because", «إنو», «عشان» …) or on a
@@ -14,7 +14,7 @@ free to." … "vote") used to be cut off by the controller's fixed 1.5 s timer, 
 - Any other turn Smart Turn still hears as unfinished waits the old 1.5 s, now owned here ("net"
   path), so the controller's own timer is only an outer safety net (OUTER_TIMEOUT_SECS).
 - TurnRhythm learns this learner's pauses during the call (they resume after a pause, or start
-  again before Uzyra's answer is heard) and lengthens the waits that are not a question, within
+  again before Uzywa's answer is heard) and lengthens the waits that are not a question, within
   bounds; it shrinks back when turns end cleanly.
 
 RITA_TURN_PATIENCE=off (or `turnPatience: false` in the start body) restores the previous
@@ -180,7 +180,7 @@ class TurnRhythm:
     """How this learner pauses, learned during one call.
 
     `extra` seconds are added to every wait that is not a question or Smart Turn's own "done". It
-    grows when Uzyra was too early: the learner went on before her answer was heard (`cut_in`), or
+    grows when Uzywa was too early: the learner went on before her answer was heard (`cut_in`), or
     resumed late in a long wait (`resumed_after`). It shrinks after a run of turns whose answers were
     heard without the learner going on (`clean_turn`), and at once when the learner said the same
     line again because no answer came (`too_slow`).
@@ -197,7 +197,7 @@ class TurnRhythm:
     MAX_EXTRA = 1.5
 
     def cut_in(self) -> None:
-        """The learner went on before Uzyra's answer was heard: the commit was too early."""
+        """The learner went on before Uzywa's answer was heard: the commit was too early."""
         self.extra = min(self.MAX_EXTRA, round(self.extra + self.CUT_IN_STEP, 3))
         self.clean_turns = 0
 
@@ -215,7 +215,7 @@ class TurnRhythm:
             self.clean_turns = 0
 
     def clean_turn(self) -> None:
-        """Uzyra's answer was heard and the learner had not gone on."""
+        """Uzywa's answer was heard and the learner had not gone on."""
         self.clean_turns += 1
         if self.clean_turns >= self.CLEAN_TURNS_TO_DECAY:
             self.clean_turns = 0
@@ -474,7 +474,7 @@ class RitaBoundedTurnStopStrategy(TurnAnalyzerUserTurnStopStrategy):
             self.last_extra_ms = round(self.rhythm.extra * 1000) if self.patience_on else None
             self._fired_path = self._fired_wait_ms = None
             logger.bind(stop_reason=self.last_stop_reason).info(
-                "Uzyra turn stop reason={} path={} wait_ms={} resumed={} word_count={} ending={} "
+                "Uzywa turn stop reason={} path={} wait_ms={} resumed={} word_count={} ending={} "
                 "voice={} extra_ms={}",
                 self.last_stop_reason,
                 self.last_stop_path,

@@ -39,7 +39,7 @@ export const Route = createFileRoute("/api/rita-v3/session/start")({
         try {
           return await withRefusalInfo(await startSession(request));
         } catch (error) {
-          console.error("Uzyra voice start failed before a response", {
+          console.error("Uzywa voice start failed before a response", {
             errorName: error instanceof Error ? error.name : "unknown",
           });
           return withRefusalInfo(
@@ -70,7 +70,7 @@ async function startSession(request: Request): Promise<Response> {
         requestedLessonId,
         lessonPreview,
       ).catch((error) => {
-        console.warn("Uzyra lesson could not be loaded", error);
+        console.warn("Uzywa lesson could not be loaded", error);
         return null;
       })
     : null;
@@ -101,7 +101,7 @@ async function startSession(request: Request): Promise<Response> {
         );
         return loaded.ok ? studyVoiceBrief(loaded.data) : null;
       })().catch((error) => {
-        console.warn("Uzyra study lesson could not be loaded", error);
+        console.warn("Uzywa study lesson could not be loaded", error);
         return null;
       })
     : null;
@@ -150,11 +150,11 @@ async function startSession(request: Request): Promise<Response> {
           userId: access.auth.userId,
           accessToken: access.auth.token,
         }).catch((error) => {
-          console.warn("Uzyra conversation history could not be loaded", error);
+          console.warn("Uzywa conversation history could not be loaded", error);
           return null;
         })
       : null,
-    // The language Uzyra teaches: the conversation's own, else the learner's active language.
+    // The language Uzywa teaches: the conversation's own, else the learner's active language.
     loadTargetLanguage({
       userId: access.auth.userId,
       accessToken: access.auth.token,
@@ -176,7 +176,7 @@ async function startSession(request: Request): Promise<Response> {
       {
         ok: false,
         code: "voice_not_available_for_language",
-        message: `Uzyra's voice is not available for ${target.name} yet.`,
+        message: `Uzywa's voice is not available for ${target.name} yet.`,
       },
       { status: 409 },
     );
@@ -185,7 +185,7 @@ async function startSession(request: Request): Promise<Response> {
   const modalUrl = (await getServerRuntimeSecret("MODAL_START_URL")) || DEFAULT_MODAL_START_URL;
   const modalToken = await getServerRuntimeSecret("MODAL_START_TOKEN");
 
-  console.info("Uzyra v3 runtime configuration", {
+  console.info("Uzywa v3 runtime configuration", {
     backend: "modal",
     hasModalUrl: Boolean(modalUrl),
     hasModalToken: Boolean(modalToken),
@@ -196,7 +196,7 @@ async function startSession(request: Request): Promise<Response> {
       {
         ok: false,
         code: "modal_not_configured",
-        message: "Uzyra v3 needs MODAL_START_TOKEN in the Lovable server runtime.",
+        message: "Uzywa v3 needs MODAL_START_TOKEN in the Lovable server runtime.",
         models: RITA_V3_MODELS,
       },
       { status: 503 },
@@ -223,12 +223,12 @@ async function startSession(request: Request): Promise<Response> {
       ...(conversationId ? { conversationId } : {}),
     });
   } catch (error) {
-    console.error("Uzyra v3 session persistence failed", error);
+    console.error("Uzywa v3 session persistence failed", error);
     return Response.json(
       {
         ok: false,
         code: "session_storage_failed",
-        message: "Uzyra session storage is not ready.",
+        message: "Uzywa session storage is not ready.",
       },
       { status: 503 },
     );
@@ -245,7 +245,7 @@ async function startSession(request: Request): Promise<Response> {
       if (!(error instanceof FreeTalkError && error.code === "free_talk_already_active"))
         throw error;
       const released = await releaseEarlierCalls(access.auth.userId).catch(() => false);
-      console.info("Uzyra voice: an earlier call was still open", { traceId, released });
+      console.info("Uzywa voice: an earlier call was still open", { traceId, released });
       if (!released) throw error;
       return reserve();
     });
@@ -257,7 +257,7 @@ async function startSession(request: Request): Promise<Response> {
       .eq("id", sessionId)
       .eq("user_id", access.auth.userId);
     const code = error instanceof FreeTalkError ? error.code : "free_talk_unavailable";
-    console.warn("Uzyra voice reservation refused", { traceId, code });
+    console.warn("Uzywa voice reservation refused", { traceId, code });
     return Response.json(
       { ok: false, code, message: "Could not reserve voice time." },
       { status: code === "free_talk_unavailable" ? 503 : 429 },
@@ -289,7 +289,7 @@ async function startSession(request: Request): Promise<Response> {
     ...(mode === "free_conversation" && (body.board === "side" || body.board === "sheet")
       ? { board: body.board }
       : {}),
-    // Emith requests left (month and bought): with none, Uzyra writes no boards in this call.
+    // Emith requests left (month and bought): with none, Uzywa writes no boards in this call.
     ...(emith ? { emith } : {}),
     ...(savedConversation?.history?.length
       ? { conversationHistory: savedConversation.history }
@@ -310,7 +310,7 @@ async function startSession(request: Request): Promise<Response> {
       name,
       valueMs,
       metadata: { ...diagnosticBase, ...metadata },
-    }).catch((error) => console.warn("Uzyra diagnostic metric failed", { name, error }));
+    }).catch((error) => console.warn("Uzywa diagnostic metric failed", { name, error }));
   // Diagnostics are written alongside the start, never in front of it (each is a database round
   // trip); all of them have finished before the response goes back.
   const pendingMetrics: Promise<unknown>[] = [
@@ -329,7 +329,7 @@ async function startSession(request: Request): Promise<Response> {
       },
       10_000,
     );
-    console.info("Uzyra Modal start request", {
+    console.info("Uzywa Modal start request", {
       elapsedMs: Math.round(performance.now() - startedAt),
       upstreamStatus: upstream.status,
     });
@@ -406,7 +406,7 @@ async function startSession(request: Request): Promise<Response> {
     );
   } catch (error) {
     await endFreeTalk(access.auth.userId, sessionId).catch(() => undefined);
-    console.error("Uzyra Modal start request failed", {
+    console.error("Uzywa Modal start request failed", {
       elapsedMs: Math.round(performance.now() - startedAt),
       errorName: error instanceof Error ? error.name : "unknown",
     });
@@ -421,8 +421,8 @@ async function startSession(request: Request): Promise<Response> {
     const message = protocolError
       ? "The voice worker did not confirm voice time enforcement."
       : timedOut
-        ? "Uzyra's voice worker did not respond in time. Check its deployment health and logs."
-        : "The Uzyra website could not reach the Modal voice worker. Check its deployment and network status.";
+        ? "Uzywa's voice worker did not respond in time. Check its deployment health and logs."
+        : "The Uzywa website could not reach the Modal voice worker. Check its deployment and network status.";
     await updateRitaV3Session(sessionId, access.auth.userId, access.auth.token, {
       status: "failed",
       error_code: code,

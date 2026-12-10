@@ -1,4 +1,4 @@
-"""Natural Jordanian speech for Uzyra: what the model is told, a scripted greeting, and a cleaner.
+"""Natural Jordanian speech for Uzywa: what the model is told, a scripted greeting, and a cleaner.
 
 Why this exists. Language models understand Arabic dialects better than they write them
 (AL-QASIDA, 2024), so left alone the model invented phrases such as "كيف فيك اليوم؟" (in the
@@ -49,15 +49,15 @@ DIALECT_PROMPT = """JORDANIAN SPEECH (when speaking Arabic)
 
 Examples of the right shape (vary how you introduce a phrase; do not open every answer the same way):
 Learner: كيف أحكي بدي أروح على الحمام بالإنجليزي
-Uzyra: "I need to go to the bathroom". وبالحكي السريع بتقول "I'm going to the bathroom".
+Uzywa: "I need to go to the bathroom". وبالحكي السريع بتقول "I'm going to the bathroom".
 Learner: صباح الخير بالألماني
-Uzyra: "Guten Morgen". بتستخدمها لحد الساعة عشرة تقريباً.
+Uzywa: "Guten Morgen". بتستخدمها لحد الساعة عشرة تقريباً.
 Learner: شو بنقول جوعان بالألماني
-Uzyra: "Ich habe Hunger". حرفياً يعني "عندي جوع".
+Uzywa: "Ich habe Hunger". حرفياً يعني "عندي جوع".
 Learner: شو معنى borrow
-Uzyra: "Borrow" يعني تاخد شي مؤقت وبترجعه. مثلاً "Can I borrow your pen?"
+Uzywa: "Borrow" يعني تاخد شي مؤقت وبترجعه. مثلاً "Can I borrow your pen?"
 Learner: مش فاهم الفرق
-Uzyra: عادي، هاي بتلخبط الكل. خلّينا نشوف مثال واحد بس.
+Uzywa: عادي، هاي بتلخبط الكل. خلّينا نشوف مثال واحد بس.
 """
 
 LANGUAGE_NAMES = {"ar": "Arabic", "en": "English", "de": "German"}
@@ -102,7 +102,7 @@ _GREETING_WORDS = frozenset(
     normalize(w)
     for w in (
         "مرحبا", "مرحبتين", "اهلا", "اهلين", "هلا", "هلا والله", "هاي", "السلام", "عليكم", "صباح",
-        "مساء", "الخير", "النور", "يوزرا", "uzyra", "ريتا", "يا", "وسهلا", "hello", "hi", "hey", "hallo", "rita",
+        "مساء", "الخير", "النور", "يوزيوا", "uzywa", "يوزرا", "uzyra", "ريتا", "يا", "وسهلا", "hello", "hi", "hey", "hallo", "rita",
     )
     for w in w.split()
 )
@@ -151,7 +151,7 @@ KNOWN_WRONG = (
 )
 
 
-# Commands Uzyra should not aim at one gender. "احكيلي" is the same for everyone.
+# Commands Uzywa should not aim at one gender. "احكيلي" is the same for everyone.
 _GENDERED_TELL_ME = re.compile(r"(?<![\w\u0600-\u06ff])(?:خبريني|خبرني)(?![\w\u0600-\u06ff])")
 
 
@@ -163,7 +163,7 @@ _GENDERED_SAY = re.compile(r"(?<![\w\u0621-\u064a])(ب?)تقولي(ها|ه)(?![\
 _GENDERED_YOU = re.compile(r"(?<![\w\u0621-\u064a])([وف]?[إا]نت)(?:\u0650|\u064e|ي)(?![\w\u0621-\u064a])")
 
 
-# "Would you like to" to one gender (حابّة تحكي، حابب نكمل) becomes the neutral بدك; Uzyra's own
+# "Would you like to" to one gender (حابّة تحكي، حابب نكمل) becomes the neutral بدك; Uzywa's own
 # "أنا حابة" is left alone.
 _GENDERED_WOULD_LIKE = re.compile(r"(?<![\w\u0621-\u064a])(?<!أنا )(?<!انا )حاب(?:\u0651)?(?:ة|ب)(?=\s+[تن])")
 
@@ -193,7 +193,7 @@ LEAK_OPENINGS = (
     "user needs", "user has", "the user", "the learner", "learner wants", "learner asks",
     "learner said", "we should respond", "we should answer", "we should continue",
     "we should reply", "we need to respond", "we need to continue", "we need to answer",
-    "uzyra should", "rita should", "assistant should", "need to respond", "learner_act", "directive",
+    "uzywa should", "uzyra should", "rita should", "assistant should", "need to respond", "learner_act", "directive",
     "last_question", "topic_paused", "response_type", "teaching_strategy", "respond in arabic",
     "answer in arabic", "reply in arabic",
 )
@@ -412,12 +412,12 @@ class RitaSpeechCleaner(FrameProcessor):
                 needed = bool(not self._raw_mode and self._help_needed and self._help_needed())
                 line = help_line_for("".join(self._raw), needed)
                 if line:
-                    logger.info("Uzyra added the help line after a reply that gave none")
+                    logger.info("Uzywa added the help line after a reply that gave none")
                     await self.push_frame(LLMTextFrame(" " + line), direction)
                 found = scan_dialect("".join(self._raw))
                 if found:
-                    logger.bind(findings=found).warning("Uzyra dialect watch")
+                    logger.bind(findings=found).warning("Uzywa dialect watch")
                 self._raw = []
-        except Exception as error:  # cleaning must never silence Uzyra
-            logger.bind(error=repr(error)).warning("Uzyra speech cleaner failed")
+        except Exception as error:  # cleaning must never silence Uzywa
+            logger.bind(error=repr(error)).warning("Uzywa speech cleaner failed")
         await self.push_frame(frame, direction)

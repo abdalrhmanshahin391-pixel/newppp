@@ -1,4 +1,4 @@
-// «Download» on Uzyra's board: the open section's drawing, fully drawn, as a PNG on the board's
+// «Download» on Uzywa's board: the open section's drawing, fully drawn, as a PNG on the board's
 // light blue, with its title on top. The drawing is the board's own SVG; the Arabic face is
 // embedded so the picture looks like the screen. If the browser will not turn the SVG into a
 // picture, the SVG itself is downloaded instead.

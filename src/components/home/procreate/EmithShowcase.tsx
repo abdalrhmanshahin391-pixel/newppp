@@ -8,12 +8,12 @@ const POSES = ["wave", "idea", "teach", "think", "laptop", "listen", "cheer", "s
 const POSE_MS = 2800;
 const TITLE = "Meet Emith.";
 const TYPE_MS = 70;
-const BLUE = [60, 130, 246] as const; // #3C82F6, Uzyra's blue
+const BLUE = [60, 130, 246] as const; // #3C82F6, Uzywa's blue
 
 type Dash = { r: number; a: number; k: number; spin: number };
 
 /**
- * The end of the home page: a big black card where Emith, Uzyra's study partner in lessons and
+ * The end of the home page: a big black card where Emith, Uzywa's study partner in lessons and
  * books, stands large on the right, cycling through her poses with a small hop. Around her a field
  * of blue dashes turns slowly, brighter on a ring around her and near the pointer; a tap on her
  * plays her next pose and throws the dashes outwards. The title types itself in with a blue caret.
@@ -318,7 +318,7 @@ export function EmithShowcase() {
             </span>
           </h2>
           <p className="uz-emith-lead">
-            Emith walks you through every lesson and every book in Uzyra. She explains the hard
+            Emith walks you through every lesson and every book in Uzywa. She explains the hard
             parts, quizzes you on the rest, and cheers when it clicks.
           </p>
           <Link to="/learn" className="uz-emith-button">
@@ -330,7 +330,7 @@ export function EmithShowcase() {
           type="button"
           className="uz-emith-figure"
           onClick={onTap}
-          aria-label="Emith, your Uzyra study partner. Tap to see her next move."
+          aria-label="Emith, your Uzywa study partner. Tap to see her next move."
         >
           <span ref={hop} className="uz-emith-hop">
             <span className="uz-emith-float">

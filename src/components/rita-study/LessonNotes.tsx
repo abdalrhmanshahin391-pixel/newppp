@@ -1,6 +1,6 @@
-// Uzyra's column beside a lesson's guide (Dec 2026): written answers only. The lesson page has no
-// call any more (no microphone, no hold to start, no voice from Uzyra): the study circle and the
-// message field ask, and Uzyra answers in writing. The look is the free conversation's
+// Uzywa's column beside a lesson's guide (Dec 2026): written answers only. The lesson page has no
+// call any more (no microphone, no hold to start, no voice from Uzywa): the study circle and the
+// message field ask, and Uzywa answers in writing. The look is the free conversation's
 // (free-talk.css): her mark beside each answer, the learner's black bubbles, a white field with a
 // black send, and before anything is asked the same start screen with the lesson's name and her cube.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -43,7 +43,7 @@ export function LessonNotes({
   onLine: (role: ChatLine["role"], text: string) => void;
   /** The circle's request in progress or failed (the page's card). */
   status?: ReactNode;
-  /** A word in Uzyra's answer: meaning and pronunciation. */
+  /** A word in Uzywa's answer: meaning and pronunciation. */
   onPhrase?: (phrase: string) => void;
 }) {
   const askFn = useEmithServerFn(studyAskText);
@@ -120,7 +120,7 @@ export function LessonNotes({
                     <UzyraMark />
                   </span>
                   <div className="ft-reply-body">
-                    <span className="sr-only">يوزرا: </span>
+                    <span className="sr-only">يوزيوا: </span>
                     {tag && <span className="ft-reply-tag">{tag}</span>}
                     {/* A part of it can be selected and explained simply (StudyPage). */}
                     <div data-reply-text="">
@@ -137,7 +137,7 @@ export function LessonNotes({
                 </span>
                 <p className="ft-reply-body uz-rc-notes-wait">
                   <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-                  يوزرا بتكتب…
+                  يوزيوا بتكتب…
                 </p>
               </div>
             )}
@@ -147,7 +147,7 @@ export function LessonNotes({
       ) : (
         <FreeTalkIntro
           words={{
-            kicker: "درس مع يوزرا",
+            kicker: "درس مع يوزيوا",
             headline: lessonTitle || "الدرس قدّامك",
             lead: "حدّد أي جزء من الملف واكبس على الدائرة، أو اكتب سؤالك تحت.",
           }}
@@ -185,7 +185,7 @@ export function LessonNotes({
 
       {!started && (
         <FlyingCube chatting={false}>
-          <RitaCube levelsRef={levels} mode={asking ? "thinking" : "idle"} label="يوزرا" />
+          <RitaCube levelsRef={levels} mode={asking ? "thinking" : "idle"} label="يوزيوا" />
         </FlyingCube>
       )}
     </main>

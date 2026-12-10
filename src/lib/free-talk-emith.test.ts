@@ -92,7 +92,7 @@ test("the word list from the screenshot, head and eight rows, can be practised w
   assert.equal(classifyBoardSelection({ exact: selection.exact, segments: pieces }), "table_cells");
 });
 
-test("a table goes to the practice one row per line, and to Uzyra on one line", () => {
+test("a table goes to the practice one row per line, and to Uzywa on one line", () => {
   const { content, selection } = select(ARTICLES, (piece) => piece.section === "s1");
   const source = boardSource(content, selection, "make_mcq");
   assert.ok(source);
@@ -177,15 +177,15 @@ test("a chat selection carries its line and the one before it", () => {
   assert.equal(
     source.context,
     [
-      "From a free conversation with Uzyra, the learner's voice tutor.",
-      "Uzyra said: Socrates was known for his method of questioning.",
+      "From a free conversation with Uzywa, the learner's voice tutor.",
+      "Uzywa said: Socrates was known for his method of questioning.",
       "Just before: Let's talk about Socrate.",
     ].join("\n"),
   );
   assert.equal(
     chatSource("Socrate", { who: "you", text: "Let's talk about Socrate.", before: "" }).context,
     [
-      "From a free conversation with Uzyra, the learner's voice tutor.",
+      "From a free conversation with Uzywa, the learner's voice tutor.",
       "The learner said: Let's talk about Socrate.",
     ].join("\n"),
   );

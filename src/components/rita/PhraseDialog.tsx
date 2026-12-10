@@ -53,7 +53,7 @@ export function PhraseDialog({
   onPlayingChange?: (playing: boolean) => void;
   /** Called once per phrase with the word and its meaning, so it lands in the learner's Words list. */
   onWord?: (item: LearningItem) => void;
-  /** Called once, the moment the meaning shows (Uzyra's recorded line plays then). */
+  /** Called once, the moment the meaning shows (Uzywa's recorded line plays then). */
   onReady?: () => void;
 }) {
   const explainFn = useServerFn(explainPhrase);

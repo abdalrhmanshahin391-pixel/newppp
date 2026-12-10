@@ -198,7 +198,7 @@ SURE = 0.95
 
 
 class EndingTests(unittest.TestCase):
-    """Where a turn stops decides how patient Uzyra is (rita_turn_policy.py)."""
+    """Where a turn stops decides how patient Uzywa is (rita_turn_policy.py)."""
 
     def test_the_two_lines_she_cut_off_on_the_ipad_are_mid_sentence(self):
         # Dec 2026: "The aspect that." and "People are free to." were answered with

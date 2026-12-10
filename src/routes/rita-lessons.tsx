@@ -26,7 +26,7 @@ export const Route = createFileRoute("/rita-lessons")({
     return { lesson: UUID.test(lesson) ? lesson : undefined, level };
   },
   head: () => ({
-    meta: [{ title: "دروس يوزرا — Uzyra" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "دروس يوزيوا — Uzywa" }, { name: "robots", content: "noindex" }],
   }),
   component: () => (
     <LanguageGate>

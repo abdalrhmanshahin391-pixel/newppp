@@ -1,6 +1,6 @@
-# Uzyra identity
+# Uzywa identity
 
-The product and assistant share the name **Uzyra / يوزرا**. This supersedes earlier project
+The product and assistant share the name **Uzywa / يوزيوا**. This supersedes earlier project
 instructions that kept a separate tutor name.
 
 - Website copy, metadata, the app manifest, lessons, free conversation, statuses, error messages,

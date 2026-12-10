@@ -1,7 +1,7 @@
 // The study circle (Emith) on the free conversation's page (Dec 2026). One circle for the whole call,
 // there from the moment the call opens, and on a saved conversation: on the live site it came only
 // with the first grammar board, and only the board could be selected. It works on what is selected
-// on the board (FreeTalkBoard.tsx reports it) or in the chat (any part of one line, Uzyra's or the
+// on the board (FreeTalkBoard.tsx reports it) or in the chat (any part of one line, Uzywa's or the
 // learner's, marked data-chat-line): the newest selection wins. On a wide screen it floats over the
 // chat and the board, as in the lessons; on a phone over the chat, above the message field, and on
 // the board while its sheet is open. Its wheel is the board's: the lessons' eight places and
@@ -136,12 +136,12 @@ function readChat(root: HTMLElement): ChatPick | { problem: string } | null {
   };
 }
 
-const VOICE_REASON = "ابدأ المكالمة، ويوزرا بتجاوبك بالصوت";
+const VOICE_REASON = "ابدأ المكالمة، ويوزيوا بتجاوبك بالصوت";
 const BUSY_REASON = "استنّى لحد ما يخلص تجهيز التدريب الحالي";
 
 /**
  * The circle's wheel: the lessons' eight places and colours. The lessons' whiteboard place (on top)
- * says it aloud in the call instead; the slices Uzyra answers aloud need the call.
+ * says it aloud in the call instead; the slices Uzywa answers aloud need the call.
  */
 function emithRing(options: {
   actions: StudyAction[];
@@ -199,9 +199,9 @@ export function FreeTalkEmith({
   onClearBoard: () => void;
   /** True while the menu is using the selection: the board keeps it if its frame loses it. */
   holdRef: MutableRefObject<boolean>;
-  /** The call is on: the slices Uzyra answers aloud work. */
+  /** The call is on: the slices Uzywa answers aloud work. */
   live: boolean;
-  /** Sends a line to Uzyra in the call, as if the learner had typed it. */
+  /** Sends a line to Uzywa in the call, as if the learner had typed it. */
   onAsk: (text: string) => void;
   /** The word window plays a voice: the page keeps the microphone from hearing it. */
   phrasePlaying?: (playing: boolean) => void;
@@ -549,7 +549,7 @@ export function FreeTalkEmith({
     }
     if (!current) return;
     if (id in VOICE_SLICES) {
-      // Uzyra answers aloud in the call; the request shows in the chat as the learner's line.
+      // Uzywa answers aloud in the call; the request shows in the chat as the learner's line.
       if (!live || (id !== "try_aloud" && !actions.includes(id as StudyAction))) return;
       if (id === "try_aloud" && !actions.length) return;
       const source = sourceFor(id === "try_aloud" ? "explain" : (id as StudyAction));
@@ -661,7 +661,7 @@ export function FreeTalkEmith({
         }
         hint={
           ringMode === "language"
-            ? `يوزرا بتشرح بـ: ${LANGUAGE_NAMES[explanation.value]}`
+            ? `يوزيوا بتشرح بـ: ${LANGUAGE_NAMES[explanation.value]}`
             : problem || "حدّد كلمة أو جملة من المحادثة أو من اللوح، وبعدين اكبس على الدائرة."
         }
         canReport={false}

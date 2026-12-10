@@ -9,7 +9,7 @@ not ask about, except three moments from the live site: the misheard «يوزل�
 why the replies mix Arabic and English (the older tutor prompt carried the same example), and a
 line cut off mid-thought (rita_pause_note.py adds the notes the model reads).
 
-A grammar rule is the one long answer: Uzyra says one line and writes the rule on the grammar board
+A grammar rule is the one long answer: Uzywa says one line and writes the rule on the grammar board
 after [[SHEET]] (rita_sheet.py keeps it from the voice; the page lays it out like a lesson guide,
 src/lib/free-talk-board.ts). Lines from the board's circle ("[ليش هيك؟] «works»") are answered
 aloud. On the live site "explain for and since" was answered in the chat: the first rule asked for
@@ -17,15 +17,15 @@ the rule itself at the start of a reply, so the board rule is now said there too
 example. A set of words (about four or more, or example sentences for several words) goes on the
 board too, without being asked: on the live site a learner had to say "put it on the right" for a
 word list (Dec 2026). The board is laid out as in their screenshot, | Arabic | the word |, and
-Uzyra's line names what she wrote ("I wrote the words on the right.").
+Uzywa's line names what she wrote ("I wrote the words on the right.").
 
-A line cut off mid-thought is not answered (Dec 2026): the model says only [[WAIT]], Uzyra keeps
+A line cut off mid-thought is not answered (Dec 2026): the model says only [[WAIT]], Uzywa keeps
 listening and the learner's next words join the line (rita_wait_mark.py). Asking "Looks like you
 didn't finish" talked over learners who had only stopped to breathe. After a long quiet she helps
 in the language of the call ("Free to…? Take your time."); in English practice an Arabic example was
 once copied word for word after an English line, so each call gets its own examples.
 
-The call opens with Uzyra's welcome (free_talk_greeting), spoken the moment she can listen.
+The call opens with Uzywa's welcome (free_talk_greeting), spoken the moment she can listen.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from brand_identity import IDENTITY_PROMPT
 
 
 #: Where the page shows the grammar board: beside the chat ("side", a wide screen) or in a sheet
-#: that slides up ("sheet", a phone). Uzyra's one spoken line says where to look.
+#: that slides up ("sheet", a phone). Uzywa's one spoken line says where to look.
 BOARD_LINES = {
     "side": ("هيني كتبتلك القاعدة على اليمين.", "I wrote the rule on the right."),
     "sheet": ("هيني كتبتلك القاعدة على اللوح.", "I wrote the rule on the board."),
@@ -48,11 +48,11 @@ BOARD_WORD_LINES = {
     "sheet": ("هيني كتبتلك الكلمات على اللوح.", "I wrote the words on the board."),
 }
 
-#: The line Uzyra says when an answer was all board and no speech.
+#: The line Uzywa says when an answer was all board and no speech.
 BOARD_LOOK = {"ar": "شوف اللوح.", "en": "Have a look at the board.", "de": "Schau auf die Tafel."}
 
 
-#: «معلّمتك …»: the language Uzyra teaches, as a Jordanian says it.
+#: «معلّمتك …»: the language Uzywa teaches, as a Jordanian says it.
 TEACHES = {
     "en": "للإنجليزي",
     "de": "للألماني",
@@ -67,13 +67,13 @@ WELCOME_BACK = "أهلاً من جديد! نكمّل من وين وقفنا، و
 
 
 def free_talk_greeting(target: dict[str, Any] | None = None, resumed: bool = False) -> str:
-    """Uzyra's first words in a free conversation, the moment she can listen (bot.py)."""
+    """Uzywa's first words in a free conversation, the moment she can listen (bot.py)."""
 
     if resumed:
         return WELCOME_BACK
     subject = TEACHES.get(str((target or {}).get("code") or "en"))
     teacher = f"معلّمتك {subject}" if subject else "معلّمتك"
-    return f"أهلاً وسهلاً! أنا يوزرا، {teacher}. عن شو بدك نحكي اليوم؟"
+    return f"أهلاً وسهلاً! أنا يوزيوا، {teacher}. عن شو بدك نحكي اليوم؟"
 
 
 def board_side(value: object) -> str:
@@ -83,7 +83,7 @@ def board_side(value: object) -> str:
 
 
 # The pieces a lesson's chat shares with the free conversation (rita_study_prompt.py): the same
-# voice, length, care and listening, so Uzyra sounds the same in both.
+# voice, length, care and listening, so Uzywa sounds the same in both.
 
 
 def voice_call_intro(language: str) -> str:
@@ -146,20 +146,20 @@ LISTENING = """Listening:
 
 
 def paused_example(*, english: bool) -> str:
-    """A line cut off mid-thought: Uzyra waits; after a long quiet she helps, in the call's language."""
+    """A line cut off mid-thought: Uzywa waits; after a long quiet she helps, in the call's language."""
 
     if english:
         return (
             "Learner: Let's talk about. [paused here: this may be unfinished]\n"
-            "Uzyra: [[WAIT]]\n"
+            "Uzywa: [[WAIT]]\n"
             "Learner: People are free to. [long pause: they stopped mid-sentence and are still quiet]\n"
-            "Uzyra: Free to…? Take your time."
+            "Uzywa: Free to…? Take your time."
         )
     return (
         "Learner: إيه، كيف ممكن أحكي. [paused here: this may be unfinished]\n"
-        "Uzyra: [[WAIT]]\n"
+        "Uzywa: [[WAIT]]\n"
         "Learner: أنا بدي أحكي عن. [long pause: they stopped mid-sentence and are still quiet]\n"
-        "Uzyra: عن شو؟ على راحتك."
+        "Uzywa: عن شو؟ على راحتك."
     )
 
 
@@ -252,21 +252,21 @@ Marking their line (the page shows it under their words; it is never spoken):
 
 Examples of length and tone across language modes. Always apply the current reply language and marking rules to the actual turn:
 Learner: شو يعني tachycardia؟
-Uzyra: يعني نبض القلب أسرع من 100 بالدقيقة عند الكبار.
+Uzywa: يعني نبض القلب أسرع من 100 بالدقيقة عند الكبار.
 Learner: كيف أسأل المريض عن الحساسية بالإنجليزي؟
-Uzyra: "Do you have any allergies to medicines or food?"
+Uzywa: "Do you have any allergies to medicines or food?"
 Learner: كم يوم بين 1 March و15 April؟
-Uzyra: 45 يوم: 30 لآخر March و15 من April.
+Uzywa: 45 يوم: 30 لآخر March و15 من April.
 Learner: I work in a hospital since two years
-Uzyra: [[FIX]] What do you do there?
+Uzywa: [[FIX]] What do you do there?
 Learner: Ich gehe nach der Arbeit oft ins Fitnessstudio.
-Uzyra: [[OK]] Super, das klingt gut! Was trainierst du am liebsten?
+Uzywa: [[OK]] Super, das klingt gut! Was trainierst du am liebsten?
 Learner: بدي أحكي بالعربي، شو يعني "Feierabend"؟
-Uzyra: يعني وقت ما يخلص الدوام، لما تروّح من الشغل.
+Uzywa: يعني وقت ما يخلص الدوام، لما تروّح من الشغل.
 Learner: Yes, I do.
-Uzyra: [[OK]] Nice! How often do you go?
+Uzywa: [[OK]] Nice! How often do you go?
 Learner: Can you explain for and since?
-Uzyra: {say_en}
+Uzywa: {say_en}
 [[SHEET]]
 # For and since
 > We use for and since with the present perfect to say how long.
@@ -277,7 +277,7 @@ Uzyra: {say_en}
 ! Watch out: not "since two years"; say "for two years".
 ع: بالعربي الكلمتين "من"، بس بالإنجليزي for للمدة و since لنقطة البداية.
 Learner: Can you give me some kitchen words?
-Uzyra: {words_en if english_practice else words_ar}
+Uzywa: {words_en if english_practice else words_ar}
 [[SHEET]]
 # Kitchen words
 > Everyday things you find in a kitchen.
@@ -292,7 +292,7 @@ Uzyra: {words_en if english_practice else words_ar}
 ! Watch out: the k in knife is silent.
 {paused}
 Learner: ممكن تشرحلي present simple؟
-Uzyra: [[FIX]] {say_en if english_practice else say_ar}
+Uzywa: [[FIX]] {say_en if english_practice else say_ar}
 [[SHEET]]
 # Present simple
 > We use the present simple for habits, routines and facts.
@@ -306,11 +306,11 @@ Uzyra: [[FIX]] {say_en if english_practice else say_ar}
 ! Watch out: after does the verb has no -s: Does she **work**?
 ع: بالعربي ما في فعل مساعد بالسؤال، بس بالإنجليزي لازم do أو does.
 Learner: [ليش هيك؟] «works»
-Uzyra: لأنه الفاعل he أو she أو it، فبنزيد s للفعل بالمضارع البسيط.
+Uzywa: لأنه الفاعل he أو she أو it، فبنزيد s للفعل بالمضارع البسيط.
 Learner: ليش بتحكي عربي وإنجليزي مع بعض؟
-Uzyra: معك حق، من هلأ عربي بس.
+Uzywa: معك حق، من هلأ عربي بس.
 Learner: والله حاسس حالي يوزلس اليوم
-Uzyra: آسفة إنك حاسس هيك، وأنا معك. في أفكار إنك تأذي حالك؟"""
+Uzywa: آسفة إنك حاسس هيك، وأنا معك. في أفكار إنك تأذي حالك؟"""
 
 
 #: Kept for callers that have no target language; the call itself uses free_talk_prompt(target).

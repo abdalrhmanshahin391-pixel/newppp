@@ -3,7 +3,7 @@ import { dbLanguage } from "@/lib/language-scope";
 
 const db = (t: string) => (supabase.from as any)(t);
 
-/** Who a shared deck is for: one classroom/group, or everyone on Uzyra. */
+/** Who a shared deck is for: one classroom/group, or everyone on Uzywa. */
 export type DeckAudience = "space" | "public";
 
 export type SharedDeck = {
@@ -112,10 +112,10 @@ export const SAMPLE_PUBLIC_DECK: SharedDeck = {
 
 export const SAMPLE_DECK_AUTHOR: DeckAuthor = {
   id: "ritajet-official",
-  username: "uzyra",
-  full_name: "Uzyra Medical",
+  username: "uzywa",
+  full_name: "Uzywa Medical",
   avatar_url: null,
-  bio: "Official Uzyra sample clinical study deck",
+  bio: "Official Uzywa sample clinical study deck",
 };
 
 /** Public feed of shared decks with range pagination and flexible sorting. */
@@ -232,7 +232,7 @@ export async function fetchMyDecks(userId: string) {
  *
  * With `spaceId` the deck belongs to that classroom or study group only: it is
  * never listed publicly and is added straight into the space. Without it the
- * deck is shared with everyone on Uzyra.
+ * deck is shared with everyone on Uzywa.
  */
 export async function publishDeck(input: {
   title: string;

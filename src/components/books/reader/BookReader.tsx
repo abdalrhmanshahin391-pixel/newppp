@@ -1,4 +1,4 @@
-// The book reader: the same layout as the study page (Uzyra on the left, the page on the right, a
+// The book reader: the same layout as the study page (Uzywa on the left, the page on the right, a
 // draggable divider on wide screens, two tabs on phones, and the floating circle over both). Only
 // the page being read is loaded (a light picture and its words), with the next one ready behind
 // it, so a 500 MB book opens as fast as a short one and never freezes the device.
@@ -308,7 +308,7 @@ function wordsQuery(bookId: string, page: number, source?: MyBookSource | null) 
 
 /**
  * The wheel on a book page: three slices. At the top "translate" (a faithful translation of the
- * selection; on a selection in Uzyra's own answers it is "explain" again), then meaning and
+ * selection; on a selection in Uzywa's own answers it is "explain" again), then meaning and
  * pronunciation, then flashcards. The other study options belong to the lessons.
  */
 const BOOK_RING: StudyAction[] = ["explain", "meaning", "make_cards"];
@@ -325,15 +325,15 @@ const BOOK_REASONS: Partial<Record<string, string>> = {
 };
 
 /**
- * What the reader selected: on the page, or (with `reply`) in one of Uzyra's answers, whose whole
+ * What the reader selected: on the page, or (with `reply`) in one of Uzywa's answers, whose whole
  * text then stands for the page's text in the request (as in the lessons).
  */
 type Picked = { page: number; quote: string; range: Range | null; reply?: string };
-/** An answer in Uzyra's column, with what is needed to ask again. */
+/** An answer in Uzywa's column, with what is needed to ask again. */
 type Answer = BookAnswer & { action: BookTextAction; full: string; reply?: string };
 
 /**
- * The lessons' "electronic" selection boxes: blue on the page, dark red in Uzyra's answers. They
+ * The lessons' "electronic" selection boxes: blue on the page, dark red in Uzywa's answers. They
  * stay drawn after the browser's own selection goes (a tap on the circle can clear it).
  */
 function paintPicked(next: Picked | null, page: HTMLElement | null, replies: HTMLElement | null) {
@@ -596,7 +596,7 @@ export function BookReader({
 
   /**
    * What the server needs besides the selection: for a book read from its PDF, the page's own
-   * text (read here); for a selection in Uzyra's answer, that answer's text instead.
+   * text (read here); for a selection in Uzywa's answer, that answer's text instead.
    */
   async function ownPage(
     onPage: number,
@@ -701,7 +701,7 @@ export function BookReader({
     };
   }, [keepPicked, layerEl]);
 
-  // Uzyra's answers: the same selection in her dark red, as in the lessons.
+  // Uzywa's answers: the same selection in her dark red, as in the lessons.
   const [replyEl, setReplyEl] = useState<HTMLDivElement | null>(null);
   const setRitaBox = useCallback((node: HTMLDivElement | null) => {
     ritaBox.current = node;
@@ -1000,7 +1000,7 @@ export function BookReader({
     [memoryKey],
   );
 
-  // ---- Uzyra's answers --------------------------------------------------------------------------
+  // ---- Uzywa's answers --------------------------------------------------------------------------
   const textFn = useEmithServerFn(bookStudyText);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [phrase, setPhrase] = useState<{
@@ -1016,7 +1016,7 @@ export function BookReader({
     replace?: string,
     reply?: string,
   ) {
-    // Uzyra's line for this action is made ready while the answer is written.
+    // Uzywa's line for this action is made ready while the answer is written.
     const cue = prepareVoiceLine(action);
     const id = crypto.randomUUID();
     const entry: Answer = {
@@ -1866,7 +1866,7 @@ export function BookReader({
             <Panel id="rita" defaultSize="40" minSize={300}>
               {ritaPane}
             </Panel>
-            <Separator className="st-divider" aria-label="غيّر عرض الكتاب ويوزرا">
+            <Separator className="st-divider" aria-label="غيّر عرض الكتاب ويوزيوا">
               <span className="st-grip" aria-hidden="true" />
             </Separator>
             <Panel id="book" defaultSize="60" minSize={340}>
@@ -1875,11 +1875,11 @@ export function BookReader({
           </Group>
         ) : (
           <>
-            <div role="tablist" aria-label="الكتاب ويوزرا" className="bkr-switch">
+            <div role="tablist" aria-label="الكتاب ويوزيوا" className="bkr-switch">
               {(
                 [
                   ["book", "الكتاب"],
-                  ["rita", busy ? "يوزرا بتكتب…" : "يوزرا"],
+                  ["rita", busy ? "يوزيوا بتكتب…" : "يوزيوا"],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -1941,7 +1941,7 @@ export function BookReader({
                 : undefined
           }
           hint={
-            ringMode === "language" ? `يوزرا بتشرح بـ: ${LANGUAGE_NAMES[explanation.value]}` : hint
+            ringMode === "language" ? `يوزيوا بتشرح بـ: ${LANGUAGE_NAMES[explanation.value]}` : hint
           }
           canReport={false}
           onLanguage={ringMode === "main" ? () => setRingMode("language") : undefined}

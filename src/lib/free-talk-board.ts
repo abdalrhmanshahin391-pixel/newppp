@@ -1,5 +1,5 @@
 // The free conversation's grammar board (Dec 2026). When the learner asks for a grammar rule or a set
-// of words, Uzyra says one line and writes it after [[SHEET]] in a few simple lines
+// of words, Uzywa says one line and writes it after [[SHEET]] in a few simple lines
 // (voice-agent/rita_free_talk_prompt.py; a word list is a table | Arabic | the word |):
 //   # Title                      > what it is and when it is used
 //   ## Section heading           | head | head |  then  | cell | cell |  per row
@@ -8,7 +8,7 @@
 // This turns those lines into a lesson guide (guide-content.ts), so the board is drawn by the same
 // template as the lessons (GuideFrame) and the study circle (Emith) works on it the same way. Pure:
 // tested with node (free-talk-board.test.ts). Nothing here throws: a board that cannot be laid out
-// as a guide is shown as Uzyra's plain sheet instead.
+// as a guide is shown as Uzywa's plain sheet instead.
 import { splitSheet } from "./rita-sheet.ts";
 import {
   GuideContentSchema,
@@ -23,13 +23,13 @@ import {
 export const BOARD_SIDE_MIN = 900;
 
 export type FreeBoard = {
-  /** Uzyra's reply the board came with (its message id). */
+  /** Uzywa's reply the board came with (its message id). */
   id: string;
   /** For the board's tab and the card in the chat. */
   title: string;
   /** The board as a lesson guide, or null when only the plain sheet could be read. */
   content: GuideContent | null;
-  /** The lines as Uzyra wrote them. */
+  /** The lines as Uzywa wrote them. */
   sheet: string;
   /** How many parts (sections) it has. */
   parts: number;
@@ -298,7 +298,7 @@ export function boardContent(sheet: string): GuideContent | null {
   return content;
 }
 
-/** The title Uzyra wrote, for a board that could not be laid out as a guide. */
+/** The title Uzywa wrote, for a board that could not be laid out as a guide. */
 function sheetTitle(sheet: string): string {
   const line = sheet
     .split("\n")
@@ -307,7 +307,7 @@ function sheetTitle(sheet: string): string {
   return line ? plainText(clean(line.replace(/^#+\s*/, ""))) : "";
 }
 
-/** Every board in the conversation, oldest first: one for each of Uzyra's replies with a sheet. */
+/** Every board in the conversation, oldest first: one for each of Uzywa's replies with a sheet. */
 export function boardsFrom(
   messages: readonly { id: string; role: string; text: string }[],
 ): FreeBoard[] {
@@ -343,7 +343,7 @@ export function boardSuggestions(learning: string | null): string[] {
 }
 
 /**
- * The board's circle slices that Uzyra answers aloud in the call, with the label she reads in the
+ * The board's circle slices that Uzywa answers aloud in the call, with the label she reads in the
  * request line ("[ليش هيك؟] «works»", see the free-talk prompt). Their places on the wheel are the
  * lessons' places; "try_aloud" takes the top one, where the lessons' whiteboard was.
  */
@@ -359,7 +359,7 @@ export type VoiceSlice = keyof typeof VOICE_SLICES;
 export const MAX_ASK_QUOTE = 300;
 
 /**
- * The line sent to Uzyra for a voice slice: its label (and the language to explain in, when the
+ * The line sent to Uzywa for a voice slice: its label (and the language to explain in, when the
  * learner chose one) and the selected words in quotes.
  */
 export function circleLine(

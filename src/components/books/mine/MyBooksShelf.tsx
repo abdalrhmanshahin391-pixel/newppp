@@ -544,8 +544,8 @@ function ConfirmDelete({
         </p>
         <p className="my-confirm-line">
           {t(
-            "The file is removed from Uzyra. This cannot be undone.",
-            "الملف بينحذف من يوزرا وما بيرجع.",
+            "The file is removed from Uzywa. This cannot be undone.",
+            "الملف بينحذف من يوزيوا وما بيرجع.",
           )}
         </p>
         <div className="my-confirm-actions">

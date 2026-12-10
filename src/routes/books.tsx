@@ -32,7 +32,7 @@ export const Route = createFileRoute("/books")({
   },
   head: () => ({
     meta: [
-      { title: "Library — Uzyra" },
+      { title: "Library — Uzywa" },
       {
         name: "description",
         content:

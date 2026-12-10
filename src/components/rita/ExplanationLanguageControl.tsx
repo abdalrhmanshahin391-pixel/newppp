@@ -11,9 +11,9 @@ import {
 type Ui = "en" | "ar";
 
 /**
- * "Uzyra explains in": Arabic, English, or like the learner speaks. A radio group of three, so it
+ * "Uzywa explains in": Arabic, English, or like the learner speaks. A radio group of three, so it
  * works with the keyboard (arrows move, the choice follows focus) and reads well to a screen
- * reader. During a conversation the choice reaches Uzyra straight away; the page's own words tell
+ * reader. During a conversation the choice reaches Uzywa straight away; the page's own words tell
  * the learner it applies from her next answer.
  *
  * `segmented` (the free conversation): one track with a black pill that slides under the choice.
@@ -60,7 +60,7 @@ export function ExplanationLanguageControl({
         dir="auto"
         className={segmented ? "xl-seg-label" : "text-[14px] font-semibold text-[var(--pp-muted)]"}
       >
-        {ui === "ar" ? "يوزرا بتشرح بـ" : "Uzyra explains in"}
+        {ui === "ar" ? "يوزيوا بتشرح بـ" : "Uzywa explains in"}
       </p>
       <div
         role="radiogroup"

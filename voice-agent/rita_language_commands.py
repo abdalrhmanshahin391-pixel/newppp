@@ -1,4 +1,4 @@
-"""Spoken or typed requests to change the language Uzyra answers in.
+"""Spoken or typed requests to change the language Uzywa answers in.
 
 Only a request in the shape of an order locks the language: "احكي معي بالإنجليزي",
 "اشرحلي بالعربي", "speak English", "explain dative in English", "sprich Deutsch". A learner who
@@ -72,7 +72,7 @@ def detect_language_command(text: str, *, how_to_say: bool = False) -> LanguageC
     if not how_to_say:
         talk = re.search(rf"(?:^|\s){_TALK}{_ME}{_BY}{lang}\b", arabic)
         # "بدي أحكي ألماني شوي" is the learner wanting to practise (I want to speak German), not
-        # an order to Uzyra; "بدي تحكي معي بالألماني" (you speak) still is one.
+        # an order to Uzywa; "بدي تحكي معي بالألماني" (you speak) still is one.
         wish = talk and talk.group(0).strip().startswith("احكي") and re.search(
             rf"{_WISH}\s+$", arabic[: talk.start() + 1]
         )

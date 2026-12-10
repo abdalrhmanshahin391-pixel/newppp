@@ -1,6 +1,6 @@
-"""Listen while thinking: Uzyra's answer waits a moment if the learner starts again (Dec 2026).
+"""Listen while thinking: Uzywa's answer waits a moment if the learner starts again (Dec 2026).
 
-Once the learner's turn is committed Uzyra starts on her answer at once; the model and the voice
+Once the learner's turn is committed Uzywa starts on her answer at once; the model and the voice
 need most of a second before her first sound. A learner who only took a breath often starts again
 in that second. Pipecat then interrupts the unheard answer, but only once the recogniser has words,
 a few hundred milliseconds after the voice: her first syllables could land on top of theirs.
@@ -44,7 +44,7 @@ Callback = Callable[[], Awaitable[None]]
 
 
 def thinking_hold_secs(body: dict[str, Any], patience: float) -> float:
-    """How long a voice holds Uzyra's first audio; 0 when patience is off (the old behaviour)."""
+    """How long a voice holds Uzywa's first audio; 0 when patience is off (the old behaviour)."""
 
     if patience <= 0:
         return 0.0
@@ -90,7 +90,7 @@ class RitaThinkingHold(FrameProcessor):
         try:
             await callback()
         except Exception as error:  # noqa: BLE001 - a report must never stop the audio
-            logger.bind(error=repr(error)).warning("Uzyra thinking hold callback failed")
+            logger.bind(error=repr(error)).warning("Uzywa thinking hold callback failed")
 
     async def _cancel_timer(self) -> None:
         task, self._hold_task = self._hold_task, None

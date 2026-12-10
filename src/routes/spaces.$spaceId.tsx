@@ -49,13 +49,13 @@ export const Route = createFileRoute("/spaces/$spaceId")({
   },
   head: () => ({
     meta: [
-      { title: "Space — shared decks & members | Uzyra" },
+      { title: "Space — shared decks & members | Uzywa" },
       {
         name: "description",
         content:
           "Your classroom or study group: shared flashcard decks in folders, the member list, announcements and optional chat.",
       },
-      { property: "og:title", content: "A Uzyra study space" },
+      { property: "og:title", content: "A Uzywa study space" },
       {
         property: "og:description",
         content: "Shared decks, members, announcements and chat in one place.",
@@ -98,7 +98,7 @@ function SpacePage() {
   const inHere = useMemo(() => new Set((decks.data ?? []).map((row) => row.deck.id)), [decks.data]);
 
   useEffect(() => {
-    if (s?.name) document.title = `${s.name} | Uzyra`;
+    if (s?.name) document.title = `${s.name} | Uzywa`;
   }, [s?.name]);
 
   // `refetchType: "all"` so a list that is mounted but momentarily inactive (another section is

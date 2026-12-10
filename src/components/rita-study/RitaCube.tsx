@@ -7,7 +7,7 @@ import { createMascot, restFrame } from "./mascot/mascot-engine";
 const REST = restFrame(200);
 
 /**
- * Uzyra's face: a soft blue cube (#3C82F6) with two white eyes, alive (the engine is in ./mascot).
+ * Uzywa's face: a soft blue cube (#3C82F6) with two white eyes, alive (the engine is in ./mascot).
  *
  * It is a rounded square with some thickness and round edges, drawn flat: as it turns its round
  * side comes into view, and its eyes slide across its front face and hide when it faces away. It
@@ -15,7 +15,7 @@ const REST = restFrame(200);
  * spins and flips now and then, blinks, and changes its eyes inside a blink (they flip into happy
  * arcs after a spin or a hop). It stretches along fast moves, leans into a spin and jiggles when
  * it lands. While the learner speaks it leans in and their voice presses it down; while it thinks
- * it looks up and searches; while Uzyra speaks it bobs with her voice.
+ * it looks up and searches; while Uzywa speaks it bobs with her voice.
  *
  * It does not follow the pointer or react to taps (the owner's choice). One animation-frame loop
  * writes three SVG paths, only when they changed; it stops offscreen and in hidden tabs. Reduced

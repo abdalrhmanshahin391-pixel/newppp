@@ -40,7 +40,7 @@ class HowToSayTests(unittest.TestCase):
                 self.assertTrue(asks_how_to_say(text))
 
     def test_ordinary_turns_are_not(self):
-        for text in ("كيف حالك", "شو الأخبار", "احكي إنجليزي", "مرحبا يوزرا"):
+        for text in ("كيف حالك", "شو الأخبار", "احكي إنجليزي", "مرحبا يوزيوا"):
             with self.subTest(text=text):
                 self.assertFalse(asks_how_to_say(text))
 
@@ -58,7 +58,7 @@ class HowToSayTests(unittest.TestCase):
 
 class GreetingTests(unittest.TestCase):
     def test_plain_hellos(self):
-        for text in ("مرحبا يوزرا.", "أهلين", "hello", "Hallo Uzyra", "السلام عليكم", "صباح الخير يوزرا"):
+        for text in ("مرحبا يوزيوا.", "أهلين", "hello", "Hallo Uzywa", "السلام عليكم", "صباح الخير يوزيوا"):
             with self.subTest(text=text):
                 self.assertTrue(is_greeting(text))
 
@@ -67,11 +67,11 @@ class GreetingTests(unittest.TestCase):
 
     def test_first_hello_gets_the_scripted_greeting_once(self):
         state = RitaSessionState()
-        state.observe_user_turn("مرحبا يوزرا")
-        decision = decide("مرحبا يوزرا", state, language="ar")
+        state.observe_user_turn("مرحبا يوزيوا")
+        decision = decide("مرحبا يوزيوا", state, language="ar")
         self.assertEqual(decision.action, Action.UI)
         self.assertIn(decision.say, GREETINGS["ar"])
-        self.assertEqual(decision.say, greeting_for("مرحبا يوزرا", "ar"))
+        self.assertEqual(decision.say, greeting_for("مرحبا يوزيوا", "ar"))
 
     def test_a_later_hello_goes_to_the_model(self):
         state = RitaSessionState()
@@ -286,7 +286,7 @@ class PromptWithoutContradictionsTests(unittest.TestCase):
         self.assertLess(len(self.prompt.split()), 1200)
 
     def test_examples_do_not_all_open_with_the_same_word(self):
-        replies = [line.split(":", 1)[1].split()[0] for line in self.prompt.splitlines() if line.startswith("Uzyra:")]
+        replies = [line.split(":", 1)[1].split()[0] for line in self.prompt.splitlines() if line.startswith("Uzywa:")]
         self.assertGreaterEqual(len(replies), 4)
         self.assertEqual(len(set(replies)), len(replies))
 

@@ -37,7 +37,7 @@ const uuid = (value: unknown) =>
 
 export const Route = createFileRoute("/admin/publish")({
   head: () => ({
-    meta: [{ title: "المراجعة والنشر — Uzyra Admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "المراجعة والنشر — Uzywa Admin" }, { name: "robots", content: "noindex" }],
   }),
   validateSearch: (search: Record<string, unknown>): PublishSearch => {
     const lesson = uuid(search.lesson);

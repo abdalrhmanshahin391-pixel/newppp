@@ -29,7 +29,7 @@ import {
 export const Route = createFileRoute("/admin/paddle-sync")({
   head: () => ({
     meta: [
-      { title: "Paddle Catalog Sync — Uzyra Admin" },
+      { title: "Paddle Catalog Sync — Uzywa Admin" },
       { name: "description", content: "One-click synchronization of plan prices and 3-month billing cycles with Paddle." },
       { name: "robots", content: "noindex" },
     ],
@@ -173,7 +173,7 @@ function AdminPaddleSyncPage() {
             </Link>
             <span>/</span>
             <Link to="/admin/plans" className="hover:text-[#121117]">
-              Uzyra Prices
+              Uzywa Prices
             </Link>
             <span>/</span>
             <span className="text-[#121117]">Paddle Sync Center</span>

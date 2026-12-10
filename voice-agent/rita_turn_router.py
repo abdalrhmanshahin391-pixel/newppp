@@ -1,23 +1,23 @@
 """Turn router: decide what a finished learner turn needs before the model runs.
 
 Most turns go straight to the language model. A few short ones do not need it, and
-sending them there is what produced the bad replies: "خلص" read as "summarise" (Uzyra
+sending them there is what produced the bad replies: "خلص" read as "summarise" (Uzywa
 re-explained), a bare "إيه" after "نكمل ولا نغيّر الموضوع؟" read as "continue", and
 "أمم…" answered as if it were a request.
 
 The router sits between the user aggregator and the model. For each finished turn it:
 
-- "stop": Uzyra says one short, human acknowledgement and goes quiet. No model call.
-- "hold": the learner is only thinking ("أمم…", "استنى"). Uzyra says nothing and waits.
-- "speak": a bare "yes" to a question that offered options. Uzyra asks "أي واحد: …؟".
-- "ui": a first hello: Uzyra says a vetted greeting and the model is not asked. (The spoken
+- "stop": Uzywa says one short, human acknowledgement and goes quiet. No model call.
+- "hold": the learner is only thinking ("أمم…", "استنى"). Uzywa says nothing and waits.
+- "speak": a bare "yes" to a question that offered options. Uzywa asks "أي واحد: …؟".
+- "ui": a first hello: Uzywa says a vetted greeting and the model is not asked. (The spoken
   commands for the words list went with the list itself in Dec 2026.)
 - "pass": everything else goes to the model, with a short note about what the learner's
   turn meant (see RitaSessionState.dialogue_state).
 
 Modes (env RITA_ROUTER_MODE): `on` (default), `shadow` (decide and log only, never change
 what happens), `off` (pass-through). Any error inside the router lets the turn through
-unchanged, so a router bug can never leave Uzyra silent.
+unchanged, so a router bug can never leave Uzywa silent.
 """
 
 from __future__ import annotations
@@ -176,12 +176,12 @@ class RitaTurnRouter(FrameProcessor):
         self._pause_line: str | None = None
         #: free talk: that line stopped mid-sentence and stayed quiet (the long-pause note)
         self._pause_long = False
-        #: free talk: the learner went on before Uzyra's answer was heard; join the next line
+        #: free talk: the learner went on before Uzywa's answer was heard; join the next line
         self._join_pending = False
-        #: free talk: the next context frame is Uzyra helping after a quiet spell, not a new turn
+        #: free talk: the next context frame is Uzywa helping after a quiet spell, not a new turn
         self._rerun_pending = False
         #: free talk: told whether a joined line was the learner saying the same line again
-        #: (bot.py: a repeat means Uzyra was too slow, going on means she was too early)
+        #: (bot.py: a repeat means Uzywa was too slow, going on means she was too early)
         self.on_join: Callable[[bool], None] | None = None
 
     def note_maybe_unfinished(self, line: str, *, long_pause: bool = False) -> None:
@@ -198,11 +198,11 @@ class RitaTurnRouter(FrameProcessor):
         self._join_pending = False
 
     def rerun_without_new_turn(self) -> None:
-        """Free talk: the next context frame repeats the last line (Uzyra helps after a quiet spell)."""
+        """Free talk: the next context frame repeats the last line (Uzywa helps after a quiet spell)."""
         self._rerun_pending = True
 
     def _join_lines(self, messages: list[dict], text: str) -> str:
-        """Join the learner's last two lines into one when nothing of Uzyra's came between them."""
+        """Join the learner's last two lines into one when nothing of Uzywa's came between them."""
         self._join_pending = False
         if len(messages) < 2:
             return text
@@ -217,7 +217,7 @@ class RitaTurnRouter(FrameProcessor):
             try:
                 self.on_join(repeat)
             except Exception as error:  # noqa: BLE001 - a report must never stop the turn
-                logger.bind(error=repr(error)).warning("Uzyra join callback failed")
+                logger.bind(error=repr(error)).warning("Uzywa join callback failed")
         return joined
 
     async def _send_lesson_signal(self, route, text: str) -> None:
@@ -228,7 +228,7 @@ class RitaTurnRouter(FrameProcessor):
             signal=route.signal,
             to_model=route.to_model,
             word_count=len(text.split()),
-        ).info("Uzyra lesson signal")
+        ).info("Uzywa lesson signal")
         await self.push_frame(
             RTVIServerMessageFrame(
                 data={
@@ -266,7 +266,7 @@ class RitaTurnRouter(FrameProcessor):
                 long_pause, self._pause_long = self._pause_long, False
                 noted = same_line(pause_line, text)
                 if self._join_pending and not rerun:
-                    # The learner went on before Uzyra's answer was heard: one line, as they said it.
+                    # The learner went on before Uzywa's answer was heard: one line, as they said it.
                     text = self._join_lines(messages, text)
                 if noted:
                     # The model reads the note; the page and the history on the site never see it.
@@ -294,13 +294,13 @@ class RitaTurnRouter(FrameProcessor):
                 text, self._state, language=self._language_of_turn(), ack=self._ack
             )
             self.last_action = decision.action.value
-        except Exception as error:  # a router bug must never silence Uzyra
-            logger.bind(error=repr(error)).warning("Uzyra router failed; passing the turn through")
+        except Exception as error:  # a router bug must never silence Uzywa
+            logger.bind(error=repr(error)).warning("Uzywa router failed; passing the turn through")
             if self.mode == RouterMode.ON and text is not None and not prepared:
                 try:
                     self._prepare_turn(text)
                 except Exception as inner:
-                    logger.bind(error=repr(inner)).warning("Uzyra could not prepare the turn")
+                    logger.bind(error=repr(inner)).warning("Uzywa could not prepare the turn")
             await self.push_frame(frame, direction)
             return
 
@@ -314,7 +314,7 @@ class RitaTurnRouter(FrameProcessor):
             awaiting=self._state.awaiting.value,
             word_count=len(text.split()),
             character_count=len(text),
-        ).info("Uzyra router decision")
+        ).info("Uzywa router decision")
 
         if self.mode == RouterMode.ON and decision.reading.act in {
             Act.COMPLAINT,

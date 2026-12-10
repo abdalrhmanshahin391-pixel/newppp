@@ -50,8 +50,8 @@ export const DEFAULT_LAYOUT: HubLayout = {
       label: "Announcements & Prices",
       labelAr: "الإعلانات والأسعار",
       tiles: [
-        t("/admin/ritax-announcements", "Uzyra Announcements", "Megaphone"),
-        t("/admin/plans", "Uzyra Prices", "Ticket"),
+        t("/admin/ritax-announcements", "Uzywa Announcements", "Megaphone"),
+        t("/admin/plans", "Uzywa Prices", "Ticket"),
         {
           id: "/admin/offers",
           to: "/admin/offers",
@@ -82,21 +82,21 @@ export const DEFAULT_LAYOUT: HubLayout = {
     {
       id: "ai",
       label: "AI engine",
-      labelAr: "ذكاء يوزرا",
+      labelAr: "ذكاء يوزيوا",
       tiles: [
         t("/admin/ai", "AI engine", "Sparkles"),
         {
           id: "/admin/rita-voice",
           to: "/admin/rita-voice",
-          label: "Uzyra Voice v3",
-          labelAr: "صوت يوزرا الجديد",
+          label: "Uzywa Voice v3",
+          labelAr: "صوت يوزيوا الجديد",
           icon: "KeyRound",
         },
         {
           id: "/admin/rita-quality",
           to: "/admin/rita-quality",
-          label: "Uzyra quality",
-          labelAr: "جودة يوزرا",
+          label: "Uzywa quality",
+          labelAr: "جودة يوزيوا",
           icon: "ListChecks",
         },
         {
@@ -123,8 +123,8 @@ export const DEFAULT_LAYOUT: HubLayout = {
         {
           id: "/admin/study-sample",
           to: "/admin/study-sample",
-          label: "Try the study page (guide + Uzyra)",
-          labelAr: "جرّب صفحة الدراسة (ملف + يوزرا)",
+          label: "Try the study page (guide + Uzywa)",
+          labelAr: "جرّب صفحة الدراسة (ملف + يوزيوا)",
           icon: "BookOpen",
         },
         {
@@ -199,7 +199,7 @@ export function mergeLayout(stored: unknown): HubLayout {
       continue;
     }
     // A newly shipped group keeps its default position instead of landing last,
-    // so Uzyra Prices stays at the top of the hub for existing saved layouts.
+    // so Uzywa Prices stays at the top of the hub for existing saved layouts.
     const at = DEFAULT_LAYOUT.groups.indexOf(dg);
     groups.splice(Math.min(at, groups.length), 0, {
       ...dg,

@@ -1,7 +1,7 @@
 // The free conversation's sentence panel (Dec 2026): a tap on the learner's own sentence. On the
 // first open it shows the correction (when there is a mistake) and the casual way to say it; the
 // slang and professional ways come only when their tab is tapped. An Arabic or mixed line («say»)
-// shows how it is said in the language being learned. A line Uzyra did not mark is judged here,
+// shows how it is said in the language being learned. A line Uzywa did not mark is judged here,
 // and that judgement becomes its mark (onVerdict). Each answer is one Emith
 // request and is kept on the device (src/lib/sentence-coach.ts), so opening it again is free.
 // Every way can be heard with the site's phrase voice.
@@ -75,7 +75,7 @@ export function SentenceCoach({
   onPlayingChange,
 }: {
   messageId: string;
-  /** The learner's sentence, as Uzyra heard it. */
+  /** The learner's sentence, as Uzywa heard it. */
   sentence: string;
   mark: GrammarMark | null;
   /** Said in Arabic (or mixing Arabic in): shown in the language being learned. */
@@ -220,7 +220,7 @@ export function SentenceCoach({
   const first = casual?.state === "ready" ? casual.answer : null;
   const current = slots[style];
 
-  // A line Uzyra left unmarked takes the panel's judgement (once; a kept answer counts too).
+  // A line Uzywa left unmarked takes the panel's judgement (once; a kept answer counts too).
   const judged = useRef(false);
   const verdict = !say && !mark && first ? verdictOf(first.corrected) : null;
   useEffect(() => {
@@ -289,7 +289,7 @@ export function SentenceCoach({
           {/* The phrase voice speaks the language being learned, not Arabic. */}
           {!say && sayButton(sentence)}
         </div>
-        <p className="sc-hint">هيك سمعتك يوزرا.</p>
+        <p className="sc-hint">هيك سمعتك يوزيوا.</p>
 
         {/* The correction, from the first answer. */}
         {first?.corrected && (
@@ -343,7 +343,7 @@ export function SentenceCoach({
             <div className="sc-wait" role="status">
               <i />
               <i />
-              <span className="sr-only">يوزرا عم تكتب…</span>
+              <span className="sr-only">يوزيوا عم تكتب…</span>
             </div>
           ) : current.state === "failed" ? (
             <div className="sc-failed">

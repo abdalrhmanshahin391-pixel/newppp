@@ -19,7 +19,7 @@ export const Route = createFileRoute("/books_/$bookId/read")({
     return Number.isFinite(page) && page >= 1 && page <= 5000 ? { page } : {};
   },
   head: () => ({
-    meta: [{ title: "Reading — Uzyra" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Reading — Uzywa" }, { name: "robots", content: "noindex" }],
   }),
   component: ReaderRoute,
 });

@@ -1173,7 +1173,7 @@ export function LessonPathView({
                 {learning ? " · " : ""}
                 {learning && <LanguageFlag language={learning} size={16} />}
               </p>
-              <h2 className="lp-heading">دروسك مع يوزرا</h2>
+              <h2 className="lp-heading">دروسك مع يوزيوا</h2>
               {editing && heroCount && heroCount.lessons > 0 && (
                 <div className="lp-progress">
                   <p>
@@ -1322,8 +1322,8 @@ export function LessonPathView({
           {!isAdmin && (
             <p className="mt-1 text-sm text-[var(--pp-muted)]">
               {languages.length > 1
-                ? "بتقدر تبدّل اللغة من العلم فوق، أو جرّب محادثة حرة مع يوزرا:"
-                : "جرّب محادثة حرة مع يوزرا حتى تجهز الدروس:"}
+                ? "بتقدر تبدّل اللغة من العلم فوق، أو جرّب محادثة حرة مع يوزيوا:"
+                : "جرّب محادثة حرة مع يوزيوا حتى تجهز الدروس:"}
             </p>
           )}
           {isAdmin && (
@@ -1333,7 +1333,7 @@ export function LessonPathView({
           )}
           {!isAdmin && (
             <Link to="/rita-live" className="rita-btn rita-btn-primary mt-4 gap-2 !inline-flex">
-              <MessageCircle size={16} /> محادثة حرة مع يوزرا
+              <MessageCircle size={16} /> محادثة حرة مع يوزيوا
             </Link>
           )}
         </div>
@@ -1395,7 +1395,7 @@ export function LessonPathView({
 
           {!editing &&
             (() => {
-              // Uzyra's cube stands beside the current lesson, on the side towards the middle.
+              // Uzywa's cube stands beside the current lesson, on the side towards the middle.
               const rowIndex = rows.findIndex(
                 (row) =>
                   row.type === "node" &&
@@ -1834,7 +1834,7 @@ function UnitGate({
   );
 }
 
-/** The moment a unit is finished: Uzyra's cube, a few sparks, and the way on. */
+/** The moment a unit is finished: Uzywa's cube, a few sparks, and the way on. */
 function UnitCelebration({
   unit,
   next,

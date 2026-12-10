@@ -1,7 +1,7 @@
 // Pieces of the home page's look for the lesson pages: the field of black marks behind the top of
 // the page (the same field as the home hero, drawn on a 2D canvas), a headline whose words come in
 // one after another with a caret (Arabic words are never split into letters), numbers that count
-// up the first time they are seen, and Uzyra's cube. All of it holds still with reduced motion.
+// up the first time they are seen, and Uzywa's cube. All of it holds still with reduced motion.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { RitaCube } from "@/components/rita-study/RitaCube";
 import { useShown } from "@/components/home/procreate/ag-hooks";
@@ -21,7 +21,7 @@ export function DotHero({ children }: { children: ReactNode }) {
   );
 }
 
-/** «[cube] name»: the small line above a page's headline, like «Meet Uzyra Ultra» on the home. */
+/** «[cube] name»: the small line above a page's headline, like «Meet Uzywa Ultra» on the home. */
 export function CubeLine({ children }: { children: ReactNode }) {
   const levels = useRef({ input: 0, output: 0 });
   return (

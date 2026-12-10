@@ -47,7 +47,7 @@ def test_it_shares_the_free_conversations_voice_length_and_listening():
         assert piece in prompt
     # The free conversation's [[WAIT]] for a line cut off mid-thought.
     assert "answer only [[WAIT]]" in prompt
-    assert "Uzyra: [[WAIT]]" in prompt
+    assert "Uzywa: [[WAIT]]" in prompt
     # None of the old tutor prompt and its notes.
     for old in ("TURN NOTE", "LESSON PAGE NOTE", "CONVERSATION CONTINUITY", "SESSION STATE"):
         assert old not in prompt
@@ -67,7 +67,7 @@ def test_the_lesson_and_its_parts_are_there_and_the_guide_is_never_read_aloud():
 
 def test_uzyras_example_lines_never_speak_to_the_learner_with_gender():
     prompt = study_talk_prompt(ENGLISH, StudyVoice.from_body(BODY), "ar")
-    spoken = "\n".join(line for line in prompt.splitlines() if line.startswith("Uzyra:"))
+    spoken = "\n".join(line for line in prompt.splitlines() if line.startswith("Uzywa:"))
     assert spoken
     for word in ("حابب", "حابة", "إنتَ", "إنتِ", "جاهزة", "شاطر", "فيك"):
         assert word not in spoken

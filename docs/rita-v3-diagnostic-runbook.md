@@ -1,4 +1,4 @@
-# Uzyra v3 diagnostic runbook
+# Uzywa v3 diagnostic runbook
 
 This runbook is for one bounded acceptance probe. It diagnoses speed and
 reliability; it is not a human voice-quality evaluation.
@@ -23,7 +23,7 @@ not an iPad hearing test.
 1. Confirm the deployment is Modal, its secrets are present, and no legacy
    fallback is enabled.
 2. Run worker/frontend tests and build. Do not deploy if any fails.
-3. Run `Uzyra v3 short voice probe` once. If `RITA_PROBE_START_URL` and
+3. Run `Uzywa v3 short voice probe` once. If `RITA_PROBE_START_URL` and
    `RITA_PROBE_START_TOKEN` repository secrets exist, it tests Modal; otherwise
    it explicitly reports `start_backend: pipecat` and is not evidence for Modal.
 4. Review `metrics.json`, captured response audio, application-session events,
@@ -31,7 +31,7 @@ not an iPad hearing test.
    filtered by session ID when that backend is used.
 5. Perform one human device check only after the synthetic run is clean:
    Arabic with `Guten Morgen`, an explicit German switch, one general question,
-   then interrupt Uzyra during speech.
+   then interrupt Uzywa during speech.
 
 ## Diagnosis rules
 
@@ -53,13 +53,13 @@ not an iPad hearing test.
   1.5 s (`stop=net`), and the learner's own rhythm in the call can add up to
   1.5 s (`extra_ms`). The turn ledger also carries `end` (hanging, thinking or
   open), `eot` (Smart Turn's "done" probability, 0–100), `waited` (the
-  free-talk model answered `[[WAIT]]`: the line read cut off, Uzyra stayed
+  free-talk model answered `[[WAIT]]`: the line read cut off, Uzywa stayed
   quiet), `continued` (the learner went on before her answer was heard) and
   `repeated` (they said the same line again because no answer came: the line
   is kept once and the learned extra wait shrinks). Stretched thinking sounds
   («آآ», "hmmm") count as thinking. A question or a greeting is never sent
   with the "may be unfinished" note, and if the model still answers it with
-  `[[WAIT]]` it is asked once more at once (log: "Uzyra answers a finished
+  `[[WAIT]]` it is asked once more at once (log: "Uzywa answers a finished
   line she had waited on").
   A complaint that she is "too slow" with `stop=patience` points at the word
   lists in `voice-agent/rita_completeness.py`; "she cut me off" with

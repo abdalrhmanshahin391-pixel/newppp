@@ -1,6 +1,6 @@
 # Free-talk evaluation (Jordanian learners)
 
-Measures what Uzyra **says** in a free conversation. This is text only: the worker's real prompt and
+Measures what Uzywa **says** in a free conversation. This is text only: the worker's real prompt and
 speech cleaner are used with the Groq model, and no voice service (Cartesia, Soniox) is called.
 
 A free conversation has its own short prompt and settings, in `voice-agent/rita_free_talk_prompt.py`
@@ -55,7 +55,7 @@ JSON, is in the `rita-talk-eval` artifact. It has these sections:
   reference also sets the length limit (its long replies plus 15%).
 - **Judge** (when asked): the mean scores and, against a reference, how often each reply was
   better.
-- **Worst 10 replies:** Uzyra's reply next to the reference, with the problems, the layer and the
+- **Worst 10 replies:** Uzywa's reply next to the reference, with the problems, the layer and the
   judge's reason.
 
 Each row in the JSON also keeps the reply type the router chose, whether the explanation budget
@@ -66,7 +66,7 @@ the speech cleaner removed.
 
 By default, each turn of a reference chat is played with the **other app's** earlier replies in the
 history. Both apps then answer every turn in the same context, and the replies can be compared one
-to one. Set `history` to `own` locally (`--history own`) to feed Uzyra's own replies back and see
+to one. Set `history` to `own` locally (`--history own`) to feed Uzywa's own replies back and see
 how a whole chat drifts.
 
 ### Comparing two runs

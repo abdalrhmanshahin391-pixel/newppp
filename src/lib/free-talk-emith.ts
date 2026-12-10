@@ -1,6 +1,6 @@
 // What the study circle (Emith) does with a selection on the free conversation's page (Dec 2026).
 // The circle works on two places: the board (a lesson guide, FreeTalkBoard.tsx) and the chat (one
-// line of Uzyra's or of the learner's, FreeTalkEmith.tsx). The board takes bigger selections than a
+// line of Uzywa's or of the learner's, FreeTalkEmith.tsx). The board takes bigger selections than a
 // lesson does: on the live site a learner selected a whole table and every slice stayed dimmed
 // ("تحديد كبير": a table's head and three rows are four pieces, a lesson allows three). A table's
 // rows go to the practice model one per line instead of run together. Pure: tested with node
@@ -24,7 +24,7 @@ export const BOARD_MAX_PIECES = 48;
 /** What the page may send for practice: a board selection laid out in rows (a few more marks). */
 export const MAX_PRACTICE_QUOTE = 1600;
 
-/** The chat's lines: Uzyra's answers and the learner's own words (RitaRealtimeV3.tsx). */
+/** The chat's lines: Uzywa's answers and the learner's own words (RitaRealtimeV3.tsx). */
 export const CHAT_LINE = "[data-chat-line]";
 
 const CELL_ROLES = new Set<string>(["cell", "label", "rowlabel"]);
@@ -113,7 +113,7 @@ export function selectionHint(
 export type EmithSource = {
   /** For the practice and the word window: a table's rows one per line, its cells joined. */
   quote: string;
-  /** For the line Uzyra answers aloud ("[بالعربي] «…»"): the same on one line. */
+  /** For the line Uzywa answers aloud ("[بالعربي] «…»"): the same on one line. */
   spoken: string;
   /** The lines around it, for the practice model. */
   context: string;
@@ -174,8 +174,8 @@ export type ChatLine = { who: "rita" | "you"; text: string; before: string };
 export function chatSource(exact: string, line: ChatLine): EmithSource {
   const quote = normalizeStudyText(exact);
   const lines = [
-    "From a free conversation with Uzyra, the learner's voice tutor.",
-    `${line.who === "rita" ? "Uzyra said" : "The learner said"}: ${normalizeStudyText(line.text)}`,
+    "From a free conversation with Uzywa, the learner's voice tutor.",
+    `${line.who === "rita" ? "Uzywa said" : "The learner said"}: ${normalizeStudyText(line.text)}`,
   ];
   const before = normalizeStudyText(line.before);
   if (before) lines.push(`Just before: ${before}`);

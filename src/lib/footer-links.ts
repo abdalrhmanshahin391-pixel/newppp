@@ -4,11 +4,11 @@ export type FooterColumn = { heading: string; links: { label: string; to: string
 export function footerColumns(ar: boolean, offersEnabled: boolean): FooterColumn[] {
   return [
     {
-      heading: ar ? "يوزرا" : "Uzyra",
+      heading: ar ? "يوزيوا" : "Uzywa",
       links: [
         { label: ar ? "محادثة حرة" : "Free conversation", to: "/rita-conversations" },
         { label: ar ? "محادثة حيّة" : "Live conversation", to: "/rita-live" },
-        { label: ar ? "دروس يوزرا" : "Uzyra's lessons", to: "/rita-lessons" },
+        { label: ar ? "دروس يوزيوا" : "Uzywa's lessons", to: "/rita-lessons" },
       ],
     },
     {

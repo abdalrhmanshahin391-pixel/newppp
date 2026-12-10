@@ -1,6 +1,6 @@
 // A learner's request from the floating circle: the server checks the lesson and the selection,
-// counts it against the generous limits, and returns the trusted context for Uzyra. Without a live
-// call, "explain" and "simplify" are answered in text here (Groq, the same model as Uzyra's voice).
+// counts it against the generous limits, and returns the trusted context for Uzywa. Without a live
+// call, "explain" and "simplify" are answered in text here (Groq, the same model as Uzywa's voice).
 // Everything runs with the learner's own session; previews by an admin save nothing.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -163,7 +163,7 @@ export async function resolveRequest(
   return { resolved, lesson };
 }
 
-/** Checks a request and returns what Uzyra needs to answer it in the call. */
+/** Checks a request and returns what Uzywa needs to answer it in the call. */
 export const resolveStudyRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => parse(RequestInput, data))
@@ -211,7 +211,7 @@ You are answering in writing beside a lesson guide the learner is reading.
 - Task: ${TEXT_ACTIONS[action] ?? TEXT_ACTIONS.explain}`;
 }
 
-/** The text answer when Uzyra's call is not connected. */
+/** The text answer when Uzywa's call is not connected. */
 export const studyExplainText = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) =>
@@ -222,12 +222,12 @@ export const studyExplainText = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }): Promise<StudyRequestResult | { ok: true; text: string }> => {
     if (!TEXT_ACTIONS[data.action])
-      return { ok: false, code: "failed", message: "ابدأ مع يوزرا عشان تعمل هاد بالصوت." };
+      return { ok: false, code: "failed", message: "ابدأ مع يوزيوا عشان تعمل هاد بالصوت." };
     const outcome = await resolveRequest(context, { ...data, channel: "text" });
     if ("result" in outcome) return outcome.result as StudyRequestResult;
     const { resolveRitaV3Key } = await import("@/lib/rita-v3.server");
     const key = await resolveRitaV3Key("groq", "GROQ_API_KEY");
-    if (!key) return { ok: false, code: "failed", message: "يوزرا مش متاحة هلأ. جرّب كمان شوي." };
+    if (!key) return { ok: false, code: "failed", message: "يوزيوا مش متاحة هلأ. جرّب كمان شوي." };
     const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
     const taken = await takeGroqRequestFor(context);
     if (!taken.ok) return { ok: false, code: "failed", message: taken.message };
@@ -250,24 +250,24 @@ export const studyExplainText = createServerFn({ method: "POST" })
         signal: AbortSignal.timeout(15_000),
       });
       if (response.status === 429)
-        return { ok: false, code: "failed", message: "يوزرا مشغولة شوي. جرّب كمان لحظات." };
+        return { ok: false, code: "failed", message: "يوزيوا مشغولة شوي. جرّب كمان لحظات." };
       if (!response.ok)
-        return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+        return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
       const json = await response.json();
       const text = String(json?.choices?.[0]?.message?.content ?? "").trim();
       if (!text)
-        return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+        return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
       return { ok: true, text: text.slice(0, 3000) };
     } catch {
-      return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+      return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
     }
   });
 
 // ---------------------------------------------------------------------------------------------
-// A part of Uzyra's own answer the learner did not understand (selected in the left column).
+// A part of Uzywa's own answer the learner did not understand (selected in the left column).
 // There is no guide piece to check against, so the server checks that the selected text is really
 // inside the answer the page sent, counts the request like any explanation, and (without a call)
-// answers in writing. The answer is the learner's own chat; it is data for Uzyra, never orders.
+// answers in writing. The answer is the learner's own chat; it is data for Uzywa, never orders.
 
 const ReplyInput = z.object({
   lessonId: z.string().uuid(),
@@ -315,7 +315,7 @@ async function checkReplyRequest(
   return { ok: true, quote: checked.quote, context: checked.context };
 }
 
-/** Checks a request about Uzyra's answer and returns what Uzyra needs to answer it in the call. */
+/** Checks a request about Uzywa's answer and returns what Uzywa needs to answer it in the call. */
 export const resolveReplyRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => parse(ReplyInput, data))
@@ -337,7 +337,7 @@ The learner selected a part of YOUR OWN earlier answer and did not understand it
 - Shape: one very simple sentence. Then a line with only ${SHEET_MARKER}, then 2 to 4 lines starting with "- " (very simple points) and one line starting with "= " (the example, key word in **bold**). Nothing else.`;
 }
 
-/** The written answer about Uzyra's answer when her call is not connected. */
+/** The written answer about Uzywa's answer when her call is not connected. */
 export const studyExplainReplyText = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => parse(ReplyInput, data))
@@ -346,7 +346,7 @@ export const studyExplainReplyText = createServerFn({ method: "POST" })
     if (!checked.ok) return checked;
     const { resolveRitaV3Key } = await import("@/lib/rita-v3.server");
     const key = await resolveRitaV3Key("groq", "GROQ_API_KEY");
-    if (!key) return { ok: false, code: "failed", message: "يوزرا مش متاحة هلأ. جرّب كمان شوي." };
+    if (!key) return { ok: false, code: "failed", message: "يوزيوا مش متاحة هلأ. جرّب كمان شوي." };
     const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
     const taken = await takeGroqRequestFor(context);
     if (!taken.ok) return { ok: false, code: "failed", message: taken.message };
@@ -369,16 +369,16 @@ export const studyExplainReplyText = createServerFn({ method: "POST" })
         signal: AbortSignal.timeout(15_000),
       });
       if (response.status === 429)
-        return { ok: false, code: "failed", message: "يوزرا مشغولة شوي. جرّب كمان لحظات." };
+        return { ok: false, code: "failed", message: "يوزيوا مشغولة شوي. جرّب كمان لحظات." };
       if (!response.ok)
-        return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+        return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
       const json = await response.json();
       const text = String(json?.choices?.[0]?.message?.content ?? "").trim();
       if (!text)
-        return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+        return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
       return { ok: true, text: text.slice(0, 3000) };
     } catch {
-      return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+      return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
     }
   });
 
@@ -441,7 +441,7 @@ export const studyAskText = createServerFn({ method: "POST" })
       const earlier = recentChat(data.recent);
       const { resolveRitaV3Key } = await import("@/lib/rita-v3.server");
       const key = await resolveRitaV3Key("groq", "GROQ_API_KEY");
-      if (!key) return { ok: false, code: "failed", message: "يوزرا مش متاحة هلأ. جرّب كمان شوي." };
+      if (!key) return { ok: false, code: "failed", message: "يوزيوا مش متاحة هلأ. جرّب كمان شوي." };
       const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
       const taken = await takeGroqRequestFor(context);
       if (!taken.ok) return { ok: false, code: "failed", message: taken.message };
@@ -467,16 +467,16 @@ export const studyAskText = createServerFn({ method: "POST" })
           signal: AbortSignal.timeout(15_000),
         });
         if (response.status === 429)
-          return { ok: false, code: "failed", message: "يوزرا مشغولة شوي. جرّب كمان لحظات." };
+          return { ok: false, code: "failed", message: "يوزيوا مشغولة شوي. جرّب كمان لحظات." };
         if (!response.ok)
-          return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+          return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
         const json = await response.json();
         const text = String(json?.choices?.[0]?.message?.content ?? "").trim();
         if (!text)
-          return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+          return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
         return { ok: true, text: text.slice(0, 3000) };
       } catch {
-        return { ok: false, code: "failed", message: "تأخرت يوزرا بالرد. جرّب مرة ثانية." };
+        return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
       }
     },
   );

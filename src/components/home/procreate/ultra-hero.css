@@ -1,4 +1,4 @@
-/* The top of the home page: the dot field, Uzyra's mark and name, the typed headline, the cube. */
+/* The top of the home page: the dot field, Uzywa's mark and name, the typed headline, the cube. */
 .uz-ultra {
   --ultra-ink: #121117;
   --ultra-font: "Google Sans Flex", "Figtree", Helvetica, Arial, sans-serif;
@@ -66,7 +66,7 @@
   text-align: center;
 }
 
-/* «Meet», Uzyra's mark, and the name, on one line (the mark is 30px tall). */
+/* «Meet», Uzywa's mark, and the name, on one line (the mark is 30px tall). */
 .uz-ultra-lockup {
   display: inline-flex;
   align-items: center;
@@ -172,7 +172,7 @@
   }
 }
 
-/* Uzyra's cube, large, where the reference has its buttons. */
+/* Uzywa's cube, large, where the reference has its buttons. */
 .uz-ultra-cube {
   width: clamp(168px, 20vw, 264px);
   height: clamp(168px, 20vw, 264px);

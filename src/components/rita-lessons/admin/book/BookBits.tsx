@@ -138,7 +138,7 @@ export function BidiText({ text }: { text: string }) {
   return <>{parts}</>;
 }
 
-/** A lesson's kind: red for Uzyra's lesson, green for the guide + Uzyra. */
+/** A lesson's kind: red for Uzywa's lesson, green for the guide + Uzywa. */
 export function LessonKindBadge({ kind }: { kind: LessonKind }) {
   return (
     <span className="lesson-kind" data-kind={kind}>

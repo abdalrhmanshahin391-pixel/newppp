@@ -310,7 +310,7 @@ export function holdDoneSound(): void {
 }
 
 /**
- * The UZYRA intro starts drawing: an airy breath (filtered noise sweeping up while the letters
+ * The UZYWA intro starts drawing: an airy breath (filtered noise sweeping up while the letters
  * draw) that settles on a soft open chord as the hairline opens. Plays only when the sound is
  * already awake (a tap on the lesson wakes it), never late.
  */
@@ -342,7 +342,7 @@ export function introSound(): void {
   bell(a, 1047, 0.95, 1.6, 0.022);
 }
 
-// ---- Uzyra's recorded lines (voice-lines.ts) ----------------------------------------------------
+// ---- Uzywa's recorded lines (voice-lines.ts) ----------------------------------------------------
 
 /** Decodes a recorded line on the shared sound context (works before the sound is awake). */
 export async function decodeClip(data: ArrayBuffer): Promise<AudioBuffer | null> {

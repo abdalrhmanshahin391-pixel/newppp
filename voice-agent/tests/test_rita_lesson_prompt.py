@@ -66,7 +66,7 @@ def test_a_lesson_does_not_open_with_the_free_conversation_question():
 def test_free_conversation_keeps_its_opener():
     opening_message, _ = load_opening()
     message = opening_message({})
-    assert message == {"role": "assistant", "content": "Hi, I’m Uzyra. What would you like to practise?"}
+    assert message == {"role": "assistant", "content": "Hi, I’m Uzywa. What would you like to practise?"}
 
 
 def test_rita_speaks_first_in_a_lesson():

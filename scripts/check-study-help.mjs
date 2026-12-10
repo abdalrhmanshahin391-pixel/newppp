@@ -69,7 +69,7 @@ const result = await build({
           (args) => ({ path: args.path, namespace: "fixture" }),
         );
         b.onLoad({ filter: /.*/, namespace: "fixture" }, ({ path }) => {
-          // Uzyra's written column (LessonNotes): the study page shows it in place of the call
+          // Uzywa's written column (LessonNotes): the study page shows it in place of the call
           // since Dec 2026; the same fixture as the call had (answers, a button, the hold circle).
           if (path.endsWith("LessonNotes"))
             return {
@@ -327,7 +327,7 @@ if (process.argv.includes("--check")) {
       });
       const explain = await page.locator('[data-service="explain"] .st-wedge-in').boundingBox();
       await page.mouse.click(explain.x + explain.width / 2, explain.y + explain.height / 2);
-      const board = page.getByRole("region", { name: "سبورة يوزرا" });
+      const board = page.getByRole("region", { name: "سبورة يوزيوا" });
       await board.locator(".wb-drawing").waitFor();
       assert.match(await board.locator("blockquote").textContent(), /looks after/);
       assert.equal(await page.evaluate(() => window.qaBoardCalls.length), 1);
@@ -440,7 +440,7 @@ if (process.argv.includes("--check")) {
           reducedMotion: "reduce",
         });
         await page.goto(origin + `/preview?interaction&lang=${lang}`);
-        if (width < 900) await page.getByRole("tab", { name: "يوزرا", exact: true }).click();
+        if (width < 900) await page.getByRole("tab", { name: "يوزيوا", exact: true }).click();
         const answer = page.locator("[data-reply-text]").first();
         // A paragraph's centre can be the empty space between wrapped lines on a phone.
         // Aim at an actual word, as the learner does, rather than double-clicking that gap.
@@ -514,7 +514,7 @@ if (process.argv.includes("--check")) {
         await page.screenshot({
           path: resolve(out, `${engine}-${width}-${lang}-guide-selection.png`),
         });
-        if (width < 900) await page.getByRole("tab", { name: "يوزرا", exact: true }).click();
+        if (width < 900) await page.getByRole("tab", { name: "يوزيوا", exact: true }).click();
         await page.evaluate(() => {
           window.qaAudio = [];
         });

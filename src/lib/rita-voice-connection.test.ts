@@ -56,7 +56,7 @@ test("retry accepts only callbacks belonging to the new session", () => {
   assert.deepEqual(seen, ["new"]);
 });
 
-test("waiting, failure and idle never announce that Uzyra is listening", () => {
+test("waiting, failure and idle never announce that Uzywa is listening", () => {
   for (const phase of ["waiting", "failed", "connecting", "idle", "ended"] as const) {
     assert.doesNotMatch(voiceStateWord(phase, "listening", false), /بسمعك|جاهزة/);
   }
@@ -78,12 +78,12 @@ test("provider errors become actionable copy without exposing raw URLs or creden
 test("the start route's refusal codes name the real reason", () => {
   const says = (raw: string) => voiceErrorMessage(new Error(raw), true);
   assert.match(
-    says("voice_not_available_for_language: Uzyra's voice is not available"),
+    says("voice_not_available_for_language: Uzywa's voice is not available"),
     /مش متاح لهاي اللغة/,
   );
   assert.match(
     says(
-      "rita_daily_limit: Uzyra voice is unavailable because its usage safety limit has been reached.",
+      "rita_daily_limit: Uzywa voice is unavailable because its usage safety limit has been reached.",
     ),
     /حد الاستخدام/,
   );
@@ -94,14 +94,14 @@ test("the start route's refusal codes name the real reason", () => {
     /لليوم/,
   );
   assert.match(says("free_talk_already_active: Voice time is unavailable."), /مكالمة قديمة/);
-  assert.match(says("session_storage_failed: Uzyra session storage is not ready."), /مش جاهزة/);
+  assert.match(says("session_storage_failed: Uzywa session storage is not ready."), /مش جاهزة/);
   assert.match(
     says("conversation_unavailable: This conversation is not available."),
     /محادثة جديدة/,
   );
   // A refusal that is a network failure keeps the network wording.
   assert.match(
-    says("modal_network_error: The Uzyra website could not reach the Modal voice worker."),
+    says("modal_network_error: The Uzywa website could not reach the Modal voice worker."),
     /تعذّر الاتصال/,
   );
 });

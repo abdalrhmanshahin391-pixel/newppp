@@ -238,13 +238,13 @@ function Play({
   const note =
     current.source === "guest"
       ? t(
-          "These words are from Uzyra's own list. Sign in for new AI words every round.",
-          "هالكلمات من قائمة Uzyra. سجّل دخول لكلمات جديدة من الذكاء الاصطناعي كل جولة.",
+          "These words are from Uzywa's own list. Sign in for new AI words every round.",
+          "هالكلمات من قائمة Uzywa. سجّل دخول لكلمات جديدة من الذكاء الاصطناعي كل جولة.",
         )
       : current.source === "list"
         ? t(
-            "The AI could not make words this time, so these are from Uzyra's own list.",
-            "الذكاء الاصطناعي ما قدر يجهّز كلمات هالمرة، فهالكلمات من قائمة Uzyra.",
+            "The AI could not make words this time, so these are from Uzywa's own list.",
+            "الذكاء الاصطناعي ما قدر يجهّز كلمات هالمرة، فهالكلمات من قائمة Uzywa.",
           )
         : null;
   return (

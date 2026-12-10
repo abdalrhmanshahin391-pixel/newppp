@@ -1,6 +1,6 @@
 import { toast } from "@/lib/toast";
 import { usePlan } from "@/hooks/usePlan";
-// Uzyra to-do storage. Local-first: one debounced localStorage write, an index
+// Uzywa to-do storage. Local-first: one debounced localStorage write, an index
 // by ISO day so a view only touches the days it renders, and a one-off
 // migration from the old "inbox / today / upcoming" boxes to date-driven views.
 

@@ -7,7 +7,7 @@ export type Bi = { en: string; ar: string };
 
 export type ToolDef = {
   key: string;
-  /** "ai": the tool uses Uzyra's AI (its card says so). */
+  /** "ai": the tool uses Uzywa's AI (its card says so). */
   column: "no-ai" | "ai" | "together";
   to: string;
   params?: Record<string, string>;

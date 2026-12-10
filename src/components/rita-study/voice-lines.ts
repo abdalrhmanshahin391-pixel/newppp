@@ -1,4 +1,4 @@
-// Uzyra's short recorded lines for the study circle ("the cards are ready"): files in
+// Uzywa's short recorded lines for the study circle ("the cards are ready"): files in
 // public/sounds/uzyra/ made once with her call voice (voice-agent/uzyra_voice_lines.py). A line
 // is chosen and decoded when its action is picked, while the answer is being written, and plays
 // in the same moment the answer, the cards or the questions show (never after them). Two lines

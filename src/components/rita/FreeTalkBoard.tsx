@@ -1,4 +1,4 @@
-// The free conversation's grammar board (Dec 2026). A grammar rule Uzyra explains, or a set of words
+// The free conversation's grammar board (Dec 2026). A grammar rule Uzywa explains, or a set of words
 // she gives, is written here, beside the chat on a wide screen and in a sheet from below on a phone,
 // laid out by the lessons' own guide template (GuideFrame, free-talk-board.ts). Empty when the call
 // starts, with a few things to ask for. Selecting on it works as on a lesson; the selection goes to
@@ -75,14 +75,14 @@ function printBoard(board: FreeBoard) {
 
 export type BoardProps = {
   boards: FreeBoard[];
-  /** Uzyra is writing a new board right now. */
+  /** Uzywa is writing a new board right now. */
   writing: boolean;
   activeId: string | null;
   onActive: (id: string) => void;
   side: BoardSide;
   /** The call is on: the things to ask for work. */
   live: boolean;
-  /** Sends a line to Uzyra in the call, as if the learner had typed it. */
+  /** Sends a line to Uzywa in the call, as if the learner had typed it. */
   onAsk: (text: string) => void;
   /** The language being learned ("en", "de"…), for the things to ask for. */
   learning: string | null;
@@ -274,7 +274,7 @@ export const FreeTalkBoard = forwardRef<BoardHandle, BoardProps>(function FreeTa
               <i className="is-short" />
             </div>
             <p>
-              <PenLine size={15} aria-hidden="true" /> يوزرا عم تكتب على اللوح…
+              <PenLine size={15} aria-hidden="true" /> يوزيوا عم تكتب على اللوح…
             </p>
           </div>
         ) : showing?.content ? (
@@ -287,7 +287,7 @@ export const FreeTalkBoard = forwardRef<BoardHandle, BoardProps>(function FreeTa
             onLoad={onGuideLoad}
           />
         ) : showing ? (
-          // Written in a way the guide template cannot lay out: Uzyra's sheet as it is.
+          // Written in a way the guide template cannot lay out: Uzywa's sheet as it is.
           <div className="ft-board-plain">
             <RitaSheet sheet={showing.sheet} />
           </div>
@@ -304,7 +304,7 @@ export const FreeTalkBoard = forwardRef<BoardHandle, BoardProps>(function FreeTa
                 </span>
                 <h2>هون بتنكتب القواعد والكلمات</h2>
                 <p>
-                  اطلب من يوزرا تشرحلك قاعدة أو تعطيك كلمات عن أي موضوع، وبتكتبها هون مرتبة زي
+                  اطلب من يوزيوا تشرحلك قاعدة أو تعطيك كلمات عن أي موضوع، وبتكتبها هون مرتبة زي
                   الدروس. حدّد أي جزء منها، أو من المحادثة، واكبس على إيمث.
                 </p>
                 <div className="ft-board-asks">
@@ -350,7 +350,7 @@ export function BoardCard({
       data-writing={writing || undefined}
       onClick={onOpen}
       aria-label={
-        writing ? "يوزرا عم تكتب على اللوح" : `افتح ${board?.title ?? "القاعدة"} على اللوح`
+        writing ? "يوزيوا عم تكتب على اللوح" : `افتح ${board?.title ?? "القاعدة"} على اللوح`
       }
     >
       <span className="ft-board-card-thumb" aria-hidden="true">
@@ -365,7 +365,7 @@ export function BoardCard({
       </span>
       <span className="ft-board-card-text">
         <span className="ft-board-card-title" dir="auto">
-          {writing ? "يوزرا عم تكتب…" : (board?.title ?? "القاعدة")}
+          {writing ? "يوزيوا عم تكتب…" : (board?.title ?? "القاعدة")}
         </span>
         <span className="ft-board-card-sub">
           {writing || !board?.parts

@@ -152,7 +152,7 @@ test("each wrong option keeps its own reason when the options are shuffled", () 
   assert.deepEqual(plain.whyNot, ["", "", "", ""]);
 });
 
-test("the score, trying the wrong ones again, and the words sent to Uzyra", () => {
+test("the score, trying the wrong ones again, and the words sent to Uzywa", () => {
   const questions = [{ answer: 0 }, { answer: 2 }, { answer: 1 }];
   assert.deepEqual(quizScore(questions, { 0: 0, 1: 1 }), {
     answered: 2,
@@ -247,7 +247,7 @@ test("the language ring offers the three choices with the current one ticked, an
   assert.equal(languageFromId("make_mcq"), null);
 });
 
-test("a selection in Uzyra's answers keeps the wheel: the explain slice explains simply, the rest dim", () => {
+test("a selection in Uzywa's answers keeps the wheel: the explain slice explains simply, the rest dim", () => {
   const items = replyRingItems();
   assert.equal(items.length, 8);
   assert.equal(items[0]!.id, "explain_reply");

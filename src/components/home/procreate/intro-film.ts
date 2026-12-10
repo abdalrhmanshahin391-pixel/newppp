@@ -1,6 +1,6 @@
 /**
  * The intro card's numbers: how it grows with the scroll, how the cursor pill follows, and the
- * film inside it (dots gather into Uzyra's cube, it grows, settles beside the name, the name
+ * film inside it (dots gather into Uzywa's cube, it grows, settles beside the name, the name
  * wipes in, a ring of dots turns behind). Pure, so it is tested without a browser.
  */
 

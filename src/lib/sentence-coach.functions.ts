@@ -36,7 +36,7 @@ export const coachSentence = createServerFn({ method: "POST" })
       return { ok: false, message: "هاي الجملة قصيرة كتير." };
     const { resolveRitaV3Key } = await import("@/lib/rita-v3.server");
     const key = await resolveRitaV3Key("groq", "GROQ_API_KEY");
-    if (!key) return { ok: false, message: "يوزرا مش متاحة هلأ. جرّب كمان شوي." };
+    if (!key) return { ok: false, message: "يوزيوا مش متاحة هلأ. جرّب كمان شوي." };
     const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
     const taken = await takeGroqRequestFor(context, 1);
     if (!taken.ok) return { ok: false, message: taken.message };
@@ -66,7 +66,7 @@ export const coachSentence = createServerFn({ method: "POST" })
         signal: AbortSignal.timeout(20_000),
       });
       if (response.status === 429)
-        return { ok: false, message: "يوزرا مشغولة شوي. جرّب كمان لحظات." };
+        return { ok: false, message: "يوزيوا مشغولة شوي. جرّب كمان لحظات." };
       if (!response.ok) return { ok: false, message: LATE };
       const json = await response.json();
       const answer = readCoachAnswer(

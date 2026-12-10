@@ -40,12 +40,12 @@ export const Route = createFileRoute("/study/lectures/run")({
   }),
   head: () => ({
     meta: [
-      { title: "Lecture quiz — Uzyra Lecture Lab" },
+      { title: "Lecture quiz — Uzywa Lecture Lab" },
       {
         name: "description",
         content: "Study lecture questions in practice, session, or timed exam mode.",
       },
-      { property: "og:title", content: "Lecture quiz — Uzyra Lecture Lab" },
+      { property: "og:title", content: "Lecture quiz — Uzywa Lecture Lab" },
       {
         property: "og:description",
         content: "Practice lecture questions with answers, explanations, and progress tracking.",

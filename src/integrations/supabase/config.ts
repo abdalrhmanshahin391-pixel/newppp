@@ -37,7 +37,7 @@ export function getSupabasePublicConfig(): SupabasePublicConfig {
     throw new Error("VITE_SUPABASE_URL is not a valid URL.");
   }
   if (projectId !== EXPECTED_PROJECT_ID || !EXPECTED_HOSTS.has(hostname)) {
-    throw new Error("Lovable Cloud project mismatch. Uzyra must use one backend only.");
+    throw new Error("Lovable Cloud project mismatch. Uzywa must use one backend only.");
   }
 
   return { projectId, url, publishableKey };

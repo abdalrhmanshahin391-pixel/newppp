@@ -1,8 +1,8 @@
-// Uzyra's column beside a book: her cube in the middle before the first question, then a quiet
-// conversation, with written answers to what the reader asked from the circle. No call here: Uzyra
+// Uzywa's column beside a book: her cube in the middle before the first question, then a quiet
+// conversation, with written answers to what the reader asked from the circle. No call here: Uzywa
 // answers in writing.
 // The look is the home page's (Nov 2026): white, the home's field of black marks behind the intro
-// (it wakes under the pointer or a finger and rests a moment after), a small «يوزرا · مساعدة
+// (it wakes under the pointer or a finger and rests a moment after), a small «يوزيوا · مساعدة
 // القراءة» line, a light headline whose words come in one after another, the hint, and the three
 // steps. The marks fade out once the conversation starts. Styles: `.uz-rc-book` in book-reader.css.
 import { useRef, type CSSProperties } from "react";
@@ -23,7 +23,7 @@ export type BookAnswer = {
   text: string;
 };
 
-const TITLE = "اقرأ، حدّد، واسأل يوزرا.";
+const TITLE = "اقرأ، حدّد، واسأل يوزيوا.";
 const STEPS = ["حدّد النص", "اكبس الدائرة", "اشرح · معنى ونطق · بطاقات"];
 
 export function BookRitaColumn({
@@ -54,7 +54,7 @@ export function BookRitaColumn({
     >
       <canvas ref={canvas} className="uz-rcb-field" aria-hidden="true" />
       <p className="sr-only" role="status" aria-live="polite">
-        {thinking ? hint : busy ? "يوزرا بتكتب…" : ""}
+        {thinking ? hint : busy ? "يوزيوا بتكتب…" : ""}
       </p>
       {chatting ? (
         <StickyScroll follow={`${answers.length}:${last?.state}:${last?.text.length ?? 0}`}>
@@ -71,7 +71,7 @@ export function BookRitaColumn({
                       <UzyraMark />
                     </span>
                     <span className="uz-rc-meta-text">
-                      {["يوزرا", `صفحة ${answer.page}`, answer.state === "loading" ? "بتكتب…" : ""]
+                      {["يوزيوا", `صفحة ${answer.page}`, answer.state === "loading" ? "بتكتب…" : ""]
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
@@ -105,7 +105,7 @@ export function BookRitaColumn({
         <div className="uz-rc-hero">
           <p className="uz-rcb-kicker">
             <span className="uz-rcb-dot" aria-hidden="true" />
-            يوزرا · مساعدة القراءة
+            يوزيوا · مساعدة القراءة
           </p>
           <div className="uz-rc-spot is-hero" data-cube-spot="hero" />
           {thinking ? (
@@ -128,7 +128,7 @@ export function BookRitaColumn({
               <p className="uz-rcb-lead" dir="auto">
                 {hint}
               </p>
-              <ol className="uz-rcb-steps" aria-label="كيف بتسأل يوزرا">
+              <ol className="uz-rcb-steps" aria-label="كيف بتسأل يوزيوا">
                 {STEPS.map((step, i) => (
                   <li key={step}>
                     <b aria-hidden="true">{String(i + 1).padStart(2, "0")}</b>
@@ -145,7 +145,7 @@ export function BookRitaColumn({
         {chatting && <p className="uz-rc-word is-small">{hint}</p>}
       </div>
       <FlyingCube chatting={chatting}>
-        <RitaCube levelsRef={levels} mode={busy ? "thinking" : "idle"} label="يوزرا" />
+        <RitaCube levelsRef={levels} mode={busy ? "thinking" : "idle"} label="يوزيوا" />
       </FlyingCube>
     </main>
   );

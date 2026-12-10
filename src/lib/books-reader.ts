@@ -23,7 +23,7 @@ export type TextItemLike = {
 export type ViewportLike = { width: number; height: number; scale: number; transform: number[] };
 
 export const PAGE_LIMITS = { text: 60000, runs: 4000, pages: 5000 } as const;
-/** How far around the selection the page's text is given to Uzyra as context. */
+/** How far around the selection the page's text is given to Uzywa as context. */
 export const BOOK_CONTEXT_CHARS = 2400;
 
 /** pdf.js' Util.transform: the product of two [a, b, c, d, e, f] matrices. */
@@ -118,7 +118,7 @@ export function selectionOnPage(selection: string, pageText: string): boolean {
 
 /**
  * The selection as the page writes it (the page's own text, never the browser's), and the page's
- * text around it for Uzyra. Null when the selection is not on the page.
+ * text around it for Uzywa. Null when the selection is not on the page.
  */
 export function pageQuote(
   selection: string,

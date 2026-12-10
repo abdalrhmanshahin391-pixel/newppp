@@ -130,8 +130,8 @@ export function PublishLesson({
             </Check1>
             <Check1 mark={lesson.objectives.length ? "ok" : "warn"}>
               {lesson.objectives.length
-                ? `يوزرا جاهزة تشرح (${lesson.objectives.length} أهداف)`
-                : "ما في أهداف للدرس، فيوزرا ما عندها شو تتأكد منه."}
+                ? `يوزيوا جاهزة تشرح (${lesson.objectives.length} أهداف)`
+                : "ما في أهداف للدرس، فيوزيوا ما عندها شو تتأكد منه."}
             </Check1>
             {linked && (
               <Check1 mark={entry.notes > 0 ? "warn" : "ok"}>

@@ -1,4 +1,4 @@
-"""Uzyra says she is listening only once she can hear (Dec 2026).
+"""Uzywa says she is listening only once she can hear (Dec 2026).
 
 Pipecat answers the browser's client-ready with bot-ready at once, and the website opens the
 microphone on bot-ready. But the speech recogniser (Soniox) opens its socket only after the bot
@@ -13,8 +13,8 @@ Since Dec 2026 "captured" means heard: the page keeps the microphone on from the
 connects (turning it on only at bot-ready took a second or two to reach the worker, while the page
 already said «بسمعك…», and its first noise was sometimes read as a word). The learner's audio is
 counted as it arrives (RitaListenGate, rita_listen_gate.py) and dropped until bot-ready: nothing
-said before Uzyra can listen is transcribed. Once a quarter second of it has arrived, the path is
-proven end to end; bot-ready goes out, the gate opens, and Uzyra greets the learner.
+said before Uzywa can listen is transcribed. Once a quarter second of it has arrived, the path is
+proven end to end; bot-ready goes out, the gate opens, and Uzywa greets the learner.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import time
 from typing import Any, Awaitable, Callable
 
 READY_GATE_TIMEOUT_SECS = 10.0
-#: How much of the learner's audio must have arrived before Uzyra says she is listening.
+#: How much of the learner's audio must have arrived before Uzywa says she is listening.
 LEARNER_AUDIO_SECS = 0.25
 
 
@@ -88,7 +88,7 @@ def install_ready_gate(
     Pipecat's PipelineTask calls `rtvi.set_bot_ready()` from its own client-ready handler, which
     runs in a task of its own, so waiting here holds nothing else in the pipeline. Every call
     still sends its bot-ready (a later one finds the gate already open). The learner's audio is let
-    through just before the first bot-ready, and `on_listening` (Uzyra's greeting) runs once,
+    through just before the first bot-ready, and `on_listening` (Uzywa's greeting) runs once,
     right after it.
     """
     original = rtvi.set_bot_ready

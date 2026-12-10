@@ -20,7 +20,7 @@ import {FeatureExplorer} from './src/components/home/procreate/FeatureExplorer';
 import {AppWindow} from './src/components/home/procreate/AppWindow';
 import {UnderTheHood} from './src/components/home/procreate/UnderTheHood';
 import {EmithShowcase} from './src/components/home/procreate/EmithShowcase';
-function Home(){return <main className="uz-home rita-cream edith-light edith-premium relative min-h-screen overflow-clip bg-black text-white" style={{fontFamily:'var(--font-grotesk)'}}><div className="qa-head">Above the section</div><FeatureExplorer/><AppWindow/><UnderTheHood/><EmithShowcase/><div className="qa-tail">Uzyra · Learn at your pace</div></main>}
+function Home(){return <main className="uz-home rita-cream edith-light edith-premium relative min-h-screen overflow-clip bg-black text-white" style={{fontFamily:'var(--font-grotesk)'}}><div className="qa-head">Above the section</div><FeatureExplorer/><AppWindow/><UnderTheHood/><EmithShowcase/><div className="qa-tail">Uzywa · Learn at your pace</div></main>}
 const router = createRouter({routeTree: createRootRoute({component: Home}), history: createMemoryHistory({initialEntries:['/']})});
 createRoot(document.getElementById('app')).render(<RouterProvider router={router}/>);
 `;
@@ -180,7 +180,7 @@ const colours = (page, selector) =>
       return true;
     };
     for (const el of section.querySelectorAll("*")) {
-      // Uzyra herself is blue (#3C82F6); everything else is black, white and greys.
+      // Uzywa herself is blue (#3C82F6); everything else is black, white and greys.
       if (el.closest(".uz-cube")) continue;
       const s = getComputedStyle(el);
       for (const prop of [
