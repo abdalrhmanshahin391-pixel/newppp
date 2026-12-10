@@ -88,7 +88,10 @@ export const boardMakeCards = createServerFn({ method: "POST" })
         ask(
           key,
           system +
-            "\nFor this grammar board a rule itself can be a card, even without examples. Copy the selected rule or key term on the front and explain its use on the back. For Arabic selections copy the selected Arabic phrase and give its equivalent or a usage example on the back.",
+            // Dec 2026: "for Arabic selections copy the Arabic phrase" made a board's table of
+            // Arabic | English give Arabic fronts with Arabic meanings. The front is always the
+            // language being learned (cleanCards also drops an Arabic front).
+            "\nFor this grammar board a rule itself can be a card, even without examples. Copy the selected rule or key term on the front and explain its use on the back. When the board pairs Arabic with the language being learned (a table with an Arabic column), the front is always the side in the language being learned and the back its Arabic meaning: never an Arabic phrase on the front.",
           user,
           3500,
           budgetMs,

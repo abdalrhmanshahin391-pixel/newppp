@@ -466,6 +466,9 @@ export function cleanCards(
     const back = shorten(card?.back, long ? SENTENCE_LIMITS.back : CARD_LIMITS.back);
     let note = shorten(joinBrokenWords(String(card?.note ?? "")), CARD_LIMITS.note);
     if (!front || !back) continue;
+    // The front is the language being learned: an Arabic front (with an Arabic meaning on the
+    // back) teaches nothing (Dec 2026, a board's Arabic | English table).
+    if (mostlyArabic(front)) continue;
     const key = looseText(front);
     if (!key || seen.has(key)) continue;
     if (looseText(back) === key) continue;
@@ -496,6 +499,13 @@ export function cleanCards(
     .map((card, index) => ({ card, at: places[index], index }))
     .sort((a, b) => a.at - b.at || a.index - b.index)
     .map(({ card }) => card);
+}
+
+/** More Arabic letters than Latin ones: an Arabic phrase, not a word of the language learned. */
+export function mostlyArabic(text: string): boolean {
+  const arabic = (text.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g) ?? []).length;
+  const latin = (text.match(/\p{Script=Latin}/gu) ?? []).length;
+  return arabic > latin;
 }
 
 /** The cards of two model replies as one list (the first reply's first). */
@@ -646,6 +656,7 @@ Return ONLY JSON: {"cards":[{"front":"...","back":"...","note":"..."}]}
 Rules:
 - Aim for ${limit} cards (never more). Choose the ${limit} most useful for a learner: the harder, less common words and the expressions worth knowing. Most texts of this length have ${limit}: count the phrasal verbs, fixed expressions and words used together, not only single hard words. Give fewer only when the text really has fewer worth learning; leave out easy everyday words a learner already knows (book, most, written, things, place). Return {"cards":[]} only when nothing fits.
 - Look for: less common or hard words; phrasal verbs (look after, give up); fixed expressions and idioms (for its own sake, in the long run); words that are used together (take place, make a decision, a subordinate place); in German, nouns with their article and verbs with their preposition.
+- The front is always in the language being learned (English or German), never Arabic. When the SELECTED TEXT pairs Arabic with it (a table with an Arabic column, a word and its translation), the front is the side in the language being learned and the Arabic side only tells you the meaning.
 - The front is copied as written in the SELECTED TEXT: one word or a short expression of at most ${TERM_MAX_WORDS} words. Never a whole sentence. A word broken at a line end with a hyphen ("dis- cusses") is one word: write it whole ("discusses").
 - Leave out names of people and places, numbers, and very common little words (the, a, and, is, to, der, und, ist, ich).
 - The back is the meaning it has in THIS text, in short simple Arabic (Jordanian wording is fine), at most 120 characters. When the front is a changed form (a plural, a past, -ing, -s, a conjugated verb), end the back with its dictionary form in brackets, for example "بيناقش (discuss)". No markdown.
@@ -664,6 +675,7 @@ Return ONLY JSON: {"cards":[{"front":"...","back":"...","note":"..."}]}
 Rules:
 - Make up to ${limit} cards: one for each sentence of the SELECTED TEXT that teaches something (most do); skip only a sentence with nothing to learn. Return {"cards":[]} when nothing fits.
 - Prefer whole sentences of the SELECTED TEXT, one card each, so the learner practises them in context.
+- The front is never Arabic. When the SELECTED TEXT pairs Arabic with the language being learned (a table with an Arabic column, a phrase and its translation), the front is the side in the language being learned and the back its Arabic meaning, which the Arabic side gives you.
 - The front must be copied exactly as it is written in the SELECTED TEXT (or, for a selected rule, its example sentences in the STUDY CONTEXT). Never invent a word or sentence that is not there. A word broken at a line end with a hyphen ("dis- cusses") is one word: write it whole ("discusses").
 - Good cards: a word or expression and its meaning (Guten Morgen -> صباح الخير); a full example sentence and its meaning (She studies at night -> هي بتدرس بالليل); words from a table.
 - A grammar rule, an explanation or a spelling pattern is NOT a card by itself. If the selected rule has example sentences, make cards from those sentences, and put the pattern they show in "note" (for example "study -> studies: y بتصير ies").

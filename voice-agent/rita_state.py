@@ -184,8 +184,6 @@ class RitaSessionState:
     last_act: Act = Act.OTHER
     clarification_count: int = 0
     stop_count: int = 0
-    # How many words are in the learner's list on screen (None until the page reports it).
-    learning_count: int | None = None
     # The learner asked how to say something; the reply stays in their own language.
     asked_how_to_say: bool = False
     # Uzyra has already spoken (or been greeted by the scripted hello).

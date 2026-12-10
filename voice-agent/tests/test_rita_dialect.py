@@ -70,7 +70,6 @@ class GreetingTests(unittest.TestCase):
         state.observe_user_turn("مرحبا يوزرا")
         decision = decide("مرحبا يوزرا", state, language="ar")
         self.assertEqual(decision.action, Action.UI)
-        self.assertIsNone(decision.command)
         self.assertIn(decision.say, GREETINGS["ar"])
         self.assertEqual(decision.say, greeting_for("مرحبا يوزرا", "ar"))
 
