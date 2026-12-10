@@ -1,62 +1,60 @@
-/* Emith top-ups on the pricing page: a ticket. A grey body in the plans' card colour with a faint
-   blue dot field behind Emith, white pills for the facts, and a blue stub with the price and a white
-   pill, torn along a dashed seam with two round notches. Emith stands on the body's bottom edge,
-   her bulb above the card. Logical sides throughout, so the ticket mirrors on right-to-left pages. */
+/* Emith top-up: a grey card in the plans' colour. Emith stands at the start, the text in the middle,
+   and a white builder panel at the end: a − / + stepper over a 20-step meter (250 requests a step),
+   the price that follows it, and the ink pill. Logical sides, so it mirrors on right-to-left pages. */
 .et {
   --et-ink: var(--pro-ink, #121117);
   --et-card: var(--pro-card, #f4f4f8);
   --et-blue: var(--rita-green, #2b6df0);
   --et-blue-deep: var(--rita-green-deep, #2563eb);
-  --et-soft: color-mix(in oklab, var(--et-ink) 62%, transparent);
-  --et-seam: 280px;
-  --et-notch: 13px;
-  /* where the seam is cut, from the left edge */
-  --et-cut: calc(100% - var(--et-seam));
+  --et-soft: color-mix(in oklab, var(--et-ink) 58%, transparent);
+  --et-line: color-mix(in oklab, var(--et-ink) 8%, transparent);
   position: relative;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) minmax(0, 440px);
+  align-items: stretch;
+  gap: 0 32px;
   margin-top: 44px;
+  padding: 28px;
+  padding-inline-start: 0;
+  border-radius: 24px;
+  background: var(--et-card);
   color: var(--et-ink);
 }
-.et:dir(rtl) {
-  --et-cut: var(--et-seam);
-}
-.et-ticket {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--et-seam);
-  min-height: 184px;
-  overflow: hidden;
-  border-radius: 24px;
-  /* two notches on the seam: one at the top edge, one at the bottom */
-  mask:
-    radial-gradient(circle var(--et-notch) at var(--et-cut) 0, #0000 98%, #000) top / 100% 51%
-      no-repeat,
-    radial-gradient(circle var(--et-notch) at var(--et-cut) 100%, #0000 98%, #000) bottom / 100% 51%
-      no-repeat;
-}
-.et-body {
+
+/* Emith, standing on the card's bottom edge; she cheers on hover and when the amount changes */
+.et-emith {
   position: relative;
-  padding-block: 30px;
-  padding-inline: 220px 36px;
-  background: var(--et-card);
-}
-.et-body::before {
-  /* the dot field, in blue, behind Emith */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgb(43 109 240 / 0.16) 1px, transparent 1.4px);
-  background-size: 14px 14px;
-  mask-image: linear-gradient(to right, #000, transparent 34%);
+  align-self: end;
+  justify-self: end;
+  width: 150px;
+  aspect-ratio: 568 / 694;
+  margin-bottom: -28px;
   pointer-events: none;
 }
-.et-body:dir(rtl)::before {
-  mask-image: linear-gradient(to left, #000, transparent 34%);
+.et-emith img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 180ms ease;
 }
-.et-kicker,
-.et-name,
-.et-line,
-.et-facts,
-.et-note {
-  position: relative;
+.et-emith-cheer {
+  opacity: 0;
+}
+.et[data-cheer="true"] .et-emith-cheer {
+  opacity: 1;
+}
+.et[data-cheer="true"] .et-emith-idea {
+  opacity: 0;
+}
+
+.et-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-block: 4px;
 }
 .et-kicker {
   display: flex;
@@ -72,7 +70,6 @@
   padding: 3px 11px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: inset 0 0 0 1px rgb(43 109 240 / 0.18);
   color: var(--et-blue-deep);
   font-size: 12.5px;
   font-weight: 500;
@@ -84,159 +81,223 @@
   line-height: 18.75px;
 }
 .et-name {
-  margin: 12px 0 0;
-  font-size: clamp(26px, 3vw, 32px);
+  margin: 14px 0 0;
+  font-size: clamp(28px, 3vw, 34px);
   font-weight: 450;
   line-height: 1.1;
   letter-spacing: -0.035em;
 }
 .et-line {
-  max-width: 34rem;
-  margin: 6px 0 0;
+  max-width: 30rem;
+  margin: 8px 0 0;
   color: var(--et-soft);
   font-size: 14.5px;
   line-height: 1.5;
 }
 .et-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 18px 0 0;
+  display: grid;
+  gap: 9px;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
 .et-facts li {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding-block: 6px;
-  padding-inline: 10px 12px;
-  border-radius: 999px;
-  background: #fff;
-  color: color-mix(in oklab, var(--et-ink) 85%, transparent);
-  font-size: 13px;
-  line-height: 1.3;
+  gap: 10px;
+  color: color-mix(in oklab, var(--et-ink) 86%, transparent);
+  font-size: 14px;
+  line-height: 1.4;
 }
 .et-facts svg {
   flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #fff;
   color: var(--et-blue);
 }
 .et-note {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   color: var(--et-ink);
   font-size: 13px;
   font-weight: 500;
   line-height: 1.45;
 }
-/* The stub: price and pill on Uzyra's blue */
-.et-stub {
-  position: relative;
+
+/* The builder: white panel, stepper, meter, price and pill */
+.et-panel {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-  padding: 28px 30px;
-  background: linear-gradient(155deg, #3b7cf5 0%, var(--et-blue-deep) 100%);
-  color: #fff;
+  gap: 18px;
+  padding: 22px 22px 20px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(18 17 23 / 0.05),
+    0 12px 32px -16px rgb(18 17 23 / 0.18);
 }
-.et-stub::before {
-  /* the dashed seam, between the notches */
-  content: "";
-  position: absolute;
-  inset-block: calc(var(--et-notch) + 8px);
-  inset-inline-start: -1px;
-  width: 2px;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.55) 0 6px,
-    transparent 6px 12px
-  );
-}
-.et-stub::after {
-  /* a faint white dot field, strongest at the far edge */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1.4px);
-  background-size: 14px 14px;
-  mask-image: linear-gradient(to left, #000, transparent 80%);
-  pointer-events: none;
-}
-.et-stub:dir(rtl)::after {
-  mask-image: linear-gradient(to right, #000, transparent 80%);
-}
-.et-price {
-  position: relative;
-  z-index: 1;
+.et-panel-head {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0;
+  color: var(--et-soft);
+  font-size: 13px;
+  line-height: 1.4;
 }
-.et-price span {
-  font-size: 48px;
+.et-panel-head b {
+  color: var(--et-ink);
+  font-weight: 500;
+}
+.et-step {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+}
+.et-step-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--et-card);
+  color: var(--et-ink);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+.et-step-btn:hover:not(:disabled) {
+  background: #e9e9f0;
+}
+.et-step-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.et-step-btn:disabled {
+  color: color-mix(in oklab, var(--et-ink) 25%, transparent);
+  cursor: default;
+}
+.et-step-btn:focus-visible,
+.et-buy:focus-visible {
+  outline: 2px solid var(--et-blue);
+  outline-offset: 3px;
+}
+.et-amount {
+  margin: 0;
+  text-align: center;
+}
+.et-amount b {
+  display: block;
+  font-size: 40px;
   font-weight: 450;
   line-height: 1.1;
   letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
 }
-.et-price small {
-  color: rgb(255 255 255 / 0.75);
-  font-size: 14.5px;
+.et-amount span {
+  color: var(--et-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* 20 steps; a transparent range input over them takes taps, drags and keys */
+.et-meter {
+  position: relative;
+  height: 30px;
+}
+.et-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--et-steps, 20), minmax(0, 1fr));
+  gap: 4px;
+  height: 100%;
+}
+.et-bars i {
+  border-radius: 5px;
+  background: #ececf2;
+  transition: background-color 160ms ease;
+}
+.et-bars i[data-on="true"] {
+  background: linear-gradient(180deg, #4a85f6, var(--et-blue-deep));
+}
+.et-range {
+  position: absolute;
+  inset: -8px 0;
+  width: 100%;
+  height: calc(100% + 16px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.et-range:focus-visible + .et-bars {
+  outline: 2px solid var(--et-blue);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.et-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -10px;
+  color: var(--et-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.et-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--et-line);
+}
+.et-price {
+  margin: 0;
+  min-width: 0;
+}
+.et-price b {
+  display: block;
+  font-size: 32px;
+  font-weight: 450;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.et-price span {
+  color: var(--et-soft);
+  font-size: 12.5px;
+  line-height: 1.4;
 }
 .et-buy {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: 48px;
-  padding-inline: 22px;
+  padding-inline: 24px;
+  border: 0;
   border-radius: 999px;
-  background: #fff;
-  color: var(--et-ink);
+  background: var(--et-ink);
+  color: #fff;
+  font: inherit;
   font-size: 14.5px;
   font-weight: 500;
   white-space: nowrap;
-  transition:
-    transform 150ms ease,
-    background-color 150ms ease;
-}
-.et-buy:hover {
-  background: #eef3fe;
+  cursor: pointer;
+  transition: transform 150ms ease;
 }
 .et-buy:active {
   transform: scale(0.98);
-}
-.et-buy:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
 }
 .et-buy svg {
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .et-buy svg:dir(rtl) {
   transform: scaleX(-1);
-}
-/* Emith, standing on the body's bottom edge; she cheers on hover */
-.et-emith {
-  position: absolute;
-  inset-inline-start: 44px;
-  bottom: 0;
-  height: 212px;
-  aspect-ratio: 568 / 694;
-  pointer-events: none;
-}
-.et-emith img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: opacity 200ms ease;
-}
-.et-emith-cheer {
-  opacity: 0;
 }
 @media (hover: hover) {
   .et:hover .et-emith-cheer {
@@ -245,80 +306,75 @@
   .et:hover .et-emith-idea {
     opacity: 0;
   }
-  .et:hover .et-buy svg {
+  .et-buy:hover svg {
     transform: translateX(3px);
   }
-  .et:hover .et-buy svg:dir(rtl) {
+  .et-buy:hover svg:dir(rtl) {
     transform: scaleX(-1) translateX(3px);
   }
 }
 
-/* Phones and narrow tablets: the stub under the body, Emith over the top corner */
-@media (max-width: 900px) {
+/* Tablets: Emith leaves the row and peeks over the top end corner */
+@media (max-width: 1060px) {
   .et {
-    --et-stub: 96px;
-    margin-top: 72px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    padding-inline-start: 28px;
+    margin-top: 76px;
   }
-  .et-ticket {
+  .et-emith {
+    position: absolute;
+    inset-inline-end: 28px;
+    top: -58px;
+    width: 92px;
+    margin: 0;
+  }
+  .et-panel-head {
+    padding-inline-end: 84px;
+  }
+}
+/* Phones: the panel under the text */
+@media (max-width: 760px) {
+  .et {
     grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    mask:
-      radial-gradient(circle var(--et-notch) at 0 calc(100% - var(--et-stub)), #0000 98%, #000)
-        left / 51% 100% no-repeat,
-      radial-gradient(circle var(--et-notch) at 100% calc(100% - var(--et-stub)), #0000 98%, #000)
-        right / 51% 100% no-repeat;
+    gap: 22px;
+    padding: 24px 16px 16px;
   }
-  .et-body {
-    padding: 26px 22px 24px;
-  }
-  .et-body::before {
-    mask-image: linear-gradient(to left, #000, transparent 50%);
-  }
-  .et-body:dir(rtl)::before {
-    mask-image: linear-gradient(to right, #000, transparent 50%);
+  .et-text {
+    padding-inline: 6px;
   }
   .et-kicker,
   .et-name {
-    padding-inline-end: 104px;
+    padding-inline-end: 96px;
   }
-  .et-stub {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    height: var(--et-stub);
-    padding-block: 0;
-    padding-inline: 22px 18px;
+  .et-emith {
+    inset-inline-end: 18px;
   }
-  .et-stub::before {
-    inset-block: -1px auto;
-    inset-inline: calc(var(--et-notch) + 8px);
-    width: auto;
-    height: 2px;
-    background: repeating-linear-gradient(
-      to right,
-      rgb(255 255 255 / 0.55) 0 6px,
-      transparent 6px 12px
-    );
+  .et-panel-head {
+    padding-inline-end: 0;
   }
-  .et-price span {
-    font-size: 40px;
+  .et-panel {
+    padding: 18px 16px 16px;
+  }
+  .et-amount b {
+    font-size: 36px;
+  }
+  .et-bars {
+    gap: 3px;
+  }
+  .et-price b {
+    font-size: 28px;
   }
   .et-buy {
     padding-inline: 20px;
-  }
-  .et-emith {
-    inset-inline: auto 16px;
-    top: -46px;
-    bottom: auto;
-    height: 140px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .et-emith img,
+  .et-bars i,
   .et-buy,
-  .et-buy svg {
+  .et-buy svg,
+  .et-step-btn {
     transition: none;
   }
 }

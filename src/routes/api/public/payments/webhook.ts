@@ -56,15 +56,24 @@ async function emithPackForPrice(priceId?: string | null) {
 }
 
 /**
- * An Emith top-up paid for: its requests, once per payment (emith_pack_grant). The learner's plan
- * stays as it is.
+ * An Emith top-up paid for: its requests times the steps bought (the item's quantity), once per
+ * payment (emith_pack_grant). The learner's plan stays as it is. One step is sent without a
+ * quantity, so it works before 20261210150000_emith_top_up_any_amount.sql too.
  */
-async function grantEmithPack(userId: string, slug: string, transactionId: string, env: PaddleEnv) {
+async function grantEmithPack(
+  userId: string,
+  slug: string,
+  transactionId: string,
+  env: PaddleEnv,
+  quantity: number,
+) {
+  const steps = Number.isInteger(quantity) && quantity > 1 ? quantity : 1;
   const { error } = await (getSupabase() as any).rpc("emith_pack_grant", {
     p_user: userId,
     p_pack: slug,
     p_transaction: transactionId,
     p_environment: env,
+    ...(steps > 1 ? { p_quantity: steps } : {}),
   });
   if (error) throw new Error(`Emith top-up not recorded: ${error.message}`);
 }
@@ -146,7 +155,7 @@ async function handleTransactionCompleted(data: any, env: PaddleEnv) {
   // An Emith top-up adds requests and never changes the plan.
   const pack = await emithPackForPrice(priceId);
   if (pack) {
-    await grantEmithPack(userId, pack.slug, data.id, env);
+    await grantEmithPack(userId, pack.slug, data.id, env, Number(item?.quantity ?? 1));
     await recordWebhookPaymentMethod(userId, data, env);
     return;
   }

@@ -3,7 +3,6 @@ import { useGroqRequests } from "@/hooks/useGroqRequests";
 import { useEmithPack } from "@/hooks/useEmithPack";
 import { useUiLanguage } from "@/components/language/useUiLanguage";
 import { boughtLeft, groqRequestLevel } from "@/lib/groq-requests";
-import { packPrice } from "@/lib/emith-packs";
 
 /**
  * Emith requests left this month (written answers: books, exercises, games, the board; a board in
@@ -92,13 +91,7 @@ export function EmithRequests() {
           search={{ pack: pack.slug } as never}
           className="mt-1 inline-flex min-h-9 w-full items-center justify-center rounded-full bg-[var(--pp-ink,#121117)] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-black"
         >
-          {ar ? (
-            <>
-              اشحن {pack.requests} طلب بـ<bdi dir="ltr">{packPrice(pack)}</bdi>
-            </>
-          ) : (
-            `Top up ${pack.requests} for ${packPrice(pack)}`
-          )}
+          {ar ? "اشحن طلبات Emith" : "Top up Emith"}
         </Link>
       )}
     </div>

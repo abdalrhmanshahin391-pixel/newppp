@@ -865,3 +865,47 @@
     transition: none !important;
   }
 }
+
+/* An Emith top-up: how many, in steps of the pack, in place of the plan switcher. */
+.co-qty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 20px;
+}
+.co-qty > button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--co-dark-line);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff !important;
+  cursor: pointer;
+  transition: background 0.25s var(--co-ease);
+}
+.co-qty > button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+.co-qty > button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.co-qty > button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.co-qty > span {
+  min-width: 9.5em;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.co-qty > small {
+  flex-basis: 100%;
+  color: var(--co-dark-muted);
+  font-size: 13px;
+}

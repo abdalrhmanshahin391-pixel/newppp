@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { centsPerRequest, isPaidPlan, mainPack, packPrice, topUpHref } from "./emith-packs.ts";
+import {
+  centsPerRequest,
+  clampSteps,
+  isPaidPlan,
+  mainPack,
+  maxSteps,
+  packPrice,
+  stepsTotal,
+  topUpHref,
+} from "./emith-packs.ts";
 import {
   EMITH_BOARD_REQUESTS,
   boughtLeft,
@@ -23,6 +32,21 @@ test("a top-up reads as its price and what one request costs", () => {
   assert.equal(packPrice({ price_cents: 300, currency: "JOD" }), "JD 3");
   assert.equal(centsPerRequest(pack), "1.2¢");
   assert.equal(topUpHref(pack), "/checkout?pack=emith_250");
+});
+
+test("a top-up is bought in steps: 250 for $3, 500 for $6, up to the pack's most", () => {
+  assert.equal(maxSteps(pack), 20);
+  assert.equal(maxSteps({ max_quantity: 40 }), 40);
+  assert.equal(maxSteps({ max_quantity: 500 }), 100);
+  assert.equal(clampSteps(pack, 2), 2);
+  assert.equal(clampSteps(pack, 0), 1);
+  assert.equal(clampSteps(pack, 99), 20);
+  assert.equal(clampSteps(pack, "4"), 4);
+  assert.equal(clampSteps(pack, "x"), 1);
+  assert.deepEqual(stepsTotal(pack, 2), { requests: 500, price_cents: 600, currency: "USD" });
+  assert.equal(packPrice(stepsTotal(pack, 20)), "$60");
+  assert.equal(topUpHref(pack, 1), "/checkout?pack=emith_250");
+  assert.equal(topUpHref(pack, 4), "/checkout?pack=emith_250&qty=4");
 });
 
 test("the pack on sale is the first real one", () => {

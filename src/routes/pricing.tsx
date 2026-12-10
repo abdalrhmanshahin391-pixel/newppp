@@ -1,7 +1,7 @@
 import { BooksReaderCard } from "@/components/pricing/BooksReaderCard";
 import { EmithTopUpCard } from "@/components/pricing/EmithTopUpCard";
 import { listEmithPacks } from "@/lib/emith-packs.functions";
-import { isPaidPlan, mainPack, packPrice, type EmithPack } from "@/lib/emith-packs";
+import { isPaidPlan, mainPack, packPrice, topUpHref, type EmithPack } from "@/lib/emith-packs";
 import { EMITH_BOARD_REQUESTS } from "@/lib/groq-requests";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -237,7 +237,7 @@ const QUESTIONS: {
   {
     q: "What if my Emith requests run out?",
     a: (pack) =>
-      `Calls go on as usual, without new boards, and Emith's written answers wait until the 1st. Or top up: on a paid plan you can add ${pack.requests.toLocaleString("en-US")} Emith requests for ${packPrice(pack)} at any time. Top-ups are used after your monthly requests and don't expire while you're subscribed.`,
+      `Calls go on as usual, without new boards, and Emith's written answers wait until the 1st. Or top up: on a paid plan you can add Emith requests at any time, ${packPrice(pack)} for every ${pack.requests.toLocaleString("en-US")}, as many as you need, and buy again whenever you like. Top-ups are used after your monthly requests and don't expire while you're subscribed.`,
     topUp: true,
   },
   {
@@ -460,17 +460,20 @@ function PricingPage() {
 
   // Top-ups are for subscribers: null while that is not known (signed out, or still loading).
   const subscriber = mine ? Boolean((mine as any).is_admin || isPaidPlan(mine.plan)) : null;
-  const buyTopUp = () => {
+  const buyTopUp = (steps: number) => {
     if (demo || !topUp) return;
     if (!user) {
-      navigate({ to: "/register", search: { next: `/checkout?pack=${topUp.slug}` } as any });
+      navigate({ to: "/register", search: { next: topUpHref(topUp, steps) } as any });
       return;
     }
     if (subscriber === false) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    navigate({ to: "/checkout", search: { pack: topUp.slug } as any });
+    navigate({
+      to: "/checkout",
+      search: (steps > 1 ? { pack: topUp.slug, qty: steps } : { pack: topUp.slug }) as any,
+    });
   };
 
   const buy = (p: FullPlan) => {
@@ -737,9 +740,8 @@ function PricingPage() {
 
         {!isLoading && topUp && !lifetime && live.length > 0 && (
           <EmithTopUpCard
-            requests={topUp.requests}
-            price={packPrice(topUp)}
-            boards={Math.floor(topUp.requests / EMITH_BOARD_REQUESTS)}
+            pack={topUp}
+            boardRequests={EMITH_BOARD_REQUESTS}
             cta={subscriber === false ? "Choose a plan first" : "Top up"}
             note={
               subscriber === false

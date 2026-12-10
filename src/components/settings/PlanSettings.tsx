@@ -333,8 +333,8 @@ function EmithTopUpRow({ lang, paid }: { lang: SettingsLang; paid: boolean }) {
       label={t(lang, "Emith top-up", "شحن طلبات Emith")}
       hint={t(
         lang,
-        `${format(pack.requests)} Emith requests for ${price}, used after your monthly ones. They don't expire while you're subscribed.`,
-        `${format(pack.requests)} طلب Emith بـ${price}، بتنصرف بعد طلبات الشهر وما بتنتهي طول ما اشتراكك شغال.`,
+        `${price} for every ${format(pack.requests)} Emith requests, as many as you need and as often as you like. Used after your monthly ones; they don't expire while you're subscribed.`,
+        `كل ${format(pack.requests)} طلب Emith بـ${price}، قد ما بدك وكل ما بدك. بتنصرف بعد طلبات الشهر وما بتنتهي طول ما اشتراكك شغال.`,
       )}
     >
       <p>
@@ -355,13 +355,7 @@ function EmithTopUpRow({ lang, paid }: { lang: SettingsLang; paid: boolean }) {
           search={{ pack: pack.slug } as never}
           className="settings-button settings-button-primary settings-top-up"
         >
-          {lang === "ar" ? (
-            <>
-              اشحن {pack.requests} طلب بـ<bdi dir="ltr">{price}</bdi>
-            </>
-          ) : (
-            `Top up ${pack.requests} for ${price}`
-          )}
+          {t(lang, "Top up Emith", "اشحن طلبات Emith")}
         </Link>
       ) : (
         <p className="settings-hint">
