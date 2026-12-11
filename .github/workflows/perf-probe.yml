@@ -1,6 +1,7 @@
 name: Live speed probe
 # Measures the published site as a phone, a laptop and an iPhone (scripts/perf-probe.mjs) and with
-# Lighthouse. Read-only: it only opens pages.
+# Lighthouse, or (plan "attribution") finds which parts of the home page cost the frames
+# (scripts/perf-attribution.mjs). Read-only: it only opens pages.
 on:
   push:
     branches: ["claude/perf-probe"]
@@ -9,27 +10,44 @@ on:
       url:
         description: "Site to measure"
         default: "https://ritajet.com"
+      plan:
+        description: "probe or attribution"
+        default: "probe"
 permissions:
   contents: read
+env:
+  URL: ${{ inputs.url || 'https://ritajet.com' }}
+  PLAN: ${{ inputs.plan || 'attribution' }}
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      URL: ${{ inputs.url || 'https://ritajet.com' }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: First byte, cold and warm
+        run: |
+          curl -sI "$URL/" | grep -iE "^(server|cache-control|cf-|age|x-|content-encoding|vary)" || true
+          for round in 1 2 3; do
+            for path in / /pricing /learn /about /favicon.svg; do
+              curl -s -o /dev/null -w "round $round  %{http_code}  connect %{time_connect}s  tls %{time_appconnect}s  first byte %{time_starttransfer}s  total %{time_total}s  ${path}\n" "$URL$path?probe=$RANDOM"
+            done
+            sleep 20
+          done
       - name: Browsers
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1
           npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium webkit
+      - name: Attribution
+        if: env.PLAN == 'attribution'
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-attribution.mjs
       - name: Timing, main-thread work and frames
+        if: env.PLAN == 'probe'
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-probe.mjs
       - name: Lighthouse
-        if: always()
+        if: env.PLAN == 'probe'
         run: |
           mkdir -p output/perf-probe
           for spec in "phone::/" "laptop:--preset=desktop:/" "phone-learn::/learn"; do
@@ -45,6 +63,7 @@ jobs:
           path: output/perf-probe/
           if-no-files-found: ignore
   bundle:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
