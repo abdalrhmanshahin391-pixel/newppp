@@ -1,0 +1,46 @@
+name: Live speed probe
+# Measures the published site as a phone, a laptop and an iPhone (scripts/perf-probe.mjs) and with
+# Lighthouse. Read-only: it only opens pages.
+on:
+  push:
+    branches: ["claude/perf-probe"]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Site to measure"
+        default: "https://ritajet.com"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      URL: ${{ inputs.url || 'https://ritajet.com' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium webkit
+      - name: Timing, main-thread work and frames
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-probe.mjs
+      - name: Lighthouse
+        if: always()
+        run: |
+          mkdir -p output/perf-probe
+          for spec in "phone::/" "laptop:--preset=desktop:/" "phone-learn::/learn"; do
+            name="${spec%%:*}"; rest="${spec#*:}"; preset="${rest%%:*}"; path="${rest#*:}"
+            npx -y lighthouse@12 "$URL$path" $preset --quiet --output=json --output=html \
+              --output-path="output/perf-probe/lh-$name" --chrome-flags="--headless=new --no-sandbox" || true
+          done
+          node scripts/perf-probe-lighthouse.mjs output/perf-probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-probe
+          path: output/perf-probe/
+          if-no-files-found: ignore
