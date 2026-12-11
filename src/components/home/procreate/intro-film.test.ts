@@ -9,8 +9,10 @@ import {
   Glide,
   power2Out,
   power3Out,
+  prepareRing,
   ringDots,
   ringPoint,
+  ringPoints,
   scrollProgress,
   SCROLL,
 } from "./intro-film.ts";
@@ -126,4 +128,22 @@ test("the ring is a closed loop that turns and has a near and a far side", () =>
   const a = ringPoint(0, 0, 0);
   const b = ringPoint(0, 0, 4);
   assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 0.1, "it turns with time");
+});
+
+test("the prepared ring draws the same dots as ringPoint, without trigonometry per dot", () => {
+  const dots = ringDots();
+  const prep = prepareRing(dots);
+  const out = new Float64Array(prep.count * 4);
+  for (const time of [0, 0.37, 4, 61.5, 1234.567]) {
+    ringPoints(prep, time, out);
+    for (let i = 0; i < dots.length; i += 1) {
+      const d = dots[i];
+      const p = ringPoint(d.u, d.v, time);
+      const shimmer = 0.7 + 0.3 * Math.sin(d.phase + time * 0.9);
+      assert.ok(close(out[i * 4], p.x, 1e-9), `x of dot ${i} at ${time}`);
+      assert.ok(close(out[i * 4 + 1], p.y, 1e-9), `y of dot ${i} at ${time}`);
+      assert.ok(close(out[i * 4 + 2], p.near, 1e-9), `near of dot ${i} at ${time}`);
+      assert.ok(close(out[i * 4 + 3], shimmer, 1e-9), `shimmer of dot ${i} at ${time}`);
+    }
+  }
 });

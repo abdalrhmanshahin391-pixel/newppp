@@ -467,7 +467,8 @@ Page `#fff`; dark device screen `linear-gradient(162deg, #26252e, #121117)`.
 - Body and UI: Figtree. Headlines: Inter Tight, weight 700, letter-spacing `-0.035em`,
   `text-wrap: balance`.
 - Arabic: Graphik Arabic (Commercial Type, licensed by the owner), our own files in
-  `public/fonts/arabic` (400 and 700; 500 shows as 400, 600 and up as 700). It is the family
+  `src/assets/fonts` (hashed, kept by browsers for a year; 400 and 700; 500 shows as 400, 600 and
+  up as 700; the board's download reads the hashed address from the `@font-face` rule). It is the family
   "Uzyra Arabic", limited to the Arabic Unicode ranges and first in every font stack, so Arabic
   letters always use it and Latin letters fall through to Figtree / Inter Tight. Never name another
   Arabic face (no Noto, no system fallback). The guide sheet and its PDF keep their own embedded
@@ -1961,8 +1962,8 @@ with up to 350 GPU layers. The fixes keep every animation and its look; they mak
   Google Fonts: no stylesheet from another domain before the first paint and no extra connections.
   The `@font-face` rules are Google's own (same files, weights and ranges), Latin and Latin
   Extended only; a sign from another range (≈, arrows) shows in the next font of the stack. No font
-  preload except the Arabic regular face: on a slow connection a big preloaded font delays the CSS
-  and JavaScript the first paint needs. Licences: `public/fonts/google/`.
+  preload except the Arabic regular face, and that one only on a page shown in Arabic: on a slow
+  connection a big preloaded font delays the CSS and JavaScript the first paint needs. Licences: `public/fonts/google/`.
 - **Toasts load on demand** (`src/lib/toast.ts`): import `toast` from `@/lib/toast`, never from
   `"sonner"`. Same calls (`toast.error(...)`, `toast(...)`); Sonner (33 KB) is fetched after the
   page is up, and a toast made before the toaster is on the page waits and is shown, not lost.
@@ -1987,6 +1988,37 @@ with up to 350 GPU layers. The fixes keep every animation and its look; they mak
   browser with the CPU not slowed. Rewriting `:is(...)` and `[class~=...]` selectors into plain
   class lists measured no gain, so do not churn CSS for it. (The minifier wraps a selector list that
   holds `:has()` in `:is()`.)
+
+### Second pass (Dec 2026)
+
+Measured on the live site from GitHub's machines (`claude/perf-probe`: Chromium as a phone with a
+4x slower processor, WebKit as an iPhone): the home page scrolled at 41 frames a second on the phone
+and 15–24 on WebKit, and at rest its main thread was busy about 90% of the time. Pausing CSS
+animations made the scroll smooth; the census of what ran found about 280 letter fades and 115
+typed letters at once. The fixes keep every animation and its look:
+
+- **Letter fades are colour fades** (`ag-motion.css`, `.uz-ag-letter`): each letter goes from
+  `color: transparent` to the text's own colour, never `opacity`. An opacity fade puts each letter on
+  its own GPU layer while it runs, a few hundred at once; a colour fade is drawn with the text. Tried
+  on the live page first: phone 41 → 58 frames a second, WebKit 15–24 → 33. Checks measure a
+  letter's colour alpha against its paragraph's. Typed letters (`visibility`) cost little and stay.
+- **The intro film's ring** (`intro-film.ts`, `prepareRing` / `ringPoints`): each dot's fixed sines
+  and cosines are worked out once; a frame only adds the turn with the angle-sum rule (no
+  trigonometry per dot; a test holds it equal to `ringPoint`). The card reads its place only after
+  a scroll or a resize (and twice a second), not on every frame, and its styles are written only
+  when they change. An unchanged style write still costs a style pass on the next frame.
+- **The cube's path numbers** (`formatCoord` in `mascot-shape.ts`) are written from the rounded
+  integer, the same text as `toFixed` (tested on a million values, halves included), about three
+  times faster; a cube writes a few hundred a frame.
+- **The statement's ripple** (`FeatureExplorer`) moves only the circles on or near the screen (a
+  phone shows four of the sixty-odd); only those get a GPU layer while it runs (`[data-near]`).
+- **The language splash loads on demand** (`LanguageSplashGate`): it is fetched once the page
+  has settled, not with every page's first script.
+- **The always-motion watcher** (`always-motion.ts`) scans the stylesheets again only when one is
+  added or a `<style>`'s own text changes, not on every text change (a scan reads about 5,000
+  rules).
+
+## Accessibility floor
 
 ## Accessibility floor
 

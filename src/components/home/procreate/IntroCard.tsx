@@ -10,8 +10,9 @@ import {
   Glide,
   power2Out,
   power3Out,
+  prepareRing,
   ringDots,
-  ringPoint,
+  ringPoints,
   scrollProgress,
   SCROLL,
 } from "./intro-film";
@@ -86,7 +87,9 @@ export function IntroCard() {
     if (!ctx) return;
 
     const dots = restDots();
-    const ring = ringDots();
+    // The ring's fixed sines and cosines, worked out once; each frame only adds the turn.
+    const ring = prepareRing(ringDots());
+    const ringAt = new Float64Array(ring.count * 4);
     // Fewer pixels on phones, and fewer still while frames are being dropped (see render-quality).
     const base = basePixelRatio();
     const pacer = new FramePacer();
@@ -112,6 +115,17 @@ export function IntroCard() {
       };
     };
 
+    // Styles are written only when they change: an unchanged write still makes the browser
+    // recompute styles on the next frame, every frame while the film runs.
+    const written = new Map<HTMLElement, Record<string, string>>();
+    const put = (el: HTMLElement, prop: "opacity" | "clipPath" | "transform", value: string) => {
+      let own = written.get(el);
+      if (!own) written.set(el, (own = {}));
+      if (own[prop] === value) return;
+      own[prop] = value;
+      el.style[prop] = value;
+    };
+
     // --- The film -------------------------------------------------------------------------
     let filmTime = still ? FILM.still : 0;
     let ringTime = 0;
@@ -128,14 +142,19 @@ export function IntroCard() {
       const cy = height / 2;
 
       if (started && s.ring > 0) {
-        for (const d of ring) {
-          const p = ringPoint(d.u, d.v, ringTime);
-          const shimmer = 0.7 + 0.3 * Math.sin(d.phase + ringTime * 0.9);
-          const alpha = s.ring * d.a * (0.06 + 0.5 * p.near) * shimmer;
+        ringPoints(ring, ringTime, ringAt);
+        for (let i = 0, o = 0; i < ring.count; i += 1, o += 4) {
+          const near = ringAt[o + 2];
+          const alpha = s.ring * ring.a[i] * (0.06 + 0.5 * near) * ringAt[o + 3];
           if (alpha < 0.01) continue;
-          const size = 1 + 1.5 * p.near;
+          const size = 1 + 1.5 * near;
           ctx.globalAlpha = alpha;
-          ctx.fillRect(cx + p.x * height - size / 2, cy + p.y * height - size / 2, size, size);
+          ctx.fillRect(
+            cx + ringAt[o] * height - size / 2,
+            cy + ringAt[o + 1] * height - size / 2,
+            size,
+            size,
+          );
         }
       }
 
@@ -166,11 +185,11 @@ export function IntroCard() {
       ctx.globalAlpha = 1;
 
       const shown = started ? s : filmAt(0);
-      markEl.style.opacity = String(shown.cube);
-      firstEl.style.clipPath = `inset(-25% ${(1 - shown.first) * 100}% -25% 0)`;
-      firstEl.style.opacity = String(Math.min(1, shown.first * 1.6));
-      secondEl.style.clipPath = `inset(-25% ${(1 - shown.second) * 100}% -25% 0)`;
-      secondEl.style.opacity = String(Math.min(1, shown.second * 1.6));
+      put(markEl, "opacity", String(shown.cube));
+      put(firstEl, "clipPath", `inset(-25% ${(1 - shown.first) * 100}% -25% 0)`);
+      put(firstEl, "opacity", String(Math.min(1, shown.first * 1.6)));
+      put(secondEl, "clipPath", `inset(-25% ${(1 - shown.second) * 100}% -25% 0)`);
+      put(secondEl, "opacity", String(Math.min(1, shown.second * 1.6)));
       // The live cube runs only once the dots have handed over (it starts from rest, like them).
       const wantLive = started && !still && s.t >= FILM.swap[0] && s.t < FILM.out[1];
       if (wantLive !== liveShown) {
@@ -180,14 +199,20 @@ export function IntroCard() {
     };
 
     // --- The scroll: the card catches up with the page over a second ---------------------
-    const mobile = () => window.innerWidth <= SCROLL.mobileMax;
     const catchUp = new Glide(0, SCROLL.catchUp, power3Out);
+    // The card's place and the window's width are read only after a scroll or a resize (and twice
+    // a second, for anything else that moves the page): reading them on every frame of the film
+    // (getBoundingClientRect, innerWidth) forced a layout each time.
+    let mobile = window.innerWidth <= SCROLL.mobileMax;
     const target = () =>
-      scrollProgress(sectionEl.getBoundingClientRect().top, window.innerHeight, mobile());
+      scrollProgress(sectionEl.getBoundingClientRect().top, window.innerHeight, mobile);
+    let goal = target();
+    let goalStale = false;
+    let goalAge = 0;
     const placeCard = () => {
-      cardEl.style.transform = still ? "" : `scale(${cardScale(catchUp.value, mobile())})`;
+      put(cardEl, "transform", still ? "" : `scale(${cardScale(catchUp.value, mobile)})`);
     };
-    catchUp.jump(target());
+    catchUp.jump(goal);
     placeCard();
 
     // --- The cursor pill (mouse and trackpad only) ---------------------------------------
@@ -262,7 +287,14 @@ export function IntroCard() {
         ringTime += dt;
       }
       if (!still) {
-        catchUp.set(target());
+        goalAge += dt;
+        if (goalStale || goalAge >= 0.5) {
+          mobile = window.innerWidth <= SCROLL.mobileMax;
+          goal = target();
+          goalStale = false;
+          goalAge = 0;
+        }
+        catchUp.set(goal);
         catchUp.step(dt);
         placeCard();
       }
@@ -293,6 +325,7 @@ export function IntroCard() {
     );
     nearby.observe(sectionEl);
     const onScroll = () => {
+      goalStale = true;
       if (pillShown) followPill();
       if (near) wake();
     };

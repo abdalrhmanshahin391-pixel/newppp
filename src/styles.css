@@ -23,11 +23,11 @@ body {
 }
 
 /* Arabic letters everywhere: Graphik Arabic (Commercial Type, licensed by the owner), served from
-   our own files. It covers only the Arabic ranges, so it sits first in every font stack and Latin
+   our own files (src/assets/fonts: hashed, so browsers keep them for a year). It covers only the Arabic ranges, so it sits first in every font stack and Latin
    text falls through to the stack's own font. Two weights: 500 renders with 400, 600+ with 700. */
 @font-face {
   font-family: "Uzyra Arabic";
-  src: url("/fonts/arabic/graphik-arabic-400.woff2") format("woff2");
+  src: url("./assets/fonts/graphik-arabic-400.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -35,7 +35,7 @@ body {
 }
 @font-face {
   font-family: "Uzyra Arabic";
-  src: url("/fonts/arabic/graphik-arabic-700.woff2") format("woff2");
+  src: url("./assets/fonts/graphik-arabic-700.woff2") format("woff2");
   font-style: normal;
   font-weight: 700;
   font-display: swap;

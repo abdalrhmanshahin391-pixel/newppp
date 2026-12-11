@@ -235,3 +235,82 @@ export function ringPoint(u: number, v: number, time: number) {
   const k = RING.camera / (RING.camera - z);
   return { x: x * k * 1.35, y: y * k, near: clamp01((z / (RING.radius + RING.tube) + 1) / 2) };
 }
+
+/** The ring's dots, prepared once for `ringPoints`: the sines and cosines that never change. */
+export type RingPrep = {
+  count: number;
+  /** cos u, sin u (the angle around the ring at time 0). */
+  cu: Float64Array;
+  su: Float64Array;
+  /** The distance from the centre and the height of each dot (from its angle across the tube). */
+  r: Float64Array;
+  z: Float64Array;
+  /** cos and sin of the shimmer phase, and the dot's own strength. */
+  cp: Float64Array;
+  sp: Float64Array;
+  a: Float64Array;
+};
+
+export function prepareRing(dots: { u: number; v: number; phase: number; a: number }[]): RingPrep {
+  const n = dots.length;
+  const prep: RingPrep = {
+    count: n,
+    cu: new Float64Array(n),
+    su: new Float64Array(n),
+    r: new Float64Array(n),
+    z: new Float64Array(n),
+    cp: new Float64Array(n),
+    sp: new Float64Array(n),
+    a: new Float64Array(n),
+  };
+  for (let i = 0; i < n; i += 1) {
+    const d = dots[i];
+    prep.cu[i] = Math.cos(d.u);
+    prep.su[i] = Math.sin(d.u);
+    prep.r[i] = RING.radius + RING.tube * Math.cos(d.v);
+    prep.z[i] = RING.tube * Math.sin(d.v);
+    prep.cp[i] = Math.cos(d.phase);
+    prep.sp[i] = Math.sin(d.phase);
+    prep.a[i] = d.a;
+  }
+  return prep;
+}
+
+const TILT_COS = Math.cos(RING.tilt);
+const TILT_SIN = Math.sin(RING.tilt);
+const ROLL_COS = Math.cos(RING.roll);
+const ROLL_SIN = Math.sin(RING.roll);
+
+/**
+ * Every ring dot at `time`, the same as `ringPoint` (and the shimmer the film draws with) but with
+ * no sine or cosine per dot: the turn and the shimmer are added to each dot's own angle with the
+ * angle-sum rule. Writes x, y, near and shimmer (0.4–1) for dot i at out[4i .. 4i+3].
+ */
+export function ringPoints(prep: RingPrep, time: number, out: Float64Array) {
+  const turn = time * RING.speed;
+  const ct = Math.cos(turn);
+  const st = Math.sin(turn);
+  const shimmer = time * 0.9;
+  const cs = Math.cos(shimmer);
+  const ss = Math.sin(shimmer);
+  const depth = RING.radius + RING.tube;
+  for (let i = 0, o = 0; i < prep.count; i += 1, o += 4) {
+    // cos(u + turn), sin(u + turn)
+    const ca = prep.cu[i] * ct - prep.su[i] * st;
+    const sa = prep.su[i] * ct + prep.cu[i] * st;
+    const r = prep.r[i];
+    const x0 = r * ca;
+    const y0 = r * sa;
+    const z0 = prep.z[i];
+    const y1 = y0 * TILT_COS - z0 * TILT_SIN;
+    const z1 = y0 * TILT_SIN + z0 * TILT_COS;
+    const x2 = x0 * ROLL_COS - y1 * ROLL_SIN;
+    const y2 = x0 * ROLL_SIN + y1 * ROLL_COS;
+    const k = RING.camera / (RING.camera - z1);
+    out[o] = x2 * k * 1.35;
+    out[o + 1] = y2 * k;
+    out[o + 2] = clamp01((z1 / depth + 1) / 2);
+    // 0.7 + 0.3 sin(phase + shimmer)
+    out[o + 3] = 0.7 + 0.3 * (prep.sp[i] * cs + prep.cp[i] * ss);
+  }
+}
