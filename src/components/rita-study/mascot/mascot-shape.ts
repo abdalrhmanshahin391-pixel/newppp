@@ -321,10 +321,46 @@ export function mascotGeometry(
   };
 }
 
-const fmt = (v: number, decimals: number) => {
+const SCALES = [1, 10, 100, 1000, 10000];
+
+/**
+ * A coordinate for an SVG path: rounded to `decimals`, trailing zeros dropped, never "-0". The
+ * same text as `String(Number(v.toFixed(decimals)))`, about three times faster (the cube writes a
+ * few hundred of these a frame): away from a half, rounding v × 10^d is rounding v's exact value;
+ * at (or within a hair of) a half, toFixed itself decides.
+ */
+export function formatCoord(v: number, decimals: number): string {
+  const scale = SCALES[decimals];
+  if (scale !== undefined) {
+    const scaled = v * scale;
+    if (Math.abs(scaled) < 1e8) {
+      const whole = Math.trunc(scaled);
+      if (Math.abs(Math.abs(scaled - whole) - 0.5) > 1e-6) {
+        let rounded = Math.round(scaled);
+        if (rounded === 0) return "0";
+        const negative = rounded < 0;
+        if (negative) rounded = -rounded;
+        // Whole part and decimals from the rounded integer: no float-to-text conversion.
+        const head = Math.floor(rounded / scale);
+        let tail = rounded - head * scale;
+        const text = negative ? "-" + head : "" + head;
+        if (tail === 0) return text;
+        let digits = decimals;
+        while (tail % 10 === 0) {
+          tail /= 10;
+          digits -= 1;
+        }
+        let fraction = "" + tail;
+        while (fraction.length < digits) fraction = "0" + fraction;
+        return text + "." + fraction;
+      }
+    }
+  }
   const r = Number(v.toFixed(decimals));
   return Object.is(r, -0) ? "0" : String(r);
-};
+}
+
+const fmt = formatCoord;
 
 export function outlinePath(o: Outline, decimals = 2): string {
   const p = (v: Vec2) => `${fmt(v[0], decimals)} ${fmt(v[1], decimals)}`;

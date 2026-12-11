@@ -96,24 +96,42 @@ function Statement({ reduced }: { reduced: boolean }) {
     const items = [...listEl.querySelectorAll<HTMLElement>("li")];
     let centres: number[] = [];
     let width = window.innerWidth;
+    // The row's drift, and where its left edge sits on screen without it.
+    let driftX = 0;
+    let rowLeft = 0;
     const measure = () => {
       width = window.innerWidth;
       // Centres along the row itself, so the drift does not move the ripple with it.
       centres = items.map((item) => item.offsetLeft + item.offsetWidth / 2);
+      rowLeft = listEl.getBoundingClientRect().left - driftX;
     };
-    // 2D translate: a circle is promoted to its own layer only while the ripple runs ([data-live]).
+    // Only the circles on or near the screen move (a phone shows four of the sixty-odd): each
+    // moving circle is a GPU layer ([data-near] while the ripple runs, [data-live]), and writing all
+    // of them every frame cost the section its smoothness. 2D translate, no forced layer otherwise.
+    const moving = new Array<boolean>(items.length).fill(false);
+    const MARGIN = 240;
     const place = (phase: number) => {
-      items.forEach((item, i) => {
-        item.style.transform = `translate(0, ${waveOffset(centres[i] ?? 0, phase, width).toFixed(2)}px)`;
-      });
+      for (let i = 0; i < items.length; i += 1) {
+        const x = rowLeft + driftX + (centres[i] ?? 0);
+        const isNear = x > -MARGIN && x < width + MARGIN;
+        if (isNear !== moving[i]) {
+          moving[i] = isNear;
+          items[i].toggleAttribute("data-near", isNear);
+        }
+        if (!isNear) continue;
+        items[i].style.transform =
+          `translate(0, ${waveOffset(centres[i] ?? 0, phase, width).toFixed(2)}px)`;
+      }
     };
     const drift = () => {
       if (reduced) {
+        driftX = 0;
         listEl.style.transform = "";
         return;
       }
       const r = sectionEl.getBoundingClientRect();
-      listEl.style.transform = `translate3d(${driftOffset(r.top, r.height, window.innerHeight).toFixed(1)}px, 0, 0)`;
+      driftX = driftOffset(r.top, r.height, window.innerHeight);
+      listEl.style.transform = `translate3d(${driftX.toFixed(1)}px, 0, 0)`;
     };
     measure();
     place(0);

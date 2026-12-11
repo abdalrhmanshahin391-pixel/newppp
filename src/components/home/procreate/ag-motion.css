@@ -61,16 +61,20 @@
   }
 }
 
-/* Letters: a quick fade each, one after another (power2.out). */
+/* Letters: a quick fade each, one after another (power2.out). The fade is the letter's colour,
+   from transparent to the text's own colour, not its opacity: an opacity fade puts every letter on
+   its own GPU layer while it runs (about 280 at once while the home page scrolled), which made
+   scrolling stutter on phones and on iPhone; a colour fade is drawn with the text and makes none.
+   It looks the same: the colour keeps its hue and only its alpha rises. */
 .uz-ag-word {
   white-space: nowrap;
 }
 .uz-ag-letter {
-  opacity: 0;
-  transition: opacity 0.1s cubic-bezier(0.215, 0.61, 0.355, 1);
+  color: transparent;
+  transition: color 0.1s cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 [data-shown] .uz-ag-letter {
-  opacity: 1;
+  color: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -80,7 +84,7 @@
     transition: none;
   }
   .uz-ag-letter {
-    opacity: 1;
+    color: inherit;
     animation: none !important;
     transition: none;
   }

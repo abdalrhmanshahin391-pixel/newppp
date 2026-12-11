@@ -151,12 +151,25 @@ const typed = (page) =>
     const shown = els.filter((el) => getComputedStyle(el).visibility === "visible").length;
     return { shown, total: els.length };
   });
+// How far each letter has faded in: its colour's alpha against the paragraph's (the fade is the
+// letter's colour, not its opacity; see ag-motion.css). 1 = fully in.
 const letters = (page, n) =>
   page
     .locator(`.uz-fx-row >> nth=${n}`)
     .locator(".uz-ag-letter")
     .evaluateAll((els) => {
-      const ops = els.map((el) => Number(getComputedStyle(el).opacity));
+      const alpha = (colour) => {
+        const m = colour.match(/rgba?\(([^)]+)\)/);
+        if (!m) return 1;
+        const parts = m[1].split(/[ ,/]+/).filter(Boolean);
+        return parts.length > 3 ? Number(parts[3]) : 1;
+      };
+      const ops = els.map((el) => {
+        const own = alpha(getComputedStyle(el).color);
+        const text = el.closest(".uz-fx-text") || el.parentElement;
+        const full = alpha(getComputedStyle(text).color) || 1;
+        return Math.round((own / full) * 1000) / 1000;
+      });
       return {
         first: ops[0],
         last: ops[ops.length - 1],

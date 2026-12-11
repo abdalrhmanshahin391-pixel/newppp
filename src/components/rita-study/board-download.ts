@@ -2,8 +2,10 @@
 // light blue, with its title on top. The drawing is the board's own SVG; the Arabic face is
 // embedded so the picture looks like the screen. If the browser will not turn the SVG into a
 // picture, the SVG itself is downloaded instead.
+import arabicRegularFont from "@/assets/fonts/graphik-arabic-400.woff2?url";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
-const FONT = "/fonts/arabic/graphik-arabic-400.woff2";
+const FONT = arabicRegularFont;
 
 function save(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
