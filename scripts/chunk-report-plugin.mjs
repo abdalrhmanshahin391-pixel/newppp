@@ -73,6 +73,14 @@ export function chunkReport() {
       if (home) describe("Added by the home page", [home, ...homeAdds]);
       const holders = Object.keys(chunks).filter((f) => chunks[f].modules.some(([id]) => /node_modules\/(\.bun\/[^/]+\/node_modules\/)?@supabase\/supabase-js/.test(id)));
       log(`\n== Chunks holding supabase-js: ${holders.map((f) => `${f} (${kb(chunks[f].size)} KB)${first.has(f) ? " [first]" : ""}${homeAdds.includes(f) || f === home ? " [home]" : ""}`).join(", ")}`);
+      for (const h of holders) {
+        const importers = Object.keys(chunks).filter((f) => chunks[f].imports.includes(h));
+        log(`   static importers of ${h}: ${importers.map((f) => `${f} <${(chunks[f].facade || "").slice(-70)}>`).join(" | ") || "none"}`);
+        const dyn = Object.keys(chunks).filter((f) => chunks[f].dynamicImports.includes(h));
+        log(`   dynamic importers of ${h}: ${dyn.length} chunks, e.g. ${dyn.slice(0, 4).map((f) => (chunks[f].facade || f).slice(-60)).join(" | ")}`);
+      }
+      const indexChunks = Object.keys(chunks).filter((f) => /src\/routes\/index\.tsx/.test(chunks[f].facade || ""));
+      log(`\n== Home route chunks: ${indexChunks.map((f) => `${f} <${chunks[f].facade.slice(-50)}> imports ${chunks[f].imports.join(",")}`).join(" ; ") || "none found"}`);
       const css = new Set([...first].flatMap((f) => chunks[f].css));
       log(`\n== CSS files every page loads first: ${[...css].join(", ")}`);
       mkdirSync(resolve(root, "output/perf-probe"), { recursive: true });
