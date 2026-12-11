@@ -41,9 +41,9 @@ export function chunkReport() {
       };
       const entries = Object.keys(chunks).filter((f) => chunks[f].isEntry);
       const first = closure(entries);
-      const home = Object.keys(chunks).find((f) =>
-        /src\/routes\/index\.tsx$/.test(chunks[f].facade || ""),
-      );
+      const home =
+        Object.keys(chunks).find((f) => /src\/routes\/index\.tsx\?tsr-split=component/.test(chunks[f].facade || "")) ||
+        Object.keys(chunks).find((f) => /src\/routes\/index\.tsx/.test(chunks[f].facade || ""));
       const homeAdds = home ? [...closure([home])].filter((f) => !first.has(f)) : [];
       const kb = (n) => Math.round(n / 102.4) / 10;
       const lines = [];
