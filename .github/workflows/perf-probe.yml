@@ -40,7 +40,7 @@ jobs:
       - name: Browsers
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1
-          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium webkit
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps ${{ env.PLAN == 'letters' && 'webkit' || 'chromium webkit' }}
       - name: Attribution
         if: env.PLAN == 'attribution'
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-attribution.mjs
@@ -49,7 +49,7 @@ jobs:
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-animations.mjs
       - name: Letter fixes tried on the live page
         if: env.PLAN == 'letters'
-        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-letters.mjs
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" PROBE_SET=grow PROBE_ENGINES=iphone-webkit node scripts/perf-letters.mjs
       - name: Timing, main-thread work and frames
         if: env.PLAN == 'probe'
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-probe.mjs
