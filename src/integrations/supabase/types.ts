@@ -2165,6 +2165,7 @@ export type Database = {
           environment: string
           id: string
           pack_slug: string
+          quantity: number
           requests: number
           transaction_id: string
           user_id: string
@@ -2175,6 +2176,7 @@ export type Database = {
           environment: string
           id?: string
           pack_slug: string
+          quantity?: number
           requests: number
           transaction_id: string
           user_id: string
@@ -2184,6 +2186,7 @@ export type Database = {
           environment?: string
           id?: string
           pack_slug?: string
+          quantity?: number
           requests?: number
           transaction_id?: string
           user_id?: string
@@ -2194,6 +2197,7 @@ export type Database = {
         Row: {
           active: boolean
           currency: string
+          max_quantity: number
           name: string
           paddle_price_once: string | null
           price_cents: number
@@ -2206,6 +2210,7 @@ export type Database = {
         Insert: {
           active?: boolean
           currency?: string
+          max_quantity?: number
           name: string
           paddle_price_once?: string | null
           price_cents: number
@@ -2217,6 +2222,7 @@ export type Database = {
         Update: {
           active?: boolean
           currency?: string
+          max_quantity?: number
           name?: string
           paddle_price_once?: string | null
           price_cents?: number
@@ -9240,6 +9246,7 @@ export type Database = {
         Args: {
           p_environment: string
           p_pack: string
+          p_quantity?: number
           p_transaction: string
           p_user: string
         }
