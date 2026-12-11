@@ -199,7 +199,7 @@ jobs:
           node --test src/lib/study/study-access.test.ts
           node --test src/lib/study/study-voice-brief.test.ts
           node --test src/lib/study/lesson-maker.test.ts
-          node --test src/lib/language-splash.test.ts
+          node --test src/lib/language-splash.test.ts src/components/language/splash-field.test.ts
           node --test src/lib/rita-review.test.ts
           node --test src/lib/rita-review-steps.test.ts
           node --test src/lib/rita-golden.test.ts
