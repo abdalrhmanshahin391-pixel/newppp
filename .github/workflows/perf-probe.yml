@@ -11,13 +11,13 @@ on:
         description: "Site to measure"
         default: "https://ritajet.com"
       plan:
-        description: "probe or attribution"
+        description: "probe, attribution or animations"
         default: "probe"
 permissions:
   contents: read
 env:
   URL: ${{ inputs.url || 'https://ritajet.com' }}
-  PLAN: ${{ inputs.plan || 'attribution' }}
+  PLAN: ${{ inputs.plan || 'animations' }}
 jobs:
   probe:
     runs-on: ubuntu-24.04
@@ -28,6 +28,7 @@ jobs:
         with:
           node-version: "22"
       - name: First byte, cold and warm
+        if: env.PLAN != 'animations'
         run: |
           curl -sI "$URL/" | grep -iE "^(server|cache-control|cf-|age|x-|content-encoding|vary)" || true
           for round in 1 2 3; do
@@ -43,6 +44,9 @@ jobs:
       - name: Attribution
         if: env.PLAN == 'attribution'
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-attribution.mjs
+      - name: Animations while scrolling
+        if: env.PLAN == 'animations'
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-animations.mjs
       - name: Timing, main-thread work and frames
         if: env.PLAN == 'probe'
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-probe.mjs
