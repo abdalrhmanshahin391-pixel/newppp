@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { LETTERS } from "@/components/language/LanguageSplash";
+import { SplashMark } from "@/components/language/LanguageSplash";
+import { SplashField } from "@/components/language/SplashField";
 import { introSound } from "@/components/rita-study/tech-sound";
 
-/** How long the word takes to draw; the lesson's lines and the heavy study page wait for it. */
+/** How long the word takes to come in; the lesson's lines and the heavy study page wait for it. */
 const DRAWN_MS = 1100;
-/** When a lesson known in advance shows its title (while the word is still drawing). */
+/** When a lesson known in advance shows its title (while the word is still coming in). */
 const INFO_AT_MS = 450;
 /** The least time the lesson's title stays before the intro leaves. */
 const HOLD_MS = 700;
@@ -25,12 +26,13 @@ let startedAt: number | null = null;
 export type IntroLesson = { title: string; titleAr: string; sections: number };
 
 /**
- * Entering a lesson: the same picture as the language change (UZYWA drawn in fine lines on deep
- * navy, a hairline opening under it), then the lesson itself rolls in (its title in English and
+ * Entering a lesson: the same picture as the language change (the home page's dot field on white
+ * rippling out from Uzywa's cube, «Uzywa» rising in, a hairline opening under it), then the lesson
+ * itself rolls in (its title in English and
  * Arabic, and one small dot per section of its guide lighting up in turn), with a soft sound as the
- * word starts. While the lesson is still loading the hairline breathes. Only transforms, opacity and
- * the line drawing move, and the page underneath is not built until the word is drawn (`onDrawn`),
- * so the drawing never stalls. The intro leaves once the page says it is ready (`pageReady`), or
+ * word starts. Only transforms, opacity and the field's canvas move (the field holds still once its
+ * rings are gone), and the page underneath is not built until the word is in (`onDrawn`), so
+ * the opening never stalls. The intro leaves once the page says it is ready (`pageReady`), or
  * after MAX_WAIT_MS at most. An admin's sample page shows the same intro first; when the lesson page
  * takes over it carries on from the same moment instead of drawing again.
  */
@@ -79,6 +81,8 @@ export function LessonIntro({
   const [drawn, setDrawn] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [shownAt, setShownAt] = useState(0);
+  const cube = useRef<HTMLSpanElement>(null);
+  const words = useRef<HTMLDivElement>(null);
   const drawnRef = useRef(onDrawn);
   const doneRef = useRef(onDone);
   useEffect(() => {
@@ -168,75 +172,65 @@ export function LessonIntro({
   return (
     <div
       className="uz-splash uz-lintro"
-      data-tone="dark"
       data-leaving={leaving ? "" : undefined}
-      style={elapsed > 0 ? { ["--lintro-t" as string]: `${elapsed}ms` } : undefined}
+      style={elapsed > 0 ? { ["--sp-t" as string]: `${elapsed}ms` } : undefined}
       role="status"
       aria-live="polite"
       aria-label={error ? error : lesson ? `الدرس: ${lesson.title}` : "جاري فتح الدرس"}
     >
-      <div className="uz-splash-word" dir="ltr" aria-hidden="true">
-        {LETTERS.map((letter, index) => (
-          <svg
-            key={letter.key}
-            viewBox="-2 -2 60 104"
-            className="uz-splash-letter"
-            style={{ ["--i" as string]: index }}
-            focusable="false"
-          >
-            <path d={letter.d} pathLength={1} />
-          </svg>
-        ))}
-      </div>
-      <span className="uz-splash-rule" data-tone="dark" aria-hidden="true" />
+      <SplashField origin={cube} quiet={words} offsetMs={elapsed} />
+      <div ref={words} className="uz-splash-body">
+        <SplashMark cubeRef={cube} />
+        <span className="uz-splash-rule" aria-hidden="true" />
 
-      {error ? (
-        <div className="uz-lintro-info is-shown" dir="rtl">
-          <p className="uz-lintro-error">{error}</p>
-          <div className="uz-lintro-actions">
-            {onRetry && (
-              <button type="button" className="uz-lintro-back is-primary" onClick={onRetry}>
-                جرّب كمان مرة
-              </button>
-            )}
-            <Link to={backTo} className="uz-lintro-back">
-              {backLabel}
-            </Link>
+        {error ? (
+          <div className="uz-lintro-info is-shown" dir="rtl">
+            <p className="uz-lintro-error">{error}</p>
+            <div className="uz-lintro-actions">
+              {onRetry && (
+                <button type="button" className="uz-lintro-back is-primary" onClick={onRetry}>
+                  جرّب كمان مرة
+                </button>
+              )}
+              <Link to={backTo} className="uz-lintro-back">
+                {backLabel}
+              </Link>
+            </div>
           </div>
-        </div>
-      ) : (
-        lesson && (
-          <div className={`uz-lintro-info${infoShown ? " is-shown" : ""}`} aria-hidden="true">
-            <p className="uz-lintro-label">الدرس</p>
-            <p className="uz-lintro-title" dir="auto">
-              {lesson.title}
-            </p>
-            {lesson.titleAr && lesson.titleAr !== lesson.title && (
-              <p className="uz-lintro-ar" dir="rtl" lang="ar">
-                {lesson.titleAr}
+        ) : (
+          lesson && (
+            <div className={`uz-lintro-info${infoShown ? " is-shown" : ""}`} aria-hidden="true">
+              <p className="uz-lintro-label">الدرس</p>
+              <p className="uz-lintro-title" dir="auto">
+                {lesson.title}
               </p>
-            )}
-            {lesson.sections > 0 && (
-              <div className="uz-lintro-dots">
-                {Array.from({ length: lesson.sections }, (_, index) => (
-                  <span key={index} style={{ ["--i" as string]: index }} />
-                ))}
-              </div>
-            )}
-          </div>
-        )
-      )}
+              {lesson.titleAr && lesson.titleAr !== lesson.title && (
+                <p className="uz-lintro-ar" dir="rtl" lang="ar">
+                  {lesson.titleAr}
+                </p>
+              )}
+              {lesson.sections > 0 && (
+                <div className="uz-lintro-dots">
+                  {Array.from({ length: lesson.sections }, (_, index) => (
+                    <span key={index} style={{ ["--i" as string]: index }} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        )}
 
-      {!error && (
-        <div className="uz-lintro-load" data-shown={barShown ? "" : undefined} aria-hidden="true">
-          <span className="uz-lintro-bar">
-            <span />
-          </span>
-          <span className="uz-lintro-load-text" dir="rtl">
-            جاري تجهيز الدرس…
-          </span>
-        </div>
-      )}
+        {!error && (
+          <div className="uz-lintro-load" data-shown={barShown ? "" : undefined} aria-hidden="true">
+            <span className="uz-lintro-bar">
+              <span />
+            </span>
+            <span className="uz-lintro-load-text" dir="rtl">
+              جاري تجهيز الدرس…
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

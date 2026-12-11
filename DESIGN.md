@@ -1791,40 +1791,56 @@ circle («لغة الشرح» opens three choices, the current one ticked).
 ## Language-change splash (`LanguageSplash`)
 
 When a signed-in learner changes the language they are learning (top-bar menu, settings, first
-choice), a full-screen white moment plays for about 3.4 seconds. It is only a picture: the change
-has already happened, nothing waits for it, and a tap anywhere or Escape closes it.
+choice), a full-screen moment plays for 2.9 seconds in the home page's own look. It is only a
+picture: the change has already happened, nothing waits for it, and taps are caught so they never
+reach the page underneath.
 
-- White page, ink text, one blue accent, no glow, almost no words: only the word and the language.
-- "Uzywa" is set in Instrument Serif (`public/fonts/brand`, family "Uzyra Serif"), a serious
-  display serif, never a script or signature face. Letter-spacing +0.07em and a thin ink stroke
-  (1.6px phones, 2.2px wide) make it read clearly. Always left to right, even on Arabic pages.
-- Motion, in order: the letters rise one after another, each coming out of a light blur (0.9s,
-  110ms apart); a 3px blue line opens from the middle (0.7s); the language being left (grey flag,
-  its own name) rolls up and out while the new one (flag, its own name in Inter Tight 700 32px)
-  rolls in from below. The first choice has no old language, so only the new one rises.
-- Only transform, opacity and filter move. The font is loaded first (at most 500ms) so the word
-  never shows in another face.
-- Reduced motion: a still card for 1.2 seconds. Hidden from screen readers (`aria-hidden`); the
-  switcher's own announcement ("Now learning …") stays the spoken part.
-- State and rules: `src/lib/language-splash.ts` (tested); it is started from `setLanguage` in
+- **Look:** the home hero's white page and its field of small ink marks (`SplashField`: the same
+  `buildField` grid, ring light and mark shader as `UltraHero`). In the middle, Uzywa's blue cube
+  (the real `RitaCube`, 80–124px, alive: it blinks and looks round) and «Uzywa» in Google Sans Flex
+  450 (48–88px), a hairline, «Now learning» / «تتعلّم الآن» (14px, muted, in the site's language),
+  then the language as a pill: the new one ink with white text like the home buttons, the old one
+  grey (`#f4f4f8`, grey flag). The marks under the words stay softer so they read. No colour but
+  the cube, no glow, no gradients.
+- **Motion, in order:** the white fades in (0.22s); two rings open out from the cube like a voice
+  (0.12s and 0.5s; marks they pass grow into dashes pointing away and are pushed out, then settle);
+  the cube pops in with a little overshoot (0.7s); the letters of «Uzywa» rise one after another
+  (from 0.36s, 55ms apart, 0.62s each, easing out); the hairline opens (0.85s); «Now learning» and
+  the old pill rise (0.95s); the old pill rolls up and out as the new one rolls in from below
+  (1.45s / 1.5s); as it lands the cube hops and one more ring opens out from the pill (1.62s). The
+  words lift away (2.4s) and the white fades (2.48s). A first choice has no old language, so the
+  new pill rolls in at 1s and the hop and echo come at 1.1s.
+- **Smoothness (owner: "it has to be smooth, no lag"):** everything but the field moves by
+  `transform` and `opacity` only, so it keeps running even while the page underneath is busy. The
+  field is plain WebGL: every mark is worked out on the graphics chip, so a frame costs the page
+  about 0.1ms (measured with the CPU slowed 4x; a first 2D-canvas version cost 50–90ms a frame and
+  was dropped). Phones draw it at a pixel ratio of 1.5 at most and a device that keeps dropping
+  frames steps its resolution down (`FramePacer`). Its clock starts on the first frame drawn, so a
+  busy first moment never makes the rings jump, and it stops drawing once the last ring has left
+  the screen (about 2.8s), holding its last frame. Without WebGL the white simply has no field.
+  The letters and the pills let go of their animations when done (no held GPU layers).
+- Reduced motion (written, though the site keeps motion on): a still card for 1.2 seconds. Hidden
+  from screen readers (`aria-hidden`); the switcher's own announcement stays the spoken part.
+- State and rules: `src/lib/language-splash.ts` (tested); the field's numbers are in
+  `src/components/language/splash-field.ts` (tested). It is started from `setLanguage` in
   `useLearningLanguage`, so every place that changes the language gets it.
 
 ## Entering a lesson (`LessonIntro`)
 
 Opening a lesson (`/rita-study`, and the admin's sample at `/admin/study-sample`) shows no spinner.
-The language-change picture in its dark form plays instead: UZYWA drawn in fine white lines on deep
-navy (0.8s per letter, 80ms apart; the letters spread from the centre with a transform, never by
-animating the gap) and a hairline opening under it at 0.85s (the same `LETTERS` and `.uz-splash`
-pieces). A soft sound starts with it (filtered noise rising, then an open chord as the line opens;
-generated in `tech-sound.ts`, off when the study page's sound is off; Safari plays it only when the
-tap that opened the lesson woke the sound, so a direct visit is silent). The lesson's name rolls in
-under the line with the word: at 0.45s when it is already known (the tap in the lessons list hands
-it over), otherwise as soon as it arrives: «الدرس» (12px), its title (22px Inter Tight, white), its
-Arabic title (15px, grey) when it differs, and one small dot per section of its guide once the guide
-is here. Still waiting 0.45s after the word is drawn, a thin 132px bar with a light sliding along it
-and «جاري تجهيز الدرس…» (12px) fade in under the title; it always holds its place, so nothing moves.
-After 12s without the lesson, or on an error, the intro says so with «جرّب كمان مرة» (white pill,
-asks again) and a way back.
+The language-change picture plays instead, on the same white: the field rippling out from Uzywa's
+cube, the cube popping in, «Uzywa» rising letter by letter and the hairline opening at 0.85s (the shared
+`SplashMark` and `SplashField`; no echo ring here). A soft sound starts with it (filtered noise
+rising, then an open chord as the line opens; generated in `tech-sound.ts`, off when the study page's
+sound is off; Safari plays it only when the tap that opened the lesson woke the sound, so a direct
+visit is silent). The lesson's name rolls in under the line: at 0.45s when it is already known (the
+tap in the lessons list hands it over), otherwise as soon as it arrives: «الدرس» (13px, muted), its
+title (24px Google Sans Flex, ink), its Arabic title (15px, muted) when it differs, and one small
+dot per section of its guide (grey, turning ink in turn). Still waiting 0.45s after the word is in,
+a thin 132px bar with an ink light sliding along it and «جاري تجهيز الدرس…» (12px) fade in under
+the title; it always holds its place, so nothing moves. After 12s without the lesson, or on an
+error, the intro says so with «جرّب كمان مرة» (ink pill, asks again) and a way back (outlined
+pill).
 
 Loading: the lesson starts loading the moment it is tapped, or when its card opens
 (`src/lib/study/lesson-entry.ts`), not after the lesson page and sign-in have settled; the page
@@ -1832,15 +1848,15 @@ reuses that request. A lesson opened once is kept for 5 minutes in the tab (an a
 15s), and a failed request is never kept. On the server the lesson, the study switch and the admin
 check go out together, so the lesson waits for two database round trips.
 
-Smoothness rules: the study page underneath is not built until the word is drawn and the title has
-started rolling in (`onDrawn`), because building it would stall the line drawing; the intro then
+Smoothness rules: the study page underneath is not built until the word is in and the title has
+started rolling in (`onDrawn`), because building it would stall the opening; the field's canvas
+stops drawing once its rings have gone (about 2.3s); the intro then
 leaves once the page reports its guide drawn (`pageReady`), after at least 0.7s on the title and at
 most 2.6s after the lesson arrived. Leaving, the word, title and bar fade first (150ms), then the
-navy (280ms), so the big letters are never seen half-transparent over the page. With the CPU slowed
-4x a whole entry takes about 2.2s and no frame stalls while the letters draw. The admin's sample page
+white (280ms), so the big name is never seen half-transparent over the page. The admin's sample page
 shows the same intro (with the bar) while the sample is prepared and the lesson page carries it on
-from the same moment (`--lintro-t`) instead of drawing again. Reduced motion: no drawing, the words
-simply show, the bar slides slowly, and it leaves after 0.5s. It is a `role="status"` region that
+from the same moment (`--sp-t`, and the field's `offsetMs`) instead of starting again. Reduced
+motion: the words simply show, the bar slides slowly, and it leaves after 0.5s. It is a `role="status"` region that
 says the lesson's name.
 
 ## Home scale (`.uz-home`, first screen and header)

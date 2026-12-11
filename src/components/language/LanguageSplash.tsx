@@ -1,6 +1,10 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
 import { LanguageFlag } from "@/components/language/LanguageFlag";
+import { SplashField } from "@/components/language/SplashField";
+import { useUiLanguage } from "@/components/language/useUiLanguage";
+import { RitaCube } from "@/components/rita-study/RitaCube";
 import { useLanguageRegistry } from "@/hooks/useLearningLanguage";
+import { BRAND_NAME } from "@/lib/brand";
 import {
   SPLASH_MS,
   SPLASH_REDUCED_MS,
@@ -9,64 +13,77 @@ import {
   subscribeSplash,
 } from "@/lib/language-splash";
 
-/** "light": white page, ink lines. "dark": deep navy page, white lines. */
-export type SplashTone = "light" | "dark";
-const TONE: SplashTone = "dark";
+export type SplashLanguage = { code: string; name_native: string };
 
-// UZYWA drawn as single lines, all one weight, on a 56 x 100 grid. The A has no bar (a pointed
-// arch), the W's middle peak stops short of the top. Each path is drawn by its own stroke.
-export const LETTERS: { key: string; d: string }[] = [
-  { key: "U", d: "M0 0 V72 A28 28 0 0 0 56 72 V0" },
-  { key: "Z", d: "M0 0 H56 L0 100 H56" },
-  { key: "Y", d: "M0 0 L28 52 L56 0 M28 52 V100" },
-  { key: "W", d: "M0 0 L13 100 L28 28 L43 100 L56 0" },
-  { key: "A", d: "M0 100 L28 0 L56 100" },
-];
-
-type SplashLanguage = { code: string; name_native: string };
+/** The words over the new language, in the language the site is shown in. */
+export const NOW_LEARNING = { en: "Now learning", ar: "تتعلّم الآن" } as const;
 
 /**
- * The picture itself: the word is drawn line by line while its letters drift apart, a hairline
- * opens under it, then the language being left rolls up and the new one rolls in. Shared by the
- * live splash and the preview, so what is reviewed is what ships.
+ * Uzywa's cube and name, the heart of both splashes (the language change and the lesson entry):
+ * the cube pops in and lives (blinking, looking round), and the name rises letter by letter.
+ * `cubeRef` is where the field's rings start.
+ */
+export function SplashMark({ cubeRef }: { cubeRef: RefObject<HTMLSpanElement | null> }) {
+  const levels = useRef({ input: 0, output: 0 });
+  const letters = [...BRAND_NAME];
+  return (
+    <div className="uz-splash-mark" dir="ltr" aria-hidden="true">
+      <span ref={cubeRef} className="uz-splash-cube">
+        <RitaCube levelsRef={levels} mode="idle" label="" />
+      </span>
+      <span className="uz-splash-name">
+        {letters.map((ch, i) => (
+          <span key={i} className="uz-splash-ch" style={{ "--i": i } as CSSProperties}>
+            {ch}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The picture itself, shared by the live splash and the preview so what is reviewed is what
+ * ships: the home hero's dot field on white with two rings opening out from Uzywa's cube, the cube
+ * popping in, «Uzywa» rising letter by letter, a hairline, then the language being left (a grey pill) rolls up and
+ * the new one (an ink pill, like the home page's buttons) rolls in under «Now learning»; as it lands
+ * the cube hops and one more ring opens out from the pill.
  */
 export function SplashStage({
-  tone,
   from,
   to,
+  label,
   flag,
 }: {
-  tone: SplashTone;
   from?: SplashLanguage;
   to: SplashLanguage;
-  flag: (language: SplashLanguage) => React.ReactNode;
+  label: string;
+  /** The flag for a language; `dark` when it sits on the ink pill. */
+  flag: (language: SplashLanguage, dark: boolean) => React.ReactNode;
 }) {
+  const cube = useRef<HTMLSpanElement>(null);
+  const words = useRef<HTMLDivElement>(null);
+  const landing = useRef<HTMLDivElement>(null);
   return (
     <>
-      <div className="uz-splash-word" dir="ltr" role="presentation">
-        {LETTERS.map((letter, index) => (
-          <svg
-            key={letter.key}
-            viewBox="-2 -2 60 104"
-            className="uz-splash-letter"
-            style={{ ["--i" as string]: index }}
-            focusable="false"
-          >
-            <path d={letter.d} pathLength={1} />
-          </svg>
-        ))}
-      </div>
-      <span className="uz-splash-rule" data-tone={tone} />
-      <div className="uz-splash-lang" data-first={from ? "false" : "true"}>
-        {from && (
-          <div className="uz-splash-item uz-splash-old">
-            {flag(from)}
-            <b dir="auto">{from.name_native}</b>
+      <SplashField origin={cube} quiet={words} echo={landing} echoAt={from ? 1.62 : 1.12} />
+      <div ref={words} className="uz-splash-body" data-hop={from ? "" : "first"}>
+        <SplashMark cubeRef={cube} />
+        <span className="uz-splash-rule" />
+        <p className="uz-splash-label" dir="auto">
+          {label}
+        </p>
+        <div className="uz-splash-lang" data-first={from ? "false" : "true"}>
+          {from && (
+            <div className="uz-splash-pill uz-splash-old">
+              {flag(from, false)}
+              <b dir="auto">{from.name_native}</b>
+            </div>
+          )}
+          <div ref={landing} className="uz-splash-pill uz-splash-new">
+            {flag(to, true)}
+            <b dir="auto">{to.name_native}</b>
           </div>
-        )}
-        <div className="uz-splash-item uz-splash-new">
-          {flag(to)}
-          <b dir="auto">{to.name_native}</b>
         </div>
       </div>
     </>
@@ -79,14 +96,15 @@ const swallow = (event: React.SyntheticEvent) => {
 };
 
 /**
- * About three seconds: a quiet page, the word drawn in fine lines, then the new language. It is
- * only a picture: the change itself has already happened, it always plays to its end (with
- * reduced motion it is a one-second still), and the screen reader announcement stays with the
- * switcher that made the change.
+ * About three seconds on the home page's white: the field ripples out from Uzywa's cube, her name
+ * rises in, then the new language. It is only a picture: the change itself has already
+ * happened, it always plays to its end (with reduced motion it is a one-second still), and the
+ * screen reader announcement stays with the switcher that made the change.
  */
 export function LanguageSplash() {
   const splash = useSyncExternalStore(subscribeSplash, getSplash, () => null);
   const { all } = useLanguageRegistry();
+  const ui = useUiLanguage();
   const id = splash?.id;
 
   useEffect(() => {
@@ -108,7 +126,6 @@ export function LanguageSplash() {
     <div
       key={splash.id}
       className="uz-splash"
-      data-tone={TONE}
       aria-hidden="true"
       // It plays to the end: a tap is caught here so it never reaches the page underneath
       // (a tap on the logo below used to open the home page).
@@ -116,12 +133,12 @@ export function LanguageSplash() {
       onClick={swallow}
     >
       <SplashStage
-        tone={TONE}
         from={from}
         to={to}
-        flag={(language) => {
+        label={NOW_LEARNING[ui]}
+        flag={(language, dark) => {
           const full = all.find((item) => item.code === language.code);
-          return full ? <LanguageFlag language={full} size={34} /> : null;
+          return full ? <LanguageFlag language={full} size={26} onDark={dark} /> : null;
         }}
       />
     </div>
