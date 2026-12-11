@@ -2332,6 +2332,51 @@ the pricing page; kept answers still open. Across the site, every call that take
 goes through `useEmithServerFn`, so the Emith counter (wherever it shows) is read again as soon as
 the call ends. The voice-time counter still changes only on a reload.
 
+## The call window (free conversation, `CallWindow`)
+
+Owner's request (Dec 2026): no hold to start a conversation. A black window comes up full screen
+as a conversation opens (new or old) and connects at once.
+
+- **Look:** full screen `#0c0c10`, the home field's marks in white (`SplashField` with
+  `tone="white"`), Uzywa's cube (112px) with a soft blue light behind it that swells with each ring,
+  «عم نتصل بيوزيوا…» (27px, white) and the step under it, three short bars for the steps, the place
+  as a grey pill («الجمل بتنحفظ في Subject / Sub»), and «سكّر واقرأ المحادثة بس» (a quiet
+  underlined link) at the foot.
+- **Motion:** a ring opens from the cube every 1.2s (2.4s each, two at most) while it connects,
+  like a phone ringing. The steps follow the real connection: «بنجهّز المحادثة», then «بنفتح الخط»
+  after 1.3s, «يوزيوا عم تصحى» while she joins (waiting). Answered: one last ring, the cube hops,
+  «يوزيوا معك», then after 0.9s the window fades (0.42s) onto the chat.
+- **A conversation with no flashcards place** (a new one, or an older one never given one): the
+  window first asks «وين نحفظ جمل هالمحادثة؟» with the subject and sub-subject on black; choosing
+  the sub-subject starts the call in the same tap (which also lets the sound play on iPad Safari).
+- **Sound held back** by the browser: «يوزيوا ردّت», and a blue breathing pill «اكبس عشان تسمع
+  يوزيوا» (one tap). **Failed:** «ما زبط الاتصال», the reason, «جرّب كمان مرة» (white pill) and
+  «سكّر»; the rings stop.
+- «سكّر واقرأ المحادثة بس» ends the call it started (no call time spent) and leaves the
+  conversation to read; under it a black pill «اتصل بيوزيوا» (one tap) opens the window again.
+  Lessons and books keep the hold circle.
+
+## Saving a conversation's sentences as flashcards (`SentenceCoach`)
+
+The place is chosen once, at the conversation's start, in the call window (above) and kept per
+conversation on the device (`uzywa-ft-place:<user>:<conversation>`), like the cards.
+
+- **Saving:** under the ways in the sentence panel, one small outlined pill «احفظ بالفلاش كاردز»
+  (34px). It saves the correction (front: the right sentence; back: «الصح بدل: …» and why) and
+  every way opened (front: the sentence in the language learned; back: «عادي · note»), never an
+  Arabic front, never a card already in that sub-subject, never more than 250 in one sub-subject.
+  It costs no Emith request and asks for no way not opened. A later way opened: «احفظ الجديد
+  بالفلاش كاردز». Once there (read back from the board): «✓ انحفظت … في Sub» with «افتح».
+  A conversation with no place shows no save button.
+- Pure parts in `src/lib/free-talk-cards.ts` (tested).
+
+## The credits card (`CreditsMeter`)
+
+Only what the site really counts: call time and Emith requests, then «See plans». The old study
+tools' lines (flashcards, AI questions, PDF summaries, tasks, calendar, classrooms) and their
+"no limit" sentence are gone; an admin keeps the «All tools open» badge. The chip's colour follows
+the call time.
+
 ## The grammar board (free conversation, `FreeTalkBoard`)
 
 Since Dec 2026, a grammar rule asked for in a free conversation is not written in the chat. Uzywa

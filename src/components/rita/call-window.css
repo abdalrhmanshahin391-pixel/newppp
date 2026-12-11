@@ -1,0 +1,377 @@
+/* The free conversation's call window (CallWindow.tsx): full screen black (owner: "full screen"),
+   the home field's marks in white ringing out from Uzywa's cube while the call connects. Everything moves
+   by transform and opacity; the field draws on the graphics chip (SplashField). */
+.cw {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #0c0c10;
+  animation: cw-dim 0.3s ease both;
+}
+.cw[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease;
+}
+@keyframes cw-dim {
+  from {
+    opacity: 0;
+  }
+}
+.cw-card {
+  --cw-soft: rgb(255 255 255 / 0.62);
+  --cw-font: "Uzyra Arabic", "Google Sans Flex", "Figtree", Helvetica, Arial, sans-serif;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  color: #fff;
+  font-family: var(--cw-font);
+}
+.cw-call > :not(.uz-splash-field, .cw-cube),
+.cw-pick > :not(.uz-splash-field, .cw-pick-cube) {
+  animation: cw-rise 0.55s cubic-bezier(0.2, 1, 0.3, 1) 0.08s backwards;
+}
+.cw[data-leaving] .cw-call > :not(.uz-splash-field, .cw-cube) {
+  transform: scale(0.96);
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.6, 1);
+}
+@keyframes cw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.95);
+  }
+}
+.cw-card .uz-splash-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cw-call,
+.cw-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: inherit;
+  padding: max(40px, env(safe-area-inset-top)) 26px 110px;
+  text-align: center;
+}
+/* The cube and her name in the middle of the room above the actions, so the rings open round it. */
+.cw-call {
+  justify-content: center;
+}
+.cw-pick {
+  padding-bottom: 28px;
+}
+
+/* The cube: pops in, then lives (thinking while it rings, listening once answered). */
+.cw-cube,
+.cw-pick-cube {
+  position: relative;
+  display: block;
+  width: 112px;
+  height: 112px;
+  animation: cw-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s backwards;
+}
+.cw-pick-cube {
+  width: 72px;
+  height: 72px;
+}
+/* A soft blue light behind the cube that swells with each ring (in step with the field's 1.2s). */
+.cw-cube::before {
+  content: "";
+  position: absolute;
+  inset: -90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(43 109 240 / 0.3), rgb(43 109 240 / 0) 62%);
+  animation: cw-swell 1.2s ease-out infinite;
+  pointer-events: none;
+}
+.cw-card[data-state="ready"] .cw-cube::before,
+.cw-card[data-state="failed"] .cw-cube::before {
+  animation: none;
+  opacity: 0.55;
+}
+.cw-card[data-state="failed"] .cw-cube::before {
+  opacity: 0;
+}
+@keyframes cw-swell {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(1.08);
+  }
+}
+.cw-card[data-state="ready"] .cw-cube {
+  animation: cw-hop 0.62s ease;
+  transform-origin: 50% 100%;
+}
+@keyframes cw-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.35);
+  }
+}
+@keyframes cw-hop {
+  32% {
+    transform: translateY(-16px) scale(0.96, 1.05);
+  }
+  62% {
+    transform: scale(1.08, 0.9);
+  }
+  80% {
+    transform: translateY(-3px);
+  }
+}
+
+.cw-words,
+.cw-pick-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 26px;
+}
+.cw-pick-body {
+  width: min(400px, 100%);
+  margin-top: 18px;
+}
+.cw-kicker {
+  margin: 0 0 6px;
+  color: var(--cw-soft);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.cw-title {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.3;
+  animation: cw-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+.cw-lead {
+  max-width: 320px;
+  margin: 8px 0 18px;
+  color: var(--cw-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+/* Three dots breathing after «عم نتصل بيوزيوا». */
+.cw-dots {
+  display: inline-block;
+  width: 1.2em;
+  text-align: start;
+}
+.cw-dots::after {
+  content: "…";
+  display: inline-block;
+  animation: cw-breathe 1.2s ease-in-out infinite;
+}
+@keyframes cw-breathe {
+  50% {
+    opacity: 0.25;
+  }
+}
+.cw-step {
+  margin: 8px 0 0;
+  color: var(--cw-soft);
+  font-size: 15px;
+  animation: cw-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes cw-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* The three steps as short bars: done ones white, the current one with a light running along. */
+.cw-steps {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-steps li {
+  position: relative;
+  overflow: hidden;
+  width: 30px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.16);
+}
+.cw-steps li[data-done] {
+  background: #fff;
+  transition: background 0.3s ease;
+}
+.cw-steps li[data-now]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  border-radius: 3px;
+  background: #fff;
+  animation: cw-run 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes cw-run {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(210%);
+  }
+}
+.cw-place {
+  position: relative;
+  margin: 22px 0 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--cw-soft);
+  font-size: 12.5px;
+  animation: cw-in 0.45s ease 0.5s backwards;
+}
+.cw-place b {
+  color: #fff;
+  font-weight: 600;
+}
+/* At the foot of the card, so the cube and her name stay in its middle (where the rings start). */
+.cw-actions {
+  position: absolute;
+  inset-inline: 20px;
+  bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.cw-btn {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0c0c10;
+  font: 650 15px var(--cw-font);
+  transition: transform 0.12s ease;
+}
+.cw-btn:active {
+  transform: scale(0.97);
+}
+.cw-btn.is-quiet {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+/* Sound held back by the browser: the one tap, breathing so it is seen. */
+.cw-btn.is-sound {
+  background: #2b6df0;
+  color: #fff;
+  animation: cw-call 1.4s ease-in-out infinite;
+}
+@keyframes cw-call {
+  50% {
+    transform: scale(1.04);
+  }
+}
+.cw-close-link {
+  position: relative;
+  min-height: 36px;
+  padding: 0 10px;
+  color: rgb(255 255 255 / 0.5);
+  font: 500 13px var(--cw-font);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cw-pick .cw-close-link {
+  margin-top: 26px;
+}
+.cw-btn:focus-visible,
+.cw-close-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* The place picker on black. */
+.ft-place.is-dark {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.ft-place.is-dark .ft-place-grid {
+  grid-template-columns: 1fr;
+}
+.ft-place.is-dark .st-save-label {
+  color: rgb(255 255 255 / 0.8);
+}
+.ft-place.is-dark .st-save-row select,
+.ft-place.is-dark .st-save-new input {
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+.ft-place.is-dark .st-save-row select option {
+  color: #121117;
+}
+.ft-place.is-dark .st-save-plus {
+  color: #9dbcff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw,
+  .cw-call > :not(.uz-splash-field, .cw-cube),
+  .cw-pick > :not(.uz-splash-field, .cw-pick-cube),
+  .cw-cube,
+  .cw-pick-cube,
+  .cw-title,
+  .cw-step,
+  .cw-place,
+  .cw-btn.is-sound,
+  .cw-cube::before {
+    animation: none;
+  }
+}
+
+/* Under a free conversation with no call (the window closed, or the call ended there): one ink
+   pill that opens the call window again (no hold). */
+.ft-call-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #121117;
+  color: #fff;
+  font:
+    650 16px "Uzyra Arabic",
+    "Google Sans Flex",
+    "Figtree",
+    Helvetica,
+    Arial,
+    sans-serif;
+  box-shadow: 0 10px 30px -12px rgb(18 17 23 / 0.5);
+  transition: transform 0.12s ease;
+}
+.ft-call-again:active {
+  transform: scale(0.97);
+}
+.ft-call-again:disabled {
+  opacity: 0.5;
+}
+.ft-call-again:focus-visible {
+  outline: 2px solid #2b6df0;
+  outline-offset: 3px;
+}

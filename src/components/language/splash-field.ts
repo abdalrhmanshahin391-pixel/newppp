@@ -54,3 +54,28 @@ export function ringsAt(
   }
   return out;
 }
+
+/** The call window's ringing: a ring opens from the cube every `every` seconds, like a call. */
+export const RINGING = { duration: 2.4, strength: 0.85 } as const;
+
+/**
+ * The rings of the ringing at `t` seconds (at most two at a time, for the shader's two slots):
+ * ring k starts at k·every and opens steadily (easing out gently, so it is seen as a circle round
+ * the cube for most of its way) while it fades. `until`: no ring starts after it (answered).
+ */
+export function ringingAt(t: number, reach: number, every: number, until = Infinity) {
+  const rings: { radius: number; strength: number }[] = [];
+  const last = Math.floor(Math.min(t, until) / every);
+  for (let k = last; k >= 0 && rings.length < 2; k -= 1) {
+    const start = k * every;
+    if (start > until) continue;
+    const x = (t - start) / RINGING.duration;
+    if (x >= 1) break;
+    if (x <= 0) continue;
+    rings.push({
+      radius: 40 + (1 - (1 - x) ** 2) * reach,
+      strength: RINGING.strength * (1 - x) * Math.min(1, x * 10),
+    });
+  }
+  return rings;
+}

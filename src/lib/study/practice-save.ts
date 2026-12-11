@@ -60,7 +60,8 @@ export function cardFaces(card: StudyCard): { front: string; back: string } {
   return { front: card.front.trim(), back };
 }
 
-function same(text: string): string {
+/** How two fronts are compared: case, width and spacing do not matter. */
+export function same(text: string): string {
   return text.normalize("NFKC").toLocaleLowerCase().replace(/\s+/g, " ").trim();
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { buildField, RING } from "@/components/home/procreate/ultra-field";
 import { basePixelRatio, canvasPixelRatio, FramePacer } from "@/lib/render-quality";
-import { echoRing, FIELD_IN_S, fieldStillAt, ringsAt } from "./splash-field";
+import { echoRing, FIELD_IN_S, fieldStillAt, ringingAt, ringsAt } from "./splash-field";
 
 /**
  * Each mark is one point. The rings' light, the push, the dash length, the turn and the shade are
@@ -21,6 +21,7 @@ uniform float uStep;
 uniform float uFade;
 uniform vec4 uQuiet;
 uniform float uDpr;
+uniform float uBoost;
 varying float vAlpha;
 varying float vAngle;
 varying float vThin;
@@ -59,7 +60,7 @@ void main() {
   vec2 q = (p - uQuiet.xy) / uQuiet.zw;
   float e = dot(q, q);
   float quiet = e >= 1.0 ? 1.0 : 0.35 + 0.65 * e;
-  vAlpha = (0.14 + k * 0.1 + (0.56 + k * 0.2) * light) * uFade * quiet;
+  vAlpha = (0.14 + k * 0.1 + (0.56 + k * 0.2) * light) * uFade * quiet * uBoost;
 
   vec2 clip = p / uRes * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
@@ -68,6 +69,7 @@ void main() {
 
 const FRAGMENT = `
 precision mediump float;
+uniform vec3 uColor;
 varying float vAlpha;
 varying float vAngle;
 varying float vThin;
@@ -80,7 +82,7 @@ void main() {
   float along = smoothstep(0.5, 0.42, abs(q.x));
   float a = across * along * vAlpha;
   if (a < 0.01) discard;
-  gl_FragColor = vec4(0.071, 0.067, 0.09, 1.0) * a;
+  gl_FragColor = vec4(uColor, 1.0) * a;
 }
 `;
 
@@ -119,6 +121,9 @@ export function SplashField({
   echo,
   echoAt = 1.62,
   offsetMs = 0,
+  tone = "ink",
+  ringEvery,
+  answered = false,
 }: {
   origin: RefObject<HTMLElement | null>;
   quiet: RefObject<HTMLElement | null>;
@@ -127,8 +132,17 @@ export function SplashField({
   /** When the echo starts, in seconds (as the pill lands). */
   echoAt?: number;
   offsetMs?: number;
+  /** Ink marks on white (the splash), or white marks on black (the call window). */
+  tone?: "ink" | "white";
+  /** The call window: a ring opens from the cube every this many seconds until `answered`. */
+  ringEvery?: number;
+  /** The call is answered: no new ring starts, and one last ring opens out at once. */
+  answered?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  // Read by the drawing loop each frame, so a change never rebuilds the canvas.
+  const live = useRef({ ringEvery, answered });
+  live.current = { ringEvery, answered };
 
   useEffect(() => {
     const el = canvas.current;
@@ -152,6 +166,7 @@ export function SplashField({
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
+    const white = tone === "white";
 
     const buffer = gl.createBuffer();
     const aMark = gl.getAttribLocation(program, "aMark");
@@ -170,12 +185,17 @@ export function SplashField({
     const uFade = u("uFade");
     const uQuiet = u("uQuiet");
     const uDpr = u("uDpr");
+    gl.uniform3f(u("uColor"), white ? 1 : 0.071, white ? 1 : 0.067, white ? 1 : 0.09);
+    // White on black reads fainter than ink on white at the same strength.
+    gl.uniform1f(u("uBoost"), white ? 1.35 : 1);
 
     const still = fieldStillAt(echo ? echoAt : undefined);
     const echoRings = [echoRing(echoAt)];
     let count = 0;
     let reach = 1;
     let echoReach = 1;
+    let ox = 0;
+    let oy = 0;
     // Like the site's other canvases: a device that keeps dropping frames draws fewer pixels.
     const base = basePixelRatio();
     const pacer = new FramePacer();
@@ -195,7 +215,7 @@ export function SplashField({
         const r = node?.getBoundingClientRect();
         return r ? { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height } : null;
       };
-      const [ox, oy] = centre(local(origin.current), [w / 2, h / 2]);
+      [ox, oy] = centre(local(origin.current), [w / 2, h / 2]);
       const [ex, ey] = centre(local(echo?.current), [ox, oy]);
       const far = (x: number, y: number) =>
         Math.max(
@@ -228,13 +248,26 @@ export function SplashField({
 
     const ring = (list: { radius: number; strength: number }[], index: number) =>
       list[index] ? [list[index].radius, list[index].strength] : [0, 0];
+    // The call window: when it was answered (seconds), for the last ring and the stop.
+    let answeredAt = -1;
     const draw = (t: number) => {
-      const rings = ringsAt(t, reach);
-      const echoes = echo ? ringsAt(t, echoReach, echoRings) : [];
+      const ringing = live.current.ringEvery;
+      if (ringing && live.current.answered && answeredAt < 0) answeredAt = t;
+      const rings = ringing
+        ? ringingAt(t, reach, ringing, answeredAt < 0 ? Infinity : answeredAt)
+        : ringsAt(t, reach);
+      const echoes = ringing
+        ? answeredAt < 0
+          ? []
+          : ringsAt(t, reach, [echoRing(answeredAt)])
+        : echo
+          ? ringsAt(t, echoReach, echoRings)
+          : [];
       gl.uniform1f(uFade, Math.min(1, Math.max(0, t / FIELD_IN_S)));
       gl.uniform2fv(uRingA, ring(rings, 0));
       gl.uniform2fv(uRingB, ring(rings, 1));
       gl.uniform2fv(uRingE, ring(echoes, 0));
+      if (ringing) gl.uniform2f(uEcho, ox, oy);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.POINTS, 0, count);
     };
@@ -249,7 +282,11 @@ export function SplashField({
       last = now;
       const t = (now - begin) / 1000;
       draw(t);
-      if (t < still + 0.05) raf = requestAnimationFrame(frame);
+      const ringing = live.current.ringEvery;
+      const moving = ringing
+        ? answeredAt < 0 || t < answeredAt + echoRing(0).duration + 0.05
+        : t < still + 0.05;
+      if (moving) raf = requestAnimationFrame(frame);
     };
     measure();
     raf = requestAnimationFrame(frame);
@@ -276,7 +313,7 @@ export function SplashField({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [origin, quiet, echo, echoAt, offsetMs]);
+  }, [origin, quiet, echo, echoAt, offsetMs, tone]);
 
   return <canvas ref={canvas} className="uz-splash-field" aria-hidden="true" />;
 }

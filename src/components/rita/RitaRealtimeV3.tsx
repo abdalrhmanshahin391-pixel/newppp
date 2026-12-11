@@ -26,6 +26,7 @@ import {
   Mic,
   MicOff,
   PenLine,
+  Phone,
   PhoneOff,
   Send,
   Sparkles,
@@ -49,6 +50,8 @@ import { FreeTalkEmith, type BoardPick } from "./FreeTalkEmith";
 import { boardsFrom, hasBoardMarker } from "@/lib/free-talk-board";
 import { splitSheet } from "@/lib/rita-sheet";
 import { SentenceCoach } from "@/components/rita/SentenceCoach";
+import { CallWindow, type CallWindowState } from "@/components/rita/CallWindow";
+import { readPlace, writePlace, type CardPlace } from "@/lib/free-talk-cards";
 import {
   LearnerTurn,
   RitaReplyAccumulator,
@@ -338,6 +341,17 @@ export function RitaRealtimeV3({
   const grammarUnsaved = useRef(false);
   // The sentence panel (SentenceCoach.tsx) for one learner message.
   const [coachFor, setCoachFor] = useState<string | null>(null);
+  // Where this free conversation's cards go: chosen in the call window at the conversation's start
+  // (CallWindow), kept per conversation on the device like the cards. `placeRead`: looked up.
+  const [cardPlace, setCardPlace] = useState<CardPlace | null>(null);
+  const [placeRead, setPlaceRead] = useState(false);
+  const cardPlaceRef = useRef<CardPlace | null>(null);
+  cardPlaceRef.current = cardPlace;
+  // The free conversation's call window (CallWindow.tsx): open as the page opens, it connects at
+  // once (no hold). `autoStarted`: this opening has started its call (or the learner closed it).
+  const [callWindow, setCallWindow] = useState(!lessonId && !sample && !study);
+  const autoStarted = useRef(false);
+  const sawCall = useRef(false);
   // The learner line whose reply (and so its mark) has not started yet: no badge until it does,
   // or until MARK_WAIT_MS pass without one (an interrupted reply); then it shows «?».
   const [markWaiting, setMarkWaiting] = useState<string | null>(null);
@@ -1100,6 +1114,36 @@ export function RitaRealtimeV3({
     return () => window.clearTimeout(timer);
   }, [lessonId, studyLessonId]);
 
+  useEffect(() => {
+    if (lessonId || studyLessonId || sample || !user || typeof window === "undefined") return;
+    setCardPlace(conversationId ? readPlace(window.localStorage, user.id, conversationId) : null);
+    setPlaceRead(true);
+  }, [conversationId, lessonId, sample, studyLessonId, user]);
+  const chooseCardPlace = useCallback(
+    (place: CardPlace) => {
+      setCardPlace(place);
+      cardPlaceRef.current = place;
+      if (!user || typeof window === "undefined") return;
+      writePlace(window.localStorage, user.id, activeConversationId.current || null, place);
+    },
+    [user],
+  );
+
+  // The call window connects by itself once the conversation and its place are read (a place to
+  // choose first starts the call from that choice instead). Once per opening of the window.
+  const startRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    if (!callWindow || !placeRead || !cardPlace || historyLoading || autoStarted.current) return;
+    autoStarted.current = true;
+    startRef.current();
+  }, [callWindow, cardPlace, historyLoading, placeRead]);
+  // A call that ends while the window is open (time over, ended elsewhere) closes it.
+  useEffect(() => {
+    if (!callWindow) return;
+    if (connectionPhase === "connecting" || connectionPhase === "waiting") sawCall.current = true;
+    if (connectionPhase === "ended" && sawCall.current) setCallWindow(false);
+  }, [callWindow, connectionPhase]);
+
   // The conversation row being made: halfway through the start circle's hold it is begun
   // (HoldToStart's onWarm) and the call's start waits for the same one, so it is never made twice.
   const conversationCreating = useRef<Promise<string> | null>(null);
@@ -1121,6 +1165,9 @@ export function RitaRealtimeV3({
         .single();
       if (createError || !data?.id) throw new Error("conversation_create_failed");
       activeConversationId.current = String(data.id);
+      // The place chosen before the start now belongs to this conversation.
+      if (cardPlaceRef.current && typeof window !== "undefined")
+        writePlace(window.localStorage, user.id, activeConversationId.current, cardPlaceRef.current);
       return activeConversationId.current;
     })();
     conversationCreating.current = creating;
@@ -1354,6 +1401,7 @@ export function RitaRealtimeV3({
       .catch(() => undefined);
   }
 
+  startRef.current = () => void startLesson();
   async function startLesson() {
     if (starting || active) return;
     // A new call: the worker reads the learner's requests again (boards on if any are left).
@@ -2281,6 +2329,15 @@ export function RitaRealtimeV3({
       ? callOpen || turns.length > 0
       : active || starting || turns.length > 0;
     const stateWord = voiceStateWord(historyLoading ? "connecting" : connectionPhase, mood, muted);
+    const callWindowState: CallWindowState = !cardPlace
+      ? "pick"
+      : connectionPhase === "failed"
+        ? "failed"
+        : connectionPhase === "ready"
+          ? "ready"
+          : connectionPhase === "waiting"
+            ? "waiting"
+            : "connecting";
     const lastTurn = turns[turns.length - 1];
     // The composer's pieces: the study column lays them out in one grey field, the free
     // conversation in a white field and a black island.
@@ -2538,6 +2595,29 @@ export function RitaRealtimeV3({
               </div>
             ) : (
               // Before the call there is no message field: the call starts by holding the circle.
+              // A free conversation has no hold: its call starts in the call window (CallWindow),
+              // which opens with the page. Closed without a call, one tap opens it again.
+              freeTalk ? (
+                <button
+                  type="button"
+                  className="ft-call-again"
+                  disabled={historyLoading}
+                  onClick={() => {
+                    sawCall.current = false;
+                    setCallWindow(true);
+                    if (!cardPlace) {
+                      autoStarted.current = false;
+                      return;
+                    }
+                    // The tap starts the call itself, so the sound is let through.
+                    autoStarted.current = true;
+                    void startLesson();
+                  }}
+                >
+                  <Phone size={17} aria-hidden="true" />
+                  اتصل بيوزيوا
+                </button>
+              ) : (
               <HoldToStart
                 onStart={() => void startLesson()}
                 // Halfway through the hold the learner means it: the conversation row (a database
@@ -2552,6 +2632,7 @@ export function RitaRealtimeV3({
                   connectionPhase === "failed" ? "اضغط مطوّلاً لتعيد الاتصال" : "اضغط مطوّلاً لتبدأ"
                 }
               />
+              )
             )
           ) : (
             // A white field with a black send, and the call's tools on a black island under it
@@ -2635,9 +2716,32 @@ export function RitaRealtimeV3({
                 onClose={() => setCoachFor(null)}
                 onVerdict={(mark) => saveMark(message.id, mark)}
                 onPlayingChange={phrasePlaying}
+                place={cardPlace}
               />
             );
           })()}
+        {freeTalk && callWindow && placeRead && (
+          <CallWindow
+            state={callWindowState}
+            place={cardPlace}
+            soundBlocked={soundBlocked}
+            error={error}
+            onPlace={(place) => {
+              chooseCardPlace(place);
+              // Choosing the sub-subject is the tap that starts the call (and lets the sound in).
+              autoStarted.current = true;
+              void startLesson();
+            }}
+            onSound={enableSound}
+            onRetry={() => void startLesson()}
+            onClose={() => {
+              autoStarted.current = true;
+              setCallWindow(false);
+              if (starting || active) void endLesson(true);
+            }}
+            onDone={() => setCallWindow(false)}
+          />
+        )}
         <VoiceTimeOver
           open={timeOver}
           arabic={Boolean(studyLessonId) || languageRef.current !== "en"}

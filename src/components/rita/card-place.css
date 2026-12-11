@@ -1,0 +1,71 @@
+/* Where a free conversation's cards go (CardPlacePicker): a white card with a hairline above the
+   start circle, or inside the sentence panel; once chosen, one quiet line with «غيّر». */
+.ft-place {
+  display: grid;
+  gap: 10px;
+  width: min(560px, 100%);
+  margin: 0 auto 14px;
+  padding: 16px;
+  border: 1px solid var(--pp-line, #dcdce5);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--pp-ink, #121117);
+  text-align: start;
+}
+.ft-place-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.ft-place-hint {
+  margin: -4px 0 2px;
+  color: var(--pp-muted, #6a697c);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ft-place-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.ft-place-grid .st-save-label {
+  font-size: 13px;
+}
+.ft-place.is-chosen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  max-width: min(560px, 100%);
+  margin: 0 auto 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 999px;
+  background: var(--pp-grey, #f4f4f8);
+  border-color: transparent;
+  color: var(--pp-muted, #6a697c);
+  font-size: 13px;
+}
+.ft-place-where {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ft-place-where b {
+  color: var(--pp-ink, #121117);
+  font-weight: 650;
+}
+.ft-place-change {
+  justify-self: start;
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--pp-accent-text, #1d4fc4);
+  font-size: 13px;
+  font-weight: 650;
+}
+.ft-place-change:focus-visible {
+  outline: 2px solid var(--pp-accent, #2b6df0);
+  outline-offset: 2px;
+}

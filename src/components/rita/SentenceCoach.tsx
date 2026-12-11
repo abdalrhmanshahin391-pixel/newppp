@@ -4,10 +4,15 @@
 // shows how it is said in the language being learned. A line Uzywa did not mark is judged here,
 // and that judgement becomes its mark (onVerdict). Each answer is one Emith
 // request and is kept on the device (src/lib/sentence-coach.ts), so opening it again is free.
-// Every way can be heard with the site's phrase voice.
+// Every way can be heard with the site's phrase voice. «احفظ» saves the correction and every way
+// opened as flashcards into the conversation's sub-subject (CardPlacePicker, free-talk-cards.ts).
 import { useEmithServerFn } from "@/hooks/useEmithServerFn";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Loader2, Square, Volume2, X } from "lucide-react";
+import { Check, FolderPlus, Loader2, Square, Volume2, X } from "lucide-react";
+import { cardsCountText, coachCards, type CardPlace } from "@/lib/free-talk-cards";
+import { useStudySubjects } from "@/lib/use-study-subjects";
+import { CARD_LIMIT, readCards, useCardsVersion, writeCards } from "@/lib/use-flashcards";
+import { newCards, same } from "@/lib/study/practice-save";
 import { coachSentence } from "@/lib/sentence-coach.functions";
 import {
   COACH_STYLES,
@@ -73,6 +78,7 @@ export function SentenceCoach({
   onClose,
   onVerdict,
   onPlayingChange,
+  place = null,
 }: {
   messageId: string;
   /** The learner's sentence, as Uzywa heard it. */
@@ -87,6 +93,8 @@ export function SentenceCoach({
   learning: string | null;
   onClose: () => void;
   onPlayingChange?: (playing: boolean) => void;
+  /** Where this conversation's cards go (chosen in the call window); none: no «احفظ». */
+  place?: CardPlace | null;
 }) {
   const coachFn = useEmithServerFn(coachSentence);
   const [style, setStyle] = useState<CoachStyle>("casual");
@@ -232,6 +240,52 @@ export function SentenceCoach({
   const target =
     learning === "en" ? "بالإنجليزي" : learning === "de" ? "بالألماني" : "باللغة اللي بتتعلمها";
 
+  // ---- saving as flashcards -------------------------------------------------------------------
+  const board = useStudySubjects();
+  const cardsVersion = useCardsVersion();
+  const answers: Partial<Record<CoachStyle, CoachAnswer>> = {};
+  for (const s of COACH_STYLES) {
+    const slot = slots[s];
+    if (slot?.state === "ready") answers[s] = slot.answer;
+  }
+  const faces = coachCards({ sentence, say, answers });
+  // Read from the board itself, so «انحفظت» is shown only for cards that are really there.
+  const onBoard = new Set(
+    place ? readCards(place.subject, place.sub).map((card) => same(card.front)) : [],
+  );
+  void cardsVersion;
+  const unsaved = faces.filter((face) => !onBoard.has(same(face.front)));
+  const [saveError, setSaveError] = useState("");
+  const [savedNow, setSavedNow] = useState(0);
+  const saveCards = (where: CardPlace) => {
+    setSaveError("");
+    // The subject or sub-subject may have been deleted on the flashcards page since: made again.
+    board.ensureDestination(where.subject, where.sub);
+    const existing = readCards(where.subject, where.sub);
+    const { add } = newCards(existing, faces);
+    const room = Math.max(0, CARD_LIMIT - existing.length);
+    if (add.length && !room) {
+      setSaveError(`«${where.sub}» فيه ${CARD_LIMIT} بطاقة، وهاد الحد. اختار موضوع فرعي ثاني.`);
+      return;
+    }
+    const kept = add.slice(0, room);
+    const written =
+      !kept.length ||
+      writeCards(where.subject, where.sub, [
+        ...existing,
+        ...kept.map((card) => ({
+          id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          ...card,
+        })),
+      ]);
+    const there = new Set(readCards(where.subject, where.sub).map((card) => same(card.front)));
+    if (!written || kept.some((card) => !there.has(same(card.front)))) {
+      setSaveError("ما انحفظت البطاقات. ممكن مساحة المتصفح مليانة، جرّب مرة ثانية.");
+      return;
+    }
+    setSavedNow(kept.length);
+  };
+
   const sayButton = (text: string) => (
     <button
       type="button"
@@ -362,6 +416,39 @@ export function SentenceCoach({
             </div>
           )}
         </div>
+        {place && faces.length > 0 && (
+          <div className="sc-save" aria-live="polite">
+            {unsaved.length > 0 ? (
+              <button
+                type="button"
+                className="sc-save-btn"
+                title={`${place.subject} / ${place.sub}`}
+                onClick={() => saveCards(place)}
+              >
+                <FolderPlus size={15} aria-hidden="true" />
+                {onBoard.size && faces.length > unsaved.length
+                  ? "احفظ الجديد بالفلاش كاردز"
+                  : "احفظ بالفلاش كاردز"}
+              </button>
+            ) : (
+              <p className="sc-saved" role="status">
+                <Check size={14} strokeWidth={3} aria-hidden="true" />
+                <span>
+                  {savedNow ? `انحفظت ${cardsCountText(savedNow)}` : "محفوظة"} في{" "}
+                  <b dir="auto">{place.sub}</b>
+                </span>
+                <Link to="/study" className="sc-saved-link">
+                  افتح
+                </Link>
+              </p>
+            )}
+            {saveError && (
+              <p className="sc-save-error" role="alert">
+                {saveError}
+              </p>
+            )}
+          </div>
+        )}
         {left !== null && (
           <p className="sc-left" aria-live="polite">
             {leftText(left)} من إيمث هالشهر

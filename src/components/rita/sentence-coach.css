@@ -432,3 +432,69 @@
     background-position: -200% 0;
   }
 }
+
+/* «احفظ بالفلاش كاردز»: one small outlined pill under the ways; the correction and every way
+   opened go to the conversation's sub-subject (free-talk-cards.ts). Once there, a quiet green line. */
+.sc-save {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.sc-save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid #dcdce5;
+  border-radius: 999px;
+  background: #fff;
+  color: #121117;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    transform 120ms ease,
+    background 120ms ease;
+}
+.sc-save-btn:hover {
+  background: #f4f4f8;
+}
+.sc-save-btn:active {
+  transform: scale(0.97);
+}
+.sc-save-btn:focus-visible,
+.sc-saved-link:focus-visible {
+  outline: 2px solid #2b6df0;
+  outline-offset: 3px;
+}
+.sc-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  margin: 0;
+  color: #1f7a4d;
+  font-size: 13px;
+  font-weight: 600;
+  animation: sc-in 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sc-saved b {
+  color: #121117;
+  font-weight: 650;
+}
+.sc-saved-link {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f4f4f8;
+  color: #1d4fc4;
+  font-size: 12px;
+}
+.sc-save-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 13px;
+  text-align: center;
+}
