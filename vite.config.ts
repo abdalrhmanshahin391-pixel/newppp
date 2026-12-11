@@ -8,6 +8,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 import path from "node:path";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
+import { chunkReport } from "./scripts/chunk-report-plugin.mjs";
 
 export default defineConfig({
   tanstackStart: {
@@ -21,6 +22,7 @@ export default defineConfig({
     // (seroval, storage-js) checks `typeof Buffer` first and uses its browser path. Injecting the
     // polyfill put 27 KB into the script every page loads first.
     nodePolyfills({ include: ["events"], globals: { Buffer: false } }),
+    ...(process.env.CHUNK_REPORT ? [chunkReport()] : []),
   ],
   // rehype-katex ships its own nested copy of katex; without deduping, the
   // mhchem extension (\ce{...} chemistry) would be loaded into a different
