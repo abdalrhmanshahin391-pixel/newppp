@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { supabase } from "@/integrations/supabase/legacy-client";
+import { getLegacySupabase, type LegacySupabase } from "@/integrations/supabase/lazy";
 import { createActivityGate, PRESENCE_INTERVAL_MS } from "@/lib/idle-activity";
 
 /**
@@ -24,8 +24,11 @@ export function usePresence() {
     const activityEvents = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
     activityEvents.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
 
+    // The client is loaded on first use (see integrations/supabase/lazy.ts).
+    let supabase: LegacySupabase | null = null;
+
     function heartbeat(uid: string) {
-      if (disposed || !activity.take(Date.now(), !document.hidden)) return;
+      if (disposed || !supabase || !activity.take(Date.now(), !document.hidden)) return;
       void supabase
         .from("user_sessions")
         .upsert({ user_id: uid, last_seen_at: new Date().toISOString() }, { onConflict: "user_id" })
@@ -52,8 +55,10 @@ export function usePresence() {
     }
 
     let sub: { subscription: { unsubscribe: () => void } } | null = null;
-    try {
-      const result = supabase.auth.onAuthStateChange((event, session) => {
+    const listen = (client: LegacySupabase) => {
+      if (disposed) return;
+      supabase = client;
+      const result = client.auth.onAuthStateChange((event, session) => {
         const uid = session?.user?.id;
         if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && uid) {
           start(uid);
@@ -66,16 +71,26 @@ export function usePresence() {
       sub = result.data;
 
       // On first mount, if a session already exists, start heartbeat.
-      supabase.auth.getSession().then(
+      client.auth.getSession().then(
         ({ data }) => {
           const uid = data.session?.user?.id;
           if (uid) start(uid);
         },
         () => {},
       );
-    } catch {
-      /* Presence is optional when account services are unavailable. */
-    }
+    };
+    getLegacySupabase().then(
+      (client) => {
+        try {
+          listen(client);
+        } catch {
+          /* Presence is optional when account services are unavailable. */
+        }
+      },
+      () => {
+        /* Presence is optional when account services are unavailable. */
+      },
+    );
 
     return () => {
       disposed = true;

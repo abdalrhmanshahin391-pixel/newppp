@@ -5,8 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "@/lib/toast";
 import { ArrowLeft, FileUp, LoaderCircle, Sparkles, Type } from "lucide-react";
 import { RitaCube } from "@/components/rita-study/RitaCube";
-import "@/components/study/flashcards-page.css";
-import "@/components/study/lecture-lab.css";
+import { lectureLabStyles } from "@/components/study/lecture-lab-styles";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlanGate } from "@/hooks/usePlanGate";
@@ -53,6 +52,7 @@ const QUIZ_STEPS: BuildStep[] = [
 ];
 
 function NewLectureQuizPage() {
+  lectureLabStyles();
   const { user, loading } = useAuth();
   const gate = usePlanGate();
   const navigate = useNavigate();

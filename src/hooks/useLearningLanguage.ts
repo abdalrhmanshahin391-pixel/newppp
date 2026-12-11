@@ -1,6 +1,6 @@
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/legacy-client";
+import { getLegacySupabase } from "@/integrations/supabase/lazy";
 import { refreshAuthProfile, useAuth } from "@/hooks/useAuth";
 import { isVoiceSessionActive } from "@/lib/language-scope";
 import { showLanguageSplash } from "@/lib/language-splash";
@@ -18,6 +18,7 @@ export const LANGUAGES_QUERY_KEY = ["learning-languages"] as const;
 export const VOICE_SESSION_ERROR = "voice-session-active";
 
 async function fetchLanguages(): Promise<LearningLanguage[]> {
+  const supabase = await getLegacySupabase();
   const { data, error } = await supabase.from("learning_languages").select("*").order("sort");
   // No table yet (migration pending) or a network blip: answer "empty" instead of failing, so the
   // answer is cached like any other and every component using it does not retry on its own.
@@ -130,6 +131,7 @@ export function useLearningLanguage(): LearningLanguageState {
       setError(null);
       try {
         if (schemaReady) {
+          const supabase = await getLegacySupabase();
           const { error: rpcError } = await supabase.rpc("set_learning_language", { p_code: next });
           if (rpcError) throw rpcError;
           await refreshAuthProfile();

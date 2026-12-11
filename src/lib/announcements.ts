@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/legacy-client";
+import { getLegacySupabase } from "@/integrations/supabase/lazy";
 import { useAuth } from "@/hooks/useAuth";
 import { productCopyFields } from "./brand";
 import snapshot from "./public-site-snapshot.json";
@@ -49,6 +49,7 @@ export function matchesPath(a: Announcement, pathname: string) {
 
 export async function markAnnouncementSeen(id: string, clicked = false) {
   try {
+    const supabase = await getLegacySupabase();
     await (supabase.rpc as any)("mark_announcement_seen", { _id: id, _clicked: clicked });
   } catch {
     /* ignore */
@@ -76,6 +77,7 @@ export function useAnnouncements() {
       if (!user) return (snapshot.announcements as Announcement[]).map((row) =>
         productCopyFields(row, ["title", "body", "href_label"]),
       );
+      const supabase = await getLegacySupabase();
       if (user) {
         try {
           const { data, error } = await (supabase.rpc as any)("my_announcements");

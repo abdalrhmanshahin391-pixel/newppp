@@ -1,7 +1,9 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+// The generated attachSupabaseAuth (auth-attacher.ts) imports the Supabase client; this one loads it
+// on first use, so supabase-js stays out of every page's first script (same token, same headers).
+import { attachSupabaseAuthLazily } from "@/integrations/supabase/lazy-auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -26,6 +28,6 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [attachSupabaseAuthLazily],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

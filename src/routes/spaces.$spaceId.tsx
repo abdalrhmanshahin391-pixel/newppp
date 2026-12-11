@@ -25,7 +25,7 @@ import { SettingsTab } from "@/components/spaces/SettingsTab";
 import { SpaceHeader, SpaceHeaderSkeleton } from "@/components/spaces/SpaceHeader";
 import { SPACE_TABS, SpaceTabs, type SpaceTab, type TabItem } from "@/components/spaces/SpaceTabs";
 import { errorText, useConfirm } from "@/components/spaces/shared";
-import "@/components/spaces/spaces.css";
+import { spacesStyles } from "@/components/spaces/spaces-styles";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchSpaceQuestionSets } from "@/lib/share-questions";
 import {
@@ -68,6 +68,7 @@ export const Route = createFileRoute("/spaces/$spaceId")({
 });
 
 function SpacePage() {
+  spacesStyles();
   const { spaceId } = Route.useParams();
   const { tab: asked } = Route.useSearch();
   const { user } = useAuth();

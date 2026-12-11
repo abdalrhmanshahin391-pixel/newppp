@@ -1969,6 +1969,19 @@ with up to 350 GPU layers. The fixes keep every animation and its look; they mak
   page is up, and a toast made before the toaster is on the page waits and is shown, not lost.
 - **No Buffer polyfill in the browser** (`vite.config.ts`, `globals: { Buffer: false }`): it was
   27 KB of every page's first script. Browser code checks `typeof Buffer` before using one.
+- **Supabase loads on first use** (Dec 2026, `src/integrations/supabase/lazy.ts`): supabase-js was
+  about a third of the script every page waits for. Code on every page's path (the auth store,
+  presence, site settings, announcements, the learning language, the home header, avatars, and the
+  server-function token in `src/start.ts`, `lazy-auth-attacher.ts`) asks `getLegacySupabase()` /
+  `getSupabase()` instead of importing the client; the auth store starts the download as soon as it
+  runs. Same single client. A new import of `@/integrations/supabase/client` from that path brings
+  supabase-js back into every page: use the getters there.
+- **A page's own stylesheet comes with the page** (Dec 2026): a route file's top-level
+  `import "x.css"` is not moved by the route's code splitting, so it landed in the stylesheet every
+  page loads before its first paint (84 KB: spaces, Lecture Lab, flashcards, lesson admin). The
+  page component calls a small `…Styles()` function from a file that imports the CSS
+  (`spaces-styles.ts`, `lecture-lab-styles.ts`, `flashcards-styles.ts`, `lesson-admin-styles.ts`,
+  `path-content-styles.ts`); never import CSS at the top of a route file.
 - **No page cross-fade.** A router view transition between pages was tried and removed (it made
   navigation stall, commit b3fce6c); the thin line at the top is the navigation feedback.
 - **Selectors:** a full style update of the home page (2,900 elements) takes about 12 ms in the test

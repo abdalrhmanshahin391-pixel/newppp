@@ -20,8 +20,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { lqLoadRun, lqSaveAttempts } from "@/lib/lecture-lab.functions";
 import { RitaCube } from "@/components/rita-study/RitaCube";
-import "@/components/study/flashcards-page.css";
-import "@/components/study/lecture-lab.css";
+import { lectureLabStyles } from "@/components/study/lecture-lab-styles";
 
 type Mode = "study" | "session" | "exam";
 type Pool = "all" | "flagged" | "wrong";
@@ -69,6 +68,7 @@ type Question = {
 };
 
 function LectureRunPage() {
+  lectureLabStyles();
   const { ids, mode, pool, minutes } = Route.useSearch();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
