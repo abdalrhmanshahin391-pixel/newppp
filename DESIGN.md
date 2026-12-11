@@ -468,7 +468,7 @@ Page `#fff`; dark device screen `linear-gradient(162deg, #26252e, #121117)`.
   `text-wrap: balance`.
 - Arabic: Graphik Arabic (Commercial Type, licensed by the owner), our own files in
   `src/assets/fonts` (hashed, kept by browsers for a year; 400 and 700; 500 shows as 400, 600 and
-  up as 700). It is the family
+  up as 700; the board's download reads the hashed address from the `@font-face` rule). It is the family
   "Uzyra Arabic", limited to the Arabic Unicode ranges and first in every font stack, so Arabic
   letters always use it and Latin letters fall through to Figtree / Inter Tight. Never name another
   Arabic face (no Noto, no system fallback). The guide sheet and its PDF keep their own embedded
