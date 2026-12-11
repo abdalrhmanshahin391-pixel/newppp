@@ -2332,6 +2332,37 @@ the pricing page; kept answers still open. Across the site, every call that take
 goes through `useEmithServerFn`, so the Emith counter (wherever it shows) is read again as soon as
 the call ends. The voice-time counter still changes only on a reload.
 
+## Saving a conversation's sentences as flashcards (`CardPlacePicker`, `SentenceCoach`)
+
+Owner's request (Dec 2026): before a new free conversation the learner picks where its cards go,
+and the sentence panel saves into that place for the whole conversation.
+
+- **Where:** a subject and a sub-subject on the flashcards board of the language being learned
+  (the same board as the flashcards page, kept in the browser like the cards). Above the start
+  circle a white card with a hairline (16px corners): «وين بدك تنحفظ جمل هالمحادثة؟», a short
+  muted line, then «الموضوع» and «الموضوع الفرعي», each a select with «+ جديد» beside it (the
+  study practice save's picker, `SavePicker`); a new name is made on the board at once. A new
+  conversation cannot start until both are chosen: the circle is disabled and «اختار وين تنحفظ
+  الجمل أول» sits under it. Once chosen it folds into one grey pill line («الجمل بتنحفظ في Subject
+  / Sub» · «غيّر»). The last place chosen in a language is offered for the next new conversation;
+  each conversation keeps its own (`uzywa-ft-place:<user>:<conversation>` on the device).
+- **Saving:** under the ways in the sentence panel, an ink pill «احفظ بطاقتين بالفلاش كاردز» with
+  «في Subject / Sub» under it. It saves the correction (front: the right sentence; back: «الصح
+  بدل: …» and why) and every way opened (front: the sentence in the language learned; back: «عادي
+  · note»), never an Arabic front, never a card already in that sub-subject, never more than 250 in
+  one sub-subject. It costs no Emith request and asks for no way not opened. When a later way is
+  opened the pill says «احفظ الجديدة». «انحفظت … في Subject / Sub» (green) with «افتح البطاقات»
+  shows only after the cards are read back from the board. An older conversation with no place
+  shows the same picker inside the panel on the first «احفظ», then saves there.
+- Pure parts in `src/lib/free-talk-cards.ts` (tested).
+
+## The credits card (`CreditsMeter`)
+
+Only what the site really counts: call time and Emith requests, then «See plans». The old study
+tools' lines (flashcards, AI questions, PDF summaries, tasks, calendar, classrooms) and their
+"no limit" sentence are gone; an admin keeps the «All tools open» badge. The chip's colour follows
+the call time.
+
 ## The grammar board (free conversation, `FreeTalkBoard`)
 
 Since Dec 2026, a grammar rule asked for in a free conversation is not written in the chat. Uzywa

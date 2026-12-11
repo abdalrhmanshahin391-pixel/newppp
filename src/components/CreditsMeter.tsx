@@ -5,26 +5,16 @@ import { VoiceTime } from "./VoiceTime";
 import { EmithRequests } from "./EmithRequests";
 import { useCallback, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Clock3, Infinity as InfinityIcon } from "lucide-react";
+import { Clock3 } from "lucide-react";
 import { usePlan } from "@/hooks/usePlan";
 import { useDismiss } from "@/components/header/useDismiss";
 import { MenuPanel, useInMenuGroup, useMenuTrigger } from "@/components/header/MenuGroup";
 
-type Line = { label: string; used: number; limit: number | null };
-type Level = "ok" | "low" | "out";
-
-const LOW_BELOW = 0.2;
-
-function levelOf(limit: number | null, used: number): Level {
-  if (limit === null) return "ok";
-  const left = Math.max(0, limit - used);
-  if (left === 0) return "out";
-  return left / limit < LOW_BELOW ? "low" : "ok";
-}
-
 /**
- * "Credits" chip in the top bar: Uzywa's small orb and what the student has left this month,
- * straight from the plan the admin configured. The details open as a white card with an ink
+ * "Credits" chip in the top bar: what the learner has left this month of the two things the site
+ * counts, call time and Emith requests, straight from the plan the admin configured (Dec 2026: the
+ * old study tools' lines, flashcards, PDF summaries, tasks, calendar and classrooms, are gone; the
+ * owner wants only what the site really offers). The details open as a white card with an ink
  * border (the same card as the home page). `inline` shows the card in the flow (phone menu).
  */
 export function CreditsMeter({
@@ -54,45 +44,6 @@ export function CreditsMeter({
 
   const data = plan.data;
 
-  const p = data?.plan as unknown as Record<string, number | null | undefined> | undefined;
-  const grants = (data?.grants ?? {}) as Record<string, number>;
-  const cap = (column: string, kind: string) => {
-    const base = p?.[column];
-    if (base === null || base === undefined) return null;
-    return Number(base) + Number(grants[kind] ?? 0);
-  };
-
-  const lines: Line[] = data
-    ? [
-        {
-          label: "Flashcards",
-          used: data.usage.flashcards,
-          limit: cap("max_flashcards", "flashcards"),
-        },
-        {
-          label: "AI questions",
-          used: data.usage.ai_questions,
-          limit: cap("max_ai_questions", "ai_questions"),
-        },
-        {
-          label: "PDF summaries",
-          used: data.usage.summaries,
-          limit: cap("max_summaries", "summaries"),
-        },
-        {
-          label: "To-do tasks",
-          used: data.usage.todo_tasks,
-          limit: cap("max_todo_tasks", "todo_tasks"),
-        },
-        {
-          label: "Calendar entries",
-          used: data.usage.calendar_items,
-          limit: cap("max_calendar_items", "calendar_items"),
-        },
-        { label: "Classrooms", used: data.usage.groups, limit: cap("max_groups", "groups") },
-      ]
-    : [];
-
   const offer = data as { offer_name?: string | null; offer_expires_at?: string | null };
   const offerName = offer?.offer_name;
   const offerEnds = offer?.offer_expires_at;
@@ -100,29 +51,17 @@ export function CreditsMeter({
     ? Math.max(0, Math.ceil((new Date(offerEnds).getTime() - Date.now()) / 86_400_000))
     : null;
 
-  const metered = lines.filter((l) => l.limit !== null);
-  const unlimitedAll = !!data && (plan.isAdmin || metered.length === 0);
-  // The chip shows the tool that is closest to running out.
-  const tightest =
-    unlimitedAll || metered.length === 0
-      ? null
-      : metered.reduce((a, b) =>
-          (a.limit! - a.used) / Math.max(a.limit!, 1) <= (b.limit! - b.used) / Math.max(b.limit!, 1)
-            ? a
-            : b,
-        );
   // A plan with no call time shows no clock (nothing to run out of).
   const noTime = !!voice.data && !voice.data.unlimited && !voice.data.limitSeconds;
-  const level: Level =
+  // The chip's colour follows the call time only (Emith requests have their own warnings).
+  const level: "ok" | "low" | "out" =
     voice.seconds !== undefined && voice.seconds !== null && !noTime
       ? voice.seconds === 0
         ? "out"
         : voice.seconds <= 300
           ? "low"
           : "ok"
-      : tightest
-        ? levelOf(tightest.limit, tightest.used)
-        : "ok";
+      : "ok";
   const short =
     voice.isError || noTime
       ? "—"
@@ -136,7 +75,7 @@ export function CreditsMeter({
         <p className="rh-card-title">
           {!data ? "Credits" : plan.isAdmin ? "Admin" : `${plan.planName} plan`}
         </p>
-        {unlimitedAll && <span className="rh-badge">All tools open</span>}
+        {plan.isAdmin && <span className="rh-badge">All tools open</span>}
       </div>
 
       <VoiceTime />
@@ -151,54 +90,6 @@ export function CreditsMeter({
           )}
         </div>
       )}
-
-      {unlimitedAll ? (
-        <p className="rh-note">
-          Flashcards, AI questions, PDF summaries, tasks, calendar and classrooms have no limit on
-          this account.
-        </p>
-      ) : data ? (
-        <ul className="rh-meters">
-          {lines.map((l) => {
-            const unlimited = l.limit === null;
-            const limit = l.limit ?? 0;
-            const left = Math.max(0, limit - l.used);
-            const lvl = levelOf(l.limit, l.used);
-            const pct =
-              unlimited || limit === 0 ? 0 : Math.max(0, Math.min(100, (left / limit) * 100));
-            return (
-              <li key={l.label}>
-                <div className="rh-meter-row">
-                  <span>{l.label}</span>
-                  {unlimited ? (
-                    <span className="rh-meter-val">
-                      <InfinityIcon size={14} aria-hidden="true" /> Unlimited
-                    </span>
-                  ) : (
-                    <span className="rh-meter-val" data-level={lvl}>
-                      {lvl === "out"
-                        ? "Used up"
-                        : `${left.toLocaleString()} of ${limit.toLocaleString()} left`}
-                    </span>
-                  )}
-                </div>
-                {!unlimited && (
-                  <div
-                    className="rh-track"
-                    role="progressbar"
-                    aria-label={l.label}
-                    aria-valuemin={0}
-                    aria-valuemax={limit}
-                    aria-valuenow={Math.min(l.used, limit)}
-                  >
-                    <div className="rh-fill" data-level={lvl} style={{ width: `${pct}%` }} />
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
 
       <Link to="/pricing" onClick={() => setOpen(false)} className="rh-btn rh-wide">
         See plans

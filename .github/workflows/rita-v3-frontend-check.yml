@@ -158,7 +158,7 @@ jobs:
           node --test src/lib/book-highlights.test.ts
           node --test src/lib/book-page-translation.test.ts
           node --test src/lib/rita-grammar-mark.test.ts
-          node --test src/lib/sentence-coach.test.ts
+          node --test src/lib/sentence-coach.test.ts src/lib/free-talk-cards.test.ts
           node --test src/lib/free-talk-board.test.ts
           node --test src/lib/free-talk-emith.test.ts
           node --test src/lib/user-books.test.ts
