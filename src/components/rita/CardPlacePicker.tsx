@@ -15,11 +15,15 @@ export function CardPlacePicker({
   onChange,
   title = "وين بدك تنحفظ جمل هالمحادثة؟",
   hint = "من مواضيع الفلاش كاردز تبعتك. البطاقات اللي بتحفظها من جملك بتروح هون.",
+  dark = false,
 }: {
   value: CardPlace | null;
   onChange: (place: CardPlace) => void;
+  /** Empty: no heading (the call window has its own). */
   title?: string;
   hint?: string;
+  /** White on the call window's black. */
+  dark?: boolean;
 }) {
   const board = useStudySubjects();
   const [editing, setEditing] = useState(!value);
@@ -74,9 +78,13 @@ export function CardPlacePicker({
   }
 
   return (
-    <section className="ft-place" dir="rtl" aria-label={title}>
-      <p className="ft-place-title">{title}</p>
-      <p className="ft-place-hint">{hint}</p>
+    <section
+      className={dark ? "ft-place is-dark" : "ft-place"}
+      dir="rtl"
+      aria-label={title || "مكان حفظ الجمل"}
+    >
+      {title && <p className="ft-place-title">{title}</p>}
+      {hint && <p className="ft-place-hint">{hint}</p>}
       <div className="ft-place-grid">
         <Picker
           label="الموضوع"

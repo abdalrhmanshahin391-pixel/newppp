@@ -9,7 +9,6 @@
 import { useEmithServerFn } from "@/hooks/useEmithServerFn";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, FolderPlus, Loader2, Square, Volume2, X } from "lucide-react";
-import { CardPlacePicker } from "@/components/rita/CardPlacePicker";
 import { cardsCountText, coachCards, type CardPlace } from "@/lib/free-talk-cards";
 import { useStudySubjects } from "@/lib/use-study-subjects";
 import { CARD_LIMIT, readCards, useCardsVersion, writeCards } from "@/lib/use-flashcards";
@@ -80,7 +79,6 @@ export function SentenceCoach({
   onVerdict,
   onPlayingChange,
   place = null,
-  onPlace,
 }: {
   messageId: string;
   /** The learner's sentence, as Uzywa heard it. */
@@ -95,10 +93,8 @@ export function SentenceCoach({
   learning: string | null;
   onClose: () => void;
   onPlayingChange?: (playing: boolean) => void;
-  /** Where this conversation's cards go; null asks for it on the first «احفظ». */
+  /** Where this conversation's cards go (chosen in the call window); none: no «احفظ». */
   place?: CardPlace | null;
-  /** The learner chose a place here (an older conversation that had none). */
-  onPlace?: (place: CardPlace) => void;
 }) {
   const coachFn = useEmithServerFn(coachSentence);
   const [style, setStyle] = useState<CoachStyle>("casual");
@@ -259,15 +255,10 @@ export function SentenceCoach({
   );
   void cardsVersion;
   const unsaved = faces.filter((face) => !onBoard.has(same(face.front)));
-  const [picking, setPicking] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [savedNow, setSavedNow] = useState(0);
-  const saveCards = (where: CardPlace | null) => {
+  const saveCards = (where: CardPlace) => {
     setSaveError("");
-    if (!where) {
-      setPicking(true);
-      return;
-    }
     // The subject or sub-subject may have been deleted on the flashcards page since: made again.
     board.ensureDestination(where.subject, where.sub);
     const existing = readCards(where.subject, where.sub);
@@ -425,54 +416,31 @@ export function SentenceCoach({
             </div>
           )}
         </div>
-        {faces.length > 0 && (
+        {place && faces.length > 0 && (
           <div className="sc-save" aria-live="polite">
-            {picking ? (
-              <CardPlacePicker
-                value={null}
-                title="وين تنحفظ بطاقات هالمحادثة؟"
-                hint="بتنطبّق على كل جمل هالمحادثة."
-                onChange={(chosen) => {
-                  onPlace?.(chosen);
-                  setPicking(false);
-                  saveCards(chosen);
-                }}
-              />
-            ) : unsaved.length > 0 ? (
-              <>
-                <button type="button" className="sc-save-btn" onClick={() => saveCards(place)}>
-                  <FolderPlus size={17} aria-hidden="true" />
-                  {onBoard.size && faces.length > unsaved.length ? "احفظ الجديدة" : "احفظ"}{" "}
-                  {cardsCountText(unsaved.length)} بالفلاش كاردز
-                </button>
-                <p className="sc-save-where">
-                  {place ? (
-                    <>
-                      في{" "}
-                      <b dir="auto">
-                        {place.subject} / {place.sub}
-                      </b>
-                    </>
-                  ) : (
-                    "رح تختار وين تنحفظ"
-                  )}
-                </p>
-              </>
+            {unsaved.length > 0 ? (
+              <button
+                type="button"
+                className="sc-save-btn"
+                title={`${place.subject} / ${place.sub}`}
+                onClick={() => saveCards(place)}
+              >
+                <FolderPlus size={15} aria-hidden="true" />
+                {onBoard.size && faces.length > unsaved.length
+                  ? "احفظ الجديد بالفلاش كاردز"
+                  : "احفظ بالفلاش كاردز"}
+              </button>
             ) : (
-              place && (
-                <p className="sc-saved" role="status">
-                  <Check size={15} strokeWidth={3} aria-hidden="true" />
-                  <span>
-                    {savedNow ? `انحفظت ${cardsCountText(savedNow)}` : "انحفظت"} في{" "}
-                    <b dir="auto">
-                      {place.subject} / {place.sub}
-                    </b>
-                  </span>
-                  <Link to="/study" className="sc-saved-link">
-                    افتح البطاقات
-                  </Link>
-                </p>
-              )
+              <p className="sc-saved" role="status">
+                <Check size={14} strokeWidth={3} aria-hidden="true" />
+                <span>
+                  {savedNow ? `انحفظت ${cardsCountText(savedNow)}` : "محفوظة"} في{" "}
+                  <b dir="auto">{place.sub}</b>
+                </span>
+                <Link to="/study" className="sc-saved-link">
+                  افتح
+                </Link>
+              </p>
             )}
             {saveError && (
               <p className="sc-save-error" role="alert">

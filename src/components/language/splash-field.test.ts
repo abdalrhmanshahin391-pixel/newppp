@@ -22,3 +22,12 @@ test("the echo keeps the field moving until it has gone too", () => {
   const echo = ringsAt(2, 900, [echoRing(1.62)]);
   assert.equal(echo.length, 1);
 });
+
+test("the ringing keeps opening rings, two at most, and stops starting them once answered", async () => {
+  const { ringingAt, RINGING } = await import("./splash-field.ts");
+  assert.equal(ringingAt(0.5, 900, 1.1).length, 1);
+  assert.equal(ringingAt(1.3, 900, 1.1).length, 2);
+  assert.ok(ringingAt(9.9, 900, 1.1).length <= 2);
+  assert.ok(ringingAt(30, 900, 1.1).length >= 1, "it rings for as long as the call connects");
+  assert.equal(ringingAt(5 + RINGING.duration + 0.01, 900, 1.1, 5).length, 0);
+});

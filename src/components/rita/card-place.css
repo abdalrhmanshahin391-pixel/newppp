@@ -69,10 +69,3 @@
   outline: 2px solid var(--pp-accent, #2b6df0);
   outline-offset: 2px;
 }
-/* The start circle waits for a place: the line under it says why. */
-.ft-place-needed {
-  margin: 8px 0 0;
-  color: var(--pp-muted, #6a697c);
-  font-size: 13px;
-  text-align: center;
-}

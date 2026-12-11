@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  cardsCountText,
-  coachCards,
-  readLastPlace,
-  readPlace,
-  writePlace,
-} from "./free-talk-cards.ts";
+import { cardsCountText, coachCards, readPlace, writePlace } from "./free-talk-cards.ts";
 
 const answer = (
   version: string,
@@ -71,15 +65,13 @@ function memory() {
   };
 }
 
-test("the place is kept per conversation and offered again for the next one", () => {
+test("the place is kept per conversation and per account", () => {
   const store = memory();
   assert.equal(readPlace(store, "u1", "c1"), null);
-  writePlace(store, "u1", "en", null, { subject: "English ", sub: " Daily" });
-  assert.equal(readPlace(store, "u1", "c1"), null, "a conversation not made yet keeps nothing");
-  assert.deepEqual(readLastPlace(store, "u1", "en"), { subject: "English", sub: "Daily" });
-  writePlace(store, "u1", "en", "c1", { subject: "English", sub: "Café" });
+  assert.equal(writePlace(store, "u1", null, { subject: "English", sub: "Daily" }), false);
+  assert.equal(writePlace(store, "u1", "c1", { subject: "English ", sub: " Café" }), true);
   assert.deepEqual(readPlace(store, "u1", "c1"), { subject: "English", sub: "Café" });
-  assert.equal(readLastPlace(store, "u1", "de"), null, "another language starts empty");
+  assert.equal(readPlace(store, "u1", "c2"), null, "another conversation asks again");
   assert.equal(readPlace(store, "u2", "c1"), null, "another account sees nothing");
 });
 

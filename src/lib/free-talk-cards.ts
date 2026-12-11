@@ -1,6 +1,6 @@
-// The free conversation's flashcards (Dec 2026): before a new conversation the learner picks a
-// subject and a sub-subject on their flashcards board; for the whole conversation, «احفظ» in the
-// sentence panel (SentenceCoach) saves that sentence's correction and every way they opened into
+// The free conversation's flashcards (Dec 2026): at a conversation's start the call window asks
+// for a subject and a sub-subject on the flashcards board; for the whole conversation, «احفظ» in
+// the sentence panel (SentenceCoach) saves that sentence's correction and every way they opened into
 // it. The front is always in the language being learned, never Arabic. Pure parts, tested with
 // node (free-talk-cards.test.ts).
 import type { CoachAnswer, CoachStyle } from "./sentence-coach.ts";
@@ -63,8 +63,6 @@ type Store = Pick<Storage, "getItem" | "setItem">;
 
 const placeKey = (userId: string, conversationId: string) =>
   `uzywa-ft-place:${userId}:${conversationId}`;
-const lastKey = (userId: string, language: string | null) =>
-  `uzywa-ft-place-last:${userId}:${language ?? "-"}`;
 
 function parse(raw: string | null): CardPlace | null {
   if (!raw) return null;
@@ -87,27 +85,17 @@ export function readPlace(store: Store, userId: string, conversationId: string) 
   }
 }
 
-/** The last place chosen in this language: offered first for the next new conversation. */
-export function readLastPlace(store: Store, userId: string, language: string | null) {
-  try {
-    return parse(store.getItem(lastKey(userId, language)));
-  } catch {
-    return null;
-  }
-}
-
-/** Keeps the place for the conversation (when it has one yet) and as this language's last. */
+/** Keeps the place for the conversation (false when it has no row yet, or storage is full). */
 export function writePlace(
   store: Store,
   userId: string,
-  language: string | null,
   conversationId: string | null,
   place: CardPlace,
 ) {
+  if (!conversationId) return false;
   const value = JSON.stringify({ subject: clean(place.subject), sub: clean(place.sub) });
   try {
-    if (conversationId) store.setItem(placeKey(userId, conversationId), value);
-    store.setItem(lastKey(userId, language), value);
+    store.setItem(placeKey(userId, conversationId), value);
     return true;
   } catch {
     return false;
