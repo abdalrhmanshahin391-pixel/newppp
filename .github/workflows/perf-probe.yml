@@ -11,13 +11,13 @@ on:
         description: "Site to measure"
         default: "https://ritajet.com"
       plan:
-        description: "probe, attribution or animations"
+        description: "probe, attribution, animations or letters"
         default: "probe"
 permissions:
   contents: read
 env:
   URL: ${{ inputs.url || 'https://ritajet.com' }}
-  PLAN: ${{ inputs.plan || 'animations' }}
+  PLAN: ${{ inputs.plan || 'letters' }}
 jobs:
   probe:
     runs-on: ubuntu-24.04
@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: "22"
       - name: First byte, cold and warm
-        if: env.PLAN != 'animations'
+        if: env.PLAN == 'probe' || env.PLAN == 'attribution'
         run: |
           curl -sI "$URL/" | grep -iE "^(server|cache-control|cf-|age|x-|content-encoding|vary)" || true
           for round in 1 2 3; do
@@ -47,6 +47,9 @@ jobs:
       - name: Animations while scrolling
         if: env.PLAN == 'animations'
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-animations.mjs
+      - name: Letter fixes tried on the live page
+        if: env.PLAN == 'letters'
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-letters.mjs
       - name: Timing, main-thread work and frames
         if: env.PLAN == 'probe'
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PROBE_URL="$URL" node scripts/perf-probe.mjs
