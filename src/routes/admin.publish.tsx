@@ -20,8 +20,8 @@ import {
   usePublishActions,
   type PublishEntry,
 } from "@/components/rita-lessons/admin/publish/usePublishActions";
-import "@/components/rita-lessons/admin/lesson-admin.css";
-import "@/components/rita-lessons/admin/path-content.css";
+import { lessonAdminStyles } from "@/components/rita-lessons/admin/lesson-admin-styles";
+import { pathContentStyles } from "@/components/rita-lessons/admin/path-content-styles";
 
 type PublishSearch = {
   lesson?: string;
@@ -67,6 +67,8 @@ export const Route = createFileRoute("/admin/publish")({
  * the tab and the filters are in the address, so back and reload keep the place.
  */
 function AdminPublish() {
+  lessonAdminStyles();
+  pathContentStyles();
   const { isAdmin, loading } = useAuth();
   const navigate = useNavigate({ from: "/admin/publish" });
   const search = Route.useSearch();

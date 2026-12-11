@@ -1,5 +1,9 @@
 import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/legacy-client";
+import { getLegacySupabase, preloadSupabase } from "@/integrations/supabase/lazy";
+
+// The client is fetched as soon as this module runs in the browser (in parallel with the page's
+// other files), not as part of the first script: see integrations/supabase/lazy.ts.
+preloadSupabase();
 
 export type Profile = {
   id: string;
@@ -88,6 +92,15 @@ async function loadExtras(uid: string) {
   extrasFor = uid;
   let prof: unknown = null;
   let roles: unknown[] | null = null;
+  let supabase: Awaited<ReturnType<typeof getLegacySupabase>>;
+  try {
+    supabase = await getLegacySupabase();
+  } catch {
+    // The client could not be loaded: never keep the page waiting on the account's extras.
+    extrasFor = null;
+    if (snapshot.user?.id === uid) emit({ loading: false });
+    return;
+  }
   try {
     const results = await Promise.all([
       supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
@@ -127,7 +140,8 @@ async function loadExtras(uid: string) {
     const currentProf = prof as Record<string, any>;
     const missingPhone = !currentProf.phone && meta.phone;
     const missingName = !currentProf.full_name && (meta.full_name || meta.name);
-    const missingUsername = (!currentProf.username || currentProf.username === uid) && meta.username;
+    const missingUsername =
+      (!currentProf.username || currentProf.username === uid) && meta.username;
     if (missingPhone || missingName || missingUsername) {
       const updates: Record<string, any> = {};
       if (missingPhone) updates.phone = meta.phone;
@@ -158,35 +172,58 @@ function start() {
   started = true;
   if (readViewAsLearner()) emit({ viewAsLearner: true });
 
-  try {
-    supabase.auth.onAuthStateChange((event, s) => {
-    // TOKEN_REFRESHED / INITIAL_SESSION carry the same identity; re-emitting
-    // on those churns every subscriber for no reason.
-    if (event === "TOKEN_REFRESHED") return;
-    const uid = s?.user?.id ?? null;
-    const changed = uid !== (snapshot.user?.id ?? null);
-    if (!uid) {
-      extrasFor = null;
-      extrasLoaded.clear();
-      emit({ session: null, user: null, profile: null, isRealAdmin: false, isCommittee: false, isCommitteeHead: false, isGolden: false, loading: false });
+  void (async () => {
+    let supabase: Awaited<ReturnType<typeof getLegacySupabase>>;
+    try {
+      supabase = await getLegacySupabase();
+    } catch {
+      emit({ loading: false });
       return;
     }
-    emit({ session: s, user: s?.user ?? null, loading: !extrasLoaded.has(uid) });
-    if (changed || event === "USER_UPDATED") {
-      if (event === "USER_UPDATED") {
+    listen(supabase);
+    await readSession(supabase);
+  })();
+}
+
+function listen(supabase: Awaited<ReturnType<typeof getLegacySupabase>>) {
+  try {
+    supabase.auth.onAuthStateChange((event, s) => {
+      // TOKEN_REFRESHED / INITIAL_SESSION carry the same identity; re-emitting
+      // on those churns every subscriber for no reason.
+      if (event === "TOKEN_REFRESHED") return;
+      const uid = s?.user?.id ?? null;
+      const changed = uid !== (snapshot.user?.id ?? null);
+      if (!uid) {
         extrasFor = null;
-        extrasLoaded.delete(uid);
+        extrasLoaded.clear();
+        emit({
+          session: null,
+          user: null,
+          profile: null,
+          isRealAdmin: false,
+          isCommittee: false,
+          isCommitteeHead: false,
+          isGolden: false,
+          loading: false,
+        });
+        return;
       }
-      void loadExtras(uid);
-    }
+      emit({ session: s, user: s?.user ?? null, loading: !extrasLoaded.has(uid) });
+      if (changed || event === "USER_UPDATED") {
+        if (event === "USER_UPDATED") {
+          extrasFor = null;
+          extrasLoaded.delete(uid);
+        }
+        void loadExtras(uid);
+      }
     });
   } catch {
     emit({ loading: false });
-    return;
   }
+}
 
-  void (async () => {
-    try {
+async function readSession(supabase: Awaited<ReturnType<typeof getLegacySupabase>>) {
+  try {
     const { data } = await supabase.auth.getSession();
     let s = data.session ?? null;
     // A stored session whose access token expired while the app was closed must
@@ -208,10 +245,9 @@ function start() {
     }
     emit({ session: s, user: s.user, loading: !extrasLoaded.has(s.user.id) });
     await loadExtras(s.user.id);
-    } catch {
-      emit({ session: null, user: null, loading: false });
-    }
-  })();
+  } catch {
+    emit({ session: null, user: null, loading: false });
+  }
 }
 
 /** True when this browser has a Supabase auth token stored from a past visit. */

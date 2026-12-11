@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/legacy-client";
+import { getLegacySupabase } from "@/integrations/supabase/lazy";
 import { compressImage } from "@/lib/image-compress";
 
 export const AVATAR_BUCKET = "avatars";
@@ -12,6 +12,7 @@ export async function avatarUrl(path: string | null | undefined): Promise<string
   if (path.startsWith("http")) return path;
   const cached = urlCache.get(path);
   if (cached) return cached;
+  const supabase = await getLegacySupabase();
   const { data } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, 60 * 60);
   if (!data?.signedUrl) return null;
   urlCache.set(path, data.signedUrl);
@@ -40,6 +41,7 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
   }
   const img = await compressImage(file, { maxEdge: 512, quality: 0.85 });
   const path = `${userId}/avatar-${Date.now()}.${img.ext}`;
+  const supabase = await getLegacySupabase();
   const { error } = await supabase.storage
     .from(AVATAR_BUCKET)
     .upload(path, img.file, { upsert: true, contentType: img.contentType });
@@ -56,6 +58,7 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
 export async function removeAvatar(path: string | null) {
   if (!path || path.startsWith("http")) return;
   urlCache.delete(path);
+  const supabase = await getLegacySupabase();
   await supabase.storage.from(AVATAR_BUCKET).remove([path]);
 }
 

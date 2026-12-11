@@ -24,7 +24,7 @@ import { type SessionScope } from "@/components/study/SessionStarter";
 import { CardImportSheet } from "@/components/study/CardImportSheet";
 import { useCardFlags } from "@/lib/use-card-flags";
 import { RitaCube } from "@/components/rita-study/RitaCube";
-import "@/components/study/flashcards-page.css";
+import { flashcardsStyles } from "@/components/study/flashcards-styles";
 import { FlashCardOverlay } from "@/components/study/FlashCardOverlay";
 import { StudyPlayer } from "@/components/study/StudyPlayer";
 import { Flag } from "lucide-react";
@@ -80,6 +80,7 @@ const parseKey = (key: string) => {
 };
 
 function StudyBoard() {
+  flashcardsStyles();
   const board = useStudySubjects();
   const siteSettings = useSiteSettings();
   const { isAdmin } = useAuth();

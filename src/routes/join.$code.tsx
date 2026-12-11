@@ -8,7 +8,7 @@ import { useDotField } from "@/components/page-hero/useDotField";
 import { SignInRedirect } from "@/components/study/RequireSignIn";
 import { plural } from "@/components/spaces/SpaceCard";
 import { SpaceMark, Spin, errorText, hexAlpha, toneOf } from "@/components/spaces/shared";
-import "@/components/spaces/spaces.css";
+import { spacesStyles } from "@/components/spaces/spaces-styles";
 import { useAuth } from "@/hooks/useAuth";
 import { KIND_LABEL, joinByCode, previewInvite, refreshSpace } from "@/lib/spaces";
 
@@ -36,6 +36,7 @@ export const Route = createFileRoute("/join/$code")({
 type Invite = Awaited<ReturnType<typeof previewInvite>>;
 
 function JoinPage() {
+  spacesStyles();
   const { code } = Route.useParams();
   const { user } = useAuth();
   const navigate = useNavigate();

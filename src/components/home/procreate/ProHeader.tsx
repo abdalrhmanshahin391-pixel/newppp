@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { openWelcome } from "@/lib/auth-dialog";
 import { setViewAsLearner, useAuth } from "@/hooks/useAuth";
 
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabase } from "@/integrations/supabase/lazy";
 import { CreditsMeter } from "@/components/CreditsMeter";
 import { HeaderResourcesMenu } from "@/components/header/HeaderResourcesMenu";
 import { MenuGroup, MenuPanel, useMenuTrigger } from "@/components/header/MenuGroup";
@@ -264,7 +264,7 @@ export function ProHeader({
   async function handleLogout() {
     setMenu(null);
     setSheet(false);
-    await supabase.auth.signOut();
+    await (await getSupabase()).auth.signOut();
     navigate({ to: "/" });
   }
 

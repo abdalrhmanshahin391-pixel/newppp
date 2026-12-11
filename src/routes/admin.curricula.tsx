@@ -11,7 +11,7 @@ import { FactoryBook } from "@/components/rita-lessons/admin/factory/FactoryBook
 import { NewBookDialog } from "@/components/rita-lessons/admin/book/NewBookDialog";
 import { LanguageCheck } from "@/components/rita-lessons/admin/book/LanguageCheck";
 import { ErrorBox } from "@/components/rita-lessons/admin/book/BookBits";
-import "@/components/rita-lessons/admin/lesson-admin.css";
+import { lessonAdminStyles } from "@/components/rita-lessons/admin/lesson-admin-styles";
 
 // `step` is still read so older links keep working; the book page shows everything on one page.
 type CurriculaSearch = { book?: string; step?: BookStep };
@@ -35,6 +35,7 @@ export const Route = createFileRoute("/admin/curricula")({
  * and reload keep the place.
  */
 function AdminCurricula() {
+  lessonAdminStyles();
   const { isAdmin, loading } = useAuth();
   const navigate = useNavigate({ from: "/admin/curricula" });
   const { book: bookId } = Route.useSearch();

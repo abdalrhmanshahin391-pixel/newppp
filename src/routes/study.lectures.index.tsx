@@ -10,8 +10,7 @@ import { ConfirmDialog, PromptDialog } from "@/components/study/SimpleDialogs";
 import { lqAddSubject, lqAddSubtopic, lqBoard, lqRemove } from "@/lib/lecture-lab.functions";
 import { PickerBoard, type PickerGroup } from "@/components/common/PickerBoard";
 import { RitaCube } from "@/components/rita-study/RitaCube";
-import "@/components/study/flashcards-page.css";
-import "@/components/study/lecture-lab.css";
+import { lectureLabStyles } from "@/components/study/lecture-lab-styles";
 
 export const Route = createFileRoute("/study/lectures/")({
   head: () => ({
@@ -79,6 +78,7 @@ const MODES = [
 ] as const;
 
 function LectureLabPage() {
+  lectureLabStyles();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const levels = useRef({ input: 0, output: 0 });

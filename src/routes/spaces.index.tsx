@@ -10,7 +10,7 @@ import { CreateSpaceDialog } from "@/components/spaces/CreateSpaceDialog";
 import { JoinBar } from "@/components/spaces/JoinBar";
 import { MakeCards } from "@/components/spaces/MakeCards";
 import { SpaceCard, SpaceCardSkeleton } from "@/components/spaces/SpaceCard";
-import "@/components/spaces/spaces.css";
+import { spacesStyles } from "@/components/spaces/spaces-styles";
 import { useMySpaces, type SpaceKind } from "@/lib/spaces";
 
 export const Route = createFileRoute("/spaces/")({
@@ -58,6 +58,7 @@ const STEPS = [
 ];
 
 function SpacesPage() {
+  spacesStyles();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const spaces = useMySpaces();
