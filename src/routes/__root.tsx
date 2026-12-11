@@ -12,6 +12,7 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import arabicRegularFont from "../assets/fonts/graphik-arabic-400.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { getSiteBootstrap, type BootstrapPayload } from "@/lib/site-bootstrap.functions";
 import { normalizeSettings } from "@/hooks/useSiteSettings";
@@ -20,7 +21,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { LearningLanguageScope } from "@/components/language/LearningLanguageScope";
 import { SiteFooter } from "@/components/SiteFooter";
-import { LanguageSplash } from "@/components/language/LanguageSplash";
+import { LanguageSplashGate } from "@/components/language/LanguageSplashGate";
 import { useAuth } from "@/hooks/useAuth";
 import { setAuthNavigator } from "@/lib/auth-dialog";
 import { DeferredOverlays } from "@/components/DeferredOverlays";
@@ -98,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   loader: async (): Promise<BootstrapPayload> => {
     return await getSiteBootstrap();
   },
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -142,13 +143,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "dns-prefetch", href: "https://cdn.paddle.com" },
       // The site's Arabic face (regular), so Arabic text does not first show in the system font.
-      {
-        rel: "preload",
-        as: "font",
-        type: "font/woff2",
-        href: "/fonts/arabic/graphik-arabic-400.woff2",
-        crossOrigin: "anonymous",
-      },
+      // Only for a page shown in Arabic: elsewhere it is 72 KB fetched early that nothing uses.
+      ...(loaderData?.language === "ar"
+        ? [
+            {
+              rel: "preload",
+              as: "font",
+              type: "font/woff2",
+              href: arabicRegularFont,
+              crossOrigin: "anonymous" as const,
+            },
+          ]
+        : []),
 
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
@@ -391,7 +397,7 @@ function RootComponent() {
           <GlobalFooter />
           <DeferredOverlays />
           <LearnerViewBar />
-          <LanguageSplash />
+          <LanguageSplashGate />
         </LanguageProvider>
       </ThemeProvider>
     </QueryClientProvider>

@@ -3,7 +3,31 @@
 // embedded so the picture looks like the screen. If the browser will not turn the SVG into a
 // picture, the SVG itself is downloaded instead.
 const SVG_NS = "http://www.w3.org/2000/svg";
-const FONT = "/fonts/arabic/graphik-arabic-400.woff2";
+
+/**
+ * The Arabic regular face's address, read from the site's own @font-face rule: the file is hashed
+ * by the build (src/assets/fonts), and the picture embeds the very file the page uses.
+ */
+function arabicFontUrl(): string | null {
+  for (const sheet of Array.from(document.styleSheets)) {
+    let rules: CSSRuleList;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      continue;
+    }
+    for (const rule of Array.from(rules)) {
+      if (!(rule instanceof CSSFontFaceRule)) continue;
+      const family = rule.style.getPropertyValue("font-family").replace(/["']/g, "").trim();
+      const weight = rule.style.getPropertyValue("font-weight").trim();
+      if (family !== "Uzyra Arabic" || (weight !== "" && weight !== "400" && weight !== "normal"))
+        continue;
+      const src = /url\(\s*["']?([^"')]+)["']?\s*\)/.exec(rule.style.getPropertyValue("src"));
+      if (src) return new URL(src[1], sheet.href ?? window.location.href).href;
+    }
+  }
+  return null;
+}
 
 function save(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -17,8 +41,10 @@ function save(blob: Blob, name: string) {
 }
 
 async function fontData() {
+  const font = arabicFontUrl();
+  if (!font) return "";
   try {
-    const blob = await (await fetch(FONT)).blob();
+    const blob = await (await fetch(font)).blob();
     return await new Promise<string>((done, fail) => {
       const reader = new FileReader();
       reader.onload = () => done(String(reader.result));

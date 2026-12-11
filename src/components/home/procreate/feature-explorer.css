@@ -43,9 +43,10 @@
   background: var(--fx-soft);
   color: var(--fx-ink);
 }
-/* Each circle gets its own GPU layer only while the ripple runs (on screen): off screen the row is
-   plain painted content, so the rest of the page does not pay for 60-odd idle layers. */
-.uz-fx-statement[data-live] .uz-fx-circle {
+/* A circle gets its own GPU layer only while the ripple runs (on screen) and only while it is on or
+   near the screen ([data-near], set by the ripple): the row is plain painted content otherwise, so
+   the page does not pay for 60-odd layers when a phone shows four circles. */
+.uz-fx-statement[data-live] .uz-fx-circle[data-near] {
   will-change: transform;
 }
 .uz-fx-circle svg {

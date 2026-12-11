@@ -13,6 +13,7 @@ import {
   BODY,
   EYE,
   FACE_HALF,
+  formatCoord,
   mascotGeometry,
   REST_POSE,
   support,
@@ -255,4 +256,22 @@ test("the first tap spins it all the way round, with happy eyes", () => {
   }
   assert.ok(turned > 300, `turned ${turned}°`);
   assert.equal(m.face, "happy");
+});
+
+test("path numbers are written exactly as toFixed would, halves included", () => {
+  const reference = (v: number, d: number) => {
+    const r = Number(v.toFixed(d));
+    return Object.is(r, -0) ? "0" : String(r);
+  };
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  const values: number[] = [0, -0, 0.5, -0.5, 0.005, -0.005, 0.125, -0.125, 1.005, 2.675, -2.675];
+  for (let i = -40000; i <= 40000; i += 1) values.push(i / 200, i / 2000, i / 8);
+  for (let i = 0; i < 200000; i += 1) values.push((rnd() - 0.5) * 400, (rnd() - 0.5) * 2e-3);
+  values.push(1e9 + 0.125, -1e9 - 0.375, 123456.785);
+  for (const d of [0, 1, 2, 3])
+    for (const v of values) assert.equal(formatCoord(v, d), reference(v, d), `${v} to ${d}`);
 });
