@@ -44,3 +44,25 @@ jobs:
           name: perf-probe
           path: output/perf-probe/
           if-no-files-found: ignore
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Build with a chunk report
+        run: CHUNK_REPORT=1 bun run build > build.log 2>&1 || (tail -n 80 build.log; exit 1)
+      - name: What every page downloads first
+        run: cat output/perf-probe/chunks.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bundle-report
+          path: |
+            output/perf-probe/
+            build.log
+          if-no-files-found: ignore
