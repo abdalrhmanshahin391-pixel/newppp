@@ -204,11 +204,19 @@
   flex: 1;
   min-width: 0;
 }
+.pwp-example-says {
+  display: grid;
+  gap: 6px;
+  flex: none;
+}
 .pwp-example .pwp-say {
   min-width: 40px;
   height: 40px;
   padding: 0;
   width: 40px;
+}
+.pwp-example .pwp-say span {
+  display: none;
 }
 .pwp-example p {
   margin: 0;
@@ -221,12 +229,92 @@
   font-size: 15.5px;
 }
 .pwp-example mark,
-.pwp-sentence mark {
+.pwp-sentence mark,
+.pwp-sentence-big mark {
+  padding: 0;
+  border-radius: 0;
   background: none;
   color: var(--tone);
   font-weight: 700;
   text-decoration: underline 2px;
   text-underline-offset: 4px;
+}
+
+/* ---------- a whole sentence ---------- */
+
+.pwp-card-sentence {
+  padding-top: 26px;
+}
+.pwp-kicker {
+  margin: 0 0 10px;
+  color: var(--tone);
+  font-size: 14px;
+  font-weight: 700;
+}
+/* A sentence is longer than a word: big, but not the 48/64px headline. */
+.edith-premium h1.pwp-sentence-big {
+  margin: 0;
+  font-family: var(--pqp-font);
+  font-weight: 500;
+  font-size: clamp(28px, 5vw, 42px) !important;
+  line-height: 1.28 !important;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.pwp-meaning-sentence {
+  font-size: clamp(20px, 4vw, 26px);
+  line-height: 1.45;
+}
+.pwp-prompt-sentence .pwp-sentence {
+  text-align: center;
+}
+.pwp-prompt-sentence .pwp-says {
+  margin: 2px 0 0;
+}
+.pwp-prompt-order {
+  padding: 18px;
+}
+
+/* «رتّب الجملة»: the line the words are put on, then the bank of words. */
+.pwp-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 74px;
+  margin: 0 0 20px;
+  padding: 10px;
+  border: 2px dashed var(--pp-line);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.7);
+  transition:
+    border-color 0.2s var(--pp-ease),
+    background-color 0.2s var(--pp-ease);
+}
+.pwp-line[data-state="right"] {
+  border-style: solid;
+  border-color: #bfe5cb;
+  background: var(--pqp-right-soft);
+}
+.pwp-line[data-state="wrong"] {
+  border-style: solid;
+  border-color: #f3c6c6;
+  background: var(--pqp-wrong-soft);
+}
+.pwp-line[data-shake] {
+  animation: pqp-shake 0.36s var(--pp-ease);
+}
+.pwp-line-hint {
+  color: var(--pp-muted);
+  font-size: 15px;
+}
+.pwp-tile.pwp-tile-word {
+  width: auto;
+  min-width: 48px;
+  height: 52px;
+  padding: 0 14px;
+  font-size: 20px;
 }
 
 /* ---------- questions ---------- */
@@ -376,14 +464,16 @@
 .pwp-tile-placed {
   animation: pwp-pop 0.26s var(--pp-ease) both;
 }
-.pwp-slots[data-state="right"] .pwp-tile {
+.pwp-slots[data-state="right"] .pwp-tile,
+.pwp-line[data-state="right"] .pwp-tile {
   border-color: var(--pqp-right);
   background: var(--pqp-right-soft);
   color: #0f5a2b;
   box-shadow: 0 3px 0 #bfe5cb;
   animation: pwp-wave 0.5s calc(var(--i, 0) * 45ms) var(--pp-ease) both;
 }
-.pwp-slots[data-state="wrong"] .pwp-tile {
+.pwp-slots[data-state="wrong"] .pwp-tile,
+.pwp-line[data-state="wrong"] .pwp-tile {
   border-color: var(--pqp-wrong);
   background: var(--pqp-wrong-soft);
   color: #8e1b1b;
@@ -519,6 +609,29 @@
   color: var(--pp-muted);
   font-size: 15px;
 }
+.pwp-sentence-chips {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 10px;
+}
+.pwp-chip-sentence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+}
+.pwp-chip-sentence .pwp-chip-word {
+  justify-self: start;
+  font-weight: 600;
+}
+.pwp-chip-sentence .pwp-chip-meaning {
+  grid-row: 2;
+  justify-self: start;
+  margin: 0;
+}
+.pwp-chip-sentence > svg {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
 .pwp-chip > svg {
   flex: none;
   color: var(--pp-muted);
@@ -545,6 +658,14 @@
   .pwp-say-big {
     width: 80px;
     height: 80px;
+  }
+  .pwp-tile.pwp-tile-word {
+    height: 46px;
+    padding: 0 12px;
+    font-size: 18px;
+  }
+  .pwp-line {
+    gap: 6px;
   }
 }
 
@@ -605,6 +726,7 @@
   .pwp-match .pcp-match-col button,
   .pwp-tile,
   .pwp-slots,
+  .pwp-line,
   .pwp-say svg,
   .pwp-record .fs-mic {
     animation: none !important;

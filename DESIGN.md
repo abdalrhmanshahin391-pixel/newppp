@@ -1602,7 +1602,8 @@ sound, fixed action bar, answer cards, result, sounds and the cube's reactions).
 ## Path words page (`/path-words/$itemId`)
 
 A «كلمات» (words) stop is the vocabulary twin of the quiz stop: an exercises stop with
-`exercise_mode = 'words'` and its list in `rita_path_words` (`src/lib/path-words.ts`). It opens on
+`exercise_mode = 'words'` and its words and whole sentences in `rita_path_words`
+(`src/lib/path-words.ts`). It opens on
 its own page, on the quiz page's shell (dots, top bar with back and sound, fixed action bar, answer
 cards, cube reactions, result) with the film page's stage pills and match board.
 
@@ -1618,11 +1619,20 @@ cards, cube reactions, result) with the film page's stage pills and match board.
   two round voice buttons (normal, «ببطء» with a turtle), the Arabic meaning, then the example
   on grey with the word underlined in its colour, its own voice button and the Arabic line. The
   word is said by itself 0.3 s after the card arrives (with sounds on), with a soft rising sweep.
+- **Sentences:** up to 10 whole sentences per stop (text, Arabic meaning, one focus word), met
+  after the words on their own card («جملة كاملة» in amber, the sentence at 28–42px with the
+  focus word underlined, normal and slow voice, the meaning). The words' examples that have a
+  translation join the stop's sentences in the exercises (the stop's own come first).
 - **Understand (one question per word, the kinds take turns):** «شو معنى هالكلمة؟» (the word →
   four Arabic meanings), «اسمع واختار الكلمة» (a 92px black voice button and a slow one → four
   words), «أي كلمة معناها…» (emoji and meaning → four words). Choices never repeat a word or a
   meaning. The instruction is 26–36px (quieter than the site's 48/64px headline, like
   `.rh-app-title`); the word or meaning under it is what is read first.
+- **Sentence questions:** «شو معنى الجملة؟» (the sentence with its voices → four Arabic meanings,
+  never two alike; up to 4 per round, in the understand stage), «رتّب الجملة» (the meaning as
+  the hint, a dashed line the word tiles go on in order, a bank of the sentence's words; green
+  wave or red shake; up to 4), and «كمّل الجملة» also on the stop's own sentences (the focus word
+  taken out, four words to choose from; up to 3).
 - **Practise:** «وصّل» (3–5 words to their meanings, a rising bell per pair), «رتّب الحروف» (letter
   tiles with a 3px key edge; a placed tile pops into its slot with a wooden tick that climbs
   along the word; the finished word waves green or shakes red), «كمّل الجملة» (the example with a
@@ -1630,17 +1640,20 @@ cards, cube reactions, result) with the film page's stage pills and match board.
   not graded). After every answer the word is said again.
 - **Result:** the score counting up, «أعد غلطاتي بس» (a new round of only the words missed, the
   other words still serve as wrong choices), «من الأول», «احفظ الكلمات بالفلاش كاردز» (one card
-  per word into «كلمات الدروس / <stop>»), then chips to go over (soft red) and words learnt; a chip
-  says its word.
-- **Voice:** each word is recorded once when the admin publishes (normal, slow and the example;
-  English and German) into the public `rita-word-audio` bucket, named by a hash of what is said, so
+  per word and per own sentence into «كلمات الدروس / <stop>»), then chips to go over (soft red;
+  words, then sentences with their meaning under them) and words learnt; a chip says its word or
+  sentence. «أعد غلطاتي بس» repeats the missed words and sentences.
+- **Voice:** each word is recorded once when the admin publishes (the word and its example, each
+  normal and slow; each sentence normal and slow; English and German) into the public `rita-word-audio` bucket, named by a hash of what is said, so
   only changed words are recorded again and unused files are removed. The page decodes the next
   steps' files ahead and plays them through the page's sound; a tapped voice button plays even with
   sounds off. Before a file exists the browser's voice speaks.
-- **Admin:** in the stop's content: «اسحب كلمات من صفحات كتاب» (a book of the stop's language, up to
-  10 pages, 6–15 words drafted by the AI with meaning, example, emoji, article and plural), a list
-  to order, open and edit by hand, «أضف كلمة بإيدك», the exercises to use (all ticked is stored as
-  empty = all), and «انشر المحطة». At least 3 words, at most 20.
+- **Admin:** in the stop's content: «اسحب كلمات وجمل من صفحات كتاب» (a book of the stop's
+  language, up to 10 pages, 0–15 words drafted by the AI with meaning, example, emoji, article and
+  plural, and 0–10 sentences with meaning and focus word), the word list and the sentence list to
+  order, open and edit by hand («أضف كلمة بإيدك», «أضف جملة بإيدك»; a focus word that is not in
+  its sentence is flagged), the exercises to use (all ticked is stored as empty = all, so new
+  kinds join), and «انشر المحطة». At least 3 words, at most 20; at most 10 sentences.
 - Motion is transform and opacity only, once per step (no per-frame work); reduced motion turns
   off the card rise, pops, waves and shakes, and the count-up.
 
