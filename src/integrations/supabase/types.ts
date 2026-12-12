@@ -5426,6 +5426,7 @@ export type Database = {
           quiz_count: number
           title: string
           updated_at: string
+          word_count: number
         }
         ComputedFields: never
         Insert: {
@@ -5443,6 +5444,7 @@ export type Database = {
           quiz_count?: number
           title: string
           updated_at?: string
+          word_count?: number
         }
         Update: {
           clip_exercises?: string[] | null
@@ -5459,6 +5461,7 @@ export type Database = {
           quiz_count?: number
           title?: string
           updated_at?: string
+          word_count?: number
         }
         Relationships: []
       }
@@ -5482,6 +5485,45 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "rita_path_quizzes_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "rita_path_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rita_path_words: {
+        Row: {
+          exercises: string[]
+          item_id: string
+          sentences: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+          version: string
+          words: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          exercises?: string[]
+          item_id: string
+          sentences?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+          version?: string
+          words?: NonNullable<Json>
+        }
+        Update: {
+          exercises?: string[]
+          item_id?: string
+          sentences?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+          version?: string
+          words?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rita_path_words_item_id_fkey"
             columns: ["item_id"]
             isOneToOne: true
             referencedRelation: "rita_path_items"

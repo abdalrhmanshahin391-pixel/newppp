@@ -169,6 +169,27 @@
       "when": 1797002674548,
       "tag": "0023_clear_english_and_german_lesson_content",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797074856182,
+      "tag": "0024_path_words_stop",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797074869748,
+      "tag": "0025_path_words_sentences",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797074882789,
+      "tag": "0026_books_german_library",
+      "breakpoints": true
     }
   ]
 }
