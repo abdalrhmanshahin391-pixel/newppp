@@ -20,6 +20,8 @@ import {
   letterTiles,
   matchGroups,
   missingAudio,
+  roundHistory,
+  roundStars,
   sameWord,
   spokenWord,
   stepWords,
@@ -30,6 +32,7 @@ import {
   wordRoundResult,
   wordStageOf,
   type StopWord,
+  type WordStep,
 } from "./path-words.ts";
 
 /** A repeatable random for the tests. */
@@ -417,4 +420,28 @@ test("sentence voices are made and kept like the words' voices", () => {
   assert.deepEqual(unusedAudio([path, `words/${ITEM}/gone-t-1.mp3`], [], kept), [
     `words/${ITEM}/gone-t-1.mp3`,
   ]);
+});
+
+test("the round's history follows each word and sentence; stars follow the share", () => {
+  const steps: WordStep[] = [
+    { type: "learn", word: 0 },
+    { type: "meaning", word: 0, options: [0, 1] },
+    { type: "match", words: [0, 1, 2] },
+    { type: "sentence_meaning", sentence: 0, options: [0, 1] },
+    { type: "speak", word: 1 },
+  ];
+  const history = roundHistory(steps, {
+    1: { right: true },
+    2: { right: false, missed: [1] },
+    3: { right: false },
+    4: { right: true },
+  });
+  assert.deepEqual(history.words.get(0), [true, true]);
+  assert.deepEqual(history.words.get(1), [false]);
+  assert.deepEqual(history.words.get(2), [true]);
+  assert.deepEqual(history.sentences.get(0), [false]);
+  assert.equal(roundStars(0, 0), 3);
+  assert.equal(roundStars(9, 10), 3);
+  assert.equal(roundStars(7, 10), 2);
+  assert.equal(roundStars(3, 10), 1);
 });

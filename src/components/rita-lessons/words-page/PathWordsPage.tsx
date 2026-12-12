@@ -6,6 +6,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -55,6 +56,8 @@ import {
   shuffle,
   spokenWord,
   stepWords,
+  roundHistory,
+  roundStars,
   wordExerciseList,
   wordRoundResult,
   wordStageOf,
@@ -460,14 +463,15 @@ function Round({
           })}
         </ol>
         <div
-          className="pcp-bar"
+          className="pcp-bar pwp-bar"
+          data-glint={reaction === "right" ? "" : undefined}
           role="progressbar"
           aria-label={t("Progress", "التقدّم")}
           aria-valuemin={0}
           aria-valuemax={steps.length}
           aria-valuenow={index}
         >
-          <span style={{ width: `${(index / steps.length) * 100}%` }} />
+          <span style={{ transform: `scaleX(${index / steps.length})` }} />
         </div>
         <div className="pqp-ask pcp-ask">
           <span className="pqp-cube" data-reaction={reaction || undefined} aria-hidden="true">
@@ -481,8 +485,14 @@ function Round({
                 : `${t("Step", "خطوة")} ${index + 1} ${t("of", "من")} ${steps.length}`}
             {graded.length > 0 && (
               <span className="pcp-tally">
-                <Check size={14} aria-hidden="true" /> {graded.filter((r) => r.right).length}
-                <X size={14} aria-hidden="true" /> {graded.filter((r) => !r.right).length}
+                <Check size={14} aria-hidden="true" />{" "}
+                <b className="pwp-bump" key={`r${graded.filter((r) => r.right).length}`}>
+                  {graded.filter((r) => r.right).length}
+                </b>
+                <X size={14} aria-hidden="true" />{" "}
+                <b className="pwp-bump" key={`w${graded.filter((r) => !r.right).length}`}>
+                  {graded.filter((r) => !r.right).length}
+                </b>
               </span>
             )}
           </p>
@@ -623,7 +633,7 @@ function VoiceButton({
       onClick={() => {
         unlockSound();
         setOn(true);
-        window.setTimeout(() => setOn(false), 600);
+        window.setTimeout(() => setOn(false), 900);
         void sayWord(path, text, language, { asked: true, slow });
       }}
     >
@@ -904,6 +914,38 @@ function OptionList({
       })}
     </div>
   );
+}
+
+/**
+ * A tapped tile flies from the bank to its place on the line (measured once on tap and once when
+ * it lands, then a 260ms transform), instead of vanishing and reappearing.
+ */
+function useTileFlight(placed: number[]) {
+  const from = useRef<{ at: number; rect: DOMRect } | null>(null);
+  const line = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const start = from.current;
+    from.current = null;
+    if (!start || reducedMotion()) return;
+    const tile = line.current?.querySelector<HTMLElement>(`[data-tile="${start.at}"]`);
+    if (!tile?.animate) return;
+    const end = tile.getBoundingClientRect();
+    tile.animate(
+      [
+        {
+          transform: `translate(${start.rect.left - end.left}px, ${start.rect.top - end.top}px) scale(1.06)`,
+        },
+        { transform: "none" },
+      ],
+      { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    );
+  }, [placed]);
+  return {
+    line,
+    launch(at: number, element: HTMLElement) {
+      from.current = { at, rect: element.getBoundingClientRect() };
+    },
+  };
 }
 
 type StepProps = {
@@ -1278,6 +1320,7 @@ function SentenceOrder({
   const item = pool[step.sentence];
   const [placed, setPlaced] = useState<number[]>([]);
   const [mark, setMark] = useState<Mark>();
+  const flight = useTileFlight(placed);
 
   function place(i: number) {
     if (mark || placed.includes(i)) return;
@@ -1305,6 +1348,7 @@ function SentenceOrder({
         </span>
       </div>
       <div
+        ref={flight.line}
         className="pwp-line"
         dir="ltr"
         lang={language}
@@ -1321,6 +1365,7 @@ function SentenceOrder({
           <button
             key={`word-${at}`}
             type="button"
+            data-tile={at}
             className="pwp-tile pwp-tile-word pwp-tile-placed"
             style={{ ["--i" as string]: slot }}
             disabled={!!mark}
@@ -1339,7 +1384,10 @@ function SentenceOrder({
             className="pwp-tile pwp-tile-word"
             data-used={placed.includes(i) ? "" : undefined}
             disabled={placed.includes(i) || !!mark}
-            onClick={() => place(i)}
+            onClick={(event) => {
+              flight.launch(i, event.currentTarget);
+              place(i);
+            }}
           >
             {word}
           </button>
@@ -1387,6 +1435,33 @@ function Match({
   const [miss, setMiss] = useState<number | null>(null);
   const [missed, setMissed] = useState<number[]>([]);
   const [mark, setMark] = useState<Mark>();
+  const board = useRef<HTMLDivElement>(null);
+  const [link, setLink] = useState<{
+    id: number;
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+  }>();
+
+  /** A short green line drawn from the word to its meaning once they are matched (read once). */
+  function drawLink(i: number) {
+    const box = board.current;
+    const a = box?.querySelector<HTMLElement>(`[data-word="${i}"]`);
+    const b = box?.querySelector<HTMLElement>(`[data-meaning="${i}"]`);
+    if (!box || !a || !b || reducedMotion()) return;
+    const root = box.getBoundingClientRect();
+    const ra = a.getBoundingClientRect();
+    const rb = b.getBoundingClientRect();
+    const leftOf = ra.left < rb.left;
+    setLink({
+      id: Date.now(),
+      x1: (leftOf ? ra.right : ra.left) - root.left,
+      y1: ra.top + ra.height / 2 - root.top,
+      x2: (leftOf ? rb.left : rb.right) - root.left,
+      y2: rb.top + rb.height / 2 - root.top,
+    });
+  }
 
   function pickWord(i: number) {
     unlockSound();
@@ -1399,6 +1474,7 @@ function Match({
     unlockSound();
     if (picked === i) {
       const next = [...matched, i];
+      drawLink(i);
       setMatched(next);
       setPicked(null);
       if (next.length === step.words.length) {
@@ -1420,12 +1496,18 @@ function Match({
       <p className="pcp-hint">
         {t("Tap a word, then its meaning.", "اكبس على الكلمة، وبعدين على معناها.")}
       </p>
-      <div className="pcp-match pwp-match">
+      <div className="pcp-match pwp-match" ref={board}>
+        {link && (
+          <svg className="pwp-link" aria-hidden="true" key={link.id}>
+            <line x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2} pathLength={1} />
+          </svg>
+        )}
         <div className="pcp-match-col" dir="ltr" lang={language}>
           {left.map((i) => (
             <button
               key={i}
               type="button"
+              data-word={i}
               aria-pressed={picked === i}
               data-state={matched.includes(i) ? "right" : picked === i ? "picked" : undefined}
               disabled={matched.includes(i) || !!mark}
@@ -1440,6 +1522,7 @@ function Match({
             <button
               key={i}
               type="button"
+              data-meaning={i}
               data-state={matched.includes(i) ? "right" : miss === i ? "wrong" : undefined}
               data-shake={miss === i ? "" : undefined}
               disabled={matched.includes(i) || picked === null || !!mark}
@@ -1491,6 +1574,7 @@ function Letters({
   const [placed, setPlaced] = useState<number[]>([]);
   const [mark, setMark] = useState<Mark>();
   const target = word.word.toLocaleLowerCase();
+  const flight = useTileFlight(placed);
 
   function place(i: number) {
     if (mark || placed.includes(i)) return;
@@ -1521,6 +1605,7 @@ function Letters({
         <SayButton word={word} language={language} t={t} />
       </div>
       <div
+        ref={flight.line}
         className="pwp-slots"
         dir="ltr"
         lang={language}
@@ -1536,6 +1621,7 @@ function Letters({
             <button
               key={`tile-${at}`}
               type="button"
+              data-tile={at}
               className="pwp-tile pwp-tile-placed"
               style={{ ["--i" as string]: slot }}
               disabled={!!mark}
@@ -1555,7 +1641,10 @@ function Letters({
             className="pwp-tile"
             data-used={placed.includes(i) ? "" : undefined}
             disabled={placed.includes(i) || !!mark}
-            onClick={() => place(i)}
+            onClick={(event) => {
+              flight.launch(i, event.currentTarget);
+              place(i);
+            }}
           >
             {letter}
           </button>
@@ -1604,6 +1693,7 @@ function Speak({
   footRef: RefObject<HTMLElement | null>;
   onNext: () => void;
 }) {
+  const [stream, setStream] = useState<MediaStream | null>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => void sayWord(word.audio, shown(word), language), 300);
     return () => window.clearTimeout(timer);
@@ -1636,13 +1726,79 @@ function Speak({
         </div>
       </div>
       <div className="pwp-record">
-        <FilmSpeaking t={t} stopVideo={stopWordVoice} onDone={onNext} />
+        <VoiceRings stream={stream} />
+        <FilmSpeaking t={t} stopVideo={stopWordVoice} onDone={onNext} onStream={setStream} />
       </div>
       <Foot footRef={footRef}>
         <button type="button" className="pqp-btn pqp-btn-dark pqp-check" onClick={onNext}>
           {t("Continue", "كمّل")}
         </button>
       </Foot>
+    </>
+  );
+}
+
+/**
+ * Rings around the microphone that grow with the learner's voice while recording, and the time
+ * recorded. The level is read each frame but the ring is restyled only when it changes visibly.
+ */
+function VoiceRings({ stream }: { stream: MediaStream | null }) {
+  const ring = useRef<HTMLSpanElement>(null);
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    setSeconds(0);
+    if (!stream) return;
+    const started = performance.now();
+    const clock = window.setInterval(
+      () => setSeconds(Math.floor((performance.now() - started) / 1000)),
+      250,
+    );
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor || reducedMotion()) return () => window.clearInterval(clock);
+    let context: AudioContext | null = null;
+    let frame = 0;
+    try {
+      context = new Ctor();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 512;
+      context.createMediaStreamSource(stream).connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+      let shown = -1;
+      const tick = () => {
+        analyser.getByteTimeDomainData(data);
+        let peak = 0;
+        for (const value of data) peak = Math.max(peak, Math.abs(value - 128));
+        const level = Math.min(1, peak / 64);
+        const scale = Math.round((1 + level * 0.55) * 50) / 50;
+        if (scale !== shown && ring.current) {
+          ring.current.style.transform = `scale(${scale})`;
+          shown = scale;
+        }
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    } catch {
+      /* the rings are a nicety; the recording works without them */
+    }
+    return () => {
+      window.clearInterval(clock);
+      cancelAnimationFrame(frame);
+      void context?.close().catch(() => undefined);
+    };
+  }, [stream]);
+  if (!stream) return null;
+  return (
+    <>
+      <span className="pwp-rings" aria-hidden="true">
+        <span ref={ring} className="pwp-ring-live" />
+        <span className="pwp-ring-pulse" />
+      </span>
+      <p className="pwp-rec-time" role="timer">
+        <span aria-hidden="true" />
+        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+      </p>
     </>
   );
 }
@@ -1674,8 +1830,6 @@ function Finish({
   const total = summary.graded;
   const score = summary.right;
   const share = total ? score / total : 1;
-  const [count, setCount] = useState(reducedMotion() ? score : 0);
-  const levels = useRef({ input: 0, output: 0 });
   const board = useStudySubjects();
   const [saved, setSaved] = useState<number | null>(null);
   const [saveError, setSaveError] = useState("");
@@ -1693,21 +1847,39 @@ function Finish({
     return [...seen].sort((a, b) => a - b);
   }, [pool, steps]);
   const missed = summary.review.length + summary.reviewSentences.length;
+  const percent = Math.round(share * 100);
+  const stars = roundStars(score, total);
+  const history = useMemo(() => roundHistory(steps, results), [results, steps]);
+  const testedSentences = useMemo(() => {
+    const seen = new Set<number>();
+    for (const step of steps) for (const sentence of stepSentences(step)) seen.add(sentence);
+    return [...seen].sort((a, b) => a - b);
+  }, [steps]);
+  const learntSentences = testedSentences.filter((i) => !summary.reviewSentences.includes(i));
+  const [count, setCount] = useState(reducedMotion() ? percent : 0);
+  const [filled, setFilled] = useState(reducedMotion());
 
+  // The ring fills, the percentage counts up, then the stars light one by one with a bell each.
   useEffect(() => {
     quizDoneSound(share);
-    if (reducedMotion() || score === 0) return;
+    const timers = Array.from({ length: stars }, (_, i) =>
+      window.setTimeout(() => pairSound(i + 2), 700 + i * 240),
+    );
+    if (reducedMotion()) return () => timers.forEach((timer) => window.clearTimeout(timer));
     const start = performance.now();
-    const length = Math.min(900, 120 * score);
-    let frame = 0;
+    const length = 950;
+    let frame = requestAnimationFrame(() => setFilled(true));
     const tick = (now: number) => {
       const p = Math.min(1, (now - start) / length);
-      setCount(Math.round(score * (1 - Math.pow(1 - p, 3))));
+      setCount(Math.round(percent * (1 - Math.pow(1 - p, 3))));
       if (p < 1) frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [score, share]);
+    if (percent > 0) frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [percent, share, stars]);
 
   const verdict = !total
     ? t("Nice work. These words are yours now.", "شغل حلو. هالكلمات صارت إلك.")
@@ -1770,81 +1942,184 @@ function Finish({
     setSaved(faces.length);
   }
 
-  const chip = (i: number) => (
-    <li key={i}>
+  const dots = (answers: boolean[] | undefined) =>
+    answers?.length ? (
+      <span className="pwp-dots" aria-label={answers.map((a) => (a ? "✓" : "✗")).join(" ")}>
+        {answers.map((right, i) => (
+          <i key={i} data-right={right ? "" : undefined} />
+        ))}
+      </span>
+    ) : null;
+
+  const wordRow = (i: number, order: number) => (
+    <li key={`w-${i}`} style={{ ["--i" as string]: order }}>
       <button
         type="button"
-        className="pwp-chip"
+        className="pwp-item"
         onClick={() => {
           unlockSound();
           void sayWord(words[i].audio, shown(words[i]), language, { asked: true });
         }}
       >
-        {words[i].emoji && (
-          <span className="pwp-chip-emoji" aria-hidden="true">
-            {words[i].emoji}
-          </span>
-        )}
-        <span className="pwp-chip-word" dir="ltr" lang={language}>
-          {shown(words[i])}
+        <span className="pwp-item-emoji" aria-hidden="true">
+          {words[i].emoji || "•"}
         </span>
-        <span className="pwp-chip-meaning" dir="rtl" lang="ar">
-          {words[i].meaning}
+        <span className="pwp-item-text">
+          <bdi className="pwp-item-main" lang={language}>
+            {shown(words[i])}
+          </bdi>
+          <bdi className="pwp-item-sub" lang="ar">
+            {words[i].meaning}
+          </bdi>
         </span>
-        <Volume2 size={16} aria-hidden="true" />
+        {dots(history.words.get(i))}
+        <Volume2 className="pwp-item-say" size={18} aria-label={t("Hear it", "اسمعها")} />
       </button>
     </li>
   );
 
+  const sentenceRow = (i: number, order: number) => (
+    <li key={`s-${i}`} style={{ ["--i" as string]: order }}>
+      <button
+        type="button"
+        className="pwp-item pwp-item-sentence"
+        onClick={() => {
+          unlockSound();
+          void sayWord(pool[i].audio, pool[i].text, language, { asked: true });
+        }}
+      >
+        <span className="pwp-item-emoji" aria-hidden="true">
+          💬
+        </span>
+        <span className="pwp-item-text">
+          <bdi className="pwp-item-main" lang={language}>
+            {pool[i].text}
+          </bdi>
+          <bdi className="pwp-item-sub" lang="ar">
+            {pool[i].meaning}
+          </bdi>
+        </span>
+        {dots(history.sentences.get(i))}
+        <Volume2 className="pwp-item-say" size={18} aria-label={t("Hear it", "اسمعها")} />
+      </button>
+    </li>
+  );
+
+  const RING = 2 * Math.PI * 52;
+  const stats = [
+    {
+      value: `${summary.learnt.length}/${tested.length}`,
+      label: t("Words learnt", "كلمات تعلمتها"),
+    },
+    ...(testedSentences.length
+      ? [
+          {
+            value: `${learntSentences.length}/${testedSentences.length}`,
+            label: t("Sentences understood", "جمل فهمتها"),
+          },
+        ]
+      : []),
+    ...(total
+      ? [{ value: `${score}/${total}`, label: t("Right first time", "صح من أول مرة") }]
+      : []),
+  ];
+
   return (
-    <section className="pqp-body pqp-result">
-      <span className="pqp-cube pqp-cube-big" aria-hidden="true">
-        <RitaCube levelsRef={levels} mode="speaking" label="" />
-      </span>
-      <p className="pqp-count">{t("Your result", "نتيجتك")}</p>
-      {total > 0 ? (
-        <p className="pqp-score" aria-label={`${score} / ${total}`}>
-          <span>{count}</span>
-          <small>/ {total}</small>
-        </p>
-      ) : (
-        <p className="pqp-score">
-          <Check size={64} aria-hidden="true" />
-        </p>
-      )}
-      <p className="pqp-verdict">{verdict}</p>
-      <div className="pqp-row">
-        <button type="button" className="pqp-btn pqp-btn-dark" onClick={onBack}>
-          {t("Back to the path", "ارجع للمسار")}
-        </button>
-        {missed > 0 && (
+    <section className="pqp-body pwp-result">
+      {total > 0 && share >= 0.8 && <Confetti />}
+      <div className="pwp-score">
+        <div
+          className="pwp-ring"
+          data-tone={share >= 0.8 ? "high" : share >= 0.5 ? "mid" : "low"}
+          data-filled={filled ? "" : undefined}
+        >
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle className="pwp-ring-track" cx="60" cy="60" r="52" />
+            <circle
+              className="pwp-ring-fill"
+              cx="60"
+              cy="60"
+              r="52"
+              style={{
+                strokeDasharray: RING,
+                strokeDashoffset: filled ? RING * (1 - share) : RING,
+              }}
+            />
+          </svg>
+          <p className="pwp-ring-value" aria-label={`${percent}%`}>
+            <b>{count}%</b>
+            <small>{t("right", "صح")}</small>
+          </p>
+        </div>
+        <div className="pwp-score-side">
+          <p className="pqp-count">{t("Your result", "نتيجتك")}</p>
+          <div
+            className="pwp-stars"
+            role="img"
+            aria-label={t(`${stars} of 3 stars`, `${stars} من 3 نجوم`)}
+          >
+            {[0, 1, 2].map((i) => (
+              <svg
+                key={i}
+                viewBox="0 0 24 24"
+                data-on={i < stars ? "" : undefined}
+                style={{ ["--i" as string]: i }}
+                aria-hidden="true"
+              >
+                <path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" />
+              </svg>
+            ))}
+          </div>
+          <p className="pwp-verdict">{verdict}</p>
+        </div>
+      </div>
+
+      <ul className="pwp-stats">
+        {stats.map((stat, i) => (
+          <li key={stat.label} style={{ ["--i" as string]: i }}>
+            <b dir="ltr">{stat.value}</b>
+            <span>{stat.label}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="pwp-actions">
+        {missed > 0 ? (
           <button
             type="button"
-            className="pqp-btn pqp-btn-line"
+            className="pqp-btn pqp-btn-dark"
             onClick={() => onRestart({ words: summary.review, sentences: summary.reviewSentences })}
           >
             <RotateCcw size={17} aria-hidden="true" />
             {t("Redo my mistakes", "أعد غلطاتي بس")}
           </button>
+        ) : (
+          <button type="button" className="pqp-btn pqp-btn-dark" onClick={onBack}>
+            {t("Back to the path", "ارجع للمسار")}
+          </button>
         )}
-        <button type="button" className="pqp-btn pqp-btn-line" onClick={() => onRestart()}>
-          {t("Start over", "من الأول")}
-        </button>
-      </div>
-
-      <div className="pwp-save">
         {saved === null ? (
           <button type="button" className="pqp-btn pqp-btn-line" onClick={saveCards}>
             <FolderPlus size={17} aria-hidden="true" />
-            {t("Save the words as flashcards", "احفظ الكلمات بالفلاش كاردز")}
+            {t("Save as flashcards", "احفظ بالفلاش كاردز")}
           </button>
         ) : (
-          <p role="status">
+          <p role="status" className="pwp-saved">
             <Check size={16} aria-hidden="true" />{" "}
             {t(`Saved ${saved} cards.`, `انحفظت ${saved} بطاقة بـ «${FLASHCARD_SUBJECT}».`)}{" "}
             <Link to="/study">{t("Open flashcards", "افتح الفلاش كاردز")}</Link>
           </p>
         )}
+        <div className="pwp-actions-row">
+          <button type="button" className="pqp-btn pqp-btn-line" onClick={() => onRestart()}>
+            {t("Start over", "من الأول")}
+          </button>
+          {missed > 0 && (
+            <button type="button" className="pqp-btn pqp-btn-line" onClick={onBack}>
+              {t("Back to the path", "ارجع للمسار")}
+            </button>
+          )}
+        </div>
         {saveError && (
           <p role="alert" className="pqp-error">
             {saveError}
@@ -1853,45 +2128,66 @@ function Finish({
       </div>
 
       {missed > 0 && (
-        <div className="pqp-review">
-          <h2>{t("Go over these", "راجع هدول")}</h2>
-          {summary.review.length > 0 && (
-            <ul className="pwp-chips" data-tone="review">
-              {summary.review.map(chip)}
-            </ul>
-          )}
-          {summary.reviewSentences.length > 0 && (
-            <ul className="pwp-chips pwp-sentence-chips" data-tone="review">
-              {summary.reviewSentences.map((i) => (
-                <li key={`s-${i}`}>
-                  <button
-                    type="button"
-                    className="pwp-chip pwp-chip-sentence"
-                    onClick={() => {
-                      unlockSound();
-                      void sayWord(pool[i].audio, pool[i].text, language, { asked: true });
-                    }}
-                  >
-                    <span className="pwp-chip-word" dir="ltr" lang={language}>
-                      {pool[i].text}
-                    </span>
-                    <span className="pwp-chip-meaning" dir="rtl" lang="ar">
-                      {pool[i].meaning}
-                    </span>
-                    <Volume2 size={16} aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <section className="pwp-list" data-tone="review">
+          <h2>
+            {t("Go over these", "راجع هدول")}
+            <span>{missed}</span>
+          </h2>
+          <ul>
+            {summary.review.map(wordRow)}
+            {summary.reviewSentences.map((i, n) => sentenceRow(i, summary.review.length + n))}
+          </ul>
+        </section>
       )}
-      {summary.learnt.length > 0 && (
-        <div className="pqp-review">
-          <h2>{t("Words you learnt", "الكلمات اللي تعلمتها")}</h2>
-          <ul className="pwp-chips">{summary.learnt.map(chip)}</ul>
-        </div>
+      {summary.learnt.length + learntSentences.length > 0 && (
+        <section className="pwp-list" data-tone="learnt">
+          <h2>
+            {t("You've got these", "تعلّمتها")}
+            <span>{summary.learnt.length + learntSentences.length}</span>
+          </h2>
+          <ul>
+            {summary.learnt.map(wordRow)}
+            {learntSentences.map((i, n) => sentenceRow(i, summary.learnt.length + n))}
+          </ul>
+        </section>
       )}
     </section>
+  );
+}
+
+const CONFETTI_COLORS = ["#f5a524", "#15803d", "#2563eb", "#dc2626", "#7c5cff", "#d6336c"];
+
+/** A single burst of paper from behind the score (a good round only; none with reduced motion). */
+function Confetti() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 26 }, (_, i) => {
+        const angle = (i / 26) * Math.PI * 2 + ((i * 37) % 10) / 20;
+        const distance = 110 + ((i * 53) % 90);
+        return {
+          x: Math.round(Math.cos(angle) * distance),
+          y: Math.round(Math.sin(angle) * distance * 0.75 - 30),
+          r: (i * 97) % 360,
+          color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+          delay: (i % 5) * 30,
+        };
+      }),
+    [],
+  );
+  return (
+    <span className="pwp-confetti" aria-hidden="true">
+      {pieces.map((piece, i) => (
+        <i
+          key={i}
+          style={{
+            ["--x" as string]: `${piece.x}px`,
+            ["--y" as string]: `${piece.y}px`,
+            ["--r" as string]: `${piece.r}deg`,
+            ["--d" as string]: `${piece.delay}ms`,
+            background: piece.color,
+          }}
+        />
+      ))}
+    </span>
   );
 }

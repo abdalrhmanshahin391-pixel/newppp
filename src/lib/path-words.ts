@@ -772,3 +772,36 @@ export function wordRoundResult(
 export function sameWord(answer: string, word: string): boolean {
   return wordKey(answer) === wordKey(word);
 }
+
+/**
+ * Every answer of a round per word and per sentence (pool index), in order: true right, false
+ * wrong. A match counts as wrong only for the words missed in it.
+ */
+export function roundHistory(
+  steps: WordStep[],
+  results: Record<number, { right: boolean; missed?: number[] }>,
+): { words: Map<number, boolean[]>; sentences: Map<number, boolean[]> } {
+  const words = new Map<number, boolean[]>();
+  const sentences = new Map<number, boolean[]>();
+  const add = (map: Map<number, boolean[]>, key: number, right: boolean) =>
+    map.set(key, [...(map.get(key) ?? []), right]);
+  steps.forEach((step, index) => {
+    const result = results[index];
+    if (!isGraded(step) || !result) return;
+    if (step.type === "match") {
+      for (const word of step.words)
+        add(words, word, result.right || !(result.missed ?? step.words).includes(word));
+      return;
+    }
+    for (const word of stepWords(step)) add(words, word, result.right);
+    for (const sentence of stepSentences(step)) add(sentences, sentence, result.right);
+  });
+  return { words, sentences };
+}
+
+/** Stars for a round: one for finishing, two from 60% right, three from 85%. */
+export function roundStars(right: number, graded: number): 1 | 2 | 3 {
+  if (!graded) return 3;
+  const share = right / graded;
+  return share >= 0.85 ? 3 : share >= 0.6 ? 2 : 1;
+}

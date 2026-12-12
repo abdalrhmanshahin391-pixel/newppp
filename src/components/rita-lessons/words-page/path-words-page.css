@@ -495,9 +495,6 @@
 .pwp-card-say .pwp-says {
   margin-bottom: 0;
 }
-.pwp-record {
-  margin-top: 22px;
-}
 .pwp-record .fs-speaking {
   display: grid;
   justify-items: center;
@@ -672,7 +669,7 @@
 @keyframes pwp-in {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: translateY(16px) rotate(-1.2deg) scale(0.98);
   }
   to {
     opacity: 1;
@@ -730,5 +727,632 @@
   .pwp-say svg,
   .pwp-record .fs-mic {
     animation: none !important;
+  }
+}
+
+/* ======================= Motion and the result (Dec 2026, second pass) =======================
+   Every step comes in: the instruction, then the prompt, then the answers one by one (40–45ms
+   apart), sliding from the side the path moves on. Transform and opacity only, once per step. */
+
+.pwp {
+  --pwp-dx: 22px;
+}
+.pwp[dir="rtl"] {
+  --pwp-dx: -22px;
+}
+.pwp .pwp-title,
+.pwp .pcp-hint {
+  animation: pwp-enter 0.34s var(--pp-ease) both;
+}
+.pwp .pcp-hint {
+  animation-delay: 40ms;
+}
+.pwp .pwp-prompt {
+  animation: pwp-enter 0.36s 70ms var(--pp-ease) both;
+}
+.pwp .pwp-line,
+.pwp .pwp-slots {
+  animation: pwp-enter 0.36s 110ms var(--pp-ease) both;
+}
+.pwp .pwp-bank {
+  animation: pwp-enter 0.36s 150ms var(--pp-ease) both;
+}
+.pwp .pwp-record {
+  animation: pwp-enter 0.36s 120ms var(--pp-ease) both;
+}
+.pwp-options .pqp-option {
+  animation: pwp-enter 0.34s calc(120ms + var(--n, 0) * 45ms) var(--pp-ease) both;
+}
+.pwp-options .pqp-option:nth-child(2) {
+  --n: 1;
+}
+.pwp-options .pqp-option:nth-child(3) {
+  --n: 2;
+}
+.pwp-options .pqp-option:nth-child(4) {
+  --n: 3;
+}
+/* The right answer grows a little and its ✓ is drawn; a wrong one shakes with the list. */
+.pwp-options .pqp-option[data-state="right"] {
+  animation: pwp-right 0.42s var(--pp-ease) both;
+}
+.pwp-options .pqp-option[data-state="right"] .pqp-mark path,
+.pwp-options .pqp-option[data-state="right"] .pqp-mark polyline {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: pwp-draw 0.34s 0.12s ease-out forwards;
+}
+
+/* Progress: a transform (no layout per step) and a glint across it after a right answer. */
+.pwp-bar {
+  position: relative;
+  overflow: hidden;
+}
+.pwp-bar span {
+  width: 100%;
+  transform-origin: left center;
+  transition: transform 0.45s var(--pp-ease);
+}
+.pwp[dir="rtl"] .pwp-bar span {
+  transform-origin: right center;
+}
+.pwp-bar[data-glint]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.8), transparent);
+  transform: translateX(-100%);
+  animation: pwp-glint 0.7s ease-out;
+}
+.pwp-bump {
+  display: inline-block;
+  font-weight: 700;
+  animation: pwp-bump 0.36s var(--pp-ease);
+}
+
+/* A voice button sends two rings out while it speaks. */
+.pwp-say {
+  position: relative;
+}
+.pwp-say[data-on]::before,
+.pwp-say[data-on]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--tone);
+  pointer-events: none;
+  animation: pwp-ripple 0.9s ease-out forwards;
+}
+.pwp-say[data-on]::after {
+  animation-delay: 0.22s;
+  opacity: 0;
+}
+
+/* Match: a short green line from the word to its meaning, drawn and then gone. */
+.pwp-match {
+  position: relative;
+}
+.pwp-link {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.pwp-link line {
+  stroke: var(--pqp-right);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pwp-link 0.75s ease-out forwards;
+}
+
+/* Recording: rings that grow with the voice, a pulse, and the time. */
+.pwp-record {
+  position: relative;
+  margin-top: 44px;
+}
+.pwp-record .fs-speaking {
+  position: relative;
+  z-index: 1;
+}
+.pwp-rings {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  margin-left: -48px;
+  pointer-events: none;
+}
+.pwp-ring-live,
+.pwp-ring-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.pwp-ring-live {
+  background: rgb(198 40 40 / 0.18);
+  transition: transform 0.08s linear;
+}
+.pwp-ring-pulse {
+  border: 2px solid rgb(198 40 40 / 0.45);
+  animation: pwp-pulse 1.4s ease-out infinite;
+}
+.pwp-rec-time {
+  position: absolute;
+  top: -32px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--pqp-wrong);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pwp-rec-time span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pwp-blink 1s steps(2, start) infinite;
+}
+
+/* ---------- the result ---------- */
+
+.pwp-result {
+  position: relative;
+  padding-top: 28px;
+}
+.pwp-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px 28px;
+  animation: pwp-in 0.42s var(--pp-ease) both;
+}
+.pwp-ring {
+  --ring: var(--pqp-right);
+  position: relative;
+  width: 168px;
+  height: 168px;
+  flex: none;
+}
+.pwp-ring[data-tone="mid"] {
+  --ring: #e0901c;
+}
+.pwp-ring[data-tone="low"] {
+  --ring: var(--pqp-wrong);
+}
+.pwp-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.pwp-ring-track,
+.pwp-ring-fill {
+  fill: none;
+  stroke-width: 11;
+}
+.pwp-ring-track {
+  stroke: var(--pp-grey);
+}
+.pwp-ring-fill {
+  stroke: var(--ring);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.95s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pwp-ring-value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  text-align: center;
+}
+.pwp-ring-value b {
+  font-family: var(--pqp-font);
+  font-weight: 500;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.pwp-ring-value small {
+  margin-top: 4px;
+  color: var(--pp-muted);
+  font-size: 14px;
+}
+.pwp-score-side {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 210px;
+}
+.pwp-stars {
+  display: flex;
+  gap: 6px;
+}
+.pwp-stars svg {
+  width: 42px;
+  height: 42px;
+  fill: var(--pp-grey);
+  stroke: #d6d6de;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.pwp-stars svg[data-on] {
+  fill: #f5b82e;
+  stroke: #d48f10;
+  animation: pwp-star 0.5s calc(700ms + var(--i, 0) * 240ms) var(--pp-ease) both;
+}
+.pwp-verdict {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.pwp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pwp-stats li {
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--pp-grey);
+  animation: pwp-rise-in 0.42s calc(300ms + var(--i, 0) * 80ms) var(--pp-ease) both;
+}
+.pwp-stats b {
+  justify-self: start;
+  font-family: var(--pqp-font);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.pwp-stats span {
+  color: var(--pp-muted);
+  font-size: 14px;
+}
+.pwp-actions {
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+  margin: 22px auto 0;
+  animation: pwp-rise-in 0.42s 420ms var(--pp-ease) both;
+}
+.pwp-actions > .pqp-btn {
+  width: 100%;
+}
+.pwp-actions-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.pwp-saved {
+  margin: 0;
+  text-align: center;
+  color: var(--pqp-right);
+  font-weight: 600;
+}
+.pwp-saved svg {
+  display: inline;
+  vertical-align: -2px;
+}
+.pwp-saved a {
+  color: var(--pp-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pwp-list {
+  --l: var(--pqp-right);
+  --l-soft: var(--pqp-right-soft);
+  margin-top: 36px;
+}
+.pwp-list[data-tone="review"] {
+  --l: var(--pqp-wrong);
+  --l-soft: var(--pqp-wrong-soft);
+}
+.pwp-list h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-family: var(--pqp-font);
+  font-weight: 500;
+  font-size: 24px;
+}
+.pwp-list h2 span {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--l-soft);
+  color: var(--l);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pwp-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pwp-list li {
+  animation: pwp-rise-in 0.38s calc(520ms + min(var(--i, 0), 12) * 45ms) var(--pp-ease) both;
+}
+.pwp-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--pp-line);
+  border-inline-start: 4px solid var(--l);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--pp-ink);
+  text-align: start;
+  transition:
+    border-color 0.18s var(--pp-ease),
+    transform 0.12s var(--pp-ease);
+}
+.pwp-item:hover {
+  border-color: var(--pp-ink);
+  border-inline-start-color: var(--l);
+}
+.pwp-item:active {
+  transform: scale(0.99);
+}
+.pwp-item-emoji {
+  font-size: 26px;
+  line-height: 1;
+  text-align: center;
+}
+.pwp-item-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+/* Both lines start on the same side, whatever their own language. */
+.pwp-item-text > * {
+  justify-self: start;
+}
+.pwp-item-main {
+  font-weight: 700;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.pwp-item-sentence .pwp-item-main {
+  font-weight: 600;
+}
+.pwp-item-sub {
+  color: var(--pp-muted);
+  font-size: 14px;
+}
+.pwp-item-say {
+  color: var(--pp-muted);
+}
+.pwp-dots {
+  display: flex;
+  gap: 4px;
+}
+.pwp-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pqp-wrong);
+}
+.pwp-dots i[data-right] {
+  background: var(--pqp-right);
+}
+
+/* One burst of paper for a round of 80% and more. */
+.pwp-confetti {
+  position: absolute;
+  top: 110px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.pwp-confetti i {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: pwp-confetti 1.25s var(--d, 0ms) cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+@media (max-width: 767px) {
+  .pwp-score {
+    flex-direction: column;
+  }
+  .pwp-score-side {
+    justify-items: center;
+    text-align: center;
+    min-width: 0;
+  }
+  .pwp-ring {
+    width: 152px;
+    height: 152px;
+  }
+  .pwp-stats li {
+    padding: 14px;
+  }
+  .pwp-stats b {
+    font-size: 26px;
+  }
+  .pwp-list ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@keyframes pwp-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--pwp-dx, 22px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pwp-right {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes pwp-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pwp-glint {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes pwp-bump {
+  0% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes pwp-ripple {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes pwp-link {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  45% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes pwp-pulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes pwp-blink {
+  to {
+    opacity: 0.2;
+  }
+}
+@keyframes pwp-star {
+  0% {
+    transform: scale(0.4) rotate(-40deg);
+  }
+  60% {
+    transform: scale(1.22) rotate(8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pwp-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pwp-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 70px)) rotate(var(--r)) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwp .pwp-title,
+  .pwp .pcp-hint,
+  .pwp .pwp-prompt,
+  .pwp .pwp-line,
+  .pwp .pwp-slots,
+  .pwp .pwp-bank,
+  .pwp .pwp-record,
+  .pwp-options .pqp-option,
+  .pwp-options .pqp-option .pqp-mark path,
+  .pwp-bar[data-glint]::after,
+  .pwp-bump,
+  .pwp-say[data-on]::before,
+  .pwp-say[data-on]::after,
+  .pwp-link,
+  .pwp-ring-pulse,
+  .pwp-rec-time span,
+  .pwp-score,
+  .pwp-stars svg,
+  .pwp-stats li,
+  .pwp-actions,
+  .pwp-list li,
+  .pwp-confetti {
+    animation: none !important;
+  }
+  .pwp-options .pqp-option .pqp-mark path {
+    stroke-dashoffset: 0;
+  }
+  .pwp-link,
+  .pwp-confetti {
+    display: none;
   }
 }
