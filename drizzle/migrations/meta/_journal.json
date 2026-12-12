@@ -197,6 +197,13 @@
       "when": 1797104209825,
       "tag": "0027_level_for_path_items",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797104263617,
+      "tag": "0028_german_a1_lessons_stops_study",
+      "breakpoints": true
     }
   ]
 }

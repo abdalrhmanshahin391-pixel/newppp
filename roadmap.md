@@ -22,3 +22,4 @@
 - [x] Verify live plan limits, pack values and private access; 292 isolated PostgreSQL checks and 43 related regressions passed
 - [x] Apply and verify variable-quantity Emith top-ups (1–20 pack steps per payment); 302 isolated database checks and 7 pricing/unit tests passed
 - [x] Permanently clear English and German lesson content and guides, reset taught cursors, and verify zero remaining rows; books, path stops and stored files preserved
+- [x] Apply german-a1-all-in-one.sql: path levels, book «Deutsch A1 – Uzywa» with 81 published study lessons, 17 unit headings, 29 words stops; verified live counts. Word audio still to be made per stop; word-audio storage still private
