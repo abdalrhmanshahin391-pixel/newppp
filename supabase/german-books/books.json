@@ -1,0 +1,295 @@
+{
+  "categories": [
+    {
+      "key": "easy",
+      "name_ar": "قصص سهلة",
+      "name_en": "Easy Readers",
+      "color": "green",
+      "icon": "book"
+    },
+    {
+      "key": "classics",
+      "name_ar": "روايات كلاسيكية",
+      "name_en": "Classic Novels",
+      "color": "rose",
+      "icon": "heart"
+    },
+    {
+      "key": "mystery",
+      "name_ar": "غموض وتحقيق",
+      "name_en": "Mystery & Detective",
+      "color": "teal",
+      "icon": "search"
+    },
+    {
+      "key": "gothic",
+      "name_ar": "رعب وقوطي",
+      "name_en": "Gothic & Horror",
+      "color": "violet",
+      "icon": "feather"
+    },
+    {
+      "key": "adventure",
+      "name_ar": "مغامرات وخيال علمي",
+      "name_en": "Adventure & Sci-Fi",
+      "color": "amber",
+      "icon": "rocket"
+    },
+    {
+      "key": "fantasy",
+      "name_ar": "خيال وحكايات",
+      "name_en": "Fantasy & Fairy Tales",
+      "color": "sky",
+      "icon": "globe"
+    },
+    {
+      "key": "wisdom",
+      "name_ar": "حكمة واستراتيجية",
+      "name_en": "Wisdom & Strategy",
+      "color": "indigo",
+      "icon": "brain"
+    }
+  ],
+  "books": [
+    {
+      "slug": "de-mein-neues-leben-in-berlin",
+      "title": "Mein neues Leben in Berlin",
+      "alt_title": "حياتي الجديدة في برلين",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 8,
+      "level": "A1",
+      "category": "easy",
+      "description": "عمر شب من عمّان، عمره عشرين سنة، بيسافر لبرلين عشان يدرس علوم الحاسوب. بنعيش معه أول أيامه: الشقة الصغيرة والجارة اللطيفة وكلبها، أول مرة بيضيع بالمترو، الجامعة والمطعم الجامعي، والحنين للأهل. وبالآخر بيطبخ مقلوبة لأصحابه الجداد وبيحس إنه بالبيت. جمل قصيرة وكلمات الحياة اليومية، مثالي كأول كتاب ألماني.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A1.",
+      "edition_note": "Eine neue Geschichte, geschrieben in einfachem Deutsch: kurze Sätze, Präsens und die wichtigsten Wörter für den Alltag."
+    },
+    {
+      "slug": "de-die-katze-von-frau-weber",
+      "title": "Die Katze von Frau Weber",
+      "alt_title": "قطة السيدة فيبر",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 9,
+      "level": "A1",
+      "category": "easy",
+      "description": "قطة السيدة فيبر، ميمي البيضاء أم الأذن السودا، اختفت فجأة الصبح. جارها يوناس، ولد عمره ١٢ سنة وبيعتبر حاله محقق، بيقرر يساعدها: آثار أقدام بالحديقة، سؤال الخباز، وبحث بالحديقة العامة لحد ما يلاقوها فوق شجرة عالية. قصة تحقيق لطيفة ومضحكة، فيها أسئلة وأجوبة كثير وكلمات البيت والشارع.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A1.",
+      "edition_note": "Eine neue Geschichte, geschrieben in einfachem Deutsch: kurze Sätze, viele Fragen und Antworten, Wörter aus Haus, Garten und Stadt."
+    },
+    {
+      "slug": "de-das-cafe-an-der-ecke",
+      "title": "Das Café an der Ecke",
+      "alt_title": "المقهى على الزاوية",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 9,
+      "level": "A1",
+      "category": "easy",
+      "description": "سارة طالبة فنون بهامبورغ، بتشتغل بمقهى صغير اسمه «كافيه زونه». كل يوم الساعة تسعة بيجي نفس الزبون: شب بنظارة، بيطلب قهوة بحليب بدون سكر، وبيقرأ كتاب ساعتين وما بيحكي مع حدا. يوم من الأيام سارة بتشوف عنوان الكتاب، وبتبلش قصة صغيرة عن الفن والصداقة والحب. لغة سهلة وحوارات من الحياة اليومية: الطلب بالمقهى، الأسعار، الأذواق.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A1.",
+      "edition_note": "Eine neue Geschichte, geschrieben in einfachem Deutsch: kurze Sätze, Dialoge im Café und Wörter aus dem Alltag."
+    },
+    {
+      "slug": "de-ein-wochenende-in-muenchen",
+      "title": "Ein Wochenende in München",
+      "alt_title": "عطلة نهاية أسبوع في ميونخ",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 9,
+      "level": "A1",
+      "category": "easy",
+      "description": "آنا وأخوها ماكس (اللي دايماً جوعان) بيسافروا بالقطار لميونخ عشان عيد ميلاد عمتهم غابي الخمسين. بنمشي معهم بالمدينة: ساحة ماريين وساعتها الراقصة، سوق فيكتواليين، الحديقة الإنجليزية والناس اللي بتركب الأمواج بالنهر. وبالآخر لازم يلاقوا هدية مناسبة بثلاثين يورو بس. كتاب خفيف عن السفر والمدينة والعيلة.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A1.",
+      "edition_note": "Eine neue Geschichte, geschrieben in einfachem Deutsch: Reisen, Essen, Einkaufen und eine Stadt kennenlernen."
+    },
+    {
+      "slug": "de-der-verlorene-schluessel",
+      "title": "Der verlorene Schlüssel",
+      "alt_title": "المفتاح الضائع",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 9,
+      "level": "A1",
+      "category": "easy",
+      "description": "بيتر موظف بنك مرتب جداً، كل يوم بيحط مفتاحه بنفس الصحن الأزرق جنب الباب. بس اليوم الصحن فاضي، وعنده اجتماع مهم الساعة عشرة. بيدوّر بكل زاوية بالبيت وبيرجع يتذكر شو عمل امبارح ساعة بساعة، لحد ما يكتشف الحرامي، وما حدا كان متوقعه. قصة مضحكة وقصيرة، فيها الساعات وأيام الأسبوع والماضي البسيط.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A1.",
+      "edition_note": "Eine neue Geschichte, geschrieben in einfachem Deutsch: Uhrzeiten, Zimmer und Möbel, und das erste Perfekt."
+    },
+    {
+      "slug": "de-briefe-aus-wien",
+      "title": "Briefe aus Wien",
+      "alt_title": "رسائل من فيينا",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 9,
+      "level": "A2",
+      "category": "easy",
+      "description": "ليلى من إربد بتروح تدرس طب بفيينا، وبتكتب رسائل لأهلها. من رسالة لرسالة بنشوف المدينة بعيونها: غرفة السكن وشجرة الكستناء، المقاهي الفييناوية، أول امتحان، الشتا وأسواق الميلاد. وبنفس الوقت بتبلش بهدوء قصة حب مع فيلكس، طالب موسيقى بيعزف بيانو، لحد ما بيوصل رد الأب. رواية قصيرة على شكل رسائل، مثالية لتعلم كتابة الرسائل والماضي التام.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A2.",
+      "edition_note": "Eine neue Geschichte in Briefen, geschrieben in einfachem Deutsch: Briefe schreiben, das Perfekt und Wörter aus Studium und Stadt."
+    },
+    {
+      "slug": "de-rotkaeppchen-und-andere-maerchen",
+      "title": "Rotkäppchen und andere Märchen",
+      "alt_title": "ليلى والذئب وحكايات أخرى",
+      "author": "nach den Brüdern Grimm",
+      "year": 1812,
+      "pages": 14,
+      "level": "A2",
+      "category": "fantasy",
+      "description": "خمس حكايات من أشهر حكايات الأخوين غريم، معادة الصياغة بألماني سهل: ليلى والذئب (رُتكَبشن)، هانزل وغريتل وبيت الحلوى، موسيقيو مدينة بريمن الأربعة، الأمير الضفدع، ورُمبلشتيلتسشن. حكايات بتعرفها، فبتقدر تركز على اللغة وتتعلم صيغة الماضي اللي بتنحكى فيها الحكايات (Präteritum) والجمل الشهيرة اللي بيحفظها كل طفل ألماني.\n\nالنسخة: الحكايات الأصلية ملك عام (1812–1857)، وهاي إعادة صياغة جديدة مكتوبة لمكتبة يوزيوا.",
+      "edition_note": "Die Märchen der Brüder Grimm sind gemeinfrei. Dieses Buch erzählt sie neu und in einfacherer Sprache, mit den bekannten Sätzen aus dem Original."
+    },
+    {
+      "slug": "de-schneewittchen-und-andere-maerchen",
+      "title": "Schneewittchen und andere Märchen",
+      "alt_title": "بياض الثلج وحكايات أخرى",
+      "author": "nach den Brüdern Grimm",
+      "year": 1812,
+      "pages": 13,
+      "level": "A2",
+      "category": "fantasy",
+      "description": "المجموعة الثانية من حكايات الأخوين غريم بألماني سهل: بياض الثلج والأقزام السبعة و«يا مرآتي يا مرآتي»، سندريلا (أشنبوتل) بنسختها الألمانية الأصلية، فراو هوله اللي بتنفض الريش فبينزل الثلج، والذئب والجديان السبعة. حكايات عن الغيرة والصبر والشغل والشطارة، بلغة الحكايات الكلاسيكية وكلماتها.\n\nالنسخة: الحكايات الأصلية ملك عام (1812–1857)، وهاي إعادة صياغة جديدة مكتوبة لمكتبة يوزيوا.",
+      "edition_note": "Die Märchen der Brüder Grimm sind gemeinfrei. Dieses Buch erzählt sie neu und in einfacherer Sprache, mit den bekannten Sätzen aus dem Original."
+    },
+    {
+      "slug": "de-das-geheimnis-im-zug",
+      "title": "Das Geheimnis im Zug",
+      "alt_title": "السر في القطار",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 10,
+      "level": "A2",
+      "category": "mystery",
+      "description": "قطار سريع من هامبورغ لميونخ. الصحفية كلارا قاعدة بعربة رقم ٧، وقبالها رجل كبير بقبعة رمادية ماسك شنطته بإيديه الثنتين. بمحطة هانوفر بيطلب منها تنتبه عالشنطة دقيقة، وما بيرجع. شو جوا الشنطة؟ مين هي «هانا»؟ ووين اختفى الرجل؟ لغز صغير بيتحل عربة عربة، ونهايته أدفى من المتوقع.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A2.",
+      "edition_note": "Eine neue Geschichte, geschrieben in einfachem Deutsch: Reisen mit der Bahn, Personen beschreiben und Fragen stellen."
+    },
+    {
+      "slug": "de-lara-und-der-drache",
+      "title": "Lara und der Drache",
+      "alt_title": "لارا والتنين",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 10,
+      "level": "A2",
+      "category": "fantasy",
+      "description": "بقرية صغيرة بالجبال الناس خايفة: في تنين عايش على «جبل النار» وكل ليلة بتختفي خواريف. الكل بدهم يقتلوه، إلا لارا، بنت الحداد اللي عمرها ١١ سنة وبتحب الكتب القديمة. لارا بتفكر: يمكن التنين عنده مشكلة؟ وبتطلع لحالها عالجبل. حكاية خيالية دافية عن الشجاعة والتعاطف، وإنه الوحش أحياناً بس بدّه حدا يسمعه.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A2.",
+      "edition_note": "Eine neue Geschichte, geschrieben in einfachem Deutsch: ein Märchen in der Vergangenheit (Präteritum), mit Natur, Bergen und Gefühlen."
+    },
+    {
+      "slug": "de-die-insel-im-nebel",
+      "title": "Die Insel im Nebel",
+      "alt_title": "الجزيرة في الضباب",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 10,
+      "level": "A2",
+      "category": "adventure",
+      "description": "بن وميا بيقضوا الصيف عند خالهم الصياد بجزيرة صغيرة ببحر الشمال. الخال بيحكيلهم أسطورة «جزيرة الضباب» اللي ما بتبين إلا بالضباب، وكنز القبطان رونغهولت. وبالعلية بيلاقوا خريطة قديمة مكتوب تحتها: «لما ييجي الضباب، اتبع صوت الجرس». مغامرة بحرية بقارب تجديف، فيها خطر وإشارات SOS وكنز مش متل ما توقعوا.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A2.",
+      "edition_note": "Eine neue Geschichte, geschrieben in einfachem Deutsch: Meer, Wetter, Familie und ein Abenteuer im Perfekt und Präsens."
+    },
+    {
+      "slug": "de-der-roboter-der-traeumen-wollte",
+      "title": "Der Roboter, der träumen wollte",
+      "alt_title": "الروبوت الذي أراد أن يحلم",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 10,
+      "level": "A2",
+      "category": "adventure",
+      "description": "سنة 2087، وكل عيلة عندها روبوت بيطبخ وبينظف. روبوت عيلة بيكر موديل قديم اسمه R-7، والبنت الصغيرة إيما بتسميه «رودي». كل ليلة بتقوله: «احلم أحلام حلوة!» وهو بيجاوب: «الروبوتات ما بتحلم». بس ليلة من الليالي رودي بيبلش يفكر بالبحر اللي عمره ما شافه، وبيصير يغلط بشغله. خيال علمي قصير وحنون عن الصداقة وشو يعني تكون إنسان.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني مبسّط بمستوى A2.",
+      "edition_note": "Eine neue Geschichte, geschrieben in einfachem Deutsch: Technik, Familie und Wünsche, mit Modalverben und Nebensätzen."
+    },
+    {
+      "slug": "de-fabeln-und-weisheiten",
+      "title": "Fabeln und Weisheiten",
+      "alt_title": "حكايات وحِكَم",
+      "author": "nach Äsop und Lessing",
+      "year": null,
+      "pages": 13,
+      "level": "A2",
+      "category": "wisdom",
+      "description": "سبع حكايات قديمة على لسان الحيوانات، من إيسوب لليسينغ: الثعلب والغراب، النملة والصرصار، الأسد والفأر، الأرنب والسلحفاة، الذئب واللقلق، فأر المدينة وفأر الريف، والحمار بجلد الأسد. كل حكاية قصيرة وبآخرها حكمة. وبآخر الكتاب أشهر الأمثال الألمانية مع شرح معناها، متل «Übung macht den Meister» و«Lügen haben kurze Beine».\n\nالنسخة: الحكايات الأصلية ملك عام، وهاي إعادة صياغة جديدة مكتوبة لمكتبة يوزيوا.",
+      "edition_note": "Die Fabeln von Äsop und Lessing sind gemeinfrei. Dieses Buch erzählt sie neu und in einfacherer Sprache und erklärt bekannte deutsche Sprichwörter."
+    },
+    {
+      "slug": "de-das-haus-am-see",
+      "title": "Das Haus am See",
+      "alt_title": "البيت على البحيرة",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 11,
+      "level": "B1",
+      "category": "gothic",
+      "description": "توماس، أستاذ تاريخ من شتوتغارت، بيورث بيت قديم على «البحيرة السودا» بجبال بافاريا من عمة جدّه اللي بالكاد بيعرفها. معه رسالة منها بثلاث طلبات غريبة: خلّي الساعة تشتغل، ما تفتح شباك عالبحيرة بالليل، وإذا سمعت موسيقى بالليل لا تخاف. أول ليلة الساعة ثلاثة، بيسمع بيانو. قصة أشباح رومانسية حزينة عن حب ضاع بالحرب وسر مخبّى بالقبو.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني بمستوى B1.",
+      "edition_note": "Eine neue Geschichte, geschrieben für die Stufe B1: eine Gespenstergeschichte im Präteritum, mit Briefen, Dialogen und etwas deutscher Geschichte."
+    },
+    {
+      "slug": "de-nachts-im-schwarzwald",
+      "title": "Nachts im Schwarzwald",
+      "alt_title": "ليلة في الغابة السوداء",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 10,
+      "level": "B1",
+      "category": "gothic",
+      "description": "سيارة المصوّرة صوفي بتخرب بالليل بنص الغابة السوداء، بلا تغطية. بين الأشجار في ضو: بيت فلاحين قديم، وعجوز لابسة الزي التقليدي بالقبعة أم الكرات الحمرا بتفتحلها الباب. جوا في نار ومي وخبز، وساعة وقواق عقاربها واقفة عالـ١٢. وصاحب البيت بيحكيلها حكاية عمرها مية سنة بالزبط. قصة رعب هادية وجميلة عن الذنب والرحمة، بأجواء الغابة الألمانية.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني بمستوى B1.",
+      "edition_note": "Eine neue Geschichte, geschrieben für die Stufe B1: eine unheimliche Erzählung im Präteritum, mit Wörtern aus Natur, Haus und Brauchtum."
+    },
+    {
+      "slug": "de-mord-im-museum",
+      "title": "Mord im Museum",
+      "alt_title": "جريمة في المتحف",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 11,
+      "level": "B1",
+      "category": "mystery",
+      "description": "مدير متحف الفنون بدريسدن لاقوه ميت الصبح بالقاعة ١٢، قدام أغلى لوحة بالمجموعة: «المسافر في الضباب»، اللي قيمتها ١٢ مليون يورو. الإنذار ما اشتغل، وما في إشي ناقص. أربع أشخاص بس معهم مفتاح وكود. المفتشة يانا براندت ومساعدها الشاب بيحققوا، وبورشة الترميم بالقبو بيلاقوا مفاجأة. رواية بوليسية كلاسيكية بفصول قصيرة.\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني بمستوى B1.",
+      "edition_note": "Eine neue Geschichte, geschrieben für die Stufe B1: ein Krimi mit Verhören, Alibis und indirekter Rede."
+    },
+    {
+      "slug": "de-der-schatz-der-hanse",
+      "title": "Der Schatz der Hanse",
+      "alt_title": "كنز الهانزا",
+      "author": "Uzywa",
+      "year": 2026,
+      "pages": 12,
+      "level": "B1",
+      "category": "adventure",
+      "description": "بميناء لوبيك القديم، حفّارة بتطلع من الطين خشب سفينة تجارية عمرها ستمية سنة. عالمة الآثار هانا بيترسن بتلاقي فيها صندوق، وجواته دفتر حسابات لتاجر اختفى سنة 1363 مع ثروة عيلته، وآخر صفحة فيه لغز: «دوّر عند اللي بيعدّ الساعات، تحت الضربة الثالثة». مغامرة تاريخية عن رابطة الهانزا وتجارها، وعن سؤال: لمين بيرجع الكنز؟ (بآخر الكتاب ملاحظة شو الحقيقي وشو المؤلَّف.)\n\nالنسخة: قصة مكتوبة خصيصاً لمكتبة يوزيوا، بألماني بمستوى B1.",
+      "edition_note": "Eine neue Geschichte, geschrieben für die Stufe B1: ein Abenteuer mit Geschichte, Archäologie und dem Passiv. Was echt ist und was erfunden, steht im Nachwort."
+    },
+    {
+      "slug": "de-der-rattenfaenger-von-hameln-und-andere-sagen",
+      "title": "Der Rattenfänger von Hameln und andere Sagen",
+      "alt_title": "زمّار هاملن وأساطير أخرى",
+      "author": "nach alten deutschen Sagen",
+      "year": null,
+      "pages": 10,
+      "level": "B1",
+      "category": "fantasy",
+      "description": "أربع من أشهر الحكايات الشعبية الألمانية: زمّار هاملن اللي خلّص المدينة من الجرذان وما أخد أجرته، فرجع ياخد الأطفال؛ لوريلاي، الصبية اللي بتغني فوق الصخرة على نهر الراين وبتغرّق السفن؛ تيل أويلنشبيغل، المهرّج اللي بياخد كل كلمة بحرفها وبيضحك عالأغنيا والأساتذة؛ وأهل شيلدا اللي بنوا بلدية بلا شبابيك وحاولوا يعبّوا الشمس بأكياس. حكايات بيعرفها كل ألماني، وبتشرح أمثال وتعابير لسا بتنحكى لليوم.\n\nالنسخة: الأساطير الأصلية ملك عام، وهاي إعادة صياغة جديدة مكتوبة لمكتبة يوزيوا.",
+      "edition_note": "Die alten Sagen und Volksbücher sind gemeinfrei. Dieses Buch erzählt sie neu für die Stufe B1 und erklärt, wo man ihnen in Deutschland heute noch begegnet."
+    },
+    {
+      "slug": "de-die-verwandlung-nacherzaehlt",
+      "title": "Die Verwandlung (nacherzählt)",
+      "alt_title": "المسخ (نسخة مبسّطة)",
+      "author": "nach Franz Kafka",
+      "year": 1915,
+      "pages": 14,
+      "level": "B1",
+      "category": "classics",
+      "description": "«لما صحي غريغور سامسا الصبح من أحلام مزعجة، لقى حاله بتخته متحوّل لحشرة ضخمة.» أشهر قصة لفرانز كافكا (1915) وأشهر جملة افتتاحية بالأدب الألماني. غريغور موظف مبيعات بيصرف على عيلته كلها، وفجأة صار عبء عليهم. قصة غريبة ومؤلمة عن الشغل والعيلة والوحدة. هون معادة السرد بجمل أقصر وكلمات أسهل، بنفس الأحداث والشخصيات، كخطوة قبل ما تقرأ الأصل.\n\nالنسخة: نص كافكا الأصلي ملك عام، وهاي إعادة سرد مبسطة مكتوبة لمكتبة يوزيوا.",
+      "edition_note": "Kafkas „Die Verwandlung“ (1915) ist gemeinfrei. Dieses Buch erzählt die Handlung in einfacherem Deutsch nach, für Leserinnen und Leser auf der Stufe B1."
+    },
+    {
+      "slug": "de-faust-nacherzaehlt",
+      "title": "Faust (nacherzählt)",
+      "alt_title": "فاوست (نسخة مبسّطة)",
+      "author": "nach Johann Wolfgang von Goethe",
+      "year": 1808,
+      "pages": 14,
+      "level": "B1",
+      "category": "classics",
+      "description": "أهم عمل بالأدب الألماني: الدكتور فاوست درس كل العلوم وما زال حاسس إنه ما بيعرف إشي، فبيعقد صفقة مع الشيطان مفيستو، ودمّه هو التوقيع. بعدين بيتعرف على غريتشن، وبتبلش مأساة حب بتغيّر كل حياتهم. الجزء الأول من «فاوست» لغوته (1808) معاد سرده كقصة نثرية بألماني أسهل، مع أشهر الجمل الأصلية اللي بيحفظها الألمان لليوم، متل «Gretchenfrage» و«des Pudels Kern».\n\nالنسخة: نص غوته الأصلي ملك عام، وهاي إعادة سرد مبسطة مكتوبة لمكتبة يوزيوا.",
+      "edition_note": "Goethes „Faust. Der Tragödie erster Teil“ (1808) ist gemeinfrei. Dieses Buch erzählt die Handlung in einfacher Prosa nach und zitiert die berühmtesten Verse."
+    }
+  ]
+}
