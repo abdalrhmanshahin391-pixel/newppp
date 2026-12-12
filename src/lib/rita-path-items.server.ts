@@ -1,5 +1,5 @@
 // Reading the exercise / resources stops of a lesson path (rita_path_items). Server only.
-import { mergePath, type PathItem } from "./rita-path-layout";
+import { EXERCISE_MODES, mergePath, type ExerciseMode, type PathItem } from "./rita-path-layout";
 
 const NOT_APPLIED = /could not find|does not exist|schema cache|PGRST20[0-9]|42P01/i;
 
@@ -35,6 +35,7 @@ export async function pathItemsFor(
       gif_lines?: number[];
       exercise_mode?: string | null;
       clip_exercises?: string[] | null;
+      word_count?: number | null;
     }[];
     const counts: Record<string, number> = {};
     const resourceIds = rows.filter((row) => row.kind === "resources").map((row) => row.id);
@@ -59,9 +60,11 @@ export async function pathItemsFor(
       ...(Array.isArray(row.clip_ids) ? { clip_ids: row.clip_ids } : {}),
       gif_lines: row.gif_lines ?? [],
       quiz_count: row.quiz_count ?? 0,
-      exercise_mode:
-        row.exercise_mode === "quiz" || row.exercise_mode === "clips" ? row.exercise_mode : null,
+      exercise_mode: EXERCISE_MODES.includes(row.exercise_mode as ExerciseMode)
+        ? (row.exercise_mode as ExerciseMode)
+        : null,
       clip_exercises: Array.isArray(row.clip_exercises) ? row.clip_exercises : null,
+      word_count: Number(row.word_count ?? 0),
       resource_count: counts[row.id] ?? 0,
     }));
   } catch (cause) {

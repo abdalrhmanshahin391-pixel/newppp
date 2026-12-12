@@ -3,6 +3,7 @@ import { toast } from "@/lib/toast";
 import { Clapperboard, ListChecks, ChevronLeft } from "lucide-react";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useUiLanguage } from "@/components/language/useUiLanguage";
 import { supabase } from "@/integrations/supabase/legacy-client";
@@ -16,6 +17,9 @@ const FilmStopPlayer = lazy(() =>
 );
 const ClipStopEditor = lazy(() =>
   import("./clips/ClipStopEditor").then((m) => ({ default: m.ClipStopEditor })),
+);
+const WordStopEditor = lazy(() =>
+  import("./words/WordStopEditor").then((m) => ({ default: m.WordStopEditor })),
 );
 
 type Props = {
@@ -77,6 +81,35 @@ export function PathQuiz(props: Props) {
     toast.success(t("Station exercises saved", "انحفظت تمارين المحطة"));
     back();
   };
+  // A words stop has its own page for learners; here the admin edits its words.
+  if (fixed === "words")
+    return (
+      <div className="path-quiz" dir={lang === "ar" ? "rtl" : "ltr"}>
+        {props.admin ? (
+          <Suspense fallback={<p role="status">{t("Loading…", "جارٍ التحميل…")}</p>}>
+            <WordStopEditor
+              stop={{ id: props.item.id, title: props.item.title }}
+              onSaved={props.onChanged}
+              onClose={props.onClose}
+            />
+          </Suspense>
+        ) : (
+          <Link
+            to="/path-words/$itemId"
+            params={{ itemId: props.item.id }}
+            className="rita-btn rita-btn-primary"
+          >
+            {t("Open the words", "افتح الكلمات")}
+          </Link>
+        )}
+        {props.admin && props.settings && (
+          <details className="pq-settings">
+            <summary>{t("Station settings", "إعدادات المحطة")}</summary>
+            {props.settings}
+          </details>
+        )}
+      </div>
+    );
   return (
     <div className="path-quiz" dir={lang === "ar" ? "rtl" : "ltr"}>
       {active === null ? (

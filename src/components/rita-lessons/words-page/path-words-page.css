@@ -1,0 +1,612 @@
+/* The words page (/path-words/$itemId). It wears the quiz page's shell (path-quiz-page.css: dots,
+   top bar, answer cards, action bar, result) and the film page's stages and match board
+   (path-clips-page.css), and adds the word card, the letter tiles and the word chips below.
+   A German noun's article has its own colour everywhere it shows: der blue, die red, das green.
+   Motion is transform and opacity only, once per step, and off with reduced motion. */
+
+.pwp {
+  /* Words that are not German nouns wear the stop's own amber. */
+  --tone: #b45309;
+  --tone-soft: #fff4e0;
+  --pwp-der: #2563eb;
+  --pwp-der-soft: #e8efff;
+  --pwp-die: #dc2626;
+  --pwp-die-soft: #fdecec;
+  --pwp-das: #15803d;
+  --pwp-das-soft: #e7f6ec;
+}
+
+.pwp [data-article="der"] {
+  --tone: var(--pwp-der);
+  --tone-soft: var(--pwp-der-soft);
+}
+.pwp [data-article="die"] {
+  --tone: var(--pwp-die);
+  --tone-soft: var(--pwp-die-soft);
+}
+.pwp [data-article="das"] {
+  --tone: var(--pwp-das);
+  --tone-soft: var(--pwp-das-soft);
+}
+
+.pwp-skel-card {
+  height: 380px;
+  max-width: 560px;
+  margin: 0 auto;
+  border-radius: 28px;
+}
+
+/* The instruction above a question is quieter than the site's 48/64px headline: the word or the
+   meaning under it is what the learner reads first (same idea as .rh-app-title). */
+.edith-premium h1.pwp-title {
+  font-size: clamp(26px, 4.2vw, 36px) !important;
+  line-height: 1.2 !important;
+  margin-bottom: 14px;
+}
+
+/* ---------- the word card ---------- */
+
+.pwp-card {
+  position: relative;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 30px 22px 22px;
+  border: 1.5px solid var(--pp-line);
+  border-radius: 28px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 22px 44px -30px rgb(18 17 23 / 0.45);
+  animation: pwp-in 0.42s var(--pp-ease) both;
+}
+.pwp-card[data-article="der"],
+.pwp-card[data-article="die"],
+.pwp-card[data-article="das"] {
+  border-color: color-mix(in srgb, var(--tone) 28%, var(--pp-line));
+}
+/* A strip of the article's colour across the card's top. */
+.pwp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 28px auto;
+  height: 5px;
+  border-radius: 0 0 6px 6px;
+  background: var(--tone);
+}
+.pwp-emoji {
+  display: block;
+  margin: 0 auto 6px;
+  font-size: 68px;
+  line-height: 1.05;
+  animation: pwp-pop 0.5s 0.08s var(--pp-ease) both;
+}
+.pwp-emoji-small {
+  font-size: 46px;
+  margin-bottom: 2px;
+}
+.pwp-head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 12px;
+  max-width: 100%;
+}
+.pwp-word {
+  margin: 0;
+  font-family: var(--pqp-font);
+  font-weight: 500;
+  font-size: clamp(44px, 9vw, 72px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--pp-ink);
+  overflow-wrap: anywhere;
+}
+.pwp-article {
+  display: inline-block;
+  padding: 2px 12px 3px;
+  border-radius: 999px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  font-family: var(--pqp-font);
+  font-weight: 700;
+  font-size: clamp(19px, 3.6vw, 26px);
+  line-height: 1.3;
+}
+.pwp-plural {
+  margin: 8px 0 0;
+  color: var(--pp-muted);
+  font-size: 16px;
+}
+.pwp-plural span {
+  margin-inline-end: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.pwp-says {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0 14px;
+}
+.pwp-say {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--pp-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--pp-ink);
+  font-size: 15px;
+  font-weight: 600;
+  flex: none;
+  transition:
+    border-color 0.18s var(--pp-ease),
+    background-color 0.18s var(--pp-ease),
+    transform 0.12s var(--pp-ease);
+}
+.pwp-say:hover {
+  border-color: var(--pp-ink);
+}
+.pwp-say:active {
+  transform: scale(0.96);
+}
+.pwp-say[data-on] {
+  border-color: var(--pp-ink);
+  background: var(--pp-grey);
+}
+.pwp-say[data-on] svg {
+  animation: pwp-beat 0.6s var(--pp-ease);
+}
+.pwp-say-big {
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border: 0;
+  background: var(--pp-ink);
+  color: #fff;
+  box-shadow: 0 14px 30px -16px rgb(18 17 23 / 0.6);
+}
+.pwp-say-big:hover {
+  background: #2a2933;
+}
+.pwp-say-big.pwp-say-slow {
+  width: 64px;
+  height: 64px;
+  border: 1.5px solid var(--pp-line);
+  background: #fff;
+  color: var(--pp-ink);
+  box-shadow: none;
+}
+.pwp-say-big.pwp-say-slow:hover {
+  background: var(--pp-grey);
+}
+.pwp-meaning {
+  margin: 2px 0 0;
+  font-size: clamp(24px, 4.6vw, 32px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.pwp-example {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--pp-grey);
+  text-align: start;
+}
+.pwp-example > div {
+  flex: 1;
+  min-width: 0;
+}
+.pwp-example .pwp-say {
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  width: 40px;
+}
+.pwp-example p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.pwp-example p + p {
+  margin-top: 4px;
+  color: var(--pp-muted);
+  font-size: 15.5px;
+}
+.pwp-example mark,
+.pwp-sentence mark {
+  background: none;
+  color: var(--tone);
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- questions ---------- */
+
+.pwp-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 22px 18px;
+  border: 1.5px solid var(--pp-line);
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  animation: pwp-in 0.36s var(--pp-ease) both;
+}
+.pwp-prompt .pwp-word {
+  font-size: clamp(36px, 7.4vw, 56px);
+}
+.pwp-prompt-listen {
+  flex-direction: row;
+  justify-content: center;
+  gap: 18px;
+  padding: 26px 18px;
+}
+.pwp-meaning-big {
+  font-size: clamp(28px, 5.4vw, 40px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.pwp-prompt-blank {
+  align-items: stretch;
+  text-align: start;
+}
+.pwp-sentence {
+  margin: 0;
+  font-family: var(--pqp-font);
+  font-size: clamp(23px, 4.2vw, 30px);
+  line-height: 1.55;
+}
+.pwp-gap {
+  display: inline-block;
+  min-width: 4.4em;
+  margin: 0 4px;
+  padding: 0 6px;
+  border-bottom: 3px solid var(--pp-ink);
+  text-align: center;
+  line-height: 1.2;
+}
+.pwp-gap[data-state="right"] {
+  border-color: var(--pqp-right);
+  color: var(--pqp-right);
+  animation: pwp-pop 0.4s var(--pp-ease);
+}
+.pwp-gap[data-state="wrong"] {
+  border-color: var(--pqp-wrong);
+  color: var(--pqp-wrong);
+}
+.pwp-sentence-ar {
+  margin: 0;
+  color: var(--pp-muted);
+  font-size: 16px;
+}
+.pwp-options .pqp-text[lang]:not([lang="ar"]) {
+  font-size: 19px;
+  font-weight: 600;
+}
+.pwp-feedback-word {
+  font-weight: 600;
+}
+
+/* ---------- match ---------- */
+
+.pwp-match .pcp-match-col button {
+  font-size: 17px;
+  animation: pwp-in 0.34s var(--pp-ease) both;
+}
+.pwp-match .pcp-match-col button:nth-child(2) {
+  animation-delay: 40ms;
+}
+.pwp-match .pcp-match-col button:nth-child(3) {
+  animation-delay: 80ms;
+}
+.pwp-match .pcp-match-col button:nth-child(4) {
+  animation-delay: 120ms;
+}
+.pwp-match .pcp-match-col button:nth-child(5) {
+  animation-delay: 160ms;
+}
+.pwp-match .pcp-match-col button[data-state="right"] {
+  animation: pwp-pop 0.36s var(--pp-ease);
+}
+
+/* ---------- letters ---------- */
+
+.pwp-slots,
+.pwp-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.pwp-slots {
+  min-height: 60px;
+  margin: 4px 0 22px;
+}
+.pwp-slots[data-shake] {
+  animation: pqp-shake 0.36s var(--pp-ease);
+}
+.pwp-slot,
+.pwp-tile {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 58px;
+  border-radius: 14px;
+}
+.pwp-slot {
+  border: 2px dashed var(--pp-line);
+  background: rgb(255 255 255 / 0.7);
+}
+.pwp-tile {
+  border: 1.5px solid var(--pp-line);
+  background: #fff;
+  color: var(--pp-ink);
+  font-family: var(--pqp-font);
+  font-size: 26px;
+  font-weight: 500;
+  box-shadow: 0 3px 0 var(--pp-line);
+  transition:
+    transform 0.12s var(--pp-ease),
+    box-shadow 0.12s var(--pp-ease),
+    opacity 0.18s var(--pp-ease);
+}
+.pwp-tile:not(:disabled):hover {
+  border-color: rgb(18 17 23 / 0.45);
+}
+.pwp-tile:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--pp-line);
+}
+.pwp-tile[data-used] {
+  opacity: 0.22;
+  box-shadow: none;
+}
+.pwp-tile-placed {
+  animation: pwp-pop 0.26s var(--pp-ease) both;
+}
+.pwp-slots[data-state="right"] .pwp-tile {
+  border-color: var(--pqp-right);
+  background: var(--pqp-right-soft);
+  color: #0f5a2b;
+  box-shadow: 0 3px 0 #bfe5cb;
+  animation: pwp-wave 0.5s calc(var(--i, 0) * 45ms) var(--pp-ease) both;
+}
+.pwp-slots[data-state="wrong"] .pwp-tile {
+  border-color: var(--pqp-wrong);
+  background: var(--pqp-wrong-soft);
+  color: #8e1b1b;
+  box-shadow: 0 3px 0 #f3c6c6;
+}
+.pwp-slots .pwp-tile:disabled,
+.pwp-bank .pwp-tile:disabled {
+  cursor: default;
+}
+
+/* ---------- say it ---------- */
+
+.pwp-card-say {
+  padding-top: 24px;
+}
+.pwp-card-say .pwp-word {
+  font-size: clamp(38px, 8vw, 60px);
+}
+.pwp-card-say .pwp-says {
+  margin-bottom: 0;
+}
+.pwp-record {
+  margin-top: 22px;
+}
+.pwp-record .fs-speaking {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.pwp-record .fs-mic {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--pqp-wrong);
+  color: #fff;
+  box-shadow: 0 16px 32px -16px rgb(198 40 40 / 0.7);
+  transition: transform 0.12s var(--pp-ease);
+}
+.pwp-record .fs-mic:active {
+  transform: scale(0.96);
+}
+.pwp-record .fs-mic[aria-pressed="true"] {
+  animation: pwp-rec 1.2s ease-in-out infinite;
+}
+.pwp-record .fs-speaking p {
+  margin: 0;
+  color: var(--pp-muted);
+  font-size: 15px;
+  text-align: center;
+}
+.pwp-record audio {
+  width: min(100%, 360px);
+}
+/* The action bar below carries «كمّل»; the recorder's own skip button is not needed here. */
+.pwp-record .fs-skip {
+  display: none;
+}
+
+/* ---------- result ---------- */
+
+.pwp-save {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.pwp-save p[role="status"] {
+  margin: 0;
+  color: var(--pqp-right);
+  font-weight: 600;
+}
+.pwp-save p[role="status"] svg {
+  display: inline;
+  vertical-align: -2px;
+}
+.pwp-save a {
+  color: var(--pp-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pwp-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pqp-review .pwp-chips li {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.pwp-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--pp-line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--pp-ink);
+  text-align: start;
+  transition:
+    border-color 0.18s var(--pp-ease),
+    transform 0.12s var(--pp-ease);
+}
+.pwp-chip:hover {
+  border-color: var(--pp-ink);
+}
+.pwp-chip:active {
+  transform: scale(0.99);
+}
+.pwp-chips[data-tone="review"] .pwp-chip {
+  border-color: #f3c6c6;
+  background: var(--pqp-wrong-soft);
+}
+.pwp-chip-emoji {
+  font-size: 24px;
+  line-height: 1;
+}
+.pwp-chip-word {
+  font-weight: 700;
+  font-size: 16px;
+}
+.pwp-chip-meaning {
+  margin-inline-start: auto;
+  color: var(--pp-muted);
+  font-size: 15px;
+}
+.pwp-chip > svg {
+  flex: none;
+  color: var(--pp-muted);
+}
+
+@media (max-width: 767px) {
+  .pwp-card {
+    padding: 26px 16px 18px;
+    border-radius: 24px;
+  }
+  .pwp-emoji {
+    font-size: 58px;
+  }
+  .pwp-slot,
+  .pwp-tile {
+    width: 42px;
+    height: 52px;
+    font-size: 23px;
+  }
+  .pwp-slots,
+  .pwp-bank {
+    gap: 6px;
+  }
+  .pwp-say-big {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+@keyframes pwp-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pwp-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes pwp-wave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes pwp-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.22);
+  }
+}
+@keyframes pwp-rec {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwp-card,
+  .pwp-emoji,
+  .pwp-prompt,
+  .pwp-gap,
+  .pwp-match .pcp-match-col button,
+  .pwp-tile,
+  .pwp-slots,
+  .pwp-say svg,
+  .pwp-record .fs-mic {
+    animation: none !important;
+  }
+}

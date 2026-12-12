@@ -29,6 +29,7 @@ import {
   Sparkles,
   Trophy,
   Trash2,
+  WholeWord,
   X,
 } from "lucide-react";
 import {
@@ -132,6 +133,7 @@ const LOOK: Record<Look, { color: string; soft: string; word: string; Icon: type
   exercises: { color: "#f08a24", soft: "#fff1e2", word: "تمارين", Icon: Dumbbell },
   quiz: { color: "#0e8fb0", soft: "#e3f5fa", word: "أسئلة", Icon: ListChecks },
   clips: { color: "#d6336c", soft: "#fde8ef", word: "أفلام وGIF", Icon: Clapperboard },
+  words: { color: "#b45309", soft: "#fff4e0", word: "كلمات", Icon: WholeWord },
   resources: { color: "#7c5cff", soft: "#f0ecff", word: "ملفات", Icon: FolderOpen },
   finish: { color: "#121117", soft: "#f4f4f8", word: "النهاية", Icon: Flag },
   unit: { color: "#121117", soft: "#f4f4f8", word: "وحدة", Icon: Bookmark },
@@ -151,10 +153,12 @@ const lookOf = (node: Node): Look =>
       : "classic";
 
 /** The stops an admin can add, each with its own look. */
-type NewStop = "unit" | "quiz" | "clips" | "resources" | "finish";
-const NEW_STOP_TITLE: Record<"quiz" | "clips" | "resources", string> = {
+type NewStop = "unit" | "quiz" | "clips" | "words" | "resources" | "finish";
+const NEW_STOPS: NewStop[] = ["unit", "quiz", "clips", "words", "resources", "finish"];
+const NEW_STOP_TITLE: Record<"quiz" | "clips" | "words" | "resources", string> = {
   quiz: "أسئلة",
   clips: "أفلام وGIF",
+  words: "كلمات",
   resources: "Resources",
 };
 
@@ -571,6 +575,9 @@ export function LessonPathView({
       else if (exerciseMode(node.item) === "clips" && node.item.clip_ids?.length)
         // A film & GIF stop opens its own page (watch, understand, practise).
         void navigate({ to: "/path-clips/$itemId", params: { itemId: node.item.id } });
+      else if (exerciseMode(node.item) === "words" && node.item.word_count)
+        // A words stop opens its own page (meet the words, understand, practise).
+        void navigate({ to: "/path-words/$itemId", params: { itemId: node.item.id } });
       else if (exerciseCount(node.item)) setSheet(node.item);
       else setHint("لسا ما انضافت تمارين لهاي المحطة.");
       return;
@@ -796,7 +803,8 @@ export function LessonPathView({
       unitName = name.trim().slice(0, 120) || "وحدة جديدة";
     }
     setBusy(true);
-    const kind: PathItemKind = stop === "quiz" || stop === "clips" ? "exercises" : stop;
+    const kind: PathItemKind =
+      stop === "quiz" || stop === "clips" || stop === "words" ? "exercises" : stop;
     try {
       const created = await addFn({
         data: {
@@ -1011,7 +1019,9 @@ export function LessonPathView({
                   ? `${exerciseCount(node.item)} أسئلة`
                   : exerciseMode(node.item) === "clips"
                     ? `${exerciseCount(node.item)} مقاطع`
-                    : `تمارين المحطة · ${exerciseCount(node.item)}`
+                    : exerciseMode(node.item) === "words"
+                      ? `${exerciseCount(node.item)} كلمة`
+                      : `تمارين المحطة · ${exerciseCount(node.item)}`
                 : isAdmin
                   ? "اضغط لإضافة المحتوى"
                   : "قريباً"}
@@ -1447,7 +1457,7 @@ export function LessonPathView({
               </button>
               {adding === plus.index && (
                 <div className="lp-add" role="menu">
-                  {(["unit", "quiz", "clips", "resources", "finish"] as NewStop[]).map((kind) => {
+                  {NEW_STOPS.map((kind) => {
                     const Icon = LOOK[kind].Icon;
                     return (
                       <button
@@ -1469,9 +1479,11 @@ export function LessonPathView({
                             ? "أسئلة من Lecture Lab"
                             : kind === "clips"
                               ? "أفلام وGIF"
-                              : kind === "resources"
-                                ? "ملفات وروابط"
-                                : `خط نهاية ${pageLevel}`}
+                              : kind === "words"
+                                ? "كلمات ومعاني"
+                                : kind === "resources"
+                                  ? "ملفات وروابط"
+                                  : `خط نهاية ${pageLevel}`}
                       </button>
                     );
                   })}

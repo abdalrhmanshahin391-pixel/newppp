@@ -68,6 +68,7 @@ import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as PathClipsItemIdRouteImport } from './routes/path-clips.$itemId'
 import { Route as PathQuizItemIdRouteImport } from './routes/path-quiz.$itemId'
+import { Route as PathWordsItemIdRouteImport } from './routes/path-words.$itemId'
 import { Route as ShareIndexRouteImport } from './routes/share.index'
 import { Route as ShareDeckIdRouteImport } from './routes/share.$deckId'
 import { Route as ShareNewRouteImport } from './routes/share.new'
@@ -409,6 +410,11 @@ const PathQuizItemIdRoute = PathQuizItemIdRouteImport.update({
   path: '/path-quiz/$itemId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PathWordsItemIdRoute = PathWordsItemIdRouteImport.update({
+  id: '/path-words/$itemId',
+  path: '/path-words/$itemId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShareIndexRoute = ShareIndexRouteImport.update({
   id: '/share/',
   path: '/share/',
@@ -684,6 +690,7 @@ export interface FileRoutesByFullPath {
   '/join/$code': typeof JoinCodeRoute
   '/path-clips/$itemId': typeof PathClipsItemIdRoute
   '/path-quiz/$itemId': typeof PathQuizItemIdRoute
+  '/path-words/$itemId': typeof PathWordsItemIdRoute
   '/share/$deckId': typeof ShareDeckIdRoute
   '/share/new': typeof ShareNewRoute
   '/spaces/$spaceId': typeof SpacesSpaceIdRoute
@@ -787,6 +794,7 @@ export interface FileRoutesByTo {
   '/join/$code': typeof JoinCodeRoute
   '/path-clips/$itemId': typeof PathClipsItemIdRoute
   '/path-quiz/$itemId': typeof PathQuizItemIdRoute
+  '/path-words/$itemId': typeof PathWordsItemIdRoute
   '/share/$deckId': typeof ShareDeckIdRoute
   '/share/new': typeof ShareNewRoute
   '/spaces/$spaceId': typeof SpacesSpaceIdRoute
@@ -892,6 +900,7 @@ export interface FileRoutesById {
   '/join/$code': typeof JoinCodeRoute
   '/path-clips/$itemId': typeof PathClipsItemIdRoute
   '/path-quiz/$itemId': typeof PathQuizItemIdRoute
+  '/path-words/$itemId': typeof PathWordsItemIdRoute
   '/share/$deckId': typeof ShareDeckIdRoute
   '/share/new': typeof ShareNewRoute
   '/spaces/$spaceId': typeof SpacesSpaceIdRoute
@@ -998,6 +1007,7 @@ export interface FileRouteTypes {
     | '/join/$code'
     | '/path-clips/$itemId'
     | '/path-quiz/$itemId'
+    | '/path-words/$itemId'
     | '/share/$deckId'
     | '/share/new'
     | '/spaces/$spaceId'
@@ -1101,6 +1111,7 @@ export interface FileRouteTypes {
     | '/join/$code'
     | '/path-clips/$itemId'
     | '/path-quiz/$itemId'
+    | '/path-words/$itemId'
     | '/share/$deckId'
     | '/share/new'
     | '/spaces/$spaceId'
@@ -1205,6 +1216,7 @@ export interface FileRouteTypes {
     | '/join/$code'
     | '/path-clips/$itemId'
     | '/path-quiz/$itemId'
+    | '/path-words/$itemId'
     | '/share/$deckId'
     | '/share/new'
     | '/spaces/$spaceId'
@@ -1310,6 +1322,7 @@ export interface RootRouteChildren {
   JoinCodeRoute: typeof JoinCodeRoute
   PathClipsItemIdRoute: typeof PathClipsItemIdRoute
   PathQuizItemIdRoute: typeof PathQuizItemIdRoute
+  PathWordsItemIdRoute: typeof PathWordsItemIdRoute
   ShareDeckIdRoute: typeof ShareDeckIdRoute
   ShareNewRoute: typeof ShareNewRoute
   SpacesSpaceIdRoute: typeof SpacesSpaceIdRoute
@@ -1767,6 +1780,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PathQuizItemIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/path-words/$itemId': {
+      id: '/path-words/$itemId'
+      path: '/path-words/$itemId'
+      fullPath: '/path-words/$itemId'
+      preLoaderRoute: typeof PathWordsItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/share/': {
       id: '/share/'
       path: '/share'
@@ -2150,6 +2170,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinCodeRoute: JoinCodeRoute,
   PathClipsItemIdRoute: PathClipsItemIdRoute,
   PathQuizItemIdRoute: PathQuizItemIdRoute,
+  PathWordsItemIdRoute: PathWordsItemIdRoute,
   ShareDeckIdRoute: ShareDeckIdRoute,
   ShareNewRoute: ShareNewRoute,
   SpacesSpaceIdRoute: SpacesSpaceIdRoute,

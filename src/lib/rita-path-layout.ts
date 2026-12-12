@@ -23,13 +23,16 @@ export type PathItem = {
   /** The clips of an exercises stop (rita_film_clips ids). Undefined before that migration. */
   clip_ids?: string[];
   gif_lines?: number[];
-  /** What an exercises stop holds: a Lecture Lab quiz or film clips & GIFs. Null: both or not set. */
+  /** What an exercises stop holds: a Lecture Lab quiz, film clips & GIFs or words. Null: not set. */
   exercise_mode?: ExerciseMode | null;
   /** The exercises a film & GIF stop uses. Null or empty: all of them. */
   clip_exercises?: string[] | null;
+  /** How many words a words stop holds (rita_path_words). */
+  word_count?: number;
 };
 
-export type ExerciseMode = "quiz" | "clips";
+export type ExerciseMode = "quiz" | "clips" | "words";
+export const EXERCISE_MODES: ExerciseMode[] = ["quiz", "clips", "words"];
 
 /**
  * The kind of an exercises stop: its saved mode, else the one kind of content it holds (before
@@ -37,7 +40,7 @@ export type ExerciseMode = "quiz" | "clips";
  */
 export function exerciseMode(item: PathItem): ExerciseMode | null {
   if (item.kind !== "exercises") return null;
-  if (item.exercise_mode === "quiz" || item.exercise_mode === "clips") return item.exercise_mode;
+  if (item.exercise_mode && EXERCISE_MODES.includes(item.exercise_mode)) return item.exercise_mode;
   const quiz = (item.quiz_count ?? 0) > 0;
   const clips = stopClipCount(item) > 0;
   if (quiz === clips) return null;
@@ -57,7 +60,7 @@ export function stopClipCount(item: Pick<PathItem, "clip_ids" | "film_lines" | "
 }
 
 export function exerciseCount(item: PathItem) {
-  return stopClipCount(item) + (item.quiz_count ?? 0);
+  return stopClipCount(item) + (item.quiz_count ?? 0) + (item.word_count ?? 0);
 }
 
 export function pathItemTitle(item: PathItem) {

@@ -40,6 +40,7 @@ on:
       - "src/lib/rita-curriculum*"
       - "src/components/rita-lessons/**"
       - "src/lib/film-clips*"
+      - "src/lib/path-words*"
       - "src/lib/rita-path-*"
       - "src/lib/rita-lesson-board*"
       - "src/routes/admin.curricula.tsx"
@@ -149,6 +150,7 @@ jobs:
           node --test src/lib/guides/guide-pages.test.ts
           node --test src/lib/study/lesson-question.test.ts
           node --test src/lib/film-clips.test.ts
+          node --test src/lib/path-words.test.ts
           node --test src/lib/rita-lesson-board.test.ts
           node --test src/lib/books.test.ts
           node --test src/lib/books-import.test.ts
