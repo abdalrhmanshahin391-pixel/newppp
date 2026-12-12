@@ -3,13 +3,25 @@ import test from "node:test";
 import {
   MAX_STOP_WORDS,
   WORD_EXERCISES,
+  MAX_STOP_SENTENCES,
   blankSentence,
   buildWordSteps,
+  cleanStopSentence,
+  cleanStopSentences,
   cleanStopWord,
   cleanStopWords,
+  gapChoices,
+  sameSentence,
+  sentenceAudioPath,
+  sentenceOptions,
+  sentencePool,
+  sentenceTiles,
+  stepSentences,
   letterTiles,
   matchGroups,
   missingAudio,
+  roundHistory,
+  roundStars,
   sameWord,
   spokenWord,
   stepWords,
@@ -20,6 +32,7 @@ import {
   wordRoundResult,
   wordStageOf,
   type StopWord,
+  type WordStep,
 } from "./path-words.ts";
 
 /** A repeatable random for the tests. */
@@ -116,19 +129,24 @@ test("the voice says a noun with its article; files follow what is said", () => 
 test("only missing or outdated voice files are made; unused ones are found", () => {
   const list = words();
   const jobs = missingAudio(ITEM, list, "de");
-  // Three files per word with an example (all six have one).
-  assert.equal(jobs.length, list.length * 3);
+  // Four files per word with an example (all six have one): the word and its example, each
+  // at normal speed and slowly.
+  assert.equal(jobs.length, list.length * 4);
   const done = list.map((word) => ({
     ...word,
     audio: wordAudioPath(ITEM, word, "audio", "de"),
     audio_slow: wordAudioPath(ITEM, word, "audio_slow", "de"),
     example_audio: wordAudioPath(ITEM, word, "example_audio", "de"),
+    example_audio_slow: wordAudioPath(ITEM, word, "example_audio_slow", "de"),
   }));
   assert.equal(missingAudio(ITEM, done, "de").length, 0);
   done[0] = { ...done[0], example: "Der Hund bellt." };
   assert.deepEqual(
     missingAudio(ITEM, done, "de").map((job) => [job.index, job.field]),
-    [[0, "example_audio"]],
+    [
+      [0, "example_audio"],
+      [0, "example_audio_slow"],
+    ],
   );
   const files = [done[1].audio, `words/${ITEM}/old-w-1.mp3`];
   assert.deepEqual(unusedAudio(files, done), [`words/${ITEM}/old-w-1.mp3`]);
@@ -200,7 +218,7 @@ test("a round meets every word, asks one understand question each, then practise
   const steps = buildWordSteps(list, WORD_EXERCISES, { random: seeded(5) });
   const learn = steps.filter((step) => step.type === "learn");
   assert.equal(learn.length, list.length);
-  const understand = steps.filter((step) => wordStageOf(step) === "understand");
+  const understand = steps.filter((step) => ["meaning", "listen", "reverse"].includes(step.type));
   assert.equal(understand.length, list.length);
   assert.deepEqual(
     understand.map((step) => stepWords(step)[0]).sort(),
@@ -226,10 +244,14 @@ test("a round follows the exercises chosen, and repeating mistakes keeps to thos
   const list = words();
   const onlyMeaning = buildWordSteps(list, ["meaning"], { random: seeded(2) });
   assert.ok(onlyMeaning.every((step) => step.type === "learn" || step.type === "meaning"));
-  const retry = buildWordSteps(list, WORD_EXERCISES, { only: [1, 4], random: seeded(9) });
+  const retry = buildWordSteps(list, WORD_EXERCISES, {
+    only: { words: [1, 4], sentences: [] },
+    random: seeded(9),
+  });
   for (const step of retry) {
     if (step.type === "match") assert.equal(step.words.length, 3);
-    else assert.ok([1, 4].includes(step.word));
+    else if ("word" in step) assert.ok([1, 4].includes(step.word));
+    else assert.fail(`a sentence step in a words-only retry: ${step.type}`);
   }
   // Retry still finds wrong choices among all the words.
   const ask = retry.find((step) => step.type === "meaning" || step.type === "reverse");
@@ -269,4 +291,157 @@ test("answers compare without case, spacing or ß/ss", () => {
   assert.ok(sameWord(" hund ", "Hund"));
   assert.ok(sameWord("strasse", "Straße"));
   assert.ok(!sameWord("schon", "schön"));
+});
+
+const SENTENCES = cleanStopSentences([
+  { text: "Wie heißt du?", meaning: "شو اسمك؟", focus: "heißt" },
+  { text: "Ich wohne in Berlin.", meaning: "أنا ساكن ببرلين.", focus: "wohne" },
+  { text: "Das ist mein Hund.", meaning: "هاد كلبي.", focus: "Katze" },
+  { text: "wie  heißt du?", meaning: "مكرّرة" },
+  { text: "Ohne Bedeutung." },
+]);
+
+test("sentences are cleaned: each once, a focus only when it is in the sentence", () => {
+  assert.equal(SENTENCES.length, 3);
+  assert.equal(SENTENCES[0].focus, "heißt");
+  assert.equal(SENTENCES[2].focus, "");
+  assert.equal(cleanStopSentence({ text: "Hallo!" }), null);
+  const many = Array.from({ length: 30 }, (_, i) => ({ text: `Satz ${i}`, meaning: `جملة ${i}` }));
+  assert.equal(cleanStopSentences(many).length, MAX_STOP_SENTENCES);
+});
+
+test("the sentence pool holds the stop's sentences, then the examples, each once", () => {
+  const list = words();
+  const pool = sentencePool(list, SENTENCES);
+  assert.deepEqual(
+    pool.slice(0, 3).map((item) => item.sentence),
+    [0, 1, 2],
+  );
+  // Examples need a translation: «die Katze» has one, a word without example_ar does not count.
+  const examples = pool.filter((item) => item.word !== undefined);
+  assert.ok(examples.every((item) => list[item.word!].example_ar));
+  assert.equal(new Set(pool.map((item) => item.text.toLowerCase())).size, pool.length);
+  // An example's focus is its word when the example holds it.
+  const dog = pool.find((item) => item.word === 0)!;
+  assert.equal(dog.focus, "Hund");
+});
+
+test("sentence choices, tiles, gaps and the built sentence", () => {
+  const list = words();
+  const pool = sentencePool(list, SENTENCES);
+  const random = seeded(13);
+  for (let right = 0; right < pool.length; right++) {
+    const options = sentenceOptions(pool, right, random);
+    assert.equal(options.filter((i) => i === right).length, 1);
+    assert.equal(new Set(options.map((i) => pool[i].meaning)).size, options.length);
+  }
+  for (let i = 0; i < 20; i++) {
+    const tiles = sentenceTiles("Ich wohne in Berlin.", random);
+    assert.ok(tiles);
+    assert.notEqual(tiles.join(" "), "Ich wohne in Berlin.");
+    assert.deepEqual([...tiles].sort(), ["Berlin.", "Ich", "in", "wohne"]);
+  }
+  assert.equal(sentenceTiles("Hallo du"), null);
+  assert.ok(sameSentence(["Ich", "wohne", "in", "Berlin."], " Ich  wohne in Berlin. "));
+  assert.ok(!sameSentence(["wohne", "Ich", "in", "Berlin."], "Ich wohne in Berlin."));
+  const choices = gapChoices(pool, list, 1, random);
+  assert.ok(choices.includes("wohne"));
+  assert.equal(new Set(choices.map((c) => c.toLowerCase())).size, choices.length);
+  assert.ok(choices.every((c) => !/\s/.test(c)));
+});
+
+test("a round with sentences meets them, asks their meaning, orders them and fills their gaps", () => {
+  const list = words();
+  const steps = buildWordSteps(list, WORD_EXERCISES, { sentences: SENTENCES, random: seeded(21) });
+  const met = steps.filter((step) => step.type === "learn_sentence");
+  assert.equal(met.length, SENTENCES.length);
+  const kinds = steps.map((step) => step.type);
+  for (const kind of ["sentence_meaning", "sentence_order", "sentence_gap"])
+    assert.ok(kinds.includes(kind as never), kind);
+  // Own sentences come first for meaning and order.
+  const firstMeaning = steps.find((step) => step.type === "sentence_meaning");
+  const pool = sentencePool(list, SENTENCES);
+  assert.ok(
+    firstMeaning && pool[(firstMeaning as { sentence: number }).sentence].sentence !== undefined,
+  );
+  // A gap only in an own sentence with a focus word, and the focus is a choice.
+  for (const step of steps)
+    if (step.type === "sentence_gap") {
+      const item = pool[step.sentence];
+      assert.ok(item.sentence !== undefined && item.focus);
+      assert.ok(step.options.includes(item.focus));
+      assert.equal(step.before + item.focus + step.after, item.text);
+    }
+  // Stages still never go back.
+  const order = { learn: 0, understand: 1, practise: 2 };
+  for (let i = 1; i < steps.length; i++)
+    assert.ok(order[wordStageOf(steps[i])] >= order[wordStageOf(steps[i - 1])], steps[i].type);
+  // Without the sentence exercises: no sentence questions (the sentences are still met).
+  const plain = buildWordSteps(list, ["meaning"], { sentences: SENTENCES, random: seeded(2) });
+  assert.ok(plain.every((step) => ["learn", "learn_sentence", "meaning"].includes(step.type)));
+});
+
+test("missed sentences are reviewed and retried on their own", () => {
+  const list = words();
+  const steps = buildWordSteps(list, ["sentence_meaning", "sentence_order"], {
+    sentences: SENTENCES,
+    random: seeded(8),
+  });
+  const results: Record<number, { right: boolean }> = {};
+  let missed = -1;
+  steps.forEach((step, index) => {
+    if (step.type === "sentence_meaning" || step.type === "sentence_order") {
+      const wrong = missed === -1;
+      if (wrong) missed = step.sentence;
+      results[index] = { right: !wrong };
+    }
+  });
+  const summary = wordRoundResult(steps, results);
+  assert.deepEqual(summary.reviewSentences, [missed]);
+  assert.deepEqual(summary.review, []);
+  const retry = buildWordSteps(list, ["sentence_meaning", "sentence_order"], {
+    sentences: SENTENCES,
+    only: { words: summary.review, sentences: summary.reviewSentences },
+    random: seeded(3),
+  });
+  assert.ok(retry.length > 0);
+  for (const step of retry) assert.deepEqual(stepSentences(step), [missed]);
+});
+
+test("sentence voices are made and kept like the words' voices", () => {
+  const list = words().map((word) => ({ ...word, example: "", example_ar: "" }));
+  const jobs = missingAudio(ITEM, list, "de", SENTENCES);
+  const sentenceJobs = jobs.filter((job) => job.kind === "sentence");
+  assert.equal(sentenceJobs.length, SENTENCES.length * 2);
+  const path = sentenceAudioPath(ITEM, SENTENCES[0], "audio", "de");
+  assert.match(path, new RegExp(`^words/${ITEM}/[a-z0-9-]+-t-[a-z0-9]+\\.mp3$`));
+  assert.equal(cleanStopSentence({ ...SENTENCES[0], audio: path })?.audio, path);
+  const kept = [{ ...SENTENCES[0], audio: path }];
+  assert.deepEqual(unusedAudio([path, `words/${ITEM}/gone-t-1.mp3`], [], kept), [
+    `words/${ITEM}/gone-t-1.mp3`,
+  ]);
+});
+
+test("the round's history follows each word and sentence; stars follow the share", () => {
+  const steps: WordStep[] = [
+    { type: "learn", word: 0 },
+    { type: "meaning", word: 0, options: [0, 1] },
+    { type: "match", words: [0, 1, 2] },
+    { type: "sentence_meaning", sentence: 0, options: [0, 1] },
+    { type: "speak", word: 1 },
+  ];
+  const history = roundHistory(steps, {
+    1: { right: true },
+    2: { right: false, missed: [1] },
+    3: { right: false },
+    4: { right: true },
+  });
+  assert.deepEqual(history.words.get(0), [true, true]);
+  assert.deepEqual(history.words.get(1), [false]);
+  assert.deepEqual(history.words.get(2), [true]);
+  assert.deepEqual(history.sentences.get(0), [false]);
+  assert.equal(roundStars(0, 0), 3);
+  assert.equal(roundStars(9, 10), 3);
+  assert.equal(roundStars(7, 10), 2);
+  assert.equal(roundStars(3, 10), 1);
 });

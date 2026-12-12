@@ -6,6 +6,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -44,16 +45,25 @@ import { useStudySubjects } from "@/lib/use-study-subjects";
 import { CARD_LIMIT, readCards, writeCards } from "@/lib/use-flashcards";
 import { newCards, same } from "@/lib/study/practice-save";
 import {
-  blankSentence,
   buildWordSteps,
+  cleanStopSentences,
   cleanStopWords,
+  gapIn,
+  sameSentence,
+  sentencePool,
+  stepSentences,
   sameWord,
   shuffle,
   spokenWord,
   stepWords,
+  roundHistory,
+  roundStars,
   wordExerciseList,
   wordRoundResult,
   wordStageOf,
+  type PoolSentence,
+  type RoundTargets,
+  type StopSentence,
   type StopWord,
   type WordExercise,
   type WordStage,
@@ -69,7 +79,12 @@ type Copy = (en: string, ar: string) => string;
 type Graded = { right: boolean; missed?: number[] };
 type Mark = "right" | "wrong";
 type Stop = { title: string; language: string };
-type Saved = { words: StopWord[]; exercises: WordExercise[]; version: string };
+type Saved = {
+  words: StopWord[];
+  sentences: StopSentence[];
+  exercises: WordExercise[];
+  version: string;
+};
 
 const STAGES: { id: WordStage; en: string; ar: string }[] = [
   { id: "learn", en: "Meet", ar: "تعرّف" },
@@ -137,14 +152,20 @@ export function PathWordsPage({ itemId }: { itemId: string }) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const r = await (supabase as any)
         .from("rita_path_words")
-        .select("words, exercises, version")
+        .select("*")
         .eq("item_id", itemId)
         .maybeSingle();
       if (r.error) throw r.error;
-      const row = r.data as { words: unknown; exercises: string[] | null; version: string } | null;
+      const row = r.data as {
+        words: unknown;
+        sentences?: unknown;
+        exercises: string[] | null;
+        version: string;
+      } | null;
       if (!row) return null;
       return {
         words: cleanStopWords(row.words, stop.data?.language ?? "en"),
+        sentences: cleanStopSentences(row.sentences ?? []),
         exercises: wordExerciseList(row.exercises),
         version: row.version,
       };
@@ -225,6 +246,7 @@ export function PathWordsPage({ itemId }: { itemId: string }) {
         <Session
           key={saved.data.version}
           words={saved.data.words}
+          sentences={saved.data.sentences}
           exercises={saved.data.exercises}
           language={stop.data?.language ?? "en"}
           title={stop.data?.title ?? ""}
@@ -272,6 +294,7 @@ function Notice({
 
 function Session({
   words,
+  sentences,
   exercises,
   language,
   title,
@@ -280,6 +303,7 @@ function Session({
   onBack,
 }: {
   words: StopWord[];
+  sentences: StopSentence[];
   exercises: WordExercise[];
   language: string;
   title: string;
@@ -287,18 +311,26 @@ function Session({
   setLeaveCheck: (check: () => boolean) => void;
   onBack: () => void;
 }) {
-  const [round, setRound] = useState(() => ({ run: 0, steps: buildWordSteps(words, exercises) }));
+  const pool = useMemo(() => sentencePool(words, sentences), [sentences, words]);
+  const [round, setRound] = useState(() => ({
+    run: 0,
+    steps: buildWordSteps(words, exercises, { sentences }),
+  }));
   const restart = useCallback(
-    (only?: number[]) => {
-      setRound((old) => ({ run: old.run + 1, steps: buildWordSteps(words, exercises, { only }) }));
+    (only?: RoundTargets) => {
+      setRound((old) => ({
+        run: old.run + 1,
+        steps: buildWordSteps(words, exercises, { sentences, only }),
+      }));
       window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
     },
-    [exercises, words],
+    [exercises, sentences, words],
   );
   return (
     <Round
       key={round.run}
       steps={round.steps}
+      pool={pool}
       words={words}
       language={language}
       title={title}
@@ -312,6 +344,7 @@ function Session({
 
 function Round({
   steps,
+  pool,
   words,
   language,
   title,
@@ -321,13 +354,14 @@ function Round({
   onRestart,
 }: {
   steps: WordStep[];
+  pool: PoolSentence[];
   words: StopWord[];
   language: string;
   title: string;
   t: Copy;
   setLeaveCheck: (check: () => boolean) => void;
   onBack: () => void;
-  onRestart: (only?: number[]) => void;
+  onRestart: (only?: RoundTargets) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<Record<number, Graded>>({});
@@ -352,12 +386,14 @@ function Round({
 
   // The voices of this step and the next two are fetched and decoded ahead.
   useEffect(() => {
-    for (const next of steps.slice(index, index + 3))
+    for (const next of steps.slice(index, index + 3)) {
       for (const word of stepWords(next)) {
         void prepareWordAudio(words[word].audio);
         if (next.type === "learn") void prepareWordAudio(words[word].example_audio);
       }
-  }, [index, steps, words]);
+      for (const sentence of stepSentences(next)) void prepareWordAudio(pool[sentence].audio);
+    }
+  }, [index, pool, steps, words]);
 
   // Room under the content for the fixed action bar, however tall it grows.
   useEffect(() => {
@@ -397,6 +433,7 @@ function Round({
       <Finish
         steps={steps}
         results={results}
+        pool={pool}
         words={words}
         language={language}
         title={title}
@@ -407,8 +444,10 @@ function Round({
     );
 
   const learnCount = steps.filter((s) => s.type === "learn").length;
+  const sentenceCount = steps.filter((s) => s.type === "learn_sentence").length;
   const next = () => go(index + 1);
   const common = { words, language, t, footRef: foot, onGrade: grade, onNext: next };
+  const sentenceProps = { language, t, footRef: foot, onGrade: grade, onNext: next };
   return (
     <section className="pqp-body pcp-body">
       <div className="pcp-head">
@@ -424,14 +463,15 @@ function Round({
           })}
         </ol>
         <div
-          className="pcp-bar"
+          className="pcp-bar pwp-bar"
+          data-glint={reaction === "right" ? "" : undefined}
           role="progressbar"
           aria-label={t("Progress", "التقدّم")}
           aria-valuemin={0}
           aria-valuemax={steps.length}
           aria-valuenow={index}
         >
-          <span style={{ width: `${(index / steps.length) * 100}%` }} />
+          <span style={{ transform: `scaleX(${index / steps.length})` }} />
         </div>
         <div className="pqp-ask pcp-ask">
           <span className="pqp-cube" data-reaction={reaction || undefined} aria-hidden="true">
@@ -440,18 +480,40 @@ function Round({
           <p className="pqp-count">
             {step.type === "learn"
               ? `${t("Word", "كلمة")} ${index + 1} ${t("of", "من")} ${learnCount}`
-              : `${t("Step", "خطوة")} ${index + 1} ${t("of", "من")} ${steps.length}`}
+              : step.type === "learn_sentence"
+                ? `${t("Sentence", "جملة")} ${index - learnCount + 1} ${t("of", "من")} ${sentenceCount}`
+                : `${t("Step", "خطوة")} ${index + 1} ${t("of", "من")} ${steps.length}`}
             {graded.length > 0 && (
               <span className="pcp-tally">
-                <Check size={14} aria-hidden="true" /> {graded.filter((r) => r.right).length}
-                <X size={14} aria-hidden="true" /> {graded.filter((r) => !r.right).length}
+                <Check size={14} aria-hidden="true" />{" "}
+                <b className="pwp-bump" key={`r${graded.filter((r) => r.right).length}`}>
+                  {graded.filter((r) => r.right).length}
+                </b>
+                <X size={14} aria-hidden="true" />{" "}
+                <b className="pwp-bump" key={`w${graded.filter((r) => !r.right).length}`}>
+                  {graded.filter((r) => !r.right).length}
+                </b>
               </span>
             )}
           </p>
         </div>
       </div>
 
-      {step.type === "learn" ? (
+      {step.type === "learn_sentence" ? (
+        <SentenceCard
+          key={index}
+          item={pool[step.sentence]}
+          language={language}
+          t={t}
+          footRef={foot}
+          onBack={() => go(index - 1)}
+          onNext={next}
+        />
+      ) : step.type === "sentence_meaning" || step.type === "sentence_gap" ? (
+        <SentenceChoice key={index} step={step} pool={pool} {...sentenceProps} />
+      ) : step.type === "sentence_order" ? (
+        <SentenceOrder key={index} step={step} pool={pool} {...sentenceProps} />
+      ) : step.type === "learn" ? (
         <LearnCard
           key={index}
           word={words[step.word]}
@@ -542,7 +604,50 @@ function Feedback({
   );
 }
 
-/** A round speaker button; `slow` plays the slow recording. */
+/** A round speaker button for a recording (`path`), with the browser's voice as a fallback. */
+function VoiceButton({
+  path,
+  text,
+  language,
+  label,
+  t,
+  slow = false,
+  big = false,
+}: {
+  path: string;
+  text: string;
+  language: string;
+  label: string;
+  t: Copy;
+  slow?: boolean;
+  big?: boolean;
+}) {
+  const [on, setOn] = useState(false);
+  return (
+    <button
+      type="button"
+      className={`pwp-say${big ? " pwp-say-big" : ""}${slow ? " pwp-say-slow" : ""}`}
+      data-on={on ? "" : undefined}
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        unlockSound();
+        setOn(true);
+        window.setTimeout(() => setOn(false), 900);
+        void sayWord(path, text, language, { asked: true, slow });
+      }}
+    >
+      {slow ? (
+        <Turtle size={big ? 26 : 18} aria-hidden="true" />
+      ) : (
+        <Volume2 size={big ? 30 : 18} aria-hidden="true" />
+      )}
+      {slow && !big && <span>{t("Slow", "ببطء")}</span>}
+    </button>
+  );
+}
+
+/** A word's voice (or its example's): normal, or slow with `slow`. */
 function SayButton({
   word,
   language,
@@ -558,51 +663,75 @@ function SayButton({
   example?: boolean;
   big?: boolean;
 }) {
-  const [on, setOn] = useState(false);
-  const label = example
-    ? t("Hear the sentence", "اسمع الجملة")
-    : slow
-      ? t("Hear it slowly", "اسمعها ببطء")
-      : t("Hear the word", "اسمع الكلمة");
   return (
-    <button
-      type="button"
-      className={`pwp-say${big ? " pwp-say-big" : ""}${slow ? " pwp-say-slow" : ""}`}
-      data-on={on ? "" : undefined}
-      aria-label={label}
-      title={label}
-      onClick={() => {
-        unlockSound();
-        setOn(true);
-        window.setTimeout(() => setOn(false), 600);
-        void sayWord(
-          example ? word.example_audio : slow ? word.audio_slow : word.audio,
-          example ? word.example : shown(word),
-          language,
-          { asked: true, slow },
-        );
-      }}
-    >
-      {slow ? (
-        <Turtle size={big ? 26 : 18} aria-hidden="true" />
-      ) : (
-        <Volume2 size={big ? 30 : 18} aria-hidden="true" />
-      )}
-      {slow && !big && <span>{t("Slow", "ببطء")}</span>}
-    </button>
+    <VoiceButton
+      path={
+        example
+          ? slow
+            ? word.example_audio_slow
+            : word.example_audio
+          : slow
+            ? word.audio_slow
+            : word.audio
+      }
+      text={example ? word.example : shown(word)}
+      language={language}
+      label={
+        example
+          ? slow
+            ? t("Hear the sentence slowly", "اسمع الجملة ببطء")
+            : t("Hear the sentence", "اسمع الجملة")
+          : slow
+            ? t("Hear it slowly", "اسمعها ببطء")
+            : t("Hear the word", "اسمع الكلمة")
+      }
+      t={t}
+      slow={slow}
+      big={big}
+    />
   );
 }
 
-/** The example with the word marked. */
-function Example({ word }: { word: StopWord }) {
-  const parts = blankSentence(word);
-  if (!parts) return <>{word.example}</>;
-  const said = word.example.slice(parts.before.length, word.example.length - parts.after.length);
+/** A sentence's voice: normal, or slow with `slow`. */
+function SentenceVoice({
+  item,
+  language,
+  t,
+  slow = false,
+  big = false,
+}: {
+  item: PoolSentence;
+  language: string;
+  t: Copy;
+  slow?: boolean;
+  big?: boolean;
+}) {
+  return (
+    <VoiceButton
+      path={slow ? item.audio_slow : item.audio}
+      text={item.text}
+      language={language}
+      label={
+        slow
+          ? t("Hear the sentence slowly", "اسمع الجملة ببطء")
+          : t("Hear the sentence", "اسمع الجملة")
+      }
+      t={t}
+      slow={slow}
+      big={big}
+    />
+  );
+}
+
+/** A sentence with its focus word marked. */
+function Marked({ text, focus }: { text: string; focus: string }) {
+  const gap = focus ? gapIn(text, focus) : null;
+  if (!gap) return <>{text}</>;
   return (
     <>
-      {parts.before}
-      <mark>{said}</mark>
-      {parts.after}
+      {gap.before}
+      <mark>{gap.found}</mark>
+      {gap.after}
     </>
   );
 }
@@ -665,10 +794,13 @@ function LearnCard({
         </p>
         {word.example && (
           <div className="pwp-example">
-            <SayButton word={word} language={language} t={t} example />
+            <span className="pwp-example-says">
+              <SayButton word={word} language={language} t={t} example />
+              <SayButton word={word} language={language} t={t} example slow />
+            </span>
             <div>
               <p dir="ltr" lang={language}>
-                <Example word={word} />
+                <Marked text={word.example} focus={word.word} />
               </p>
               {word.example_ar && (
                 <p dir="rtl" lang="ar">
@@ -695,6 +827,127 @@ function LearnCard({
   );
 }
 
+type ChoiceOption = { key: string | number; text: string; lang: string; dir: "ltr" | "rtl" };
+
+/** Keys 1–4 or A–D choose, Enter checks. */
+function useChoiceKeys(
+  count: number,
+  locked: boolean,
+  pick: (index: number) => void,
+  check: () => void,
+) {
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      const key = event.key.toUpperCase();
+      const at = /^[1-4]$/.test(key) ? Number(key) - 1 : KEYS.indexOf(key);
+      if (key.length === 1 && at >= 0 && at < count && !locked) {
+        event.preventDefault();
+        pick(at);
+      } else if (event.key === "Enter" && !locked && !(target instanceof HTMLButtonElement)) {
+        event.preventDefault();
+        check();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [check, count, locked, pick]);
+}
+
+/** The answer cards: picked, then right (✓), wrong (✗) or faded once checked. */
+function OptionList({
+  options,
+  choice,
+  right,
+  mark,
+  t,
+  onPick,
+}: {
+  options: ChoiceOption[];
+  choice: number | null;
+  right: number;
+  mark?: Mark;
+  t: Copy;
+  onPick: (index: number) => void;
+}) {
+  return (
+    <div
+      className="pqp-options pcp-options pwp-options"
+      role="radiogroup"
+      aria-label={t("Answers", "الإجابات")}
+      data-shake={mark === "wrong" ? "" : undefined}
+    >
+      {options.map((option, i) => {
+        const state = mark
+          ? i === right
+            ? "right"
+            : i === choice
+              ? "wrong"
+              : "off"
+          : choice === i
+            ? "picked"
+            : "idle";
+        return (
+          <button
+            key={option.key}
+            type="button"
+            role="radio"
+            aria-checked={choice === i}
+            className="pqp-option"
+            data-state={state}
+            disabled={!!mark}
+            onClick={() => {
+              unlockSound();
+              onPick(i);
+            }}
+          >
+            <span className="pqp-key">{KEYS[i]}</span>
+            <span className="pqp-text" dir={option.dir} lang={option.lang}>
+              {option.text}
+            </span>
+            {state === "right" && <Check className="pqp-mark" size={22} aria-hidden="true" />}
+            {state === "wrong" && <X className="pqp-mark" size={22} aria-hidden="true" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * A tapped tile flies from the bank to its place on the line (measured once on tap and once when
+ * it lands, then a 260ms transform), instead of vanishing and reappearing.
+ */
+function useTileFlight(placed: number[]) {
+  const from = useRef<{ at: number; rect: DOMRect } | null>(null);
+  const line = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const start = from.current;
+    from.current = null;
+    if (!start || reducedMotion()) return;
+    const tile = line.current?.querySelector<HTMLElement>(`[data-tile="${start.at}"]`);
+    if (!tile?.animate) return;
+    const end = tile.getBoundingClientRect();
+    tile.animate(
+      [
+        {
+          transform: `translate(${start.rect.left - end.left}px, ${start.rect.top - end.top}px) scale(1.06)`,
+        },
+        { transform: "none" },
+      ],
+      { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    );
+  }, [placed]);
+  return {
+    line,
+    launch(at: number, element: HTMLElement) {
+      from.current = { at, rect: element.getBoundingClientRect() };
+    },
+  };
+}
+
 type StepProps = {
   words: StopWord[];
   language: string;
@@ -713,7 +966,7 @@ function Choice({
   onGrade,
   onNext,
 }: StepProps & {
-  step: Extract<WordStep, { options: number[] }>;
+  step: Extract<WordStep, { word: number; options: number[] }>;
 }) {
   const word = words[step.word];
   const [choice, setChoice] = useState<number | null>(null);
@@ -742,24 +995,16 @@ function Choice({
     );
   }, [choice, language, mark, onGrade, step, word]);
 
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-      const key = event.key.toUpperCase();
-      const at = /^[1-4]$/.test(key) ? Number(key) - 1 : KEYS.indexOf(key);
-      if (key.length === 1 && at >= 0 && at < step.options.length && !mark) {
-        event.preventDefault();
-        setChoice(at);
-      } else if (event.key === "Enter" && !mark && !(target instanceof HTMLButtonElement)) {
-        event.preventDefault();
-        check();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [check, mark, step.options.length]);
+  const pick = useCallback(
+    (i: number) => {
+      setChoice(i);
+      const option = step.options[i];
+      if (step.type === "listen" || step.type === "reverse")
+        void sayWord(words[option].audio, shown(words[option]), language, { asked: true });
+    },
+    [language, step, words],
+  );
+  useChoiceKeys(step.options.length, !!mark, setChoice, check);
 
   const meaningOptions = step.type === "meaning";
   const optionText = (i: number) =>
@@ -826,54 +1071,21 @@ function Choice({
         </>
       )}
 
-      <div
-        className="pqp-options pcp-options pwp-options"
-        role="radiogroup"
-        aria-label={t("Answers", "الإجابات")}
-        data-shake={mark === "wrong" ? "" : undefined}
-      >
-        {step.options.map((option, i) => {
-          const state = mark
-            ? option === step.word
-              ? "right"
-              : i === choice
-                ? "wrong"
-                : "off"
-            : choice === i
-              ? "picked"
-              : "idle";
-          return (
-            <button
-              key={option}
-              type="button"
-              role="radio"
-              aria-checked={choice === i}
-              className="pqp-option"
-              data-state={state}
-              disabled={!!mark}
-              onClick={() => {
-                unlockSound();
-                setChoice(i);
-                if (step.type === "listen" || step.type === "reverse")
-                  void sayWord(words[option].audio, shown(words[option]), language, {
-                    asked: true,
-                  });
-              }}
-            >
-              <span className="pqp-key">{KEYS[i]}</span>
-              <span
-                className="pqp-text"
-                dir={meaningOptions ? "rtl" : "ltr"}
-                lang={meaningOptions ? "ar" : language}
-              >
-                {optionText(option)}
-              </span>
-              {state === "right" && <Check className="pqp-mark" size={22} aria-hidden="true" />}
-              {state === "wrong" && <X className="pqp-mark" size={22} aria-hidden="true" />}
-            </button>
-          );
-        })}
-      </div>
+      <OptionList
+        options={step.options.map(
+          (option): ChoiceOption => ({
+            key: option,
+            text: optionText(option),
+            dir: meaningOptions ? "rtl" : "ltr",
+            lang: meaningOptions ? "ar" : language,
+          }),
+        )}
+        choice={choice}
+        right={step.options.indexOf(step.word)}
+        mark={mark}
+        t={t}
+        onPick={pick}
+      />
 
       <Foot footRef={footRef} state={mark}>
         {mark ? (
@@ -908,6 +1120,305 @@ function Choice({
   );
 }
 
+/** A sentence of the stop on its own card: the sentence, its voices and its meaning. */
+function SentenceCard({
+  item,
+  language,
+  t,
+  footRef,
+  onBack,
+  onNext,
+}: {
+  item: PoolSentence;
+  language: string;
+  t: Copy;
+  footRef: RefObject<HTMLElement | null>;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  useEffect(() => {
+    cardSound();
+    const timer = window.setTimeout(() => void sayWord(item.audio, item.text, language), 320);
+    return () => window.clearTimeout(timer);
+  }, [item, language]);
+  return (
+    <>
+      <article className="pwp-card pwp-card-sentence">
+        <p className="pwp-kicker">{t("A whole sentence", "جملة كاملة")}</p>
+        <h1 className="pwp-sentence-big" dir="ltr" lang={language}>
+          <Marked text={item.text} focus={item.focus} />
+        </h1>
+        <div className="pwp-says">
+          <SentenceVoice item={item} language={language} t={t} />
+          <SentenceVoice item={item} language={language} t={t} slow />
+        </div>
+        <p className="pwp-meaning pwp-meaning-sentence" dir="rtl" lang="ar">
+          {item.meaning}
+        </p>
+      </article>
+      <Foot footRef={footRef}>
+        <div className="pcp-foot-row">
+          <button type="button" className="pqp-btn pqp-btn-line" onClick={onBack}>
+            {t("Back", "رجوع")}
+          </button>
+          <button type="button" className="pqp-btn pqp-btn-dark pcp-grow" onClick={onNext}>
+            {t("Got it", "فهمتها، كمّل")}
+          </button>
+        </div>
+      </Foot>
+    </>
+  );
+}
+
+type SentenceProps = {
+  pool: PoolSentence[];
+  language: string;
+  t: Copy;
+  footRef: RefObject<HTMLElement | null>;
+  onGrade: (result: Graded) => void;
+  onNext: () => void;
+};
+
+/** «شو معنى الجملة؟» and «كمّل الجملة» for a sentence: four choices, then the sentence is heard. */
+function SentenceChoice({
+  step,
+  pool,
+  language,
+  t,
+  footRef,
+  onGrade,
+  onNext,
+}: SentenceProps & {
+  step: Extract<WordStep, { type: "sentence_meaning" | "sentence_gap" }>;
+}) {
+  const item = pool[step.sentence];
+  const [choice, setChoice] = useState<number | null>(null);
+  const [mark, setMark] = useState<Mark>();
+  const meaning = step.type === "sentence_meaning";
+  const right =
+    step.type === "sentence_meaning"
+      ? step.options.indexOf(step.sentence)
+      : step.options.findIndex((option) => option === item.focus);
+
+  useEffect(() => {
+    if (!meaning) return;
+    const timer = window.setTimeout(() => void sayWord(item.audio, item.text, language), 300);
+    return () => window.clearTimeout(timer);
+  }, [item, language, meaning]);
+
+  const check = useCallback(() => {
+    if (choice === null || mark) return;
+    const ok = choice === right;
+    setMark(ok ? "right" : "wrong");
+    onGrade({ right: ok });
+    window.setTimeout(() => void sayWord(item.audio, item.text, language), 420);
+  }, [choice, item, language, mark, onGrade, right]);
+  useChoiceKeys(step.options.length, !!mark, setChoice, check);
+
+  const options: ChoiceOption[] =
+    step.type === "sentence_meaning"
+      ? step.options.map(
+          (index): ChoiceOption => ({
+            key: index,
+            text: pool[index].meaning,
+            dir: "rtl",
+            lang: "ar",
+          }),
+        )
+      : step.options.map(
+          (option): ChoiceOption => ({ key: option, text: option, dir: "ltr", lang: language }),
+        );
+
+  return (
+    <>
+      {step.type === "sentence_meaning" ? (
+        <>
+          <h1 className="pcp-title pwp-title">
+            {t("What does the sentence mean?", "شو معنى الجملة؟")}
+          </h1>
+          <div className="pwp-prompt pwp-prompt-sentence">
+            <p className="pwp-sentence" dir="ltr" lang={language}>
+              <Marked text={item.text} focus={item.focus} />
+            </p>
+            <div className="pwp-says">
+              <SentenceVoice item={item} language={language} t={t} />
+              <SentenceVoice item={item} language={language} t={t} slow />
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <h1 className="pcp-title pwp-title">{t("Fill the gap", "كمّل الجملة")}</h1>
+          <div className="pwp-prompt pwp-prompt-blank">
+            <p className="pwp-sentence" dir="ltr" lang={language}>
+              {step.before}
+              <span className="pwp-gap" data-state={mark}>
+                {mark ? item.focus : " "}
+              </span>
+              {step.after}
+            </p>
+            <p className="pwp-sentence-ar" dir="rtl" lang="ar">
+              {item.meaning}
+            </p>
+          </div>
+        </>
+      )}
+
+      <OptionList
+        options={options}
+        choice={choice}
+        right={right}
+        mark={mark}
+        t={t}
+        onPick={setChoice}
+      />
+
+      <Foot footRef={footRef} state={mark}>
+        {mark ? (
+          <Feedback
+            mark={mark}
+            t={t}
+            onNext={onNext}
+            answer={
+              meaning ? (
+                <bdi lang="ar">{item.meaning}</bdi>
+              ) : (
+                <bdi lang={language}>{item.focus}</bdi>
+              )
+            }
+            extra={
+              <p className="pwp-feedback-word">
+                <bdi lang={language}>{item.text}</bdi>
+              </p>
+            }
+          />
+        ) : (
+          <button
+            type="button"
+            className="pqp-btn pqp-btn-dark pqp-check"
+            disabled={choice === null}
+            onClick={check}
+          >
+            {t("Check", "تحقّق")}
+          </button>
+        )}
+      </Foot>
+    </>
+  );
+}
+
+/** «رتّب الجملة»: the sentence's words as tiles, tapped in order; the meaning is the hint. */
+function SentenceOrder({
+  step,
+  pool,
+  language,
+  t,
+  footRef,
+  onGrade,
+  onNext,
+}: SentenceProps & { step: Extract<WordStep, { type: "sentence_order" }> }) {
+  const item = pool[step.sentence];
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [mark, setMark] = useState<Mark>();
+  const flight = useTileFlight(placed);
+
+  function place(i: number) {
+    if (mark || placed.includes(i)) return;
+    unlockSound();
+    const next = [...placed, i];
+    tileSound(next.length - 1);
+    setPlaced(next);
+    if (next.length === step.tiles.length) {
+      const right = sameSentence(
+        next.map((at) => step.tiles[at]),
+        item.text,
+      );
+      setMark(right ? "right" : "wrong");
+      onGrade({ right });
+      window.setTimeout(() => void sayWord(item.audio, item.text, language), 420);
+    }
+  }
+
+  return (
+    <>
+      <h1 className="pcp-title pwp-title">{t("Order the sentence", "رتّب الجملة")}</h1>
+      <div className="pwp-prompt pwp-prompt-order">
+        <span className="pwp-meaning-big pwp-meaning-sentence" dir="rtl" lang="ar">
+          {item.meaning}
+        </span>
+      </div>
+      <div
+        ref={flight.line}
+        className="pwp-line"
+        dir="ltr"
+        lang={language}
+        data-state={mark}
+        data-shake={mark === "wrong" ? "" : undefined}
+        aria-label={t("Your sentence", "جملتك")}
+      >
+        {placed.length === 0 && (
+          <span className="pwp-line-hint" dir="auto">
+            {t("Tap the words in order", "اكبس على الكلمات بالترتيب")}
+          </span>
+        )}
+        {placed.map((at, slot) => (
+          <button
+            key={`word-${at}`}
+            type="button"
+            data-tile={at}
+            className="pwp-tile pwp-tile-word pwp-tile-placed"
+            style={{ ["--i" as string]: slot }}
+            disabled={!!mark}
+            aria-label={`${t("Remove", "شيل")} ${step.tiles[at]}`}
+            onClick={() => setPlaced(placed.filter((value) => value !== at))}
+          >
+            {step.tiles[at]}
+          </button>
+        ))}
+      </div>
+      <div className="pwp-bank" dir="ltr" lang={language}>
+        {step.tiles.map((word, i) => (
+          <button
+            key={i}
+            type="button"
+            className="pwp-tile pwp-tile-word"
+            data-used={placed.includes(i) ? "" : undefined}
+            disabled={placed.includes(i) || !!mark}
+            onClick={(event) => {
+              flight.launch(i, event.currentTarget);
+              place(i);
+            }}
+          >
+            {word}
+          </button>
+        ))}
+      </div>
+      <Foot footRef={footRef} state={mark}>
+        {mark ? (
+          <Feedback
+            mark={mark}
+            t={t}
+            onNext={onNext}
+            answer={<bdi lang={language}>{item.text}</bdi>}
+          />
+        ) : (
+          <div className="pcp-foot-row">
+            <button
+              type="button"
+              className="pqp-btn pqp-btn-line pcp-grow"
+              disabled={!placed.length}
+              onClick={() => setPlaced([])}
+            >
+              <RotateCcw size={17} aria-hidden="true" />
+              {t("Clear", "امسح")}
+            </button>
+          </div>
+        )}
+      </Foot>
+    </>
+  );
+}
+
 function Match({
   step,
   words,
@@ -924,6 +1435,33 @@ function Match({
   const [miss, setMiss] = useState<number | null>(null);
   const [missed, setMissed] = useState<number[]>([]);
   const [mark, setMark] = useState<Mark>();
+  const board = useRef<HTMLDivElement>(null);
+  const [link, setLink] = useState<{
+    id: number;
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+  }>();
+
+  /** A short green line drawn from the word to its meaning once they are matched (read once). */
+  function drawLink(i: number) {
+    const box = board.current;
+    const a = box?.querySelector<HTMLElement>(`[data-word="${i}"]`);
+    const b = box?.querySelector<HTMLElement>(`[data-meaning="${i}"]`);
+    if (!box || !a || !b || reducedMotion()) return;
+    const root = box.getBoundingClientRect();
+    const ra = a.getBoundingClientRect();
+    const rb = b.getBoundingClientRect();
+    const leftOf = ra.left < rb.left;
+    setLink({
+      id: Date.now(),
+      x1: (leftOf ? ra.right : ra.left) - root.left,
+      y1: ra.top + ra.height / 2 - root.top,
+      x2: (leftOf ? rb.left : rb.right) - root.left,
+      y2: rb.top + rb.height / 2 - root.top,
+    });
+  }
 
   function pickWord(i: number) {
     unlockSound();
@@ -936,6 +1474,7 @@ function Match({
     unlockSound();
     if (picked === i) {
       const next = [...matched, i];
+      drawLink(i);
       setMatched(next);
       setPicked(null);
       if (next.length === step.words.length) {
@@ -957,12 +1496,18 @@ function Match({
       <p className="pcp-hint">
         {t("Tap a word, then its meaning.", "اكبس على الكلمة، وبعدين على معناها.")}
       </p>
-      <div className="pcp-match pwp-match">
+      <div className="pcp-match pwp-match" ref={board}>
+        {link && (
+          <svg className="pwp-link" aria-hidden="true" key={link.id}>
+            <line x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2} pathLength={1} />
+          </svg>
+        )}
         <div className="pcp-match-col" dir="ltr" lang={language}>
           {left.map((i) => (
             <button
               key={i}
               type="button"
+              data-word={i}
               aria-pressed={picked === i}
               data-state={matched.includes(i) ? "right" : picked === i ? "picked" : undefined}
               disabled={matched.includes(i) || !!mark}
@@ -977,6 +1522,7 @@ function Match({
             <button
               key={i}
               type="button"
+              data-meaning={i}
               data-state={matched.includes(i) ? "right" : miss === i ? "wrong" : undefined}
               data-shake={miss === i ? "" : undefined}
               disabled={matched.includes(i) || picked === null || !!mark}
@@ -1028,6 +1574,7 @@ function Letters({
   const [placed, setPlaced] = useState<number[]>([]);
   const [mark, setMark] = useState<Mark>();
   const target = word.word.toLocaleLowerCase();
+  const flight = useTileFlight(placed);
 
   function place(i: number) {
     if (mark || placed.includes(i)) return;
@@ -1058,6 +1605,7 @@ function Letters({
         <SayButton word={word} language={language} t={t} />
       </div>
       <div
+        ref={flight.line}
         className="pwp-slots"
         dir="ltr"
         lang={language}
@@ -1073,6 +1621,7 @@ function Letters({
             <button
               key={`tile-${at}`}
               type="button"
+              data-tile={at}
               className="pwp-tile pwp-tile-placed"
               style={{ ["--i" as string]: slot }}
               disabled={!!mark}
@@ -1092,7 +1641,10 @@ function Letters({
             className="pwp-tile"
             data-used={placed.includes(i) ? "" : undefined}
             disabled={placed.includes(i) || !!mark}
-            onClick={() => place(i)}
+            onClick={(event) => {
+              flight.launch(i, event.currentTarget);
+              place(i);
+            }}
           >
             {letter}
           </button>
@@ -1141,6 +1693,7 @@ function Speak({
   footRef: RefObject<HTMLElement | null>;
   onNext: () => void;
 }) {
+  const [stream, setStream] = useState<MediaStream | null>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => void sayWord(word.audio, shown(word), language), 300);
     return () => window.clearTimeout(timer);
@@ -1173,7 +1726,8 @@ function Speak({
         </div>
       </div>
       <div className="pwp-record">
-        <FilmSpeaking t={t} stopVideo={stopWordVoice} onDone={onNext} />
+        <VoiceRings stream={stream} />
+        <FilmSpeaking t={t} stopVideo={stopWordVoice} onDone={onNext} onStream={setStream} />
       </div>
       <Foot footRef={footRef}>
         <button type="button" className="pqp-btn pqp-btn-dark pqp-check" onClick={onNext}>
@@ -1184,11 +1738,77 @@ function Speak({
   );
 }
 
+/**
+ * Rings around the microphone that grow with the learner's voice while recording, and the time
+ * recorded. The level is read each frame but the ring is restyled only when it changes visibly.
+ */
+function VoiceRings({ stream }: { stream: MediaStream | null }) {
+  const ring = useRef<HTMLSpanElement>(null);
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    setSeconds(0);
+    if (!stream) return;
+    const started = performance.now();
+    const clock = window.setInterval(
+      () => setSeconds(Math.floor((performance.now() - started) / 1000)),
+      250,
+    );
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor || reducedMotion()) return () => window.clearInterval(clock);
+    let context: AudioContext | null = null;
+    let frame = 0;
+    try {
+      context = new Ctor();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 512;
+      context.createMediaStreamSource(stream).connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+      let shown = -1;
+      const tick = () => {
+        analyser.getByteTimeDomainData(data);
+        let peak = 0;
+        for (const value of data) peak = Math.max(peak, Math.abs(value - 128));
+        const level = Math.min(1, peak / 64);
+        const scale = Math.round((1 + level * 0.55) * 50) / 50;
+        if (scale !== shown && ring.current) {
+          ring.current.style.transform = `scale(${scale})`;
+          shown = scale;
+        }
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    } catch {
+      /* the rings are a nicety; the recording works without them */
+    }
+    return () => {
+      window.clearInterval(clock);
+      cancelAnimationFrame(frame);
+      void context?.close().catch(() => undefined);
+    };
+  }, [stream]);
+  if (!stream) return null;
+  return (
+    <>
+      <span className="pwp-rings" aria-hidden="true">
+        <span ref={ring} className="pwp-ring-live" />
+        <span className="pwp-ring-pulse" />
+      </span>
+      <p className="pwp-rec-time" role="timer">
+        <span aria-hidden="true" />
+        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+      </p>
+    </>
+  );
+}
+
 const FLASHCARD_SUBJECT = "كلمات الدروس";
 
 function Finish({
   steps,
   results,
+  pool,
   words,
   language,
   title,
@@ -1198,19 +1818,18 @@ function Finish({
 }: {
   steps: WordStep[];
   results: Record<number, Graded>;
+  pool: PoolSentence[];
   words: StopWord[];
   language: string;
   title: string;
   t: Copy;
   onBack: () => void;
-  onRestart: (only?: number[]) => void;
+  onRestart: (only?: RoundTargets) => void;
 }) {
   const summary = useMemo(() => wordRoundResult(steps, results), [results, steps]);
   const total = summary.graded;
   const score = summary.right;
   const share = total ? score / total : 1;
-  const [count, setCount] = useState(reducedMotion() ? score : 0);
-  const levels = useRef({ input: 0, output: 0 });
   const board = useStudySubjects();
   const [saved, setSaved] = useState<number | null>(null);
   const [saveError, setSaveError] = useState("");
@@ -1219,21 +1838,48 @@ function Finish({
     for (const step of steps) for (const word of stepWords(step)) seen.add(word);
     return [...seen].sort((a, b) => a - b);
   }, [steps]);
+  // The stop's own sentences met in this round also become cards (examples are on the words').
+  const ownSentences = useMemo(() => {
+    const seen = new Set<number>();
+    for (const step of steps)
+      for (const sentence of stepSentences(step))
+        if (pool[sentence].sentence !== undefined) seen.add(sentence);
+    return [...seen].sort((a, b) => a - b);
+  }, [pool, steps]);
+  const missed = summary.review.length + summary.reviewSentences.length;
+  const percent = Math.round(share * 100);
+  const stars = roundStars(score, total);
+  const history = useMemo(() => roundHistory(steps, results), [results, steps]);
+  const testedSentences = useMemo(() => {
+    const seen = new Set<number>();
+    for (const step of steps) for (const sentence of stepSentences(step)) seen.add(sentence);
+    return [...seen].sort((a, b) => a - b);
+  }, [steps]);
+  const learntSentences = testedSentences.filter((i) => !summary.reviewSentences.includes(i));
+  const [count, setCount] = useState(reducedMotion() ? percent : 0);
+  const [filled, setFilled] = useState(reducedMotion());
 
+  // The ring fills, the percentage counts up, then the stars light one by one with a bell each.
   useEffect(() => {
     quizDoneSound(share);
-    if (reducedMotion() || score === 0) return;
+    const timers = Array.from({ length: stars }, (_, i) =>
+      window.setTimeout(() => pairSound(i + 2), 700 + i * 240),
+    );
+    if (reducedMotion()) return () => timers.forEach((timer) => window.clearTimeout(timer));
     const start = performance.now();
-    const length = Math.min(900, 120 * score);
-    let frame = 0;
+    const length = 950;
+    let frame = requestAnimationFrame(() => setFilled(true));
     const tick = (now: number) => {
       const p = Math.min(1, (now - start) / length);
-      setCount(Math.round(score * (1 - Math.pow(1 - p, 3))));
+      setCount(Math.round(percent * (1 - Math.pow(1 - p, 3))));
       if (p < 1) frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [score, share]);
+    if (percent > 0) frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [percent, share, stars]);
 
   const verdict = !total
     ? t("Nice work. These words are yours now.", "شغل حلو. هالكلمات صارت إلك.")
@@ -1263,6 +1909,8 @@ function Finish({
         .join("\n");
       return { front: shown(word), back };
     });
+    for (const index of ownSentences)
+      faces.push({ front: pool[index].text, back: pool[index].meaning });
     const { add } = newCards(existing, faces);
     const room = Math.max(0, CARD_LIMIT - existing.length);
     if (add.length && !room) {
@@ -1294,81 +1942,184 @@ function Finish({
     setSaved(faces.length);
   }
 
-  const chip = (i: number) => (
-    <li key={i}>
+  const dots = (answers: boolean[] | undefined) =>
+    answers?.length ? (
+      <span className="pwp-dots" aria-label={answers.map((a) => (a ? "✓" : "✗")).join(" ")}>
+        {answers.map((right, i) => (
+          <i key={i} data-right={right ? "" : undefined} />
+        ))}
+      </span>
+    ) : null;
+
+  const wordRow = (i: number, order: number) => (
+    <li key={`w-${i}`} style={{ ["--i" as string]: order }}>
       <button
         type="button"
-        className="pwp-chip"
+        className="pwp-item"
         onClick={() => {
           unlockSound();
           void sayWord(words[i].audio, shown(words[i]), language, { asked: true });
         }}
       >
-        {words[i].emoji && (
-          <span className="pwp-chip-emoji" aria-hidden="true">
-            {words[i].emoji}
-          </span>
-        )}
-        <span className="pwp-chip-word" dir="ltr" lang={language}>
-          {shown(words[i])}
+        <span className="pwp-item-emoji" aria-hidden="true">
+          {words[i].emoji || "•"}
         </span>
-        <span className="pwp-chip-meaning" dir="rtl" lang="ar">
-          {words[i].meaning}
+        <span className="pwp-item-text">
+          <bdi className="pwp-item-main" lang={language}>
+            {shown(words[i])}
+          </bdi>
+          <bdi className="pwp-item-sub" lang="ar">
+            {words[i].meaning}
+          </bdi>
         </span>
-        <Volume2 size={16} aria-hidden="true" />
+        {dots(history.words.get(i))}
+        <Volume2 className="pwp-item-say" size={18} aria-label={t("Hear it", "اسمعها")} />
       </button>
     </li>
   );
 
+  const sentenceRow = (i: number, order: number) => (
+    <li key={`s-${i}`} style={{ ["--i" as string]: order }}>
+      <button
+        type="button"
+        className="pwp-item pwp-item-sentence"
+        onClick={() => {
+          unlockSound();
+          void sayWord(pool[i].audio, pool[i].text, language, { asked: true });
+        }}
+      >
+        <span className="pwp-item-emoji" aria-hidden="true">
+          💬
+        </span>
+        <span className="pwp-item-text">
+          <bdi className="pwp-item-main" lang={language}>
+            {pool[i].text}
+          </bdi>
+          <bdi className="pwp-item-sub" lang="ar">
+            {pool[i].meaning}
+          </bdi>
+        </span>
+        {dots(history.sentences.get(i))}
+        <Volume2 className="pwp-item-say" size={18} aria-label={t("Hear it", "اسمعها")} />
+      </button>
+    </li>
+  );
+
+  const RING = 2 * Math.PI * 52;
+  const stats = [
+    {
+      value: `${summary.learnt.length}/${tested.length}`,
+      label: t("Words learnt", "كلمات تعلمتها"),
+    },
+    ...(testedSentences.length
+      ? [
+          {
+            value: `${learntSentences.length}/${testedSentences.length}`,
+            label: t("Sentences understood", "جمل فهمتها"),
+          },
+        ]
+      : []),
+    ...(total
+      ? [{ value: `${score}/${total}`, label: t("Right first time", "صح من أول مرة") }]
+      : []),
+  ];
+
   return (
-    <section className="pqp-body pqp-result">
-      <span className="pqp-cube pqp-cube-big" aria-hidden="true">
-        <RitaCube levelsRef={levels} mode="speaking" label="" />
-      </span>
-      <p className="pqp-count">{t("Your result", "نتيجتك")}</p>
-      {total > 0 ? (
-        <p className="pqp-score" aria-label={`${score} / ${total}`}>
-          <span>{count}</span>
-          <small>/ {total}</small>
-        </p>
-      ) : (
-        <p className="pqp-score">
-          <Check size={64} aria-hidden="true" />
-        </p>
-      )}
-      <p className="pqp-verdict">{verdict}</p>
-      <div className="pqp-row">
-        <button type="button" className="pqp-btn pqp-btn-dark" onClick={onBack}>
-          {t("Back to the path", "ارجع للمسار")}
-        </button>
-        {summary.review.length > 0 && (
+    <section className="pqp-body pwp-result">
+      {total > 0 && share >= 0.8 && <Confetti />}
+      <div className="pwp-score">
+        <div
+          className="pwp-ring"
+          data-tone={share >= 0.8 ? "high" : share >= 0.5 ? "mid" : "low"}
+          data-filled={filled ? "" : undefined}
+        >
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle className="pwp-ring-track" cx="60" cy="60" r="52" />
+            <circle
+              className="pwp-ring-fill"
+              cx="60"
+              cy="60"
+              r="52"
+              style={{
+                strokeDasharray: RING,
+                strokeDashoffset: filled ? RING * (1 - share) : RING,
+              }}
+            />
+          </svg>
+          <p className="pwp-ring-value" aria-label={`${percent}%`}>
+            <b>{count}%</b>
+            <small>{t("right", "صح")}</small>
+          </p>
+        </div>
+        <div className="pwp-score-side">
+          <p className="pqp-count">{t("Your result", "نتيجتك")}</p>
+          <div
+            className="pwp-stars"
+            role="img"
+            aria-label={t(`${stars} of 3 stars`, `${stars} من 3 نجوم`)}
+          >
+            {[0, 1, 2].map((i) => (
+              <svg
+                key={i}
+                viewBox="0 0 24 24"
+                data-on={i < stars ? "" : undefined}
+                style={{ ["--i" as string]: i }}
+                aria-hidden="true"
+              >
+                <path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" />
+              </svg>
+            ))}
+          </div>
+          <p className="pwp-verdict">{verdict}</p>
+        </div>
+      </div>
+
+      <ul className="pwp-stats">
+        {stats.map((stat, i) => (
+          <li key={stat.label} style={{ ["--i" as string]: i }}>
+            <b dir="ltr">{stat.value}</b>
+            <span>{stat.label}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="pwp-actions">
+        {missed > 0 ? (
           <button
             type="button"
-            className="pqp-btn pqp-btn-line"
-            onClick={() => onRestart(summary.review)}
+            className="pqp-btn pqp-btn-dark"
+            onClick={() => onRestart({ words: summary.review, sentences: summary.reviewSentences })}
           >
             <RotateCcw size={17} aria-hidden="true" />
             {t("Redo my mistakes", "أعد غلطاتي بس")}
           </button>
+        ) : (
+          <button type="button" className="pqp-btn pqp-btn-dark" onClick={onBack}>
+            {t("Back to the path", "ارجع للمسار")}
+          </button>
         )}
-        <button type="button" className="pqp-btn pqp-btn-line" onClick={() => onRestart()}>
-          {t("Start over", "من الأول")}
-        </button>
-      </div>
-
-      <div className="pwp-save">
         {saved === null ? (
           <button type="button" className="pqp-btn pqp-btn-line" onClick={saveCards}>
             <FolderPlus size={17} aria-hidden="true" />
-            {t("Save the words as flashcards", "احفظ الكلمات بالفلاش كاردز")}
+            {t("Save as flashcards", "احفظ بالفلاش كاردز")}
           </button>
         ) : (
-          <p role="status">
+          <p role="status" className="pwp-saved">
             <Check size={16} aria-hidden="true" />{" "}
             {t(`Saved ${saved} cards.`, `انحفظت ${saved} بطاقة بـ «${FLASHCARD_SUBJECT}».`)}{" "}
             <Link to="/study">{t("Open flashcards", "افتح الفلاش كاردز")}</Link>
           </p>
         )}
+        <div className="pwp-actions-row">
+          <button type="button" className="pqp-btn pqp-btn-line" onClick={() => onRestart()}>
+            {t("Start over", "من الأول")}
+          </button>
+          {missed > 0 && (
+            <button type="button" className="pqp-btn pqp-btn-line" onClick={onBack}>
+              {t("Back to the path", "ارجع للمسار")}
+            </button>
+          )}
+        </div>
         {saveError && (
           <p role="alert" className="pqp-error">
             {saveError}
@@ -1376,20 +2127,67 @@ function Finish({
         )}
       </div>
 
-      {summary.review.length > 0 && (
-        <div className="pqp-review">
-          <h2>{t("Go over these", "راجع هدول")}</h2>
-          <ul className="pwp-chips" data-tone="review">
-            {summary.review.map(chip)}
+      {missed > 0 && (
+        <section className="pwp-list" data-tone="review">
+          <h2>
+            {t("Go over these", "راجع هدول")}
+            <span>{missed}</span>
+          </h2>
+          <ul>
+            {summary.review.map(wordRow)}
+            {summary.reviewSentences.map((i, n) => sentenceRow(i, summary.review.length + n))}
           </ul>
-        </div>
+        </section>
       )}
-      {summary.learnt.length > 0 && (
-        <div className="pqp-review">
-          <h2>{t("Words you learnt", "الكلمات اللي تعلمتها")}</h2>
-          <ul className="pwp-chips">{summary.learnt.map(chip)}</ul>
-        </div>
+      {summary.learnt.length + learntSentences.length > 0 && (
+        <section className="pwp-list" data-tone="learnt">
+          <h2>
+            {t("You've got these", "تعلّمتها")}
+            <span>{summary.learnt.length + learntSentences.length}</span>
+          </h2>
+          <ul>
+            {summary.learnt.map(wordRow)}
+            {learntSentences.map((i, n) => sentenceRow(i, summary.learnt.length + n))}
+          </ul>
+        </section>
       )}
     </section>
+  );
+}
+
+const CONFETTI_COLORS = ["#f5a524", "#15803d", "#2563eb", "#dc2626", "#7c5cff", "#d6336c"];
+
+/** A single burst of paper from behind the score (a good round only; none with reduced motion). */
+function Confetti() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 26 }, (_, i) => {
+        const angle = (i / 26) * Math.PI * 2 + ((i * 37) % 10) / 20;
+        const distance = 110 + ((i * 53) % 90);
+        return {
+          x: Math.round(Math.cos(angle) * distance),
+          y: Math.round(Math.sin(angle) * distance * 0.75 - 30),
+          r: (i * 97) % 360,
+          color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+          delay: (i % 5) * 30,
+        };
+      }),
+    [],
+  );
+  return (
+    <span className="pwp-confetti" aria-hidden="true">
+      {pieces.map((piece, i) => (
+        <i
+          key={i}
+          style={{
+            ["--x" as string]: `${piece.x}px`,
+            ["--y" as string]: `${piece.y}px`,
+            ["--r" as string]: `${piece.r}deg`,
+            ["--d" as string]: `${piece.delay}ms`,
+            background: piece.color,
+          }}
+        />
+      ))}
+    </span>
   );
 }

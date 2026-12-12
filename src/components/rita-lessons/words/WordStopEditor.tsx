@@ -22,19 +22,25 @@ import {
 } from "@/lib/path-words.functions";
 import {
   ARTICLES,
+  MAX_STOP_SENTENCES,
   MAX_STOP_WORDS,
   MIN_STOP_WORDS,
   WORDS_AUDIO_BUCKET,
   WORD_EXERCISES,
   WORD_EXERCISE_LABEL,
+  cleanStopSentence,
+  cleanStopSentences,
   cleanStopWord,
   cleanStopWords,
+  gapIn,
   hasStudioVoice,
+  isSlowAudio,
   missingAudio,
   spokenWord,
   unusedAudio,
   wordExerciseList,
   type Article,
+  type StopSentence,
   type StopWord,
   type WordExercise,
 } from "@/lib/path-words";
@@ -53,6 +59,14 @@ const BLANK: Omit<StopWord, "id"> = {
   audio: "",
   audio_slow: "",
   example_audio: "",
+  example_audio_slow: "",
+};
+const BLANK_SENTENCE: Omit<StopSentence, "id"> = {
+  text: "",
+  meaning: "",
+  focus: "",
+  audio: "",
+  audio_slow: "",
 };
 
 const message = (cause: unknown) =>
@@ -61,9 +75,10 @@ const message = (cause: unknown) =>
 const newId = () => crypto.randomUUID();
 
 /**
- * The words of one «كلمات» stop: draft them from a book's pages with the AI, add or edit them by
- * hand, choose the exercises, and publish. Publishing records each word's voice once (normal and
- * slow, and its example) into the public word-audio bucket, then saves the list.
+ * The words and sentences of one «كلمات» stop: draft them from a book's pages with the AI, add or
+ * edit them by hand, choose the exercises, and publish. Publishing records each voice once (a
+ * word and its example, a sentence; each at normal speed and slowly) into the public word-audio
+ * bucket, then saves the lists.
  */
 export function WordStopEditor({
   stop,
@@ -90,7 +105,7 @@ export function WordStopEditor({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const r = await (supabase as any)
         .from("rita_path_words")
-        .select("words, exercises")
+        .select("*")
         .eq("item_id", stop.id)
         .maybeSingle();
       if (r.error) {
@@ -104,10 +119,15 @@ export function WordStopEditor({
           );
         throw r.error;
       }
-      const row = r.data as { words: unknown; exercises: string[] | null } | null;
+      const row = r.data as {
+        words: unknown;
+        sentences?: unknown;
+        exercises: string[] | null;
+      } | null;
       return {
         language,
         words: cleanStopWords(row?.words ?? [], language),
+        sentences: cleanStopSentences(row?.sentences ?? []),
         exercises: wordExerciseList(row?.exercises),
         saved: !!row,
       };
@@ -126,6 +146,7 @@ export function WordStopEditor({
   });
 
   const [words, setWords] = useState<StopWord[] | null>(null);
+  const [sentences, setSentences] = useState<StopSentence[]>([]);
   const [exercises, setExercises] = useState<WordExercise[]>([...WORD_EXERCISES]);
   const [open, setOpen] = useState<string | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
@@ -133,6 +154,7 @@ export function WordStopEditor({
   const [from, setFrom] = useState(1);
   const [to, setTo] = useState(2);
   const [count, setCount] = useState(10);
+  const [sentenceCount, setSentenceCount] = useState(5);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
@@ -140,11 +162,12 @@ export function WordStopEditor({
   const [saved, setSaved] = useState(false);
   const finish = useWorkspaceTask(busy);
   const guard = useWorkspaceGuard();
-  useWorkspaceDraft(words ? { words, exercises } : null);
+  useWorkspaceDraft(words ? { words, sentences, exercises } : null);
 
   useEffect(() => {
     if (!current.data || words) return;
     setWords(current.data.words);
+    setSentences(current.data.sentences);
     setExercises(current.data.exercises);
     setSaved(current.data.saved && current.data.words.length >= MIN_STOP_WORDS);
   }, [current.data, words]);
@@ -157,6 +180,22 @@ export function WordStopEditor({
   const list = words ?? [];
   const ready = useMemo(() => cleanStopWords(list, language), [list, language]);
   const incomplete = list.length - ready.length;
+  const readySentences = useMemo(() => cleanStopSentences(sentences), [sentences]);
+  const incompleteSentences = sentences.length - readySentences.length;
+
+  function editSentence(id: string, change: Partial<StopSentence>) {
+    setSaved(false);
+    setSentences((old) =>
+      old.map((sentence) => (sentence.id === id ? { ...sentence, ...change } : sentence)),
+    );
+  }
+
+  function addBlankSentence() {
+    const id = newId();
+    setSaved(false);
+    setSentences((old) => [...old, { id, ...BLANK_SENTENCE }]);
+    setOpen(id);
+  }
 
   function edit(id: string, change: Partial<StopWord>) {
     setSaved(false);
@@ -176,27 +215,34 @@ export function WordStopEditor({
     setError("");
     setNote("");
     try {
-      const room = MAX_STOP_WORDS - ready.length;
-      if (room <= 0) throw new Error(`المحطة فيها ${MAX_STOP_WORDS} كلمة، وهاد الحد.`);
+      const wordRoom = Math.min(count, MAX_STOP_WORDS - ready.length);
+      const sentenceRoom = Math.min(sentenceCount, MAX_STOP_SENTENCES - readySentences.length);
+      if (wordRoom <= 0 && sentenceRoom <= 0)
+        throw new Error("المحطة مليانة: شيل كلمات أو جمل، أو اختار عدد أكبر من صفر.");
       const drafted = await draftFn({
         data: {
           curriculumId: book,
           from: Math.min(from, to),
           to: Math.max(from, to),
-          count: Math.max(4, Math.min(count, room)),
+          count: Math.max(0, wordRoom),
+          sentenceCount: Math.max(0, sentenceRoom),
           avoid: ready.map((word) => word.word),
+          avoidSentences: readySentences.map((sentence) => sentence.text),
         },
       });
-      const merged = cleanStopWords([...list, ...drafted], language);
-      const before = new Set(list.map((word) => word.id));
+      const merged = cleanStopWords([...list, ...drafted.words], language);
+      const mergedSentences = cleanStopSentences([...sentences, ...drafted.sentences]);
+      const before = new Set([...list, ...sentences].map((item) => item.id));
       const added = merged.filter((word) => !before.has(word.id));
+      const addedSentences = mergedSentences.filter((sentence) => !before.has(sentence.id));
       setWords(merged);
-      setFresh(new Set(added.map((word) => word.id)));
+      setSentences(mergedSentences);
+      setFresh(new Set([...added, ...addedSentences].map((item) => item.id)));
       setSaved(false);
       setNote(
-        added.length
-          ? `انضافت ${added.length} كلمة. راجعها وعدّل اللي بدك قبل النشر.`
-          : "ما في كلمات جديدة بهاي الصفحات.",
+        added.length || addedSentences.length
+          ? `انضافت ${added.length} كلمة و${addedSentences.length} جملة. راجعها وعدّل اللي بدك قبل النشر.`
+          : "ما في كلمات أو جمل جديدة بهاي الصفحات.",
       );
     } catch (cause) {
       setError(message(cause));
@@ -205,11 +251,16 @@ export function WordStopEditor({
     }
   }
 
-  /** Records the voices still missing. Returns the words with their files and how many failed. */
-  async function recordVoices(clean: StopWord[]) {
-    if (!hasStudioVoice(language)) return { words: clean, failed: 0 };
-    const jobs = missingAudio(stop.id, clean, language);
+  /** Records the voices still missing. Returns the lists with their files and how many failed. */
+  async function recordVoices(clean: StopWord[], cleanSentences: StopSentence[]) {
+    if (!hasStudioVoice(language)) return { words: clean, sentences: cleanSentences, failed: 0 };
+    const jobs = missingAudio(stop.id, clean, language, cleanSentences);
     const next = clean.map((word) => ({ ...word }));
+    const nextSentences = cleanSentences.map((sentence) => ({ ...sentence }));
+    const keep = (job: (typeof jobs)[number], value: string) => {
+      if (job.kind === "word") next[job.index][job.field] = value;
+      else nextSentences[job.index][job.field] = value;
+    };
     let done = 0;
     let failed = 0;
     const signedIn = await ttsHeaders();
@@ -226,7 +277,7 @@ export function WordStopEditor({
             body: JSON.stringify({
               text: job.text,
               lang: language,
-              style: job.field === "audio_slow" ? "slow" : "fast",
+              style: isSlowAudio(job.field) ? "slow" : "fast",
             }),
           });
           if (!response.ok) throw new Error(String(response.status));
@@ -236,9 +287,9 @@ export function WordStopEditor({
             .from(WORDS_AUDIO_BUCKET)
             .upload(job.path, blob, { contentType: "audio/mpeg", upsert: true });
           if (uploaded.error) throw new Error(uploaded.error.message);
-          next[job.index][job.field] = job.path;
+          keep(job, job.path);
         } catch {
-          next[job.index][job.field] = "";
+          keep(job, "");
           failed += 1;
         }
         done += 1;
@@ -246,7 +297,7 @@ export function WordStopEditor({
       }
     }
     await Promise.all([worker(), worker(), worker()]);
-    return { words: next, failed };
+    return { words: next, sentences: nextSentences, failed };
   }
 
   async function publish() {
@@ -256,12 +307,13 @@ export function WordStopEditor({
     try {
       if (ready.length < MIN_STOP_WORDS)
         throw new Error(`المحطة بدها ${MIN_STOP_WORDS} كلمات على الأقل (كلمة ومعناها).`);
-      const voiced = await recordVoices(ready);
+      const voiced = await recordVoices(ready, readySentences);
       setProgress("عم ننشر…");
       const result = await saveFn({
-        data: { itemId: stop.id, words: voiced.words, exercises },
+        data: { itemId: stop.id, words: voiced.words, sentences: voiced.sentences, exercises },
       });
       setWords(result.words);
+      setSentences(result.sentences);
       setFresh(new Set());
       // Files no word uses any more (a word changed or was removed) are cleared away.
       const folder = `words/${stop.id}`;
@@ -269,6 +321,7 @@ export function WordStopEditor({
       const stale = unusedAudio(
         (listed.data ?? []).map((file) => `${folder}/${file.name}`),
         result.words,
+        result.sentences,
       );
       if (stale.length) await supabase.storage.from(WORDS_AUDIO_BUCKET).remove(stale);
       finish();
@@ -324,7 +377,7 @@ export function WordStopEditor({
       </div>
 
       <fieldset className="grid gap-3 rounded-xl border border-[var(--pp-line)] bg-[#fffaf0] p-3">
-        <legend className="px-1 text-[15px] font-bold">اسحب كلمات من صفحات كتاب</legend>
+        <legend className="px-1 text-[15px] font-bold">اسحب كلمات وجمل من صفحات كتاب</legend>
         {books.isPending ? (
           <p role="status" className="flex items-center gap-2 text-[14px]">
             <Loader2 size={15} className="animate-spin" aria-hidden="true" /> جاري تحميل الكتب…
@@ -350,7 +403,7 @@ export function WordStopEditor({
                 ))}
               </select>
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <label className="grid gap-1 text-[14px] font-semibold">
                 من صفحة
                 <input
@@ -382,7 +435,21 @@ export function WordStopEditor({
                   onChange={(event) => setCount(Number(event.target.value))}
                   className="min-h-11 rounded-xl border border-[var(--pp-line)] bg-white px-3 font-normal"
                 >
-                  {[6, 8, 10, 12, 15].map((value) => (
+                  {[0, 6, 8, 10, 12, 15].map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="grid gap-1 text-[14px] font-semibold">
+                كم جملة
+                <select
+                  value={sentenceCount}
+                  onChange={(event) => setSentenceCount(Number(event.target.value))}
+                  className="min-h-11 rounded-xl border border-[var(--pp-line)] bg-white px-3 font-normal"
+                >
+                  {[0, 3, 5, 8, 10].map((value) => (
                     <option key={value} value={value}>
                       {value}
                     </option>
@@ -396,7 +463,7 @@ export function WordStopEditor({
             <button
               type="button"
               className="rita-btn rita-btn-soft justify-self-start"
-              disabled={!book || Math.abs(to - from) >= 10 || ready.length >= MAX_STOP_WORDS}
+              disabled={!book || Math.abs(to - from) >= 10 || count + sentenceCount === 0}
               onClick={() => void draft()}
             >
               {busy && !progress ? (
@@ -404,7 +471,7 @@ export function WordStopEditor({
               ) : (
                 <Sparkles size={16} aria-hidden="true" />
               )}
-              جهّز الكلمات من الصفحات
+              جهّز الكلمات والجمل من الصفحات
             </button>
           </>
         )}
@@ -600,10 +667,180 @@ export function WordStopEditor({
         </p>
       )}
 
+      <div className="grid gap-2">
+        <h3 className="text-[16px] font-bold">
+          جمل المحطة · {readySentences.length}
+          <span className="ms-2 text-[13px] font-normal text-[var(--pp-muted)]">
+            للمعنى وترتيب الكلمات والكلمة الناقصة
+          </span>
+        </h3>
+        {sentences.length === 0 ? (
+          <p className="rounded-xl border-2 border-dashed border-[var(--pp-line)] p-3 text-center text-[14px] text-[var(--pp-muted)]">
+            ما في جمل. أمثلة الكلمات بتنستعمل بالتمارين، وبتقدر تضيف جمل كاملة من الكتاب.
+          </p>
+        ) : (
+          <ol className="grid gap-2">
+            {sentences.map((sentence, index) => {
+              const valid = !!cleanStopSentence(sentence);
+              const expanded = open === sentence.id;
+              const focusMissing = !!sentence.focus && !gapIn(sentence.text, sentence.focus);
+              return (
+                <li
+                  key={sentence.id}
+                  className={`grid min-w-0 gap-2 rounded-xl border bg-white p-2 ${
+                    fresh.has(sentence.id)
+                      ? "border-[#f5a524]"
+                      : valid
+                        ? "border-[var(--pp-line)]"
+                        : "border-[#e8a3a3]"
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="w-5 text-center text-[13px] tabular-nums text-[var(--pp-muted)]">
+                      {index + 1}
+                    </span>
+                    <button
+                      type="button"
+                      className="grid min-w-0 flex-1 text-start"
+                      aria-expanded={expanded}
+                      onClick={() => setOpen(expanded ? null : sentence.id)}
+                    >
+                      <span className="truncate text-[15px] font-bold" dir="ltr" lang={language}>
+                        {sentence.text || "جملة جديدة"}
+                      </span>
+                      <span className="truncate text-[13px] text-[var(--pp-muted)]" dir="rtl">
+                        {sentence.meaning || "بدون معنى"}
+                        {sentence.audio ? " · 🔊" : ""}
+                      </span>
+                    </button>
+                    <span className="ms-auto flex shrink-0 gap-1">
+                      <button
+                        type="button"
+                        className="rita-btn rita-btn-quiet rita-btn-sm !px-2"
+                        aria-label="اسمع الجملة"
+                        disabled={!sentence.text}
+                        onClick={() =>
+                          void sayWord(sentence.audio, sentence.text, language, { asked: true })
+                        }
+                      >
+                        <Volume2 size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        className="rita-btn rita-btn-quiet rita-btn-sm !px-2"
+                        aria-label="لفوق"
+                        disabled={index === 0}
+                        onClick={() => {
+                          setSaved(false);
+                          setSentences(moveEntry(sentences, index, -1));
+                        }}
+                      >
+                        <ArrowUp size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        className="rita-btn rita-btn-quiet rita-btn-sm !px-2"
+                        aria-label="لتحت"
+                        disabled={index === sentences.length - 1}
+                        onClick={() => {
+                          setSaved(false);
+                          setSentences(moveEntry(sentences, index, 1));
+                        }}
+                      >
+                        <ArrowDown size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        className="rita-btn rita-btn-quiet rita-btn-sm !px-2"
+                        aria-label="عدّل الجملة"
+                        aria-expanded={expanded}
+                        onClick={() => setOpen(expanded ? null : sentence.id)}
+                      >
+                        <ChevronDown
+                          size={16}
+                          className={
+                            expanded ? "rotate-180 transition-transform" : "transition-transform"
+                          }
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        className="rita-btn rita-btn-quiet rita-btn-sm !px-2"
+                        aria-label="شيل الجملة"
+                        onClick={() => {
+                          setSaved(false);
+                          setSentences(sentences.filter((value) => value.id !== sentence.id));
+                        }}
+                      >
+                        <X size={16} />
+                      </button>
+                    </span>
+                  </div>
+                  {expanded && (
+                    <div className="grid gap-2 border-t border-[var(--pp-line)] pt-2 sm:grid-cols-2">
+                      <Field label="الجملة" dir="ltr" lang={language}>
+                        <input
+                          value={sentence.text}
+                          maxLength={200}
+                          onChange={(event) =>
+                            editSentence(sentence.id, { text: event.target.value })
+                          }
+                        />
+                      </Field>
+                      <Field label="المعنى بالعربي" dir="rtl" lang="ar">
+                        <input
+                          value={sentence.meaning}
+                          maxLength={240}
+                          onChange={(event) =>
+                            editSentence(sentence.id, { meaning: event.target.value })
+                          }
+                        />
+                      </Field>
+                      <Field
+                        label="الكلمة المهمة (بتتعلّم وبتنشال بتمرين الكلمة الناقصة)"
+                        dir="ltr"
+                        lang={language}
+                      >
+                        <input
+                          value={sentence.focus}
+                          maxLength={60}
+                          onChange={(event) =>
+                            editSentence(sentence.id, { focus: event.target.value })
+                          }
+                        />
+                      </Field>
+                      {focusMissing && (
+                        <p className="self-end text-[13px] text-[#8c1a31]">
+                          الكلمة المهمة لازم تكون موجودة بالجملة بنفس الكتابة.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        <button
+          type="button"
+          className="rita-btn rita-btn-quiet justify-self-start"
+          disabled={sentences.length >= MAX_STOP_SENTENCES}
+          onClick={addBlankSentence}
+        >
+          <Plus size={16} aria-hidden="true" /> أضف جملة بإيدك
+        </button>
+        {incompleteSentences > 0 && (
+          <p className="text-[13px] text-[#8c1a31]">
+            {incompleteSentences} جملة ناقصة (بدها الجملة ومعناها) أو مكرّرة، وما رح تنحفظ.
+          </p>
+        )}
+      </div>
+
       <fieldset className="grid gap-2 rounded-xl border border-[var(--pp-line)] p-3">
         <legend className="px-1 text-[15px] font-bold">التمارين بهاي المحطة</legend>
         <p className="text-[13px] text-[var(--pp-muted)]">
-          المتعلم بيتعرّف على كل كلمة أول (صوت، معنى، مثال)، وبعدين بيحل التمارين اللي بتختارها هون.
+          المتعلم بيتعرّف على كل كلمة وجملة أول (صوت، معنى، مثال)، وبعدين بيحل التمارين اللي
+          بتختارها هون.
         </p>
         <div className="grid gap-1.5 sm:grid-cols-2">
           {WORD_EXERCISES.map((exercise) => {
@@ -668,7 +905,9 @@ export function WordStopEditor({
           disabled={ready.length < MIN_STOP_WORDS}
           onClick={() => void publish()}
         >
-          {busy && progress ? "جاري النشر…" : `انشر المحطة (${ready.length} كلمة)`}
+          {busy && progress
+            ? "جاري النشر…"
+            : `انشر المحطة (${ready.length} كلمة${readySentences.length ? ` و${readySentences.length} جملة` : ""})`}
         </button>
         <button type="button" className="rita-btn rita-btn-quiet" onClick={onClose}>
           سكّر

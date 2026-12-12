@@ -8,10 +8,13 @@ export function FilmSpeaking({
   t,
   onDone,
   stopVideo,
+  onStream,
 }: {
   t: Copy;
   onDone: () => void;
   stopVideo: () => void;
+  /** The microphone while recording (null when it stops), e.g. to draw the voice's level. */
+  onStream?: (stream: MediaStream | null) => void;
 }) {
   const [status, setStatus] = useState<"idle" | "asking" | "recording" | "finishing">("idle");
   const [failed, setFailed] = useState(false);
@@ -50,6 +53,7 @@ export function FilmSpeaking({
       };
       current.onstop = () => {
         clearTimeout(timer.current);
+        onStream?.(null);
         current.stream.getTracks().forEach((track) => track.stop());
         if (!mounted.current) return;
         if (chunks.length) {
@@ -60,6 +64,7 @@ export function FilmSpeaking({
         setStatus("idle");
       };
       current.start();
+      onStream?.(stream);
       setAudio("");
       setStatus("recording");
       timer.current = setTimeout(() => {
