@@ -5422,6 +5422,7 @@ export type Database = {
           id: string
           kind: string
           language: string
+          map_level: string | null
           path_order: number
           quiz_count: number
           title: string
@@ -5440,6 +5441,7 @@ export type Database = {
           id?: string
           kind: string
           language?: string
+          map_level?: string | null
           path_order: number
           quiz_count?: number
           title: string
@@ -5457,6 +5459,7 @@ export type Database = {
           id?: string
           kind?: string
           language?: string
+          map_level?: string | null
           path_order?: number
           quiz_count?: number
           title?: string

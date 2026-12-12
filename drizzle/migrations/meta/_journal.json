@@ -190,6 +190,13 @@
       "when": 1797074882789,
       "tag": "0026_books_german_library",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797104209825,
+      "tag": "0027_level_for_path_items",
+      "breakpoints": true
     }
   ]
 }
