@@ -275,7 +275,9 @@ export default function PathContentPanel({
                       ? "محتوى محطة الأسئلة"
                       : exerciseMode(exerciseStop) === "clips"
                         ? "محتوى محطة الأفلام وGIF"
-                        : "محتوى محطة التمارين"
+                        : exerciseMode(exerciseStop) === "words"
+                          ? "محتوى محطة الكلمات"
+                          : "محتوى محطة التمارين"
                     : "إدارة المحتوى"}
                 </Dialog.Title>
                 <p id="pc-description">

@@ -98,3 +98,17 @@ test("an exercises stop is a quiz stop or a clips stop", () => {
   assert.equal(exerciseMode({ ...empty, quiz_count: 2, clip_ids: ["c1"] }), null);
   assert.equal(exerciseMode({ ...empty, kind: "resources" as const }), null);
 });
+
+test("a words stop keeps its kind and counts its words", () => {
+  const words = {
+    ...item("A", 1),
+    title: "كلمات",
+    exercise_mode: "words" as const,
+    word_count: 12,
+  };
+  assert.equal(exerciseMode(words), "words");
+  assert.equal(exerciseCount(words), 12);
+  assert.equal(exerciseMode({ ...words, word_count: 0 }), "words");
+  // An unknown saved mode is ignored.
+  assert.equal(exerciseMode({ ...words, exercise_mode: "games" as never, word_count: 0 }), null);
+});

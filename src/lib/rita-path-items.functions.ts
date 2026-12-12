@@ -28,6 +28,8 @@ const language = z
 const ref = z.object({ type: z.enum(["lesson", "item"]), id: uuid });
 
 const MISSING = "حدّث قاعدة البيانات أولاً (ملف rita_path_items) عشان تقدر تعدّل المسار.";
+const WORDS_MISSING =
+  "محطات الكلمات بحاجة لتحديث قاعدة البيانات: طبّق ملف SQL «محطة الكلمات» أولاً.";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ctx = { supabase: any; userId: string };
@@ -90,6 +92,13 @@ async function insertStop(ctx: Ctx, row: Record<string, unknown>) {
       .select("id, kind, title, path_order")
       .single();
   const first = await insert(row);
+  // A words stop needs its own migration: without it the stop would lose its kind.
+  if (
+    first.error &&
+    row.exercise_mode === "words" &&
+    /exercise_mode/i.test(first.error.message ?? "")
+  )
+    throw new Error(WORDS_MISSING);
   if (first.error && "exercise_mode" in row && /exercise_mode/i.test(first.error.message ?? "")) {
     const rest = { ...row };
     delete rest.exercise_mode;
@@ -117,7 +126,7 @@ export const adminAddPathItem = createServerFn({ method: "POST" })
         language,
         level: z.enum(CEFR).optional(),
         kind: z.enum(["exercises", "resources", "finish", "unit"]),
-        mode: z.enum(["quiz", "clips"]).optional(),
+        mode: z.enum(["quiz", "clips", "words"]).optional(),
         title: z.string().trim().min(1).max(120),
         list: z.array(ref).max(500),
         index: z.number().int().min(0).max(500),
@@ -163,7 +172,9 @@ export const adminAddPathItem = createServerFn({ method: "POST" })
       path_order: Number(placed?.path_order ?? 0),
       map_level: data.level,
       resource_count: 0,
-      ...(data.kind === "exercises" ? { clip_ids: [], quiz_count: 0, exercise_mode: mode } : {}),
+      ...(data.kind === "exercises"
+        ? { clip_ids: [], quiz_count: 0, word_count: 0, exercise_mode: mode }
+        : {}),
     };
   });
 

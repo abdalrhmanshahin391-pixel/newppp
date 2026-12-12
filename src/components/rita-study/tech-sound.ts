@@ -444,3 +444,32 @@ export function quizDoneSound(share: number): void {
     notes.forEach((freq, index) => answerBell(a, freq, index * 0.09, 0.06));
   });
 }
+
+// ── The words stop ──────────────────────────────────────────────────────────────────────────────
+
+/** A new word card slides in: a soft, quick airy sweep up. */
+export function cardSound(): void {
+  whenRunning((a) => sweep(a, 420, 980, 0.12, 0.035, "sine"));
+}
+
+/** A letter tile is placed: a short wooden "tok", a little higher along the word. */
+export function tileSound(index: number): void {
+  whenRunning((a) => {
+    const t = a.currentTime;
+    const osc = a.createOscillator();
+    const gain = a.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(SCALE[index % SCALE.length] / 2, t);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.07, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    osc.connect(gain).connect(a.destination);
+    osc.start(t);
+    osc.stop(t + 0.11);
+  });
+}
+
+/** A word and its meaning matched: one small bell, a step higher for each pair found. */
+export function pairSound(found: number): void {
+  whenRunning((a) => answerBell(a, SCALE[found % SCALE.length], 0, 0.06));
+}

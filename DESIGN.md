@@ -1599,6 +1599,51 @@ sound, fixed action bar, answer cards, result, sounds and the cube's reactions).
   words learnt (word · meaning) and the sentences to go over.
 - Reduced motion: no shake or count-up; GIFs don't start on their own.
 
+## Path words page (`/path-words/$itemId`)
+
+A «كلمات» (words) stop is the vocabulary twin of the quiz stop: an exercises stop with
+`exercise_mode = 'words'` and its list in `rita_path_words` (`src/lib/path-words.ts`). It opens on
+its own page, on the quiz page's shell (dots, top bar with back and sound, fixed action bar, answer
+cards, cube reactions, result) with the film page's stage pills and match board.
+
+- **Colour:** the stop is amber on the map (`#b45309` pill, a drawing of two word cards with «Aa»
+  and a voice, whose front card tips now and then). On the page, a German noun's article has its
+  own colour wherever it shows: der blue `#2563eb`, die red `#dc2626`, das green `#15803d`, each
+  on its soft tint; every other word wears the amber. Colour never stands alone: the article is
+  always written.
+- **Stages:** «تعرّف · افهم · تمرّن» (Meet · Understand · Practise), «كلمة 3 من 10» while meeting
+  and «خطوة 7 من 25» after, with the ✓/✗ tally.
+- **Meet:** one white card per word (28px radius, a 5px strip of the word's colour on top): the
+  emoji (pops in once), the article chip and the word (the site's h1 size), the German plural,
+  two round voice buttons (normal, «ببطء» with a turtle), the Arabic meaning, then the example
+  on grey with the word underlined in its colour, its own voice button and the Arabic line. The
+  word is said by itself 0.3 s after the card arrives (with sounds on), with a soft rising sweep.
+- **Understand (one question per word, the kinds take turns):** «شو معنى هالكلمة؟» (the word →
+  four Arabic meanings), «اسمع واختار الكلمة» (a 92px black voice button and a slow one → four
+  words), «أي كلمة معناها…» (emoji and meaning → four words). Choices never repeat a word or a
+  meaning. The instruction is 26–36px (quieter than the site's 48/64px headline, like
+  `.rh-app-title`); the word or meaning under it is what is read first.
+- **Practise:** «وصّل» (3–5 words to their meanings, a rising bell per pair), «رتّب الحروف» (letter
+  tiles with a 3px key edge; a placed tile pops into its slot with a wooden tick that climbs
+  along the word; the finished word waves green or shakes red), «كمّل الجملة» (the example with a
+  gap, only when it holds the word as written), «قولها» (record and play back beside the voice;
+  not graded). After every answer the word is said again.
+- **Result:** the score counting up, «أعد غلطاتي بس» (a new round of only the words missed, the
+  other words still serve as wrong choices), «من الأول», «احفظ الكلمات بالفلاش كاردز» (one card
+  per word into «كلمات الدروس / <stop>»), then chips to go over (soft red) and words learnt; a chip
+  says its word.
+- **Voice:** each word is recorded once when the admin publishes (normal, slow and the example;
+  English and German) into the public `rita-word-audio` bucket, named by a hash of what is said, so
+  only changed words are recorded again and unused files are removed. The page decodes the next
+  steps' files ahead and plays them through the page's sound; a tapped voice button plays even with
+  sounds off. Before a file exists the browser's voice speaks.
+- **Admin:** in the stop's content: «اسحب كلمات من صفحات كتاب» (a book of the stop's language, up to
+  10 pages, 6–15 words drafted by the AI with meaning, example, emoji, article and plural), a list
+  to order, open and edit by hand, «أضف كلمة بإيدك», the exercises to use (all ticked is stored as
+  empty = all), and «انشر المحطة». At least 3 words, at most 20.
+- Motion is transform and opacity only, once per step (no per-frame work); reduced motion turns
+  off the card rise, pops, waves and shakes, and the count-up.
+
 ## Lesson exercise window
 
 Lessons with exercises (content version 2, `src/lib/rita-lesson-*`) run on the lesson engine. The

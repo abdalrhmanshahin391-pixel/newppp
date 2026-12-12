@@ -1,7 +1,8 @@
 // The drawings on the lesson map. Each kind of stop is a small illustrated object with Uzywa's
 // eyes, drawn as inline SVG in the house style of the map's hero art (flat colour, ink outline):
 // a book wearing headphones (PDF + voice lesson), two speech bubbles (conversation), a pencil
-// (exercises), a light bulb (quiz), a clapperboard (films and GIFs), a folder of papers (files),
+// (exercises), a light bulb (quiz), a clapperboard (films and GIFs), two word cards with a voice
+// (words), a folder of papers (files),
 // a flag on a hill (a level's finish) and a signpost (an admin's unit marker).
 //
 // The eyes tell the stop's state: asleep (locked, or nothing in it yet), awake and blinking, or
@@ -15,6 +16,7 @@ export type ArtKind =
   | "exercises"
   | "quiz"
   | "clips"
+  | "words"
   | "resources"
   | "finish"
   | "unit";
@@ -31,6 +33,7 @@ export const ART_PALETTE: Record<ArtKind, Palette> = {
   exercises: { base: "#f08a24", light: "#ffd0a1", dark: "#c96a10" },
   quiz: { base: "#0e8fb0", light: "#bfeaf6", dark: "#0a6c86" },
   clips: { base: "#e0457b", light: "#ffc2d6", dark: "#b0275a" },
+  words: { base: "#f5a524", light: "#ffe3a6", dark: "#b45309" },
   resources: { base: "#7c5cff", light: "#d9d0ff", dark: "#5a3fe0" },
   finish: { base: "#121117", light: "#c9efd8", dark: "#3fae6c" },
   unit: { base: "#121117", light: "#e7e8ee", dark: "#121117" },
@@ -160,6 +163,18 @@ const DRAW: Record<ArtKind, (mood: ArtMood, level: string) => string> = {
     `<circle cx="24" cy="49" r="4" fill="${INK}"/>` +
     eyes(50, 70, 78, m) +
     cheeks(42, 78, 89, m),
+
+  words: (m) =>
+    ground(32) +
+    `<g transform="rotate(-11 52 66)"><rect x="24" y="30" width="52" height="68" rx="10" fill="var(--d)" ${LINE}/>` +
+    `<path d="M36 46h26M36 56h20" stroke="var(--l)" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>` +
+    `<g class="lpa-card"><g transform="rotate(7 66 64)"><rect x="40" y="26" width="54" height="72" rx="10" fill="var(--b)" ${LINE}/>` +
+    `<path d="M52 33h30" stroke="var(--l)" stroke-width="3" stroke-linecap="round" opacity=".8"/>` +
+    `<text x="67" y="59" text-anchor="middle" font-family="Inter Tight, Figtree, sans-serif" font-weight="800" font-size="21" fill="#fff" stroke="${INK}" stroke-width="1.2" paint-order="stroke">Aa</text>` +
+    eyes(58, 76, 76, m, false, 0.92) +
+    cheeks(51, 83, 86, m) +
+    `</g></g>` +
+    `<g class="lpa-waves" fill="none" stroke="var(--d)" stroke-width="3" stroke-linecap="round"><path d="M102 52q4 7 0 14"/><path d="M108 47q7 12 0 24"/></g>`,
 
   resources: (m) =>
     ground(36) +
