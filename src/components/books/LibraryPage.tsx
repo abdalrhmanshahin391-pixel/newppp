@@ -798,7 +798,11 @@ export function LibraryPage({
                 languageName={languageName}
                 onOpen={setOpen}
                 onNewPicks={() => setSeed(newSeed())}
-                onAll={(patch) => fresh(patch)}
+                // «See all» keeps the language the shelves were showing (one tap on its chip
+                // shows every language again).
+                onAll={(patch) =>
+                  fresh(showLearning && learning ? { lang: [learning], ...patch } : patch)
+                }
                 popular={
                   popular.data && showLearning && learning
                     ? {

@@ -13,10 +13,12 @@ run() { psql -v ON_ERROR_STOP=1 -q -X -d "${DB}" "$@"; }
 run -f supabase/tests/study/00_supabase_stub.sql
 run -f supabase/tests/books/00_books_stub.sql
 STARTER=supabase/migrations/20261117120000_books_starter_library.sql
+GERMAN=supabase/migrations/20261212180000_books_german_library.sql
 USER_BOOKS=supabase/migrations/20261118130000_books_user_library.sql
 for migration in supabase/migrations/*books*.sql; do
   # The starter shelf is data, not rules: it goes in after the rule tests, which count books.
   [ "${migration}" = "${STARTER}" ] && continue
+  [ "${migration}" = "${GERMAN}" ] && continue
   # This migration sets explicit API privileges; apply it after the legacy stub grants.
   [ "${migration}" = "${USER_BOOKS}" ] && continue
   run -f "${migration}"
@@ -37,6 +39,11 @@ run -f "${STARTER}"
 run -f "${STARTER}"
 echo "== supabase/tests/books/80_books_starter_library_test.sql"
 run -f supabase/tests/books/80_books_starter_library_test.sql
+# The German shelf (20 graded readers) goes in after the English one, run twice, then its checks.
+run -f "${GERMAN}"
+run -f "${GERMAN}"
+echo "== supabase/tests/books/85_books_german_library_test.sql"
+run -f supabase/tests/books/85_books_german_library_test.sql
 
 echo "== supabase/tests/books/90_books_user_library_test.sql"
 run -f "${USER_BOOKS}"

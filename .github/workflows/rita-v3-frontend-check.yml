@@ -101,6 +101,9 @@ on:
       - "supabase/tests/books/**"
       - "public/book-covers/**"
       - "scripts/build-starter-books-sql.*"
+      - "scripts/build-german-books-sql.*"
+      - "scripts/german-books/**"
+      - "supabase/german-books/**"
       - "scripts/test-books-db.sh"
       - "scripts/test-user-books-concurrency.sh"
       - "scripts/test-books-public-read-db.sh"
@@ -155,6 +158,7 @@ jobs:
           node --test src/lib/books.test.ts
           node --test src/lib/books-import.test.ts
           node --test src/lib/books-starter.test.ts
+          node --test src/lib/books-german.test.ts
           node --test src/lib/starter-book-files.test.ts
           node --test src/lib/books-reader.test.ts
           node --test src/lib/book-highlights.test.ts
