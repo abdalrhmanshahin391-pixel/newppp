@@ -42,8 +42,16 @@ import {
   wrongAnswerSound,
 } from "@/components/rita-study/tech-sound";
 import { useStudySubjects } from "@/lib/use-study-subjects";
-import { CARD_LIMIT, readCards, writeCards } from "@/lib/use-flashcards";
-import { newCards, same } from "@/lib/study/practice-save";
+import { CardPlacePicker } from "@/components/rita/CardPlacePicker";
+import {
+  lastLessonSubject,
+  lessonCardFaces,
+  rememberLessonSubject,
+  saveLessonCards,
+  suggestedPlace,
+  type LessonCardPlace,
+  type SaveResult,
+} from "@/lib/lesson-cards";
 import {
   buildWordSteps,
   cleanStopSentences,
@@ -1803,8 +1811,6 @@ function VoiceRings({ stream }: { stream: MediaStream | null }) {
   );
 }
 
-const FLASHCARD_SUBJECT = "كلمات الدروس";
-
 function Finish({
   steps,
   results,
@@ -1831,21 +1837,19 @@ function Finish({
   const score = summary.right;
   const share = total ? score / total : 1;
   const board = useStudySubjects();
-  const [saved, setSaved] = useState<number | null>(null);
+  // After the exercises: the whole lesson (every word and its own sentences) into the learner's
+  // flashcards, in a subject and sub-subject they pick (see lesson-cards.ts).
+  const [place, setPlace] = useState<LessonCardPlace>(() =>
+    suggestedPlace(lastLessonSubject(), title),
+  );
+  const faces = useMemo(() => lessonCardFaces(words, pool), [pool, words]);
+  const [saved, setSaved] = useState<(SaveResult & LessonCardPlace) | null>(null);
   const [saveError, setSaveError] = useState("");
   const tested = useMemo(() => {
     const seen = new Set<number>();
     for (const step of steps) for (const word of stepWords(step)) seen.add(word);
     return [...seen].sort((a, b) => a - b);
   }, [steps]);
-  // The stop's own sentences met in this round also become cards (examples are on the words').
-  const ownSentences = useMemo(() => {
-    const seen = new Set<number>();
-    for (const step of steps)
-      for (const sentence of stepSentences(step))
-        if (pool[sentence].sentence !== undefined) seen.add(sentence);
-    return [...seen].sort((a, b) => a - b);
-  }, [pool, steps]);
   const missed = summary.review.length + summary.reviewSentences.length;
   const percent = Math.round(share * 100);
   const stars = roundStars(score, total);
@@ -1894,43 +1898,9 @@ function Finish({
 
   function saveCards() {
     setSaveError("");
-    const sub = (title || t("Words", "كلمات")).slice(0, 60);
-    board.ensureDestination(FLASHCARD_SUBJECT, sub);
-    const existing = readCards(FLASHCARD_SUBJECT, sub);
-    const faces = tested.map((i) => {
-      const word = words[i];
-      const back = [
-        `${word.emoji ? `${word.emoji} ` : ""}${word.meaning}`,
-        word.plural ? `${t("Plural", "الجمع")}: die ${word.plural}` : "",
-        word.example ? `\n${word.example}` : "",
-        word.example_ar,
-      ]
-        .filter(Boolean)
-        .join("\n");
-      return { front: shown(word), back };
-    });
-    for (const index of ownSentences)
-      faces.push({ front: pool[index].text, back: pool[index].meaning });
-    const { add } = newCards(existing, faces);
-    const room = Math.max(0, CARD_LIMIT - existing.length);
-    if (add.length && !room) {
-      setSaveError(
-        t("That flashcard topic is full.", `«${sub}» فيه ${CARD_LIMIT} بطاقة، وهاد الحد.`),
-      );
-      return;
-    }
-    const kept = add.slice(0, room);
-    const written =
-      !kept.length ||
-      writeCards(FLASHCARD_SUBJECT, sub, [
-        ...existing,
-        ...kept.map((card) => ({
-          id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-          ...card,
-        })),
-      ]);
-    const there = new Set(readCards(FLASHCARD_SUBJECT, sub).map((card) => same(card.front)));
-    if (!written || kept.some((card) => !there.has(same(card.front)))) {
+    board.ensureDestination(place.subject, place.sub);
+    const result = saveLessonCards(place, faces);
+    if (!result.ok) {
       setSaveError(
         t(
           "The cards weren't saved. The browser may be out of space.",
@@ -1939,7 +1909,8 @@ function Finish({
       );
       return;
     }
-    setSaved(faces.length);
+    rememberLessonSubject(place.subject);
+    setSaved({ ...result, ...place });
   }
 
   const dots = (answers: boolean[] | undefined) =>
@@ -2099,14 +2070,40 @@ function Finish({
           </button>
         )}
         {saved === null ? (
-          <button type="button" className="pqp-btn pqp-btn-line" onClick={saveCards}>
-            <FolderPlus size={17} aria-hidden="true" />
-            {t("Save as flashcards", "احفظ بالفلاش كاردز")}
-          </button>
+          <div className="pwp-save">
+            <CardPlacePicker
+              value={place}
+              onChange={(next) => setPlace(next)}
+              title={t("Keep this lesson in your flashcards", "خزّن كلمات الدرس بالفلاش كاردز")}
+              hint={t(
+                "Pick a subject and a sub-subject from your flashcards.",
+                "اختار موضوع وموضوع فرعي من الفلاش كاردز تبعتك.",
+              )}
+              chosenLabel={t("They go to", "بتنحفظ في")}
+            />
+            <button type="button" className="pqp-btn pqp-btn-line" onClick={saveCards}>
+              <FolderPlus size={17} aria-hidden="true" />
+              {t(`Save all ${faces.length} cards`, `احفظ ${faces.length} بطاقة`)}
+            </button>
+          </div>
         ) : (
           <p role="status" className="pwp-saved">
             <Check size={16} aria-hidden="true" />{" "}
-            {t(`Saved ${saved} cards.`, `انحفظت ${saved} بطاقة بـ «${FLASHCARD_SUBJECT}».`)}{" "}
+            {saved.added
+              ? t(
+                  `Saved ${saved.added} cards in ${saved.subject} / ${saved.sub}.`,
+                  `انحفظت ${saved.added} بطاقة في «${saved.subject} / ${saved.sub}».`,
+                )
+              : t(
+                  `They were all already in ${saved.subject} / ${saved.sub}.`,
+                  `كلهم محفوظين من قبل في «${saved.subject} / ${saved.sub}».`,
+                )}
+            {saved.added > 0 && saved.already > 0
+              ? t(` ${saved.already} were already there.`, ` و${saved.already} كانوا موجودين.`)
+              : ""}
+            {saved.full
+              ? t(" The topic is full, so some were left out.", " الموضوع امتلأ، فما انحفظوا كلهم.")
+              : ""}{" "}
             <Link to="/study">{t("Open flashcards", "افتح الفلاش كاردز")}</Link>
           </p>
         )}

@@ -16,6 +16,7 @@ export function CardPlacePicker({
   title = "وين بدك تنحفظ جمل هالمحادثة؟",
   hint = "من مواضيع الفلاش كاردز تبعتك. البطاقات اللي بتحفظها من جملك بتروح هون.",
   dark = false,
+  chosenLabel = "الجمل بتنحفظ في",
 }: {
   value: CardPlace | null;
   onChange: (place: CardPlace) => void;
@@ -24,6 +25,8 @@ export function CardPlacePicker({
   hint?: string;
   /** White on the call window's black. */
   dark?: boolean;
+  /** The words before the chosen place ("the sentences go to"). */
+  chosenLabel?: string;
 }) {
   const board = useStudySubjects();
   const [editing, setEditing] = useState(!value);
@@ -57,7 +60,7 @@ export function CardPlacePicker({
       <div className="ft-place is-chosen" dir="rtl">
         <FolderOpen size={15} aria-hidden="true" />
         <span className="ft-place-where">
-          الجمل بتنحفظ في{" "}
+          {chosenLabel}{" "}
           <b dir="auto">
             {value.subject} / {value.sub}
           </b>
