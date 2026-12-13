@@ -84,7 +84,7 @@ ${SHEET_MARKER}
 ${SHEET_MARKER}
 | ${w.sentence} | ${w.meaning} |
 | <a full sentence from this section, copied without the guide's notes or dashes> | <its meaning> |
-(Exactly 3 rows: the 3 most useful full sentences of this section, never a lone name or word, never a sentence the section does not have. Nothing else.)`;
+(Up to 3 rows: the most useful full sentences of this section in the language being learned, never a lone name or word, never a sentence the section does not have; fewer rows if the section has fewer. Nothing else.)`;
     default:
       return "";
   }
@@ -216,7 +216,13 @@ export function tidyHelperAnswer(action: StudyAction, text: string, en: boolean)
     }
     if (heads && row.length === heads.length) {
       row[0] = row[0].split(/\s+—(\s|$)/)[0].trim();
-      if (action === "summarize_section" && row[0].split(/\s+/).length < 3) continue;
+      // A summary's rows are sentences in the language being learned, never a lone name or the
+      // guide's own Arabic explanation.
+      if (
+        action === "summarize_section" &&
+        (row[0].split(/\s+/).length < 3 || (!en && /[\u0600-\u06FF]/.test(row[0])))
+      )
+        continue;
       out.push(`| ${row.join(" | ")} |`);
     } else out.push(line);
   }

@@ -34,7 +34,7 @@ test("the code picks each quick helper's shape from the selection", () => {
 test("a quick helper's table always has its head and clean cells", () => {
   const summary = tidyHelperAnswer(
     "summarize_section",
-    "هاد القسم بعلّمك Sie.  \n[[SHEET]]\n\n| Guten Tag, Frau Kraft. — | مرحبا |\n| Herr Müller | السيد مولر |",
+    "هاد القسم بعلّمك Sie.  \n[[SHEET]]\n\n| Guten Tag, Frau Kraft. — | مرحبا |\n| Herr Müller | السيد مولر |\n| مع شخص لا نعرفه نستعمل Sie. | مع شخص ما منعرفه |",
     false,
   );
   assert.equal(
