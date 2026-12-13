@@ -149,6 +149,11 @@ export class LearnerTurn {
     return this.startedAt;
   }
 
+  /** The turn is still taking pieces (the learner paused, Uzywa has not answered yet). */
+  get isOpen() {
+    return this.open;
+  }
+
   /** The learner began to speak (a new piece of the turn, or the first one). */
   speechStarted(newId: string, nowIso: string) {
     if (this.open || this.assigned) return;

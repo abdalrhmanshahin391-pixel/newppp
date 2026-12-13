@@ -63,7 +63,7 @@ import { orbModeFor, type RitaMood } from "@/components/rita-live/RitaStage";
 import { ChatText } from "./ChatText";
 import { PhraseDialog } from "./PhraseDialog";
 import { stopPhraseAudio } from "@/lib/phrase-cache";
-import { groupTurns, showCaption } from "./chat-text";
+import { groupTurns, liveCaption, showCaption } from "./chat-text";
 import { skipsFiller } from "./short-turn";
 import { ProHeader } from "@/components/home/procreate/ProHeader";
 import { VoiceOrb } from "@/components/rita-live/VoiceOrb";
@@ -2339,6 +2339,13 @@ export function RitaRealtimeV3({
             ? "waiting"
             : "connecting";
     const lastTurn = turns[turns.length - 1];
+    // Words still being said: added to the learner's open bubble after a pause, else their own line.
+    const live = liveCaption(
+      caption,
+      lastTurn,
+      learnerTurn.current.isOpen ? learnerTurn.current.id : "",
+      [...messages].reverse().find((m) => m.role === "you")?.text,
+    );
     // The composer's pieces: the study column lays them out in one grey field, the free
     // conversation in a white field and a black island.
     const composerInput = (
@@ -2451,7 +2458,7 @@ export function RitaRealtimeV3({
                 message.role === "you" ? (
                   <YouBubble
                     key={message.id}
-                    text={message.text}
+                    text={index === turns.length - 1 && live.joined ? live.joined : message.text}
                     mark={
                       // A request from the board's circle ("[ليش هيك؟] «…»") is not their sentence.
                       freeTalk && !REQUEST_LINE.test(message.text)
@@ -2534,10 +2541,7 @@ export function RitaRealtimeV3({
                   </div>
                 ),
               )}
-              {showCaption(
-                caption,
-                [...messages].reverse().find((m) => m.role === "you")?.text,
-              ) && <ChatText text={caption} className="uz-rc-you is-live" />}
+              {live.line && <ChatText text={live.line} className="uz-rc-you is-live" />}
               {study?.children}
               {error && (
                 <p className="uz-rc-error" role="alert" dir="auto">
