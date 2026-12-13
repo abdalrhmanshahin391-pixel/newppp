@@ -1,16 +1,18 @@
 // The checkout in two halves, like a hosted card checkout, in the home page's language: a dark order
-// summary with the home hero's field of marks (white here) and a white payment form.
-// Look only, for now: nothing is charged and no field is sent anywhere. The pay button, the express
-// buttons and promotion codes say payments open soon. When Paddle is linked, the card fields move
-// into Paddle's own frame (Paddle does not take card numbers from our fields).
+// summary with the home hero's field of marks (white here) and the payment form on white.
+// The payment form is Paddle's own inline checkout (Paddle is the Merchant of Record and takes the
+// card, Apple Pay, Google Pay or PayPal inside its frame; our page never sees card details). The
+// summary on the left follows Paddle's totals (tax and promotion codes included) as they change.
 // The same page sells an Emith top-up (?pack=emith_250&qty=4): requests on top of a plan, for
 // subscribers only, in steps of the pack (250 for $3 a step) chosen here with − / +; the plan stays as
 // it is, and the learner may buy again whenever they like.
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+// A learner who already pays for a plan and picks another one is not sold a second subscription:
+// the page shows what is due today and changes the running subscription instead (switchMyPlan).
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ChevronDown, CreditCard, LockKeyhole, Minus, Plus, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, Loader2, Minus, Plus, X } from "lucide-react";
 import { RitaCube } from "@/components/rita-study/RitaCube";
 import { useDotField } from "@/components/page-hero/useDotField";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,6 +20,9 @@ import { EMITH_BOARD_REQUESTS } from "@/lib/groq-requests";
 import { listEmithPacks, myEmithTopUp } from "@/lib/emith-packs.functions";
 import { clampSteps, maxSteps, stepsTotal } from "@/lib/emith-packs";
 import { listPlans } from "@/lib/plans.functions";
+import { getPaddleEnvironment, initializePaddle, onPaddleEvent } from "@/lib/paddle";
+import { money as amount, totalsFromEvent, type CheckoutTotals } from "@/lib/paddle-checkout";
+import { checkoutPrice, switchMyPlan } from "@/utils/payments.functions";
 import "./checkout.css";
 
 type Rung = {
@@ -35,53 +40,30 @@ const money = (cents: number, currency = "USD") =>
   `${SYMBOL[currency] ?? `${currency} `}${(cents / 100).toFixed(2)}`;
 const shortName = (name: string) => name.replace(/^Uzywa\s+/i, "") || name;
 
-const COUNTRIES = [
-  { code: "JO", name: "Jordan", flag: "🇯🇴", phone: "07 9012 3456" },
-  { code: "SA", name: "Saudi Arabia", flag: "🇸🇦", phone: "05 1234 5678" },
-  { code: "AE", name: "United Arab Emirates", flag: "🇦🇪", phone: "050 123 4567" },
-  { code: "EG", name: "Egypt", flag: "🇪🇬", phone: "010 1234 5678" },
-  { code: "IQ", name: "Iraq", flag: "🇮🇶", phone: "0791 234 5678" },
-  { code: "KW", name: "Kuwait", flag: "🇰🇼", phone: "500 12345" },
-  { code: "PS", name: "Palestine", flag: "🇵🇸", phone: "059 123 4567" },
-  { code: "LB", name: "Lebanon", flag: "🇱🇧", phone: "71 123 456" },
-  { code: "US", name: "United States", flag: "🇺🇸", phone: "(201) 555-0123" },
-  { code: "GB", name: "United Kingdom", flag: "🇬🇧", phone: "07400 123456" },
-];
+/** The class Paddle draws its inline checkout into (Paddle finds it by class name). */
+const FRAME = "co-paddle-frame";
 
-const BRANDS = [
-  { id: "visa", label: "VISA", test: /^4/ },
-  { id: "mc", label: "MC", test: /^(5[1-5]|2[2-7])/ },
-  { id: "amex", label: "AMEX", test: /^3[47]/ },
-];
+type Phase = "signin" | "loading" | "ready" | "error" | "switch" | "done";
 
-const SOON = "Payments open very soon. Nothing was charged, and nothing you typed was sent.";
-
-/** Digits only, in groups of four (Amex: 4-6-5). */
-function cardNumber(raw: string) {
-  const digits = raw.replace(/\D/g, "").slice(0, 19);
-  if (/^3[47]/.test(digits))
-    return [digits.slice(0, 4), digits.slice(4, 10), digits.slice(10, 15)]
-      .filter(Boolean)
-      .join(" ");
-  return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
-}
-
-/** MM / YY as it is typed; a lone 2–9 becomes 0X. */
-function expiry(raw: string) {
-  let digits = raw.replace(/\D/g, "").slice(0, 4);
-  if (/^[2-9]$/.test(digits)) digits = `0${digits}`;
-  return digits.length > 2 ? `${digits.slice(0, 2)} / ${digits.slice(2)}` : digits;
+/** Paddle.js error events say what went wrong in a few places. */
+function eventError(data: any, fallback: string): string {
+  const msg =
+    data?.error?.detail || data?.error?.message || data?.detail || data?.message || data?.error;
+  return typeof msg === "string" && msg.trim() ? msg : fallback;
 }
 
 export function CheckoutDesign({
   slug,
   pack = "",
   qty = 1,
+  billing = "three_months",
 }: {
   slug: string;
   pack?: string;
   /** Steps of the top-up asked for (from the pricing page); changed here with − / +. */
   qty?: number;
+  /** The period asked for on the pricing page (Uzywa plans are monthly). */
+  billing?: string;
 }) {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -127,6 +109,7 @@ export function CheckoutDesign({
   const currency = (pack ? topUp?.currency : plan?.currency) ?? "USD";
   const price = plan ? money(plan.price_cents, currency) : "";
 
+
   const summary = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const levels = useRef({ input: 0, output: 0 });
@@ -136,14 +119,250 @@ export function CheckoutDesign({
   const [promoOpen, setPromoOpen] = useState(false);
   const [promo, setPromo] = useState("");
   const [promoNote, setPromoNote] = useState("");
-  const [method, setMethod] = useState<"card" | "apple" | "paypal">("card");
-  const [number, setNumber] = useState("");
-  const [exp, setExp] = useState("");
-  const [cvc, setCvc] = useState("");
-  const [country, setCountry] = useState("JO");
-  const [note, setNote] = useState("");
-  const place = COUNTRIES.find((c) => c.code === country) ?? COUNTRIES[0];
-  const brand = BRANDS.find((b) => b.test.test(number.replace(/\D/g, "")))?.id;
+
+  // ------------------------------------------------------------------ Paddle
+  const env = getPaddleEnvironment();
+  const getPrice = useServerFn(checkoutPrice);
+  const changePlan = useServerFn(switchMyPlan);
+  const [phase, setPhase] = useState<Phase>("signin");
+  const [error, setError] = useState("");
+  const [totals, setTotals] = useState<CheckoutTotals | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  // A running subscription, when this learner already pays for a plan.
+  const [currentPlan, setCurrentPlan] = useState<string | null>(null);
+  const [switchDue, setSwitchDue] = useState<{ cents: number; currency: string } | null>(null);
+  const [switching, setSwitching] = useState(false);
+  const [samePlan, setSamePlan] = useState(false);
+  // The open checkout's price and the code Paddle accepted, for updates (quantity, promotion code).
+  const openPrice = useRef<string | null>(null);
+  const appliedCode = useRef<string | null>(null);
+  const pendingCode = useRef<string | null>(null);
+  const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stepsRef = useRef(steps);
+  stepsRef.current = steps;
+
+  const item = pack
+    ? topUp
+      ? ({ kind: "pack", slug: topUp.slug } as const)
+      : null
+    : plan
+      ? ({ kind: "plan", slug: plan.slug } as const)
+      : null;
+  const itemKey = item ? `${item.kind}:${item.slug}` : "";
+  // A top-up waits until we know this learner may buy one.
+  const packReady = !pack || (access.isFetched && !notSubscribed);
+
+  const successPath =
+    item?.kind === "plan" ? `/checkout/success?plan=${item.slug}` : "/checkout/success?pack=1";
+
+  const settlePromo = (note: string) => {
+    if (pendingTimer.current) clearTimeout(pendingTimer.current);
+    pendingTimer.current = null;
+    pendingCode.current = null;
+    setPromoNote(note);
+  };
+
+  // Paddle's events: totals for the summary, the form being ready, codes, completion.
+  useEffect(
+    () =>
+      onPaddleEvent(({ name, data: ev }) => {
+        const next = totalsFromEvent(ev);
+        if (next) setTotals(next);
+        if (name === "checkout.loaded") {
+          setPhase("ready");
+          setError("");
+        }
+        if (next && pendingCode.current) {
+          if (next.discountCode?.toUpperCase() === pendingCode.current) {
+            appliedCode.current = next.discountCode;
+            settlePromo(`Code ${next.discountCode} applied.`);
+          } else if (name !== "checkout.loaded") {
+            settlePromo("That code does not work for this order.");
+          }
+        }
+        if (name === "checkout.discount.removed") appliedCode.current = null;
+        if (name === "checkout.error") {
+          if (pendingCode.current) {
+            settlePromo(eventError(ev, "That code does not work for this order."));
+          } else {
+            setError(eventError(ev, "The payment form could not open. Please try again."));
+            setPhase((p) => (p === "loading" ? "error" : p));
+          }
+        }
+        if (name === "checkout.payment.failed") {
+          setError(
+            eventError(ev, "The payment did not go through. Nothing was charged; please try again."),
+          );
+        }
+        if (name === "checkout.completed") {
+          setPhase("done");
+          // Paddle shows its own thank-you inside the frame; then our page confirms the plan.
+          setTimeout(() => {
+            window.location.assign(successPath);
+          }, 1200);
+        }
+      }),
+    [successPath],
+  );
+
+  // Open Paddle's form for this plan or top-up (again when the plan or the learner changes).
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      setPhase("signin");
+      return;
+    }
+    if (!item || !packReady) return;
+    let cancelled = false;
+    (async () => {
+      setPhase("loading");
+      setError("");
+      setTotals(null);
+      setSwitchDue(null);
+      setSamePlan(false);
+      appliedCode.current = null;
+      openPrice.current = null;
+      try {
+        const res = await getPrice({
+          data: { kind: item.kind, slug: item.slug, billing, environment: env },
+        });
+        if (cancelled) return;
+        if (!res.ok) {
+          setError(res.error);
+          setPhase("error");
+          return;
+        }
+        if (item.kind === "plan" && res.currentPlan !== null) {
+          setCurrentPlan(res.currentPlan);
+          setPhase("switch");
+          const preview = await changePlan({
+            data: { planSlug: item.slug, environment: env, preview: true },
+          });
+          if (cancelled) return;
+          if (!preview.ok) setError(preview.error);
+          else if (preview.samePlan) setSamePlan(true);
+          else setSwitchDue({ cents: preview.dueTodayCents, currency: preview.currency });
+          return;
+        }
+        setCurrentPlan(null);
+        await initializePaddle(res.environment);
+        if (cancelled) return;
+        try {
+          window.Paddle.Checkout.close();
+        } catch {
+          /* nothing open */
+        }
+        const frame = document.getElementsByClassName(FRAME)[0] as HTMLElement | undefined;
+        if (!frame) throw new Error("Please refresh the page to open the payment form.");
+        frame.innerHTML = "";
+        openPrice.current = res.paddlePriceId;
+        window.Paddle.Checkout.open({
+          items: [
+            { priceId: res.paddlePriceId, quantity: item.kind === "pack" ? stepsRef.current : 1 },
+          ],
+          ...(user.email ? { customer: { email: user.email } } : {}),
+          customData:
+            item.kind === "plan"
+              ? { userId: user.id, planSlug: item.slug }
+              : { userId: user.id, packSlug: item.slug },
+          settings: {
+            displayMode: "inline",
+            variant: "one-page",
+            frameTarget: FRAME,
+            frameInitialHeight: 450,
+            frameStyle: "width:100%; min-width:286px; background-color:transparent; border:none;",
+            allowLogout: false,
+            showAddDiscounts: false,
+          },
+        });
+      } catch (err) {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : "The payment form could not open.");
+        setPhase("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, user?.id, itemKey, packReady, billing, env, attempt]);
+
+  // Close Paddle's form when the learner leaves the page.
+  useEffect(
+    () => () => {
+      try {
+        window.Paddle?.Checkout?.close?.();
+      } catch {
+        /* nothing open */
+      }
+    },
+    [],
+  );
+
+  /** Sends the current item, quantity and code to the open form. */
+  const updateOpenCheckout = (discountCode: string | null) => {
+    if (!openPrice.current || phase !== "ready") return false;
+    window.Paddle.Checkout.updateCheckout({
+      items: [{ priceId: openPrice.current, quantity: pack ? stepsRef.current : 1 }],
+      discountCode,
+    });
+    return true;
+  };
+
+  // A top-up's − / + changes the open form's quantity.
+  useEffect(() => {
+    if (pack) updateOpenCheckout(appliedCode.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [steps]);
+
+  const applyPromo = () => {
+    const code = promo.trim().toUpperCase();
+    if (!code) return;
+    if (!user) return signIn();
+    if (phase !== "ready") {
+      setPromoNote("Wait for the payment form to open, then apply the code.");
+      return;
+    }
+    pendingCode.current = code;
+    setPromoNote("Checking the code…");
+    if (pendingTimer.current) clearTimeout(pendingTimer.current);
+    pendingTimer.current = setTimeout(
+      () => settlePromo("That code does not work for this order."),
+      8000,
+    );
+    updateOpenCheckout(code);
+  };
+
+  const removePromo = () => {
+    setPromoOpen(false);
+    setPromo("");
+    setPromoNote("");
+    pendingCode.current = null;
+    if (appliedCode.current) {
+      appliedCode.current = null;
+      updateOpenCheckout(null);
+    }
+  };
+
+  const confirmSwitch = async () => {
+    if (!plan) return;
+    setSwitching(true);
+    setError("");
+    try {
+      const res = await changePlan({
+        data: { planSlug: plan.slug, environment: env, preview: false },
+      });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      window.location.assign(`/checkout/success?plan=${plan.slug}`);
+    } catch {
+      setError("Your plan did not change. Please try again.");
+    } finally {
+      setSwitching(false);
+    }
+  };
 
   const signIn = () =>
     navigate({
@@ -158,16 +377,12 @@ export function CheckoutDesign({
   const choose = (next: string) =>
     navigate({
       to: "/checkout",
-      search: { plan: next, billing: "three_months" } as never,
+      search: { plan: next, billing } as never,
       replace: true,
     });
 
-  const pay = (event?: FormEvent) => {
-    event?.preventDefault();
-    if (!authLoading && !user) return signIn();
-    if (notSubscribed) return;
-    setNote(SOON);
-  };
+  const currentName =
+    (currentPlan && (data ?? []).find((p) => p.slug === currentPlan)?.name) || "your plan";
 
   const minutes = plan ? Math.round(plan.free_talk_seconds / 60) : 0;
   const groq =
@@ -175,67 +390,80 @@ export function CheckoutDesign({
       ? "Unlimited"
       : plan.max_groq_requests.toLocaleString("en-US");
 
-  // Subtotal, promotion code, tax and total: the same for a plan and a top-up.
-  const orderLines = (total: string) => (
-    <div className="co-lines">
-      <div className="co-line">
-        <span>Subtotal</span>
-        <span>{total}</span>
-      </div>
-      {promoOpen ? (
-        <div className="co-promo">
-          <input
-            value={promo}
-            onChange={(e) => setPromo(e.target.value.toUpperCase())}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") setPromoNote("Codes work once payments open.");
-            }}
-            placeholder="Promotion code"
-            aria-label="Promotion code"
-            maxLength={32}
-            autoFocus
-          />
-          <button
-            type="button"
-            className="co-promo-apply"
-            disabled={!promo.trim()}
-            onClick={() => setPromoNote("Codes work once payments open.")}
-          >
-            Apply
-          </button>
-          <button
-            type="button"
-            className="co-promo-x"
-            aria-label="Close promotion code"
-            onClick={() => {
-              setPromoOpen(false);
-              setPromo("");
-              setPromoNote("");
-            }}
-          >
-            <X size={16} />
-          </button>
+  // Subtotal, promotion code, tax and total: the same for a plan and a top-up. Paddle's figures
+  // once its form is open (tax depends on the buyer's country), our list price before that.
+  const orderLines = (listTotal: string) => {
+    const t = phase === "ready" || phase === "done" ? totals : null;
+    return (
+      <div className="co-lines">
+        <div className="co-line">
+          <span>Subtotal</span>
+          <span>{t ? amount(t.subtotal, t.currency) : listTotal}</span>
         </div>
-      ) : (
-        <button type="button" className="co-promo-open" onClick={() => setPromoOpen(true)}>
-          Add promotion code
-        </button>
-      )}
-      {promoNote && (
-        <p className="co-promo-note" role="status">
-          {promoNote}
-        </p>
-      )}
-      <div className="co-line co-muted">
-        <span>Tax</span>
-        <span>{money(0, currency)}</span>
+        {t && t.discount > 0 && (
+          <div className="co-line">
+            <span>Discount{t.discountCode ? ` (${t.discountCode})` : ""}</span>
+            <span>{amount(-t.discount, t.currency)}</span>
+          </div>
+        )}
+        {phase !== "switch" &&
+          (promoOpen ? (
+            <div className="co-promo">
+              <input
+                value={promo}
+                onChange={(e) => setPromo(e.target.value.toUpperCase())}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") applyPromo();
+                }}
+                placeholder="Promotion code"
+                aria-label="Promotion code"
+                maxLength={32}
+                autoFocus
+              />
+              <button
+                type="button"
+                className="co-promo-apply"
+                disabled={!promo.trim() || Boolean(pendingCode.current)}
+                onClick={applyPromo}
+              >
+                Apply
+              </button>
+              <button
+                type="button"
+                className="co-promo-x"
+                aria-label="Remove promotion code"
+                onClick={removePromo}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="co-promo-open" onClick={() => setPromoOpen(true)}>
+              Add promotion code
+            </button>
+          ))}
+        {promoNote && (
+          <p className="co-promo-note" role="status">
+            {promoNote}
+          </p>
+        )}
+        <div className="co-line co-muted">
+          <span>Tax</span>
+          <span>{t ? amount(t.tax, t.currency) : "Worked out at payment"}</span>
+        </div>
+        <div className="co-line co-total">
+          <span>Total due today</span>
+          <span>
+            {phase === "switch" && switchDue
+              ? money(switchDue.cents, switchDue.currency)
+              : t
+                ? amount(t.total, t.currency)
+                : listTotal}
+          </span>
+        </div>
       </div>
-      <div className="co-line co-total">
-        <span>Total due today</span>
-        <span>{total}</span>
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="co">
@@ -431,26 +659,15 @@ export function CheckoutDesign({
 
       {/* ------------------------------------------------------------ the form, white */}
       <section className="co-pay">
-        <form className="co-pay-in" onSubmit={pay} noValidate autoComplete="off">
+        <div className="co-pay-in">
           {notSubscribed && (
             <p className="co-only" role="note">
               Top-ups are for subscribers. <Link to="/pricing">Choose a plan</Link> first, then come
               back for more Emith requests.
             </p>
           )}
-          <div className="co-express">
-            <button type="button" className="co-apple" onClick={() => pay()}>
-              Apple&nbsp;Pay
-            </button>
-            <button type="button" className="co-paypal" onClick={() => pay()}>
-              PayPal
-            </button>
-          </div>
-          <p className="co-or">
-            <span>OR</span>
-          </p>
 
-          <h2 className="co-h">Contact information</h2>
+          <h2 className="co-h co-h-first">Contact information</h2>
           <div className="co-email">
             <span>Email</span>
             {user?.email ? (
@@ -462,165 +679,80 @@ export function CheckoutDesign({
             )}
           </div>
 
-          <h2 className="co-h">Payment method</h2>
-          <div className="co-methods">
-            <Method
-              id="card"
-              current={method}
-              onPick={setMethod}
-              icon={<CreditCard size={18} />}
-              label="Card"
-            >
-              <label className="co-label" htmlFor="co-number">
-                Card information
-              </label>
-              <div className="co-group">
-                <div className="co-cell co-cell-full">
-                  <input
-                    id="co-number"
-                    inputMode="numeric"
-                    placeholder="1234 1234 1234 1234"
-                    value={number}
-                    onChange={(e) => setNumber(cardNumber(e.target.value))}
-                  />
-                  <span className="co-brands" aria-hidden="true">
-                    {BRANDS.map((b) => (
-                      <span
-                        key={b.id}
-                        className={`co-chip co-chip-${b.id}`}
-                        data-dim={brand && brand !== b.id ? "on" : undefined}
-                      >
-                        {b.label}
-                      </span>
-                    ))}
-                  </span>
-                </div>
-                <div className="co-cell">
-                  <input
-                    inputMode="numeric"
-                    placeholder="MM / YY"
-                    aria-label="Expiry date"
-                    value={exp}
-                    onChange={(e) => setExp(expiry(e.target.value))}
-                  />
-                </div>
-                <div className="co-cell">
-                  <input
-                    inputMode="numeric"
-                    placeholder="CVC"
-                    aria-label="Security code"
-                    value={cvc}
-                    onChange={(e) => setCvc(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                  />
-                  <span className="co-cvc" aria-hidden="true">
-                    123
-                  </span>
-                </div>
-              </div>
-
-              <label className="co-label" htmlFor="co-name">
-                Cardholder name
-              </label>
-              <input id="co-name" className="co-input" placeholder="Full name on card" />
-
-              <label className="co-label" htmlFor="co-country">
-                Billing address
-              </label>
-              <div className="co-group">
-                <div className="co-cell co-cell-full">
-                  <select
-                    id="co-country"
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
+          {phase === "switch" ? (
+            <div className="co-switch">
+              <h2 className="co-h">Change your plan</h2>
+              {samePlan ? (
+                <p className="co-note">
+                  You are already on {plan?.name}.{" "}
+                  <Link to="/settings" search={{ section: "plan" } as never}>
+                    See your plan
+                  </Link>
+                  .
+                </p>
+              ) : (
+                <>
+                  <p className="co-switch-text">
+                    You already pay for {currentName}. We move that subscription to {plan?.name}{" "}
+                    instead of starting a second one, using the card you already gave Paddle.
+                  </p>
+                  <p className="co-switch-text">
+                    {switchDue
+                      ? switchDue.cents > 0
+                        ? `Due today: ${money(switchDue.cents, switchDue.currency)} for the rest of this month. Then ${price} every month.`
+                        : `Nothing is due today; the rest of this month counts toward ${plan?.name}. Then ${price} every month.`
+                      : error
+                        ? ""
+                        : "Working out what is due today…"}
+                  </p>
+                  <button
+                    type="button"
+                    className="co-paybtn"
+                    disabled={!switchDue || switching}
+                    onClick={() => void confirmSwitch()}
                   >
-                    {COUNTRIES.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={18} className="co-select-icon" aria-hidden="true" />
-                </div>
-                <div className="co-cell co-cell-full">
-                  <input placeholder="Address line 1" aria-label="Address line 1" />
-                </div>
-                <div className="co-cell co-cell-full">
-                  <input placeholder="Address line 2" aria-label="Address line 2, optional" />
-                  <span className="co-optional">Optional</span>
-                </div>
-                <div className="co-cell">
-                  <input placeholder="City" aria-label="City" />
-                </div>
-                <div className="co-cell">
-                  <input placeholder="Postal code" aria-label="Postal code" />
-                </div>
-              </div>
-
-              <label className="co-check">
-                <input type="checkbox" />
-                <span>Save my payment information for future purchases</span>
-              </label>
-            </Method>
-            <Method
-              id="apple"
-              current={method}
-              onPick={setMethod}
-              icon={<span className="co-mark">Pay</span>}
-              label="Apple Pay"
-            >
-              <p className="co-method-note">
-                You confirm with Face ID or Touch ID after you press Pay.
-              </p>
-            </Method>
-            <Method
-              id="paypal"
-              current={method}
-              onPick={setMethod}
-              icon={<span className="co-mark co-mark-pp">P</span>}
-              label="PayPal"
-            >
-              <p className="co-method-note">PayPal opens to finish, then you come back here.</p>
-            </Method>
-          </div>
-
-          <div className="co-phone">
-            <label className="co-label" htmlFor="co-phone">
-              Phone number
-            </label>
-            <div className="co-phone-field">
-              <span className="co-flag" aria-hidden="true">
-                {place.flag}
-              </span>
-              <input
-                id="co-phone"
-                type="tel"
-                inputMode="tel"
-                placeholder={place.phone}
-                aria-describedby="co-phone-opt"
-              />
-              <span id="co-phone-opt" className="co-optional">
-                Optional
-              </span>
+                    {switching ? <Loader2 size={17} className="co-spin" /> : null}
+                    Switch to {plan ? shortName(plan.name) : ""}
+                  </button>
+                </>
+              )}
             </div>
-          </div>
+          ) : (
+            <>
+              <h2 className="co-h">Payment</h2>
+              {phase === "signin" && !authLoading && (
+                <p className="co-note">Sign in first, then the secure payment form opens here.</p>
+              )}
+              {phase === "loading" && (
+                <p className="co-frame-wait" role="status">
+                  <Loader2 size={18} className="co-spin" /> Opening the secure payment form…
+                </p>
+              )}
+              {/* Paddle draws its form here: card, Apple Pay, Google Pay or PayPal. */}
+              <div className={`${FRAME} co-frame`} data-phase={phase} />
+            </>
+          )}
+
+          {error && (
+            <div className="co-note co-note-error" role="alert">
+              <p>{error}</p>
+              {phase === "error" && (
+                <button
+                  type="button"
+                  className="co-retry"
+                  onClick={() => setAttempt((n) => n + 1)}
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+          )}
 
           <p className="co-legal">
             {pack
               ? "By paying, you authorise Uzywa to charge you once for this top-up. It does not renew; buy again whenever you like."
-              : "By subscribing, you authorise Uzywa to charge you according to the terms until you cancel."}
+              : "By subscribing, you authorise Uzywa to charge you every month until you cancel. Cancel any time in Settings."}
           </p>
-
-          <button type="submit" className="co-paybtn" disabled={notSubscribed}>
-            <LockKeyhole size={17} />{" "}
-            {pack
-              ? `Pay ${order ? money(order.price_cents, order.currency) : ""}`
-              : "Pay and subscribe"}
-          </button>
-          {note && (
-            <p className="co-note" role="status">
-              {note}
-            </p>
-          )}
 
           <p className="co-mor">
             Our order process is conducted by our online reseller Paddle.com, the Merchant of Record
@@ -628,42 +760,8 @@ export function CheckoutDesign({
             <Link to="/privacy-policy">Privacy notice</Link> and{" "}
             <Link to="/refund-policy">Refund policy</Link>.
           </p>
-        </form>
+        </div>
       </section>
-    </div>
-  );
-}
-
-function Method<T extends string>({
-  id,
-  current,
-  onPick,
-  icon,
-  label,
-  children,
-}: {
-  id: T;
-  current: T;
-  onPick: (id: T) => void;
-  icon: ReactNode;
-  label: string;
-  children: ReactNode;
-}) {
-  const open = current === id;
-  return (
-    <div className="co-method" data-open={open ? "on" : undefined}>
-      <label className="co-method-head">
-        <input
-          type="radio"
-          name="co-method"
-          className="co-radio"
-          checked={open}
-          onChange={() => onPick(id)}
-        />
-        <span className="co-method-icon">{icon}</span>
-        {label}
-      </label>
-      {open && <div className="co-method-body">{children}</div>}
     </div>
   );
 }

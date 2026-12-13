@@ -39,8 +39,11 @@ async function planForPrice(priceId?: string | null, planSlug?: string | null) {
       `paddle_price_monthly.eq.${priceId},paddle_price_yearly.eq.${priceId},paddle_price_once.eq.${priceId}`,
     )
     .maybeSingle();
+  // The price is what was paid, so it decides the plan. A different slug in the checkout's
+  // custom data (sent by the browser) is only logged: refusing would leave a paying learner on the
+  // free plan while Paddle retries the event.
   if (data && planSlug && data.slug !== planSlug)
-    throw new Error("Payment price does not match the requested plan");
+    console.warn(`Payment for ${data.slug} arrived with custom plan ${planSlug}; using the price.`);
   return data as Record<string, any> | null;
 }
 

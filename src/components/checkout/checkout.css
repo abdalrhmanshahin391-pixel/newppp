@@ -909,3 +909,69 @@
   color: var(--co-dark-muted);
   font-size: 13px;
 }
+
+/* ------------------------------------------------------------ Paddle's inline form */
+.co .co-h-first {
+  margin-top: 0;
+}
+/* Paddle draws its own iframe here; it sizes itself as its content grows. */
+.co-frame {
+  min-height: 0;
+}
+.co-frame[data-phase="error"],
+.co-frame[data-phase="signin"] {
+  display: none;
+}
+.co-frame-wait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 120px;
+  justify-content: center;
+  color: var(--co-muted);
+  font-size: 15px;
+}
+.co-spin {
+  animation: co-spin 0.9s linear infinite;
+}
+@keyframes co-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .co-spin {
+    animation: none;
+  }
+}
+.co-note-error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+.co-note-error p {
+  margin: 0;
+}
+.co-retry {
+  margin-top: 10px;
+  padding: 8px 16px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.co-retry:focus-visible {
+  outline: 2px solid #3c82f6;
+  outline-offset: 3px;
+}
+.co-switch-text {
+  margin: 0 0 14px;
+  color: #3f3f46;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.co-switch .co-paybtn {
+  margin-top: 8px;
+}
