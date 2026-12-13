@@ -38,7 +38,8 @@ def check_answer(text: str) -> list[str]:
         problems.append(f"{len(odd)} lines outside the sheet's shapes")
     if len(lines) > 14:
         problems.append(f"sheet has {len(lines)} lines")
-    if re.search(r"[؟?]\s*$", text.strip()) and "| " not in text.strip().splitlines()[-1]:
+    last = text.strip().splitlines()[-1].strip() if text.strip() else ""
+    if re.search(r"[؟?]\s*$", last) and not last.startswith(("=", "|", "- ")):
         problems.append("ends with a question")
     return problems
 
