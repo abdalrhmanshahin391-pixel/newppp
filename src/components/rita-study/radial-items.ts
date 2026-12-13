@@ -7,15 +7,14 @@ import {
   Lightbulb,
   Layers,
   ListChecks,
+  ListOrdered,
   Languages,
   ListTree,
   MessageCircleQuestion,
-  MessagesSquare,
   Mic,
   Undo2,
   RotateCcw,
   Sparkles,
-  UserRound,
   Volume2,
   Zap,
   type LucideIcon,
@@ -56,8 +55,7 @@ const ICONS: Record<StudyAction, LucideIcon> = {
   make_mcq: ListChecks,
   report: AlertTriangle,
   gist: Zap,
-  make_mine: UserRound,
-  real_use: MessagesSquare,
+  each_word: ListOrdered,
 };
 
 /** Short names for the ring (the full wording is still used for Uzywa's requests). */
@@ -73,9 +71,8 @@ const SHORT: Partial<Record<StudyAction, string>> = {
   make_cards: "فلاش كاردز",
   make_mcq: "تمارين",
   summarize_section: "لخّص القسم",
-  gist: "الزبدة",
-  make_mine: "قولها عن حالك",
-  real_use: "موقف حقيقي",
+  gist: "فهّمني",
+  each_word: "كلمة كلمة",
 };
 
 /**
@@ -95,9 +92,9 @@ export const RING_ACTIONS: StudyAction[] = [
 
 /**
  * The lessons' wheel (Dec 2026, for a learner studying alone): the same first four slices in the
- * same places (the whiteboard, meaning and pronunciation, flashcards, practice), then four quick
- * helpers that answer in one tap: the gist, a real-life dialogue, a pattern to say it about
- * yourself, and the section's summary.
+ * same places (the whiteboard, meaning and pronunciation, flashcards, practice), then two quick
+ * helpers that answer in one tap ("explain it to me" in four lines, every word with its meaning)
+ * and the section's summary. Nothing else, so a learner studying alone never has to choose.
  */
 export const LESSON_RING_ACTIONS: StudyAction[] = [
   "explain",
@@ -105,8 +102,7 @@ export const LESSON_RING_ACTIONS: StudyAction[] = [
   "make_cards",
   "make_mcq",
   "gist",
-  "real_use",
-  "make_mine",
+  "each_word",
   "summarize_section",
 ];
 
@@ -122,8 +118,7 @@ export const WHEEL_COLORS: Partial<Record<StudyAction, string>> = {
   word_by_word: "95 214 255",
   common_mistake: "255 138 122",
   gist: "126 224 143",
-  real_use: "255 143 200",
-  make_mine: "95 214 255",
+  each_word: "95 214 255",
   summarize_section: "255 138 122",
 };
 
@@ -137,8 +132,7 @@ export const WHEEL_REASONS: Partial<Record<StudyAction, string>> = {
   make_cards: "حدّد جزء عشان نجهّز البطاقات",
   make_mcq: "حدّد جزء عشان نجهّز التمارين",
   gist: "حدّد كلمة أو جملة أو قاعدة من الدرس",
-  real_use: "حدّد كلمة أو جملة عشان نوريك متى بتنقال",
-  make_mine: "حدّد جملة كاملة عشان نعملها قالب عن حالك",
+  each_word: "حدّد جملة أو عبارة بالألماني عشان نترجم كل كلمة فيها",
   summarize_section: "حدّد أي جزء من القسم عشان نلخّصه",
 };
 

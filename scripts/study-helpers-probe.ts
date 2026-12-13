@@ -35,7 +35,7 @@ type Pick = {
   actions: StudyAction[];
 };
 
-const HELPERS: StudyAction[] = ["gist", "real_use", "make_mine"];
+const HELPERS: StudyAction[] = ["gist", "each_word"];
 
 const PICKS: Pick[] = [
   { lesson: "A1-U01-S1", text: "Ich heiße Sara und ich komme aus Jordanien.", actions: HELPERS },

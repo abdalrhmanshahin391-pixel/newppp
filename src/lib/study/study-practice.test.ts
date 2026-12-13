@@ -198,8 +198,7 @@ test("the wheel keeps its eight slices in fixed places, practice disabled for un
     "make_cards",
     "make_mcq",
     "gist",
-    "real_use",
-    "make_mine",
+    "each_word",
     "summarize_section",
   ];
   for (const kind of [

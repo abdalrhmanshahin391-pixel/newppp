@@ -344,7 +344,6 @@ export function StudyPage({
     [bridge, sections],
   );
 
-
   // The section in view becomes Uzywa's focus, and where the next visit starts.
   const onGuideLoad = useCallback(
     (doc: Document) => {
@@ -433,9 +432,9 @@ export function StudyPage({
           // No call on the lesson page (Dec 2026): nothing that needs the learner's voice.
           !ACTION_INFO[action].voiceOnly &&
           (action !== "meaning" ||
-          (Boolean(selection && /[A-Za-zÀ-ÿ]/.test(selection.exact)) &&
-            (selection?.exact.length ?? 0) <= MAX_PHRASE_CHARS &&
-            selected.kind !== "table_cells")),
+            (Boolean(selection && /[A-Za-zÀ-ÿ]/.test(selection.exact)) &&
+              (selection?.exact.length ?? 0) <= MAX_PHRASE_CHARS &&
+              selected.kind !== "table_cells")),
       )
     : [];
   // The section's summary works from any selection inside a section, even a too big one: lost in
@@ -1029,7 +1028,7 @@ export function StudyPage({
             ringMode !== "main" || replySelection || !selected
               ? undefined
               : selected.kind === "word"
-                ? "لـ«قولها عن حالك»، حدّد جملة كاملة."
+                ? "لـ«كلمة كلمة»، حدّد الجملة كلها."
                 : selected.kind === "sentence"
                   ? "للمعنى والنطق، حدّد كلمة أو عبارة قصيرة داخل الجملة."
                   : selected.kind === "phrase"

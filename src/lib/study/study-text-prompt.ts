@@ -4,17 +4,15 @@ import { ASSISTANT_IDENTITY_PROMPT } from "../brand.ts";
 import { SHEET_MARKER } from "../rita-sheet.ts";
 import type { StudyAction } from "./study-actions.ts";
 
-type Helper = "gist" | "make_mine" | "real_use" | "summarize_section";
+type Helper = "gist" | "each_word" | "summarize_section";
 
 /** What each quick helper is for; the exact shape comes with each request (see helperSkeleton). */
 function helperTask(action: Helper): string {
   switch (action) {
     case "gist":
-      return "Make the selected part clear in seconds: what it means as a whole, and only what is true of the selected words themselves.";
-    case "make_mine":
-      return "Turn the selection into a ready pattern the learner can say about themselves right now, changing only the blank.";
-    case "real_use":
-      return "Show when and how the selection is said in real life, as a tiny dialogue of two people taking turns.";
+      return "Explain the selected part so a lost beginner gets it at a glance: what it means, when it is said, and how to say it about yourself. Only what is true of the selected words themselves.";
+    case "each_word":
+      return "Give the meaning of every word of the selection, one by one in order, as the words mean them in this sentence.";
     case "summarize_section":
       return "Summarize this section for a total beginner who got lost in it.";
   }
@@ -23,33 +21,27 @@ function helperTask(action: Helper): string {
 const WORDS = {
   ar: {
     means: "يعني:",
-    words: "الكلمات",
+    word: "الكلمة",
     meaning: "المعنى",
-    who: "مين",
     sentence: "الجملة",
-    said: "بتنقال لما",
-    blank: "بدّل الفراغ بمعلوماتك.",
-    fixed: "هاي بتنقال دايمًا هيك، ما فيها إشي يتبدّل.",
     teaches: "هاد القسم بعلّمك",
+    together: "مع بعض",
   },
   en: {
     means: "It means:",
-    words: "Words",
+    word: "Word",
     meaning: "Meaning",
-    who: "Who",
     sentence: "Sentence",
-    said: "You say it when",
-    blank: "Change only the blank.",
-    fixed: "This is always said like this; nothing in it changes.",
     teaches: "This section teaches you",
+    together: "together",
   },
 };
 
 /**
  * The exact answer shape for one quick helper and one selection. The model follows a skeleton far
- * better than conditions, so the code picks the shape from the selection (a word, a set phrase, a
+ * better than conditions, so the code picks the shape from the selection (a word, a phrase or
  * sentence, a rule) and the model only fills the <...> parts. It goes in the user message, so the
- * system prompt of each action stays the same and cached.
+ * system prompt of each action stays the same and cached. Every answer fits a phone screen.
  */
 export function helperSkeleton(
   action: StudyAction,
@@ -58,53 +50,41 @@ export function helperSkeleton(
   en: boolean,
 ): string {
   const w = en ? WORDS.en : WORDS.ar;
-  const words = quote.trim().split(/\s+/).length;
-  const target = ["word", "phrase", "sentence", "table_cells"].includes(kind);
+  const target = ["phrase", "sentence", "table_cells", "multi_block"].includes(kind);
   const question = /[?؟]\s*$/.test(quote.trim());
   switch (action) {
     case "gist":
-      if (target && words >= 5)
+      if (kind === "word")
+        return `${w.means} <what the word means here, in a few words>
+${SHEET_MARKER}
+- <when people use it, in a few words>
+= <one sentence from the context that contains it, copied, the word in **bold**> — <its meaning>
+(Nothing else.)`;
+      if (target)
         return `${w.means} <what the whole selection means, one short sentence>
 ${SHEET_MARKER}
-| ${w.words} | ${w.meaning} |
-| <first chunk, copied, 2+ words> | <its meaning> |
-| <next chunk> | <its meaning> |
-(2 to 4 chunk rows in the original order. A fixed expression such as a greeting or "how are you" stays whole in one row. Nothing after the table.)`;
-      if (target)
-        return `${w.means} <what the selection means as a whole, one short sentence>
-${SHEET_MARKER}
-- <what it is for, in one short line>
-= <one sentence from the context that contains it, copied> — <its meaning>
-(No table: it is too short to cut into pieces.)`;
+- <when people say it, in a few words>
+= <${question ? "its usual answer from the context" : "the selection"} as a pattern to say about yourself: the part a person changes written as ___, the rest in **bold**> — <its meaning with the same ___>
+= <that pattern filled with an Arab name or place (Ahmad, Lina; Jordanien, Amman, Irbid)> — <its meaning>
+(Nothing else. If nothing in it can change, replace the two "= " lines with one: ${question ? "its usual answer from the context" : "the selection, copied"} — <its meaning>.)`;
       return `${w.means} <the idea in one short sentence>
 ${SHEET_MARKER}
 - <the idea in the simplest words>
-- <a second point, only if the selection really has one>
 = <one example sentence copied from the context> — <its meaning>
-(No table.)`;
-    case "make_mine":
-      return `${w.blank}
+(Nothing else.)`;
+    case "each_word":
+      return `${w.means} <what the whole selection means, one short sentence>
 ${SHEET_MARKER}
-${question ? "= <the question, copied> — <its meaning>\n" : ""}= <${question ? "the usual answer to it, from the context" : "the selection"}, with the part a person changes written as ___ and the rest in **bold**> — <its meaning with the same ___>
-- ___ = <what goes there: a name, a country, a city...>
-= <the same pattern in the language being learned, filled with an Arab name or place (Ahmad, Lina, Omar; Jordanien, Amman, Irbid)> — <its meaning>
-= <the pattern in the language being learned, filled again with other ones> — <its meaning>
-(No table. If nothing in it can ever change, write instead: first line "${w.fixed}", the marker, then "= <it, copied> — <meaning>" and "= <its usual answer from the context> — <meaning>".)`;
-    case "real_use":
-      return `${w.said} <who says it, to whom, where, in a few words>.
-${SHEET_MARKER}
-| ${w.who} | ${w.sentence} | ${w.meaning} |
-| <name> | <one sentence in the language being learned, nothing else> | <its meaning, a real translation> |
-(3 or 4 rows: two named people (Arab names or names from the lesson) taking turns, so the person in a row is never the one in the row before; the other person answers what was said; each row a different sentence, taken from the context, never a sentence with words the context does not have; the selection used at least once. The ${w.sentence} cell has no notes, dashes or translation. Nothing after the table except at most one "! " line when the context says the choice depends on the situation.)`;
+| ${w.word} | ${w.meaning} |
+| <first word, copied without punctuation> | <what it means in this sentence> |
+| <next word> | <its meaning> |
+(One row per word, in the original order, every word of the selection. A fixed expression whose words mean something else together (a greeting, "how are you", a name with Herr or Frau) stays whole in ONE row, its meaning followed by "(${w.together})". At most 12 rows: for a longer selection, group neighbouring words. Nothing after the table.)`;
     case "summarize_section":
       return `${w.teaches} <the main thing, in a few words>.
 ${SHEET_MARKER}
-- <thing to remember>
-- <thing to remember>
-- <a third one only if needed>
 | ${w.sentence} | ${w.meaning} |
 | <a full sentence from this section, copied without the guide's notes or dashes> | <its meaning> |
-(3 to 5 rows of full sentences, never a lone name or word. At most one "! " line, only for a trap the section itself names.)`;
+(Exactly 3 rows: the 3 most useful full sentences of this section, never a lone name or word, never a sentence the section does not have. Nothing else.)`;
     default:
       return "";
   }
@@ -126,12 +106,11 @@ export const TEXT_ACTIONS: Partial<Record<StudyAction, string>> = {
     "Show exactly ONE possible learner mistake directly tied to the selected rule and supplied guide context. Use three short labelled lines in the explanation language: Wrong (الغلط), Correct (الصح), Why (السبب). Give one minimal incorrect/correct pair differing only in the target mistake and one simple sentence explaining the correction. This is a preventive example: never claim the learner or selected guide text made the mistake. Do not list alternatives or add another error. If the supplied context does not support a clear mistake and correction, say so briefly instead of inventing one. No quiz, fill-in-the-blank, follow-up question, or request to explain back.",
   summarize_section: helperTask("summarize_section"),
   gist: helperTask("gist"),
-  make_mine: helperTask("make_mine"),
-  real_use: helperTask("real_use"),
+  each_word: helperTask("each_word"),
 };
 
 /** Actions answered as a short sentence and a tidy sheet (see rita-sheet.ts). */
-const SHEET_ACTIONS: StudyAction[] = ["gist", "make_mine", "real_use", "summarize_section"];
+const SHEET_ACTIONS: StudyAction[] = ["gist", "each_word", "summarize_section"];
 
 /** The lesson wheel's quick helpers are for a learner studying alone, who must not get lost. */
 const BEGINNER_RULES = `- The learner is a total beginner studying alone. Use the easiest everyday words and very short lines. No grammar terms; if one is unavoidable, explain it in three words.
@@ -188,11 +167,7 @@ export function textRequest(input: {
 }
 
 const HEADS: Partial<Record<StudyAction, { ar: string[]; en: string[] }>> = {
-  gist: { ar: [WORDS.ar.words, WORDS.ar.meaning], en: [WORDS.en.words, WORDS.en.meaning] },
-  real_use: {
-    ar: [WORDS.ar.who, WORDS.ar.sentence, WORDS.ar.meaning],
-    en: [WORDS.en.who, WORDS.en.sentence, WORDS.en.meaning],
-  },
+  each_word: { ar: [WORDS.ar.word, WORDS.ar.meaning], en: [WORDS.en.word, WORDS.en.meaning] },
   summarize_section: {
     ar: [WORDS.ar.sentence, WORDS.ar.meaning],
     en: [WORDS.en.sentence, WORDS.en.meaning],
@@ -240,8 +215,7 @@ export function tidyHelperAnswer(action: StudyAction, text: string, en: boolean)
       }
     }
     if (heads && row.length === heads.length) {
-      const at = action === "real_use" ? 1 : 0;
-      row[at] = row[at].split(/\s+—(\s|$)/)[0].trim();
+      row[0] = row[0].split(/\s+—(\s|$)/)[0].trim();
       if (action === "summarize_section" && row[0].split(/\s+/).length < 3) continue;
       out.push(`| ${row.join(" | ")} |`);
     } else out.push(line);
