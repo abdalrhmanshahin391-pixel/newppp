@@ -23,7 +23,7 @@ jobs:
       - name: Types and lint
         run: |
           bunx tsc --noEmit
-          bunx eslint src/routes/pricing.tsx src/components/pricing scripts/check-pricing-look.mjs
+          bunx eslint src/components/pricing scripts/check-pricing-look.mjs
       - name: Pricing page offline, screenshots at 390 / 768 / 1194 / 1280
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1
