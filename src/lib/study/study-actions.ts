@@ -28,6 +28,10 @@ export const RITA_ACTIONS = [
   "summarize_section",
   // A part of Uzywa's own answer, explained as to a complete beginner (selected on the left).
   "explain_reply",
+  // The lesson wheel's two quick helpers for a learner studying alone (Dec 2026): "explain it to
+  // me" in four lines, and every word of the selection with its meaning.
+  "gist",
+  "each_word",
 ] as const;
 export type RitaAction = (typeof RITA_ACTIONS)[number];
 
@@ -62,6 +66,8 @@ export const ACTION_INFO: Record<StudyAction, ActionInfo> = {
   common_mistake: { label: "انتبه للغلطة", primary: false, group: "explain" },
   summarize_section: { label: "لخّصلي القسم", primary: false, group: "explain" },
   explain_reply: { label: "اشرحلي ببساطة", primary: true, group: "explain" },
+  gist: { label: "فهّمني", primary: true, group: "explain" },
+  each_word: { label: "كلمة كلمة", primary: true, group: "explain" },
   make_cards: { label: "بطاقات", primary: true, group: "cards" },
   make_mcq: { label: "أسئلة اختيار", primary: true, group: "practice" },
   report: { label: "في غلط بالدرس؟", primary: false, group: "report" },
@@ -86,7 +92,11 @@ const AVAILABLE: Record<StudyAction, SelectionKind[]> = {
   word_by_word: ["phrase", "sentence"],
   why_form: ["word", "phrase"],
   common_mistake: ["phrase", "sentence", "rule", "table_cells", "arabic_only"],
+  // The lesson wheel offers it for any selection (see StudyPage): it summarizes the section.
   summarize_section: [],
+  gist: ALL_TEXT,
+  // A lone word is "meaning"'s job; a rule or an Arabic explanation has no words to translate.
+  each_word: ["phrase", "sentence", "table_cells", "multi_block"],
   // Only for a selection in Uzywa's answers, never for the guide (see reply-selection.ts).
   explain_reply: [],
   // A rule or an Arabic explanation is not a card (agreed with the owner): its examples are,

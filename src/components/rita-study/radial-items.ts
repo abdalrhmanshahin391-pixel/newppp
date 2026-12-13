@@ -7,6 +7,7 @@ import {
   Lightbulb,
   Layers,
   ListChecks,
+  ListOrdered,
   Languages,
   ListTree,
   MessageCircleQuestion,
@@ -15,6 +16,7 @@ import {
   RotateCcw,
   Sparkles,
   Volume2,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { ACTION_INFO, type SelectionKind, type StudyAction } from "@/lib/study/study-actions";
@@ -52,6 +54,8 @@ const ICONS: Record<StudyAction, LucideIcon> = {
   make_cards: Layers,
   make_mcq: ListChecks,
   report: AlertTriangle,
+  gist: Zap,
+  each_word: ListOrdered,
 };
 
 /** Short names for the ring (the full wording is still used for Uzywa's requests). */
@@ -67,10 +71,12 @@ const SHORT: Partial<Record<StudyAction, string>> = {
   make_cards: "فلاش كاردز",
   make_mcq: "تمارين",
   summarize_section: "لخّص القسم",
+  gist: "فهّمني",
+  each_word: "كلمة كلمة",
 };
 
 /**
- * The study wheel, the same in the lessons and the books: eight slices, each always in the same
+ * The study wheel of the books and the free conversation: eight slices, each always in the same
  * place (clockwise from the top) and the same colour, so the hand learns where each one is.
  */
 export const RING_ACTIONS: StudyAction[] = [
@@ -84,6 +90,22 @@ export const RING_ACTIONS: StudyAction[] = [
   "common_mistake",
 ];
 
+/**
+ * The lessons' wheel (Dec 2026, for a learner studying alone): the same first four slices in the
+ * same places (the whiteboard, meaning and pronunciation, flashcards, practice), then two quick
+ * helpers that answer in one tap ("explain it to me" in four lines, every word with its meaning)
+ * and the section's summary. Nothing else, so a learner studying alone never has to choose.
+ */
+export const LESSON_RING_ACTIONS: StudyAction[] = [
+  "explain",
+  "meaning",
+  "make_cards",
+  "make_mcq",
+  "gist",
+  "each_word",
+  "summarize_section",
+];
+
 /** Each slice's colour ("r g b"), bright enough on the wheel's dark navy. */
 export const WHEEL_COLORS: Partial<Record<StudyAction, string>> = {
   explain: "110 168 255",
@@ -95,6 +117,9 @@ export const WHEEL_COLORS: Partial<Record<StudyAction, string>> = {
   why_form: "255 143 200",
   word_by_word: "95 214 255",
   common_mistake: "255 138 122",
+  gist: "126 224 143",
+  each_word: "95 214 255",
+  summarize_section: "255 138 122",
 };
 
 /** Why a slice is dimmed (what to select instead), the same words in the lessons and books. */
@@ -106,6 +131,9 @@ export const WHEEL_REASONS: Partial<Record<StudyAction, string>> = {
   common_mistake: "حدّد قاعدة أو جملة عشان نعرض غلطة مرتبطة فيها",
   make_cards: "حدّد جزء عشان نجهّز البطاقات",
   make_mcq: "حدّد جزء عشان نجهّز التمارين",
+  gist: "حدّد كلمة أو جملة أو قاعدة من الدرس",
+  each_word: "حدّد جملة أو عبارة بالألماني عشان نترجم كل كلمة فيها",
+  summarize_section: "حدّد أي جزء من القسم عشان نلخّصه",
 };
 
 export function actionItem(action: StudyAction): RadialItem {
@@ -132,10 +160,10 @@ export const KIND_LABEL: Record<SelectionKind, string> = {
 /** Why the flashcards slice is dimmed for a rule or an explanation: say what to do instead. */
 export const RULE_NO_CARDS = "القواعد ما بتنعمل بطاقات. جرّب «تمارين»، أو حدّد جملة مثال لحالها";
 
-/** The wheel's eight slices; a slice that does not suit the selection stays, dimmed. */
+/** The lessons' eight slices; a slice that does not suit the selection stays, dimmed. */
 export function ringItems(options: { actions: StudyAction[]; kind?: SelectionKind }): RadialItem[] {
   const ruleLike = options.kind === "rule" || options.kind === "arabic_only";
-  return RING_ACTIONS.map((action) => ({
+  return LESSON_RING_ACTIONS.map((action) => ({
     ...actionItem(action),
     disabled: !options.actions.includes(action),
     disabledReason:
@@ -150,7 +178,7 @@ export function ringItems(options: { actions: StudyAction[]; kind?: SelectionKin
  * "explain it simply" in the explain slice (in her dark red) and the others dimmed.
  */
 export function replyRingItems(): RadialItem[] {
-  return RING_ACTIONS.map((action) =>
+  return LESSON_RING_ACTIONS.map((action) =>
     action === "explain"
       ? { ...actionItem("explain_reply"), tone: "reply" as const }
       : {

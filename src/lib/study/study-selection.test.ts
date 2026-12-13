@@ -73,6 +73,20 @@ test("sentence breakdown and form reasoning accept their own selection kinds", (
     assert.ok(!availableActions(kind).includes("why_form"), kind);
 });
 
+test("the lesson's quick helpers fit what a learner studying alone selects", () => {
+  // The gist works on anything readable, rules and Arabic explanations included.
+  for (const kind of ["word", "phrase", "sentence", "rule", "table_cells", "arabic_only"] as const)
+    assert.ok(availableActions(kind).includes("gist"), kind);
+  // Every word with its meaning needs a phrase or a sentence, never a lone word or a rule.
+  for (const kind of ["phrase", "sentence", "table_cells"] as const)
+    assert.ok(availableActions(kind).includes("each_word"), kind);
+  for (const kind of ["word", "rule", "arabic_only", "too_long", "non_text"] as const)
+    assert.ok(!availableActions(kind).includes("each_word"), kind);
+  for (const kind of ["too_long", "non_text"] as const)
+    for (const action of ["gist", "each_word"] as const)
+      assert.ok(!availableActions(kind).includes(action), `${kind} ${action}`);
+});
+
 test("a selected inflected word carries its sentence into the reason request", () => {
   const example = all.find(
     (segment) => segment.role === "example" && segment.text.includes("studies"),

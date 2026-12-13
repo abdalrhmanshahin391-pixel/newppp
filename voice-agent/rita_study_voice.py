@@ -68,6 +68,15 @@ ACTIONS = {
     "child: everyday words, no grammar terms (if one is unavoidable, explain it in a few words), one "
     "tiny example from daily life. Do not repeat the whole answer. Say it in one very simple "
     "sentence, then a small sheet: 2 to 4 very simple points and one example.",
+    # The lesson wheel's quick helpers (the lesson page answers them in writing; kept here so a
+    # call can answer them too).
+    "gist": "Say in one short, simple sentence what the selected part means. Then a small sheet "
+    "of at most 3 lines: when people say it, its usual answer or a pattern with ___ for the "
+    "learner's own details, and one example from the context with its meaning. No grammar terms, "
+    "no question to the learner.",
+    "each_word": "Say in one short sentence what the whole selection means. Then a sheet with one "
+    "row per word in order, each with its meaning; a fixed expression stays whole in one row. "
+    "No question to the learner.",
 }
 
 #: How many of Uzywa's own recent answers are searched for the part the learner selected.
@@ -244,6 +253,8 @@ class StudyVoice:
             "common_mistake": "انتبه للغلطة",
             "summarize_section": "لخّصلي القسم",
             "explain_reply": "اشرحلي ببساطة",
+            "gist": "فهّمني",
+            "each_word": "كلمة كلمة",
         }
         return f"[{names.get(self.request.action, self.request.action)}] «{self.request.quote[:200]}»"
 

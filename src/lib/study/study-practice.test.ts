@@ -24,6 +24,7 @@ import { ACTION_INFO, availableActions } from "./study-actions.ts";
 import {
   languageFromId,
   languageItems,
+  LESSON_RING_ACTIONS,
   replyRingItems,
   RULE_NO_CARDS,
   ringItems,
@@ -190,16 +191,16 @@ test("model replies are read with or without a code fence", () => {
 });
 
 test("the wheel keeps its eight slices in fixed places, practice disabled for unusable selections", () => {
-  // Clockwise from the top; the same in the lessons and the books.
+  // Clockwise from the top. The lessons keep the first four in the same places; the other four
+  // are the quick helpers for a learner studying alone.
   const expected = [
     "explain",
     "meaning",
     "make_cards",
     "make_mcq",
-    "compare_arabic",
-    "why_form",
-    "word_by_word",
-    "common_mistake",
+    "gist",
+    "each_word",
+    "summarize_section",
   ];
   for (const kind of [
     "word",
@@ -249,7 +250,7 @@ test("the language ring offers the three choices with the current one ticked, an
 
 test("a selection in Uzywa's answers keeps the wheel: the explain slice explains simply, the rest dim", () => {
   const items = replyRingItems();
-  assert.equal(items.length, 8);
+  assert.equal(items.length, LESSON_RING_ACTIONS.length);
   assert.equal(items[0]!.id, "explain_reply");
   assert.equal(items[0]!.tone, "reply");
   assert.equal(items[0]!.label, "اشرحلي ببساطة");
