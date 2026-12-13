@@ -300,7 +300,8 @@ if (process.argv.includes("--check")) {
       await page.frameLocator("iframe").locator("[data-seg]").first().waitFor();
       await selectPhrase(page);
       await menu(page);
-      // One whole wheel: the eight slices, always in the same order (clockwise from the top).
+      // One whole wheel: the four fixed slices, then the quick helpers and the section's summary,
+      // always in the same order (clockwise from the top).
       const seen = new Set(
         await page
           .locator("[data-service]")
@@ -315,10 +316,9 @@ if (process.argv.includes("--check")) {
           "meaning",
           "make_cards",
           "make_mcq",
-          "compare_arabic",
-          "why_form",
-          "word_by_word",
-          "common_mistake",
+          "gist",
+          "each_word",
+          "summarize_section",
         ],
       );
       // The existing explain wedge now opens the board. The quote survives the ring gesture.
