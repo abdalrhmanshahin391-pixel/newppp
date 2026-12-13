@@ -1356,3 +1356,14 @@
     display: none;
   }
 }
+
+/* After the exercises: where the lesson's cards go, then one button that saves them all. */
+.pwp-save {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.pwp-save .ft-place {
+  margin: 0;
+}

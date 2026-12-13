@@ -86,7 +86,7 @@ jobs:
         run: bun test src/lib/ui-language.test.ts src/components/LanguageProvider.test.tsx src/components/SiteFooterView.test.tsx src/lib/learn-home.test.ts src/lib/learning-language.test.ts
       - run: bunx tsc --noEmit
       - name: Temporary question preview state and existing study regressions
-        run: bun test src/components/rita-study/question-preview.test.ts src/components/rita-study/window-geometry.test.ts src/lib/study/study-practice.test.ts
+        run: bun test src/components/rita-study/question-preview.test.ts src/components/rita-study/window-geometry.test.ts src/lib/study/study-practice.test.ts src/lib/lesson-cards.test.ts src/lib/study/study-text-prompt.test.ts
       - name: Hold audio lifecycle regressions
         run: node --test src/components/rita-study/tech-sound.test.mjs
       - name: Uzywa's soft cube (outline, eyes, clips, spins, squash, engine)
