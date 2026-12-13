@@ -225,6 +225,13 @@ try {
     assert.equal(bg, "rgb(12, 12, 16)");
     await page.screenshot({ path: resolve(out, `${engine}-${width}-top.png`) });
     await page.screenshot({ path: resolve(out, `${engine}-${width}-full.png`), fullPage: true });
+    // Small copies that can be printed into the job log (PRINT_PREVIEW=1), for readers who can't
+    // download the artifact.
+    if (process.env.PRINT_PREVIEW && engine === "chromium")
+      for (const full of [false, true]) {
+        const jpg = await page.screenshot({ type: "jpeg", quality: 62, fullPage: full });
+        console.log(`PREVIEW ${width}-${full ? "full" : "top"} ${jpg.toString("base64")}`);
+      }
     assert.deepEqual(errors, [], `${engine} ${width} page errors`);
     assert.deepEqual(remote, [], `${engine} ${width} remote requests`);
     await page.close();
