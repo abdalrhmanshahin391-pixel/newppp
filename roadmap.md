@@ -23,3 +23,5 @@
 - [x] Apply and verify variable-quantity Emith top-ups (1–20 pack steps per payment); 302 isolated database checks and 7 pricing/unit tests passed
 - [x] Permanently clear English and German lesson content and guides, reset taught cursors, and verify zero remaining rows; books, path stops and stored files preserved
 - [x] Apply german-a1-all-in-one.sql: path levels, book «Deutsch A1 – Uzywa» with 81 published study lessons, 17 unit headings, 29 words stops; verified live counts. Word audio still to be made per stop; word-audio storage still private
+
+- [ ] Apply and verify uploaded German A1 unit 18 and A2–C1 curriculum data — blocked: 5.7 MB data-only upload needs a supported file-based write path; current database tools take inline SQL only. Parsed all 15 data arrays and verified 315 lessons, 315 matching guides, 63 units and 125 words stops; live database still has only the earlier 81 A1 lessons. No data changed.
