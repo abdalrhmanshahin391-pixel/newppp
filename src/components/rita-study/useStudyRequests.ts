@@ -48,6 +48,9 @@ export function useStudyRequests({
   const [active, setActive] = useState<ActiveRequest | null>(null);
   const activeRef = useRef<ActiveRequest | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  // Written answers of this visit: the same tap on the same selection shows the answer again at
+  // once, with no new request (no Groq call, nothing counted against the learner's limits).
+  const answers = useRef(new Map<string, string>());
 
   const update = useCallback((id: string, patch: Partial<ActiveRequest>) => {
     const current = activeRef.current;
@@ -165,6 +168,15 @@ export function useStudyRequests({
           return true;
         }
         bridge.post?.("you", `[${ACTION_INFO[action].label}] «${selection.exact.slice(0, 160)}»`);
+        const key = [lessonId, action, language, selection.segIds.join(","), selection.exact].join(
+          "\u0001",
+        );
+        const known = answers.current.get(key);
+        if (known) {
+          bridge.post?.("rita", known);
+          update(id, { state: "done" });
+          return true;
+        }
         const result = await textFn({ data: { ...payload, channel: "text", language } });
         if (activeRef.current?.id !== id || !isLive(activeRef.current.state)) return false;
         if (!result.ok) {
@@ -172,7 +184,10 @@ export function useStudyRequests({
           if (result.code === "rate_limited") toast.message(result.message);
           return false;
         }
-        if ("text" in result) bridge.post?.("rita", result.text);
+        if ("text" in result) {
+          answers.current.set(key, result.text);
+          bridge.post?.("rita", result.text);
+        }
         update(id, { state: "done" });
         return true;
       } catch {

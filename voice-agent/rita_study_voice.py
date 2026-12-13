@@ -68,6 +68,17 @@ ACTIONS = {
     "child: everyday words, no grammar terms (if one is unavoidable, explain it in a few words), one "
     "tiny example from daily life. Do not repeat the whole answer. Say it in one very simple "
     "sentence, then a small sheet: 2 to 4 very simple points and one example.",
+    # The lesson wheel's quick helpers (the lesson page answers them in writing; kept here so a
+    # call can answer them too).
+    "gist": "Say in one short, simple sentence what the selected part means. Then a small sheet: "
+    "its chunks with their meaning (at most 6), or 2 to 3 very simple points for a rule, and one "
+    "example from the context. No grammar terms, no question to the learner.",
+    "make_mine": "Say in one short sentence that the learner only changes the blank. Then a sheet "
+    "with the selection as a pattern (the part to change as ___), what goes in the blank, and two "
+    "examples filled with Arab names and places, each with its meaning. No question to the learner.",
+    "real_use": "Say in one short sentence who says this, to whom and where. Then a sheet with a "
+    "tiny dialogue of 2 to 4 lines between two people that uses the selected words, each line with "
+    "its meaning, only with words of this lesson's level. No question to the learner.",
 }
 
 #: How many of Uzywa's own recent answers are searched for the part the learner selected.
@@ -244,6 +255,9 @@ class StudyVoice:
             "common_mistake": "انتبه للغلطة",
             "summarize_section": "لخّصلي القسم",
             "explain_reply": "اشرحلي ببساطة",
+            "gist": "الزبدة",
+            "make_mine": "قولها عن حالك",
+            "real_use": "موقف حقيقي",
         }
         return f"[{names.get(self.request.action, self.request.action)}] «{self.request.quote[:200]}»"
 

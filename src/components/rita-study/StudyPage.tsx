@@ -438,6 +438,9 @@ export function StudyPage({
             selected.kind !== "table_cells")),
       )
     : [];
+  // The section's summary works from any selection inside a section, even a too big one: lost in
+  // a section, the learner selects anything in it and gets the whole section in a few lines.
+  if (selected?.section && selected.kind !== "non_text") actions.push("summarize_section");
   // Generated practice stays in this lesson visit; retry uses the original selection.
   const makeCardsFn = useEmithServerFn(studyMakeCards);
   const makeMcqFn = useEmithServerFn(studyMakeMcq);
@@ -660,7 +663,7 @@ export function StudyPage({
         ? {
             segIds: sectionSegIds(
               frame.current?.document() ?? null,
-              current || sections[0]?.id || "",
+              selected?.section || current || sections[0]?.id || "",
             ),
             exact: "",
           }
@@ -1026,12 +1029,12 @@ export function StudyPage({
             ringMode !== "main" || replySelection || !selected
               ? undefined
               : selected.kind === "word"
-                ? "لتفكيك التركيب، حدّد جملة أو عبارة."
+                ? "لـ«قولها عن حالك»، حدّد جملة كاملة."
                 : selected.kind === "sentence"
-                  ? "للمعنى أو سبب الصيغة، حدّد كلمة أو عبارة داخل الجملة."
+                  ? "للمعنى والنطق، حدّد كلمة أو عبارة قصيرة داخل الجملة."
                   : selected.kind === "phrase"
                     ? undefined
-                    : "للخدمات المتخصصة، حدّد كلمة أو جملة واحدة من الدرس."
+                    : "مش فاهم القسم كله؟ جرّب «لخّص القسم»."
           }
           tone={replySelection && ringMode === "main" ? "reply" : undefined}
           hint={

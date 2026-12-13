@@ -190,16 +190,17 @@ test("model replies are read with or without a code fence", () => {
 });
 
 test("the wheel keeps its eight slices in fixed places, practice disabled for unusable selections", () => {
-  // Clockwise from the top; the same in the lessons and the books.
+  // Clockwise from the top. The lessons keep the first four in the same places; the other four
+  // are the quick helpers for a learner studying alone.
   const expected = [
     "explain",
     "meaning",
     "make_cards",
     "make_mcq",
-    "compare_arabic",
-    "why_form",
-    "word_by_word",
-    "common_mistake",
+    "gist",
+    "real_use",
+    "make_mine",
+    "summarize_section",
   ];
   for (const kind of [
     "word",
