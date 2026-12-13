@@ -1,6 +1,6 @@
 // Units on the learner's lesson path. A level's page is cut into short units, the way the big
-// learning apps do it: the learner sees one unit at a time and the next one opens when this one is
-// done, so the path never shows how many lessons there are in all.
+// learning apps do it: the road shows one page of a few units (UNITS_PER_PAGE) at a time, and the
+// next unit opens when this one is done. An admin sees every unit open.
 //
 // A unit starts at an admin's unit marker (a 'unit' path item; its title names the unit). Without
 // markers in the level, a new unit starts every UNIT_SIZE lessons. Stops that are not lessons
@@ -110,3 +110,47 @@ export function visibleUnits(units: PathUnit[]): number {
 /** The device remembers which finished units were already celebrated, per language. */
 export const celebratedKey = (language: string | null) =>
   `ritaUnitsCelebrated:${language ?? "default"}`;
+
+// ---- pages: the road shows a few units at once (UNITS_PER_PAGE), the way a book shows a spread ----
+
+/** How many units one page of the road holds. */
+export const UNITS_PER_PAGE = 3;
+
+/** The page (0-based) that holds the unit at `index`. */
+export const pageOfUnit = (index: number, size = UNITS_PER_PAGE) =>
+  Math.max(0, Math.floor(index / size));
+
+/** The units on one page: the indices [start, end) into `units`. */
+export function pageSpan(units: PathUnit[], page: number, size = UNITS_PER_PAGE) {
+  const start = Math.min(page * size, units.length);
+  return { start, end: Math.min(start + size, units.length) };
+}
+
+export const pageCount = (units: PathUnit[], size = UNITS_PER_PAGE) =>
+  Math.ceil(units.length / size);
+
+/**
+ * A page the learner may open: its first unit is open to them (`all` opens every page, for an
+ * admin or free order).
+ */
+export function pageOpen(
+  units: PathUnit[],
+  page: number,
+  frontier = frontierUnit(units),
+  size = UNITS_PER_PAGE,
+  all = false,
+) {
+  const { start, end } = pageSpan(units, page, size);
+  if (start >= end) return false;
+  return all || unitOpen(units, start, frontier);
+}
+
+/** The pages a learner sees in the switcher: every open one, then the first closed one. */
+export function visiblePages(units: PathUnit[], size = UNITS_PER_PAGE, all = false): number {
+  const total = pageCount(units, size);
+  if (all) return total;
+  const frontier = frontierUnit(units);
+  let count = 0;
+  while (count < total && pageOpen(units, count, frontier, size)) count += 1;
+  return Math.min(total, count + 1);
+}

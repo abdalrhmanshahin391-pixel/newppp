@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { frontierUnit, unitOpen, unitsOf, visibleUnits, type UnitStop } from "./rita-path-units.ts";
+import {
+  frontierUnit,
+  pageCount,
+  pageOfUnit,
+  pageOpen,
+  pageSpan,
+  unitOpen,
+  unitsOf,
+  visiblePages,
+  visibleUnits,
+  type UnitStop,
+} from "./rita-path-units.ts";
 import type { ViewState } from "./rita-path-levels.ts";
 
 const banner: UnitStop = { kind: "banner" };
@@ -94,4 +105,30 @@ test("a finished level opens every unit; a skipped level (open lessons) does too
   );
   assert.equal(visibleUnits(skipped), 3);
   assert.equal(frontierUnit([]), -1);
+});
+
+test("pages hold three units each; the learner opens pages up to the one they are on", () => {
+  const stops = [
+    banner,
+    ...Array(10).fill(lesson("done")),
+    lesson("done"),
+    lesson("current"),
+    ...Array(30).fill(lesson()),
+  ];
+  const units = unitsOf("A1", stops);
+  assert.equal(units.length, 9);
+  assert.equal(pageCount(units), 3);
+  assert.deepEqual(pageSpan(units, 2), { start: 6, end: 9 });
+  assert.deepEqual(pageSpan(units, 5), { start: 9, end: 9 });
+  assert.equal(pageOfUnit(frontierUnit(units)), 0);
+  assert.equal(pageOfUnit(4), 1);
+  assert.deepEqual(
+    [0, 1, 2].map((page) => pageOpen(units, page)),
+    [true, false, false],
+  );
+  // Only the next closed page shows in the switcher; an admin sees them all, all open.
+  assert.equal(visiblePages(units), 2);
+  assert.equal(visiblePages(units, 3, true), 3);
+  assert.equal(pageOpen(units, 2, frontierUnit(units), 3, true), true);
+  assert.equal(pageOpen(units, 3, frontierUnit(units), 3, true), false);
 });

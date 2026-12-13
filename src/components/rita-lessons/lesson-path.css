@@ -1297,10 +1297,13 @@ a.lp-edit {
   background: var(--pp-ink);
 }
 .lp-unit-pill {
-  display: grid;
-  place-items: center;
-  width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 56px;
   height: 44px;
+  padding-inline: 14px;
   border: 1.5px solid #e4e4ea;
   border-radius: 999px;
   background: #fff;
@@ -1335,8 +1338,9 @@ a.lp-edit {
   transform: scale(0.95);
 }
 
-/* Each unit under its heading, when every unit shows at once («ترتيب حر»). */
+/* Each unit under its heading on the road (a page shows a few units). */
 .lp-unit-head {
+  scroll-margin-top: 92px;
   position: absolute;
   left: 8px;
   right: 8px;
@@ -1377,11 +1381,154 @@ a.lp-edit {
   font-weight: 600;
 }
 .lp-unit-name {
-  display: block;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-family: var(--lp-display);
   font-size: 17px;
   font-weight: 500;
   line-height: 1.3;
+}
+.lp-unit-head[data-state="current"] {
+  border-color: var(--pp-accent, #2b6df0);
+  box-shadow:
+    0 0 0 3px var(--pp-accent-soft, #e7eefd),
+    0 18px 34px -24px rgb(18 17 23 / 0.5);
+}
+.lp-unit-head[data-state="current"] .lp-unit-num {
+  background: var(--pp-accent, #2b6df0);
+  color: #fff;
+}
+.lp-unit-head[data-state="locked"] {
+  border-style: dashed;
+  border-color: #d6d6de;
+  background: #fafafb;
+  box-shadow: none;
+}
+.lp-unit-head[data-state="locked"] .lp-unit-num,
+.lp-unit-head[data-state="locked"] .lp-unit-name {
+  color: #9a9aa6;
+}
+.lp-unit-bar {
+  display: block;
+  height: 4px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ececf1;
+}
+.lp-unit-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pp-accent, #2b6df0);
+  transition: width 400ms var(--lp-ease);
+}
+.lp-unit-head[data-state="done"] .lp-unit-bar > span {
+  background: var(--pp-ink);
+}
+.lp-unit-guide {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--pp-line, #dcdce5);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--pp-ink);
+  transition:
+    background-color 150ms ease,
+    transform 120ms ease;
+}
+.lp-unit-guide:hover {
+  background: var(--pp-grey, #f4f4f8);
+}
+.lp-unit-guide:active {
+  transform: scale(0.96);
+}
+.lp-unit-guide:focus-visible,
+.lp-hero-unit:focus-visible,
+.lp-unit-pill:focus-visible {
+  outline: 2px solid var(--pp-accent, #2b6df0);
+  outline-offset: 2px;
+}
+.lp-range {
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The page's units in the hero: tap one to go to its heading on the road. */
+.lp-hero-units {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.lp-hero-unit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid rgb(18 17 23 / 0.08);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.78);
+  color: var(--pp-ink);
+  text-align: start;
+  transition:
+    background-color 150ms ease,
+    transform 120ms ease;
+}
+.lp-hero-unit:hover {
+  background: #fff;
+}
+.lp-hero-unit:active {
+  transform: translateY(1px);
+}
+.lp-hero-unit-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--pp-grey, #f4f4f8);
+  font-family: var(--lp-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+.lp-hero-unit[data-state="done"] .lp-hero-unit-num {
+  background: var(--pp-ink);
+  color: #fff;
+}
+.lp-hero-unit[data-state="current"] .lp-hero-unit-num {
+  background: var(--pp-accent, #2b6df0);
+  color: #fff;
+}
+.lp-hero-unit[data-state="locked"] {
+  color: #9a9aa6;
+}
+.lp-hero-unit-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lp-hero-unit-tag {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--pp-accent-soft, #e7eefd);
+  color: var(--pp-accent, #2b6df0);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 /* The next unit at the end of the road. */
@@ -1865,7 +2012,7 @@ a.lp-edit {
   .lp-hero-text { display: contents; }
   .lp-hero-cube { grid-column: 2; grid-row: 1 / span 2; width: 100%; }
   .lp-hero .lp-eyebrow, .lp-hero .lp-heading { grid-column: 1; justify-self: start; overflow-wrap: anywhere; }
-  .lp-hero-text > :is(.lp-progress, .lp-hero-actions, .lp-continue) { grid-column: 1 / -1; }
+  .lp-hero-text > :is(.lp-progress, .lp-hero-actions, .lp-continue, .lp-hero-units) { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .lp-hero-cube { animation: lp-atlas-arrive 420ms ease-out both; }
