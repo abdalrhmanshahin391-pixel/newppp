@@ -24,6 +24,7 @@ import { ACTION_INFO, availableActions } from "./study-actions.ts";
 import {
   languageFromId,
   languageItems,
+  LESSON_RING_ACTIONS,
   replyRingItems,
   RULE_NO_CARDS,
   ringItems,
@@ -249,7 +250,7 @@ test("the language ring offers the three choices with the current one ticked, an
 
 test("a selection in Uzywa's answers keeps the wheel: the explain slice explains simply, the rest dim", () => {
   const items = replyRingItems();
-  assert.equal(items.length, 8);
+  assert.equal(items.length, LESSON_RING_ACTIONS.length);
   assert.equal(items[0]!.id, "explain_reply");
   assert.equal(items[0]!.tone, "reply");
   assert.equal(items[0]!.label, "اشرحلي ببساطة");
