@@ -155,6 +155,15 @@ async def diagnose_talk_eval(
     return await run_eval(model, effort, split, runs, reference, history, judge)
 
 
+@app.function(secrets=secrets, timeout=300, region="eu")
+async def diagnose_study_helpers(cases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Ask Groq the lesson wheel's quick helpers with the site's own requests (study_helpers_probe)."""
+
+    from study_helpers_probe import run
+
+    return await run(cases)
+
+
 @app.function(secrets=secrets, timeout=300)
 async def make_voice_lines(only: str = "") -> dict[str, Any]:
     """Record the study circle's short lines with Uzywa's call voice (see uzyra_voice_lines)."""
@@ -382,6 +391,21 @@ def talk_eval(
     if report and result.get("outcome") == "ok":
         Path(report).write_text(render(result), encoding="utf-8")
     print_eval(result)
+    if result.get("outcome") != "ok":
+        raise SystemExit(1)
+
+
+@app.local_entrypoint()
+def study_helpers(cases: str = "../study-helpers-cases.json", report: str = "") -> None:
+    """Send the site's quick-helper requests once each and print every answer with its cost."""
+
+    from study_helpers_probe import report as render
+
+    result = diagnose_study_helpers.remote(json.loads(Path(cases).read_text(encoding="utf-8")))
+    text = render(result)
+    if report:
+        Path(report).write_text(text, encoding="utf-8")
+    print(text)
     if result.get("outcome") != "ok":
         raise SystemExit(1)
 

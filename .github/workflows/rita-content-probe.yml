@@ -11,6 +11,9 @@ name: Rita content probe
 # or another app's chat (voice-agent/evals/references), with any Groq model; the report (score, where
 # it goes wrong, style against the reference, worst replies) lands on the run's summary page.
 # Text only, no voice service is called. See docs/talk-eval.md.
+# Task "study-helpers" asks the lesson wheel's quick helpers (the gist, a real-life dialogue, a
+# pattern to say about yourself, the section's summary) once each on real lesson selections, with
+# the site's own requests (scripts/study-helpers-probe.ts), and shows every answer and its tokens.
 # Run it on a branch to measure a prompt change before merging; it never fails on a low score.
 # The requests run inside Modal, so GitHub only needs the existing Modal deployment
 # credentials. GROQ_API_KEY stays in the private `ritajet-voice` Modal secret.
@@ -19,12 +22,13 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "probe (content and talk probes), talk-eval (learners' conversations) or voice-lines"
+        description: "probe (content and talk probes), talk-eval (learners' conversations), voice-lines or study-helpers"
         type: choice
         options:
           - probe
           - talk-eval
           - voice-lines
+          - study-helpers
         default: probe
       only:
         description: "voice-lines only: actions to record, comma separated (empty = all)"
@@ -174,3 +178,40 @@ jobs:
           fi
           git commit -m "Uzywa's circle lines, recorded with her call voice"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  study-helpers:
+    if: inputs.task == 'study-helpers'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Build the site's requests for real lesson selections
+        run: node scripts/study-helpers-probe.ts > study-helpers-cases.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Modal CLI
+        run: python -m pip install --disable-pip-version-check modal
+      - name: Ask the model inside Modal
+        working-directory: voice-agent
+        run: modal run modal_app.py::study_helpers --cases ../study-helpers-cases.json --report ../study-helpers-report.md
+      - name: Show the answers on the run's summary page
+        if: always()
+        run: |
+          if [ -f study-helpers-report.md ]; then cat study-helpers-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Keep the answers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-helpers
+          path: study-helpers-report.md
+          retention-days: 14
+          if-no-files-found: warn
