@@ -67,9 +67,8 @@ function CheckoutFallback() {
   );
 }
 
-// Look only for now (Nov 2026): the payment form is drawn but not linked to Paddle yet. The
-// Paddle-linked page is in git history (src/routes/checkout.index.tsx at 770d665).
+// The payment form is Paddle's inline checkout inside our page (see CheckoutDesign).
 function CheckoutPage() {
-  const { plan, pack, qty } = Route.useSearch();
-  return <CheckoutDesign slug={plan} pack={pack} qty={qty} />;
+  const { plan, pack, qty, billing } = Route.useSearch();
+  return <CheckoutDesign slug={plan} pack={pack} qty={qty} billing={billing} />;
 }

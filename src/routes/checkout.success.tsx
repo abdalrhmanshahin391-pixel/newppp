@@ -28,12 +28,14 @@ export const Route = createFileRoute("/checkout/success")({
   validateSearch: (search: Record<string, unknown>) => ({
     plan: typeof search.plan === "string" ? search.plan : "",
     free: search.free === "true" || search.free === true,
+    // An Emith top-up was bought: requests are added, the plan stays as it is.
+    pack: search.pack === "1" || search.pack === 1 || search.pack === true,
   }),
   component: SuccessPage,
 });
 
 function SuccessPage() {
-  const { plan: slug, free: isFree } = Route.useSearch();
+  const { plan: slug, free: isFree, pack: isPack } = Route.useSearch();
   const { user } = useAuth();
   const qc = useQueryClient();
   const [polling, setPolling] = useState(true);
@@ -130,7 +132,9 @@ function SuccessPage() {
             </p>
           ) : granted ? (
             <div className="grid gap-4">
-              <p className="text-[15.5px] font-semibold text-white">Your plan is ready.</p>
+              <p className="text-[15.5px] font-semibold text-white">
+                {isPack ? "Your Emith requests are added." : "Your plan is ready."}
+              </p>
               <Link to="/" className="rita-btn rita-btn-primary gap-2 self-start">
                 Go to Home <ArrowRight className="h-4 w-4" />
               </Link>

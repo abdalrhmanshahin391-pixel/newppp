@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { planBillingMonths } from "./plan-billing";
 import { requireSupabaseAuth } from "@/integrations/supabase/legacy-auth-middleware";
 import { z } from "zod";
+import { getPaddleEnvironment } from "@/lib/paddle";
 
 const planSchema = z.object({
   slug: z.string().min(1).max(40).regex(/^[a-z0-9-]+$/),
@@ -71,13 +72,30 @@ export const adminListPlans = createServerFn({ method: "GET" })
 
 type Env = "sandbox" | "live";
 
+/**
+ * The catalog the site sells from: the same answer as the checkout page (build-time settings), so
+ * the prices synced here are the ones the payment form opens.
+ */
 export function getActiveServerPaddleEnv(): Env {
-  const forceTest = String(process.env.VITE_PAYMENTS_FORCE_TEST ?? "") === "1";
-  if (forceTest) return "sandbox";
-  const liveToken = process.env.VITE_PAYMENTS_CLIENT_TOKEN;
-  if (liveToken?.startsWith("live_")) return "live";
-  if (process.env.PADDLE_LIVE_API_KEY) return "live";
-  return "sandbox";
+  return getPaddleEnvironment();
+}
+
+/**
+ * A price from the catalog of `env`, or null when it is not there. Each plan keeps one id per
+ * column, so after switching from test to live the stored test id is simply not found in live and a
+ * live price is made (and stored) in its place.
+ */
+async function findPrice(env: Env, id: string): Promise<any | null> {
+  try {
+    const isPri = id.startsWith("pri_");
+    const found = isPri
+      ? await pay(env, `/prices/${encodeURIComponent(id)}`)
+      : await pay(env, `/prices?external_id=${encodeURIComponent(id)}`);
+    const price = isPri ? found?.data : found?.data?.[0];
+    return price?.id ? price : null;
+  } catch {
+    return null;
+  }
 }
 
 async function pay(env: Env, path: string, init?: RequestInit) {
@@ -174,18 +192,10 @@ async function syncPlanToPaddle(plan: AdminPlan, env: Env): Promise<SyncResult> 
   // First, find productId from any known price or by searching product catalog
   for (const t of targets) {
     if (!t.externalId) continue;
-    try {
-      const isPri = t.externalId.startsWith("pri_");
-      const found = isPri
-        ? await pay(env, `/prices/${encodeURIComponent(t.externalId)}`)
-        : await pay(env, `/prices?external_id=${encodeURIComponent(t.externalId)}`);
-      const price = isPri ? found?.data : found?.data?.[0];
-      if (price?.product_id) {
-        productId = price.product_id;
-        break;
-      }
-    } catch {
-      // continue searching
+    const price = await findPrice(env, t.externalId);
+    if (price?.product_id) {
+      productId = price.product_id;
+      break;
     }
   }
 
@@ -224,14 +234,7 @@ async function syncPlanToPaddle(plan: AdminPlan, env: Env): Promise<SyncResult> 
   for (const t of targets) {
     if (!t.cents || t.cents <= 0) continue;
     try {
-      let existingPrice: any = null;
-      if (t.externalId) {
-        const isPri = t.externalId.startsWith("pri_");
-        const found = isPri
-          ? await pay(env, `/prices/${encodeURIComponent(t.externalId)}`)
-          : await pay(env, `/prices?external_id=${encodeURIComponent(t.externalId)}`);
-        existingPrice = isPri ? found?.data : found?.data?.[0];
-      }
+      const existingPrice: any = t.externalId ? await findPrice(env, t.externalId) : null;
 
       if (existingPrice?.id) {
         if (!productId && existingPrice.product_id) productId = existingPrice.product_id;
@@ -261,7 +264,7 @@ async function syncPlanToPaddle(plan: AdminPlan, env: Env): Promise<SyncResult> 
           // Billing cycle changed (e.g. was legacy 1-month frequency:1, now 3-month frequency:3)!
           // In Paddle, billing_cycle is immutable on existing price. Create new price with proper billing_cycle.
           const prodId = productId || existingPrice.product_id;
-          if (!prodId) throw new Error("Missing product ID for creating 3-month price");
+          if (!prodId) throw new Error("Missing product ID for the new price");
 
           const newPriceRes = await pay(env, "/prices", {
             method: "POST",
@@ -285,7 +288,7 @@ async function syncPlanToPaddle(plan: AdminPlan, env: Env): Promise<SyncResult> 
 
           updatedPriceIds[t.field] = newPrice.id;
           done.push(
-            `${t.label}: Migrated to 3-month cycle. Created ${newPrice.id} ($${(t.cents / 100).toFixed(2)}) and archived legacy 1-month ${existingPrice.id}`,
+            `${t.label}: Billing period changed. Created ${newPrice.id} ($${(t.cents / 100).toFixed(2)}) and archived the old ${existingPrice.id}`,
           );
         }
       } else {
@@ -359,6 +362,71 @@ async function syncPlanToPaddle(plan: AdminPlan, env: Env): Promise<SyncResult> 
   }
 
   return { done, failed, env, updatedPriceIds };
+}
+
+/**
+ * An Emith top-up (emith_packs) as a one-time Paddle price: one step of the pack, bought in a
+ * quantity of 1..max_quantity steps (the webhook grants requests times the quantity). Creates the
+ * product and price when missing, keeps the amount and the quantity range in step, and stores the
+ * price id in emith_packs.paddle_price_once.
+ */
+async function syncEmithPackToPaddle(pack: Record<string, any>, env: Env): Promise<SyncResult> {
+  const done: string[] = [];
+  const failed: { id: string; reason: string }[] = [];
+  const label = `${pack.name} (${pack.requests} requests)`;
+  const cents = Number(pack.price_cents ?? 0);
+  const currency = String(pack.currency ?? "USD").toUpperCase();
+  const maxQty = Math.min(100, Math.max(1, Math.floor(Number(pack.max_quantity ?? 20)) || 20));
+  const quantity = { minimum: 1, maximum: maxQty };
+  if (cents <= 0) return { done, failed, env };
+  try {
+    const existing = pack.paddle_price_once ? await findPrice(env, pack.paddle_price_once) : null;
+    if (existing?.id && !existing.billing_cycle) {
+      await pay(env, `/prices/${existing.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          description: label,
+          unit_price: { amount: String(cents), currency_code: currency },
+          quantity,
+          status: "active",
+        }),
+      });
+      done.push(`${label}: Updated ${existing.id} to $${(cents / 100).toFixed(2)} a step`);
+      return { done, failed, env };
+    }
+    const product = await pay(env, "/products", {
+      method: "POST",
+      body: JSON.stringify({
+        name: pack.name,
+        description: `${pack.requests} Emith requests for every step, on top of a plan`,
+        tax_category: "standard",
+      }),
+    });
+    const productId = product?.data?.id;
+    if (!productId) throw new Error("Paddle did not return a product id");
+    const created = await pay(env, "/prices", {
+      method: "POST",
+      body: JSON.stringify({
+        product_id: productId,
+        name: pack.name,
+        description: label,
+        unit_price: { amount: String(cents), currency_code: currency },
+        quantity,
+      }),
+    });
+    const priceId = created?.data?.id;
+    if (!priceId) throw new Error("Paddle did not return a price id");
+    const { supabaseAdmin } = await import("@/integrations/supabase/legacy-client.server");
+    const { error } = await (supabaseAdmin as any)
+      .from("emith_packs")
+      .update({ paddle_price_once: priceId, updated_at: new Date().toISOString() })
+      .eq("slug", pack.slug);
+    if (error) throw new Error(`Saved in Paddle (${priceId}) but not here: ${error.message}`);
+    done.push(`${label}: Created ${priceId} ($${(cents / 100).toFixed(2)} a step) in Paddle (${env})`);
+  } catch (e: any) {
+    failed.push({ id: label, reason: e?.message || "Paddle update failed" });
+  }
+  return { done, failed, env, updatedPriceIds: {} };
 }
 
 export type PaddleTargetInspection = {
@@ -539,19 +607,17 @@ export const adminSavePlan = createServerFn({ method: "POST" })
       .upsert({ ...data, updated_at: new Date().toISOString() }, { onConflict: "slug" });
     if (error) throw new Error(error.message);
 
-    // Sync to active payment environment (live production or sandbox)
+    // Sync the saved row (it has billing_months, which the form does not send) to the catalog the
+    // site sells from. Only that one: each price column holds one environment's id.
     const env = getActiveServerPaddleEnv();
     let sync: SyncResult = { done: [], failed: [], env };
     try {
-      sync = await syncPlanToPaddle(data, env);
-      // If active is live, also attempt sandbox as best effort
-      if (env === "live") {
-        try {
-          await syncPlanToPaddle(data, "sandbox");
-        } catch {
-          // sandbox error should not affect live sync
-        }
-      }
+      const { data: saved } = await (supabaseAdmin as any)
+        .from("plans")
+        .select("*")
+        .eq("slug", data.slug)
+        .maybeSingle();
+      sync = await syncPlanToPaddle((saved ?? data) as AdminPlan, env);
     } catch (e: any) {
       sync = {
         done: [],
@@ -623,6 +689,19 @@ export const adminReconcileAllPaddlePrices = createServerFn({ method: "POST" })
           },
         });
       }
+    }
+    // Emith top-ups too, so the checkout can sell them.
+    const { data: packs } = await (supabaseAdmin as any)
+      .from("emith_packs")
+      .select("*")
+      .eq("active", true)
+      .order("sort");
+    for (const pack of packs ?? []) {
+      results.push({
+        slug: pack.slug,
+        name: pack.name,
+        sync: await syncEmithPackToPaddle(pack, env),
+      });
     }
     return { ok: true, env, results };
   });
