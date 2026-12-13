@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   groupTurns,
+  liveCaption,
   parseParagraph,
   showCaption,
   splitParagraphs,
@@ -105,4 +106,25 @@ test("short pieces from the learner become one turn; Uzywa's replies stay apart"
       ["5", "you", "شكراً"],
     ],
   );
+});
+
+test("after a pause the live words grow the learner's open bubble, never a second one", () => {
+  const open = { id: "t1", role: "you" as const, text: "Ich gehe heute" };
+  // The rest is being said: it shows inside the same bubble.
+  assert.deepEqual(liveCaption("in die Schule", open, "t1", open.text), {
+    joined: "Ich gehe heute in die Schule",
+    line: null,
+  });
+  // Its final piece has been added to the turn: nothing extra, and no line under it.
+  const merged = { ...open, text: "Ich gehe heute in die Schule." };
+  assert.deepEqual(liveCaption("in die Schule.", merged, "t1", merged.text), {
+    joined: null,
+    line: null,
+  });
+  // A new turn after Uzywa answered keeps its own live line.
+  const reply = { id: "r1", role: "rita" as const, text: "Schön!" };
+  assert.deepEqual(liveCaption("Und du?", reply, "", merged.text), { joined: null, line: "Und du?" });
+  // A closed turn (no open id) is not joined to.
+  assert.deepEqual(liveCaption("Und du?", merged, "", merged.text), { joined: null, line: "Und du?" });
+  assert.deepEqual(liveCaption("  ", open, "t1", open.text), { joined: null, line: null });
 });

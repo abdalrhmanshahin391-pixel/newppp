@@ -114,6 +114,39 @@ export function showCaption(caption: string, lastYouText: string | undefined) {
 
 export type ChatTurn = { id: string; role: "you" | "rita"; text: string };
 
+const spokenWords = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+
+/**
+ * Where the live words go while the learner speaks. When they only paused for breath, the words
+ * belong to the turn that is still open (its bubble is the last one), so they are added to that
+ * bubble and it grows in place; otherwise they show on their own live line as before. Display
+ * only: what is sent and when the reply comes do not change.
+ */
+export function liveCaption(
+  caption: string,
+  lastTurn: { id: string; role: "you" | "rita"; text: string } | undefined,
+  openTurnId: string,
+  lastYouText: string | undefined,
+): { joined: string | null; line: string | null } {
+  const clean = caption.trim();
+  if (!clean) return { joined: null, line: null };
+  if (openTurnId && lastTurn?.role === "you" && lastTurn.id === openTurnId) {
+    const turn = spokenWords(lastTurn.text);
+    const live = spokenWords(clean);
+    const already =
+      live.length > 0 &&
+      live.length <= turn.length &&
+      live.every((word, i) => word === turn[turn.length - live.length + i]);
+    return { joined: already ? null : `${lastTurn.text.trim()} ${clean}`, line: null };
+  }
+  return { joined: null, line: showCaption(clean, lastYouText) ? clean : null };
+}
+
 /**
  * Consecutive messages from the learner become one turn (speech recognition
  * often delivers a thought in several short pieces). Display only.
