@@ -59,10 +59,14 @@ import {
 import {
   celebratedKey,
   frontierUnit,
+  pageCount,
+  pageOfUnit,
+  pageOpen,
+  pageSpan,
   unitDone,
   unitOpen,
   unitsOf,
-  visibleUnits,
+  visiblePages,
   type PathUnit,
   type UnitStop,
 } from "@/lib/rita-path-units";
@@ -115,8 +119,8 @@ const NODE_TOP = 16;
  * 14px above the row's end, so this leaves about 26px of air between them.
  */
 const BANNER_ROW = 148;
-/** A unit's heading on the road (every unit shown at once, with «ترتيب حر»). */
-const UNIT_ROW = 112;
+/** A unit's heading on the road (each unit of a page starts with one). */
+const UNIT_ROW = 128;
 /** The closed (or newly opened) next unit at the end of the road. */
 const GATE_ROW = 232;
 /** Faint line drawings beside the road: only decoration, nothing about the learner. */
@@ -269,7 +273,7 @@ export function LessonPathView({
   const [fresh, setFresh] = useState("");
   const [dragId, setDragId] = useState("");
   const [overId, setOverId] = useState("");
-  const [guideOpen, setGuideOpen] = useState(false);
+  const [guideUnit, setGuideUnit] = useState<PathUnit | null>(null);
   const [party, setParty] = useState<PathUnit | null>(null);
   const [away, setAway] = useState<"up" | "down" | null>(null);
 
@@ -307,10 +311,12 @@ export function LessonPathView({
       setStartLevel(null);
     }
   }, [language]);
-  const states = useMemo(
-    () => statesFrom(lessonOrder, (lesson) => lesson.level, startLevel),
-    [lessonOrder, startLevel],
-  );
+  const states = useMemo(() => {
+    const map = statesFrom(lessonOrder, (lesson) => lesson.level, startLevel);
+    // An admin sees the whole curriculum: no lesson waits its turn for them.
+    if (isAdmin) for (const [id, state] of map) if (state === "locked") map.set(id, "open");
+    return map;
+  }, [lessonOrder, startLevel, isAdmin]);
   const stateOf = (lesson: PathLesson): ViewState => states.get(lesson.id) ?? lesson.state;
   const current = lessonOrder.find((lesson) => states.get(lesson.id) === "current");
   const lowest = lessonOrder.length
@@ -379,31 +385,48 @@ export function LessonPathView({
     [allRows, pageLevel, states],
   );
   const frontier = frontierUnit(units);
+  // An admin (and «ترتيب حر») may open every unit; a learner opens up to the one they are on.
+  const openAll = isAdmin || freeOrder;
+  const canOpenUnit = (index: number) =>
+    openAll ? index >= 0 && index < units.length : unitOpen(units, index, frontier);
   const [unitChoice, setUnitChoice] = useState<{ level: Level; key: string } | null>(null);
   const [unitMove, setUnitMove] = useState<"next" | "back">("next");
   const chosen =
     unitChoice && unitChoice.level === pageLevel
       ? units.findIndex((unit) => unit.key === unitChoice.key)
       : -1;
-  const unitIndex =
-    chosen >= 0 && unitOpen(units, chosen, frontier) ? chosen : Math.max(0, frontier);
+  const unitIndex = chosen >= 0 && canOpenUnit(chosen) ? chosen : Math.max(0, frontier);
+  // The road shows a page of UNITS_PER_PAGE units at once: the page holding the chosen unit.
+  const page = pageOfUnit(unitIndex);
+  const pages = pageCount(units);
+  const { start: pageStart, end: pageEnd } = pageSpan(units, page);
+  const pageList = useMemo(() => units.slice(pageStart, pageEnd), [units, pageStart, pageEnd]);
   const pageUnit: PathUnit | undefined = units[unitIndex];
-  const nextUnit: PathUnit | undefined = units[unitIndex + 1];
-  const nextOpen = nextUnit ? unitOpen(units, unitIndex + 1, frontier) : false;
-  // Learners see one unit; «ترتيب حر» shows every unit under its heading; editing shows it all.
-  const unitMode = !editing && !freeOrder && Boolean(pageUnit);
+  /** The first unit of the next page, which the gate at the end of the road opens. */
+  const nextUnit: PathUnit | undefined = units[pageEnd];
+  const nextOpen = nextUnit ? canOpenUnit(pageEnd) : false;
+  const pageHasCurrent = pageList.some((unit) => unit.current);
+  const pageLessons = pageList.reduce((sum, unit) => sum + unit.lessons, 0);
+  const pageDoneCount = pageList.reduce((sum, unit) => sum + unit.done, 0);
+  const pageDone = pageList.length > 0 && pageList.every(unitDone);
+  const nextPageEnd = nextUnit ? pageSpan(units, page + 1).end : pageEnd;
+  // Learners and admins see a page of units; editing shows the whole level.
+  const unitMode = !editing && Boolean(pageUnit);
 
   function goUnit(index: number) {
     const unit = units[index];
-    if (!unit || !unitOpen(units, index, frontier)) return;
-    setUnitMove(index < unitIndex ? "back" : "next");
+    if (!unit || !canOpenUnit(index)) return;
+    const samePage = pageOfUnit(index) === page;
+    if (!samePage) setUnitMove(index < unitIndex ? "back" : "next");
     setUnitChoice({ level: pageLevel, key: unit.key });
     setHint("");
     confirmSound();
-    window.scrollTo({
-      top: 0,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const heading = samePage
+      ? board.current?.querySelector<HTMLElement>(`[data-unit="${CSS.escape(unit.key)}"]`)
+      : null;
+    if (heading) heading.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+    else window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
   }
 
   // A unit finished since the last visit gets its moment once (remembered on the device, per
@@ -457,13 +480,16 @@ export function LessonPathView({
       });
       return out;
     }
+    // A page: the level's banner on the first one, then each unit under its own heading.
     const banner = allRows[0];
-    return [
-      ...(unitIndex === 0 && banner?.type === "banner" ? [banner] : []),
-      ...stops(allRows.slice(pageUnit.start, pageUnit.end)),
-      ...(nextUnit ? [{ type: "gate" as const, unit: nextUnit, open: nextOpen }] : []),
-    ];
-  }, [allRows, editing, units, unitMode, pageUnit, unitIndex, nextUnit, nextOpen]);
+    const out: ViewRow[] = page === 0 && banner?.type === "banner" ? [banner] : [];
+    for (const unit of pageList) {
+      if (units.length > 1) out.push({ type: "unit", unit });
+      out.push(...stops(allRows.slice(unit.start, unit.end)));
+    }
+    if (nextUnit) out.push({ type: "gate", unit: nextUnit, open: nextOpen });
+    return out;
+  }, [allRows, editing, units, unitMode, pageUnit, page, pageList, nextUnit, nextOpen]);
   const lastNodeOnPage = allRows
     .slice()
     .reverse()
@@ -644,7 +670,7 @@ export function LessonPathView({
 
   // «ارجع لدرسك» shows while the current lesson is out of sight on its unit's page.
   useEffect(() => {
-    if (!unitMode || !pageUnit?.current) {
+    if (!unitMode || !pageHasCurrent) {
       setAway(null);
       return;
     }
@@ -659,7 +685,7 @@ export function LessonPathView({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [unitMode, pageUnit, rows]);
+  }, [unitMode, pageHasCurrent, rows]);
 
   const endPress = useCallback(() => {
     const state = press.current;
@@ -870,7 +896,8 @@ export function LessonPathView({
           unit={r.unit}
           top={place.top}
           index={index}
-          open={freeOrder || unitOpen(units, units.indexOf(r.unit), frontier)}
+          open={canOpenUnit(units.indexOf(r.unit))}
+          onGuide={unitMode ? () => setGuideUnit(r.unit) : undefined}
         />
       );
     }
@@ -879,6 +906,7 @@ export function LessonPathView({
         <UnitGate
           key={`gate-${r.unit.key}`}
           unit={r.unit}
+          last={units[nextPageEnd - 1] ?? r.unit}
           open={r.open}
           top={place.top}
           index={index}
@@ -1078,7 +1106,7 @@ export function LessonPathView({
           </Link>
           <PathLanguage level={pageLevel} />
           <div className="flex items-center gap-1.5">
-            {!editing && (
+            {!editing && !isAdmin && (
               <button
                 type="button"
                 onClick={toggleFreeOrder}
@@ -1115,42 +1143,98 @@ export function LessonPathView({
 
       <section
         className="lp-hero"
-        key={unitMode && pageUnit ? `hero-${pageUnit.key}` : "hero"}
+        key={unitMode ? `hero-${pageLevel}-${page}` : "hero"}
         data-move={unitMove}
       >
         <div className="lp-hero-text">
-          {unitMode && pageUnit ? (
+          {unitMode && pageList.length > 0 ? (
             <>
               <p className="lp-eyebrow">
                 {learning && <LanguageFlag language={learning} size={16} />}
-                {pageLevel} · الوحدة {pageUnit.number}
+                {pageLevel}
+                {pages > 1 && (
+                  <>
+                    {" · "}الصفحة {page + 1} من {pages}
+                  </>
+                )}
+                {isAdmin && " · كل المنهاج مفتوح إلك"}
               </p>
-              <h2 className="lp-heading">{pageUnit.title ?? `الوحدة ${pageUnit.number}`}</h2>
-              {pageUnit.lessons > 0 && (
+              <h2 className="lp-heading">
+                {pageList.length > 1 ? (
+                  <>
+                    الوحدات <UnitRange from={pageList[0]} to={pageList[pageList.length - 1]} />
+                  </>
+                ) : (
+                  (pageList[0].title ?? `الوحدة ${pageList[0].number}`)
+                )}
+              </h2>
+              {pageList.length > 1 && (
+                <ol className="lp-hero-units" aria-label="وحدات هالصفحة">
+                  {pageList.map((unit, offset) => {
+                    const index = pageStart + offset;
+                    const open = canOpenUnit(index);
+                    const done = unit.lessons > 0 && unitDone(unit);
+                    return (
+                      <li key={unit.key}>
+                        <button
+                          type="button"
+                          className="lp-hero-unit"
+                          data-state={
+                            !open ? "locked" : done ? "done" : unit.current ? "current" : "open"
+                          }
+                          onClick={() =>
+                            open ? goUnit(index) : setHint("خلّص الوحدة اللي قبلها وبتنفتحلك هاي.")
+                          }
+                        >
+                          <span className="lp-hero-unit-num" dir="ltr">
+                            {done ? (
+                              <Check size={14} strokeWidth={3} aria-hidden="true" />
+                            ) : !open ? (
+                              <Lock size={13} aria-hidden="true" />
+                            ) : (
+                              unit.number
+                            )}
+                          </span>
+                          <span className="lp-hero-unit-name">
+                            {unit.title ?? `الوحدة ${unit.number}`}
+                          </span>
+                          {unit.current && <span className="lp-hero-unit-tag">إنت هون</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+              {pageLessons > 0 && (
                 <div className="lp-progress">
                   <p>
-                    {unitDone(pageUnit) ? (
-                      "خلّصت هالوحدة كلها. برافو!"
+                    {pageDone ? (
+                      pageList.length > 1 ? (
+                        "خلّصت وحدات هالصفحة كلها. برافو!"
+                      ) : (
+                        "خلّصت هالوحدة كلها. برافو!"
+                      )
                     ) : (
                       <>
-                        خلّصت <b>{pageUnit.done}</b> من {pageUnit.lessons} بهالوحدة
+                        خلّصت <b>{pageDoneCount}</b> من {pageLessons}{" "}
+                        {pageList.length > 1 ? "بهالصفحة" : "بهالوحدة"}
                       </>
                     )}
                   </p>
                   <span
                     className="lp-progress-bar"
                     role="progressbar"
-                    aria-label={`التقدّم بالوحدة ${pageUnit.number}`}
+                    aria-label="التقدّم بهالصفحة"
                     aria-valuemin={0}
-                    aria-valuemax={pageUnit.lessons}
-                    aria-valuenow={pageUnit.done}
+                    aria-valuemax={pageLessons}
+                    aria-valuenow={pageDoneCount}
                   >
-                    <span style={{ width: `${(pageUnit.done / pageUnit.lessons) * 100}%` }} />
+                    <span style={{ width: `${(pageDoneCount / pageLessons) * 100}%` }} />
                   </span>
                 </div>
               )}
               <div className="lp-hero-actions">
-                {current && pageUnit.current ? (
+                {current && pageHasCurrent ? (
                   <button
                     type="button"
                     className="lp-continue"
@@ -1160,20 +1244,22 @@ export function LessonPathView({
                     <span className="lp-continue-title">{current.title || current.title_ar}</span>
                     <ArrowLeft size={18} aria-hidden="true" />
                   </button>
-                ) : nextUnit && nextOpen && unitDone(pageUnit) ? (
-                  <button
-                    type="button"
-                    className="lp-continue"
-                    onClick={() => goUnit(unitIndex + 1)}
-                  >
-                    افتح الوحدة {nextUnit.number}
+                ) : nextUnit && nextOpen && (pageDone || openAll) ? (
+                  <button type="button" className="lp-continue" onClick={() => goUnit(pageEnd)}>
+                    الصفحة الجاية
                     <ArrowLeft size={18} aria-hidden="true" />
                   </button>
                 ) : null}
-                <button type="button" className="lp-guide-open" onClick={() => setGuideOpen(true)}>
-                  <BookOpenText size={17} aria-hidden="true" />
-                  دليل الوحدة
-                </button>
+                {pageList.length === 1 && (
+                  <button
+                    type="button"
+                    className="lp-guide-open"
+                    onClick={() => setGuideUnit(pageList[0])}
+                  >
+                    <BookOpenText size={17} aria-hidden="true" />
+                    دليل الوحدة
+                  </button>
+                )}
               </div>
             </>
           ) : (
@@ -1216,39 +1302,43 @@ export function LessonPathView({
         </span>
       </section>
 
-      {unitMode && units.length > 1 && (
-        <nav className="lp-units" aria-label="وحدات المستوى">
-          {units.slice(0, visibleUnits(units)).map((unit, index) => {
-            const open = unitOpen(units, index, frontier);
-            const done = unit.lessons > 0 && unitDone(unit);
+      {unitMode && pages > 1 && (
+        <nav className="lp-units" aria-label="صفحات الوحدات">
+          {Array.from({ length: visiblePages(units, undefined, openAll) }, (_, index) => {
+            const span = pageSpan(units, index);
+            const list = units.slice(span.start, span.end);
+            const open = pageOpen(units, index, frontier, undefined, openAll);
+            const done = list.every((unit) => unit.lessons > 0 && unitDone(unit));
+            const here = list.some((unit) => unit.current);
+            const first = list[0];
+            const lastUnit = list[list.length - 1];
             return (
-              <Fragment key={unit.key}>
+              <Fragment key={first.key}>
                 {index > 0 && <span className="lp-units-line" data-done={done ? "" : undefined} />}
                 <button
                   type="button"
                   className="lp-unit-pill"
-                  data-state={
-                    !open ? "locked" : done ? "done" : index === frontier ? "current" : "open"
-                  }
-                  aria-current={index === unitIndex ? "page" : undefined}
+                  data-state={!open ? "locked" : done ? "done" : here ? "current" : "open"}
+                  aria-current={index === page ? "page" : undefined}
                   aria-disabled={!open || undefined}
-                  title={unit.title ?? `الوحدة ${unit.number}`}
+                  title={list.map((unit) => unit.title ?? `الوحدة ${unit.number}`).join(" · ")}
                   aria-label={
                     open
-                      ? `الوحدة ${unit.number}${unit.title ? ` · ${unit.title}` : ""}${done ? " · خلصت" : ""}`
-                      : `الوحدة ${unit.number} · مقفولة لحد ما تخلّص الوحدة اللي قبلها`
+                      ? `الوحدات من ${first.number} إلى ${lastUnit.number}${done ? " · خلصت" : ""}`
+                      : `الوحدات من ${first.number} إلى ${lastUnit.number} · مقفولة لحد ما تخلّص اللي قبلها`
                   }
                   onClick={() =>
-                    open ? goUnit(index) : setHint("خلّص الوحدة اللي قبلها وبتنفتحلك هاي.")
+                    open
+                      ? goUnit(span.start)
+                      : setHint("خلّص وحدات الصفحة اللي قبلها وبتنفتحلك هاي.")
                   }
                 >
                   {!open ? (
-                    <Lock size={15} aria-hidden="true" />
+                    <Lock size={14} aria-hidden="true" />
                   ) : done ? (
-                    <Check size={17} strokeWidth={3} aria-hidden="true" />
-                  ) : (
-                    unit.number
-                  )}
+                    <Check size={15} strokeWidth={3} aria-hidden="true" />
+                  ) : null}
+                  <UnitRange from={first} to={lastUnit} />
                 </button>
               </Fragment>
             );
@@ -1352,7 +1442,7 @@ export function LessonPathView({
       {lessons && (lastNodeOnPage || editing) && (
         <div
           ref={board}
-          key={unitMode && pageUnit ? `board-${pageLevel}-${pageUnit.key}` : `board-${pageLevel}`}
+          key={unitMode ? `board-${pageLevel}-${page}` : `board-${pageLevel}`}
           className="lp-board relative mx-auto mt-8"
           data-move={unitMode ? unitMove : undefined}
           style={{ width: WIDTH, height }}
@@ -1398,7 +1488,13 @@ export function LessonPathView({
                     ["--i" as string]: index,
                   }}
                 >
-                  <img src={`/art/lesson-path/${art}.svg`} alt="" loading="lazy" width="56" height="49" />
+                  <img
+                    src={`/art/lesson-path/${art}.svg`}
+                    alt=""
+                    loading="lazy"
+                    width="56"
+                    height="49"
+                  />
                 </span>
               );
             })}
@@ -1558,7 +1654,7 @@ export function LessonPathView({
         </div>
       )}
 
-      {unitMode && away && current && pageUnit?.current && (
+      {unitMode && away && current && pageHasCurrent && (
         <button
           type="button"
           className="lp-back-to"
@@ -1598,15 +1694,15 @@ export function LessonPathView({
         />
       )}
 
-      {guideOpen && pageUnit && (
+      {guideUnit && (
         <UnitGuide
-          unit={pageUnit}
+          unit={guideUnit}
           level={pageLevel}
           lessons={allRows
-            .slice(pageUnit.start, pageUnit.end)
+            .slice(guideUnit.start, guideUnit.end)
             .flatMap((r) => (r.type === "node" && r.node.type === "lesson" ? [r.node.lesson] : []))}
           stateOf={stateOf}
-          onClose={() => setGuideOpen(false)}
+          onClose={() => setGuideUnit(null)}
         />
       )}
 
@@ -1774,50 +1870,96 @@ function LevelBanner({
   );
 }
 
-/** A unit's heading on the road, when every unit shows at once («ترتيب حر»). */
+/** «1–3»: a range of unit numbers, kept left-to-right inside Arabic text. */
+function UnitRange({ from, to }: { from: PathUnit; to: PathUnit }) {
+  return (
+    <bdi dir="ltr" className="lp-range">
+      {from.number === to.number ? from.number : `${from.number}–${to.number}`}
+    </bdi>
+  );
+}
+
+/** A unit's heading on the road: its number, name and progress, and its guide. */
 function UnitHeading({
   unit,
   top,
   index,
   open,
+  onGuide,
 }: {
   unit: PathUnit;
   top: number;
   index: number;
   open: boolean;
+  onGuide?: () => void;
 }) {
   const done = unit.lessons > 0 && unitDone(unit);
   return (
-    <div className="lp-unit-head" style={{ top: top + 16, ["--i" as string]: index }}>
+    <div
+      className="lp-unit-head"
+      data-unit={unit.key}
+      data-state={!open ? "locked" : done ? "done" : unit.current ? "current" : "open"}
+      style={{ top: top + 16, ["--i" as string]: index }}
+    >
       <span className="lp-unit-num" data-done={done ? "" : undefined} dir="ltr">
         {done ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : unit.number}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="lp-unit-kicker">الوحدة {unit.number}</span>
+        <span className="lp-unit-kicker">
+          الوحدة {unit.number}
+          {unit.lessons > 0 && open && (
+            <>
+              {" · "}
+              {done ? "خلصت" : `${unit.done} من ${unit.lessons}`}
+            </>
+          )}
+        </span>
         <span className="lp-unit-name">{unit.title ?? (open ? "كمّل على الطريق" : "بعدين")}</span>
+        {unit.lessons > 0 && open && (
+          <span className="lp-unit-bar" aria-hidden="true">
+            <span style={{ width: `${(unit.done / unit.lessons) * 100}%` }} />
+          </span>
+        )}
       </span>
-      {!open && <Lock size={16} className="text-[var(--pp-muted)]" aria-hidden="true" />}
+      {!open ? (
+        <Lock size={16} className="shrink-0 text-[var(--pp-muted)]" aria-label="مقفولة" />
+      ) : (
+        onGuide && (
+          <button
+            type="button"
+            className="lp-unit-guide"
+            onClick={onGuide}
+            aria-label={`دليل الوحدة ${unit.number}`}
+          >
+            <BookOpenText size={17} aria-hidden="true" />
+          </button>
+        )
+      )}
     </div>
   );
 }
 
 /**
- * The next unit, at the end of the road: closed (a few faint stops behind a dashed card, and when
- * it opens), or opened (a black card with «افتح الوحدة n»). Never says how many lessons it holds.
+ * The next page of units, at the end of the road: closed (a few faint stops behind a dashed card),
+ * or open (a black card with the way on). Never says how many lessons it holds.
  */
 function UnitGate({
   unit,
+  last,
   open,
   top,
   index,
   onOpen,
 }: {
   unit: PathUnit;
+  /** The last unit on that page. */
+  last: PathUnit;
   open: boolean;
   top: number;
   index: number;
   onOpen: () => void;
 }) {
+  const many = last.number !== unit.number;
   return (
     <div
       className="lp-gate"
@@ -1832,15 +1974,17 @@ function UnitGate({
       <span className="lp-gate-icon" aria-hidden="true">
         {open ? <Sparkles size={20} /> : <Lock size={18} />}
       </span>
-      <span className="lp-gate-kicker">الوحدة {unit.number}</span>
+      <span className="lp-gate-kicker">
+        {many ? "الوحدات" : "الوحدة"} <UnitRange from={unit} to={last} />
+      </span>
       <span className="lp-gate-title">{unit.title ?? (open ? "جاهزة إلك" : "الوحدة الجاية")}</span>
       {open ? (
         <button type="button" className="lp-gate-go" onClick={onOpen}>
-          افتح الوحدة {unit.number}
+          {many ? "افتح الصفحة الجاية" : `افتح الوحدة ${unit.number}`}
           <ArrowLeft size={17} aria-hidden="true" />
         </button>
       ) : (
-        <span className="lp-gate-note">بتنفتح لما تخلّص هالوحدة</span>
+        <span className="lp-gate-note">بتنفتح لما تخلّص الوحدات اللي فوق</span>
       )}
     </div>
   );
