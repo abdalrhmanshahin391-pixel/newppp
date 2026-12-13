@@ -11,7 +11,7 @@ import { REFUSAL_TEXT, resolveSelection } from "./study-resolve";
 import { checkReplyQuote } from "./reply-quote";
 import { SHEET_MARKER } from "@/lib/rita-sheet";
 import { ASSISTANT_IDENTITY_PROMPT } from "@/lib/brand";
-import { TEXT_ACTIONS, textRequest } from "./study-text-prompt";
+import { TEXT_ACTIONS, textRequest, tidyHelperAnswer } from "./study-text-prompt";
 import {
   MAX_QUESTION_CHARS,
   askInstructions,
@@ -221,7 +221,10 @@ export const studyExplainText = createServerFn({ method: "POST" })
       const text = String(json?.choices?.[0]?.message?.content ?? "").trim();
       if (!text)
         return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
-      return { ok: true, text: text.slice(0, 3000) };
+      return {
+        ok: true,
+        text: tidyHelperAnswer(data.action, text, data.language === "en").slice(0, 3000),
+      };
     } catch {
       return { ok: false, code: "failed", message: "تأخرت يوزيوا بالرد. جرّب مرة ثانية." };
     }
@@ -393,8 +396,7 @@ export const studyAskText = createServerFn({ method: "POST" })
           channel: "text",
           note: null,
         });
-        if (refused && !refused.ok)
-          return refused as Extract<StudyRequestResult, { ok: false }>;
+        if (refused && !refused.ok) return refused as Extract<StudyRequestResult, { ok: false }>;
       }
       const { guideSegments } = await import("@/lib/guides/guide-blocks");
       const { plainText } = await import("@/lib/guides/guide-content");
@@ -405,7 +407,8 @@ export const studyAskText = createServerFn({ method: "POST" })
       const earlier = recentChat(data.recent);
       const { resolveRitaV3Key } = await import("@/lib/rita-v3.server");
       const key = await resolveRitaV3Key("groq", "GROQ_API_KEY");
-      if (!key) return { ok: false, code: "failed", message: "يوزيوا مش متاحة هلأ. جرّب كمان شوي." };
+      if (!key)
+        return { ok: false, code: "failed", message: "يوزيوا مش متاحة هلأ. جرّب كمان شوي." };
       const { takeGroqRequestFor } = await import("@/lib/groq-requests.server");
       const taken = await takeGroqRequestFor(context);
       if (!taken.ok) return { ok: false, code: "failed", message: taken.message };

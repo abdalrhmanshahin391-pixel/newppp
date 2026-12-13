@@ -21,8 +21,28 @@ function helperTask(action: Helper): string {
 }
 
 const WORDS = {
-  ar: { means: "يعني:", words: "الكلمات", meaning: "المعنى", who: "مين", sentence: "الجملة", said: "بتنقال لما", blank: "بدّل الفراغ بمعلوماتك.", fixed: "هاي بتنقال دايمًا هيك، ما فيها إشي يتبدّل.", teaches: "هاد القسم بعلّمك" },
-  en: { means: "It means:", words: "Words", meaning: "Meaning", who: "Who", sentence: "Sentence", said: "You say it when", blank: "Change only the blank.", fixed: "This is always said like this; nothing in it changes.", teaches: "This section teaches you" },
+  ar: {
+    means: "يعني:",
+    words: "الكلمات",
+    meaning: "المعنى",
+    who: "مين",
+    sentence: "الجملة",
+    said: "بتنقال لما",
+    blank: "بدّل الفراغ بمعلوماتك.",
+    fixed: "هاي بتنقال دايمًا هيك، ما فيها إشي يتبدّل.",
+    teaches: "هاد القسم بعلّمك",
+  },
+  en: {
+    means: "It means:",
+    words: "Words",
+    meaning: "Meaning",
+    who: "Who",
+    sentence: "Sentence",
+    said: "You say it when",
+    blank: "Change only the blank.",
+    fixed: "This is always said like this; nothing in it changes.",
+    teaches: "This section teaches you",
+  },
 };
 
 /**
@@ -31,7 +51,12 @@ const WORDS = {
  * sentence, a rule) and the model only fills the <...> parts. It goes in the user message, so the
  * system prompt of each action stays the same and cached.
  */
-export function helperSkeleton(action: StudyAction, kind: string, quote: string, en: boolean): string {
+export function helperSkeleton(
+  action: StudyAction,
+  kind: string,
+  quote: string,
+  en: boolean,
+): string {
   const w = en ? WORDS.en : WORDS.ar;
   const words = quote.trim().split(/\s+/).length;
   const target = ["word", "phrase", "sentence", "table_cells"].includes(kind);
@@ -62,15 +87,15 @@ ${SHEET_MARKER}
 ${SHEET_MARKER}
 ${question ? "= <the question, copied> — <its meaning>\n" : ""}= <${question ? "the usual answer to it, from the context" : "the selection"}, with the part a person changes written as ___ and the rest in **bold**> — <its meaning with the same ___>
 - ___ = <what goes there: a name, a country, a city...>
-= <the pattern filled with an Arab name or place (Ahmad, Lina, Omar; Jordanien, Amman, Irbid)> — <its meaning>
-= <filled again with other ones> — <its meaning>
+= <the same pattern in the language being learned, filled with an Arab name or place (Ahmad, Lina, Omar; Jordanien, Amman, Irbid)> — <its meaning>
+= <the pattern in the language being learned, filled again with other ones> — <its meaning>
 (No table. If nothing in it can ever change, write instead: first line "${w.fixed}", the marker, then "= <it, copied> — <meaning>" and "= <its usual answer from the context> — <meaning>".)`;
     case "real_use":
       return `${w.said} <who says it, to whom, where, in a few words>.
 ${SHEET_MARKER}
 | ${w.who} | ${w.sentence} | ${w.meaning} |
 | <name> | <one sentence in the language being learned, nothing else> | <its meaning, a real translation> |
-(3 or 4 rows, two people taking turns, each row a different sentence, best taken from the context, the selection used at least once. The ${w.sentence} cell has no notes, dashes or translation. Nothing after the table except at most one "! " line when the context says the choice depends on the situation.)`;
+(3 or 4 rows: two named people (Arab names or names from the lesson) taking turns, so the person in a row is never the one in the row before; the other person answers what was said; each row a different sentence, taken from the context, never a sentence with words the context does not have; the selection used at least once. The ${w.sentence} cell has no notes, dashes or translation. Nothing after the table except at most one "! " line when the context says the choice depends on the situation.)`;
     case "summarize_section":
       return `${w.teaches} <the main thing, in a few words>.
 ${SHEET_MARKER}
@@ -84,7 +109,6 @@ ${SHEET_MARKER}
       return "";
   }
 }
-
 
 /** What each written answer does (shared with the book reader, books-study.functions.ts). */
 export const TEXT_ACTIONS: Partial<Record<StudyAction, string>> = {
@@ -161,4 +185,66 @@ export function textRequest(input: {
       },
     ],
   };
+}
+
+const HEADS: Partial<Record<StudyAction, { ar: string[]; en: string[] }>> = {
+  gist: { ar: [WORDS.ar.words, WORDS.ar.meaning], en: [WORDS.en.words, WORDS.en.meaning] },
+  real_use: {
+    ar: [WORDS.ar.who, WORDS.ar.sentence, WORDS.ar.meaning],
+    en: [WORDS.en.who, WORDS.en.sentence, WORDS.en.meaning],
+  },
+  summarize_section: {
+    ar: [WORDS.ar.sentence, WORDS.ar.meaning],
+    en: [WORDS.en.sentence, WORDS.en.meaning],
+  },
+};
+
+const cells = (line: string) =>
+  line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+
+/**
+ * Small fixes for what the model still gets wrong in a quick helper's sheet, so a learner never
+ * sees a broken table: blank lines and trailing spaces go, a table always starts with its head
+ * (the sheet shows the first row as the head), the sentence column holds only the sentence (no
+ * " — meaning" or guide note after it), and a summary's table keeps only full sentences.
+ */
+export function tidyHelperAnswer(action: StudyAction, text: string, en: boolean): string {
+  const heads = HEADS[action]?.[en ? "en" : "ar"];
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!SHEET_ACTIONS.includes(action) || !lines.includes(SHEET_MARKER)) return lines.join("\n");
+  const out: string[] = [];
+  let inTable = false;
+  for (const line of lines) {
+    if (!line.startsWith("|")) {
+      inTable = false;
+      out.push(line);
+      continue;
+    }
+    const row = cells(line);
+    if (row.every((cell) => /^:?-{2,}:?$/.test(cell))) continue; // a markdown divider row
+    if (!inTable) {
+      inTable = true;
+      const isHead = heads && row.join("|") === heads.join("|");
+      if (heads && !isHead && row.length === heads.length) out.push(`| ${heads.join(" | ")} |`);
+      if (isHead) {
+        out.push(line);
+        continue;
+      }
+    }
+    if (heads && row.length === heads.length) {
+      const at = action === "real_use" ? 1 : 0;
+      row[at] = row[at].split(/\s+—(\s|$)/)[0].trim();
+      if (action === "summarize_section" && row[0].split(/\s+/).length < 3) continue;
+      out.push(`| ${row.join(" | ")} |`);
+    } else out.push(line);
+  }
+  return out.join("\n");
 }
