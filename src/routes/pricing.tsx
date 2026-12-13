@@ -4,7 +4,7 @@ import { listEmithPacks } from "@/lib/emith-packs.functions";
 import { isPaidPlan, mainPack, packPrice, topUpHref, type EmithPack } from "@/lib/emith-packs";
 import { EMITH_BOARD_REQUESTS } from "@/lib/groq-requests";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -25,6 +25,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { updateSiteSettings } from "@/lib/site-settings.functions";
 import { useQueryClient } from "@tanstack/react-query";
+import { RitaCube } from "@/components/rita-study/RitaCube";
+import type { OrbLevels } from "@/components/rita-live/VoiceOrb";
+import "@/components/pricing/pricing-dark.css";
 
 export const Route = createFileRoute("/pricing")({
   loader: async () => {
@@ -375,6 +378,8 @@ function PricingPage() {
   const settings = useSiteSettings();
   const saveSettings = useServerFn(updateSiteSettings);
   const qc = useQueryClient();
+  // Uzywa's cube beside the title, idle (the call window's look). It hears nothing here.
+  const cubeLevels = useRef<OrbLevels>({ input: 0, output: 0 });
   const [savingPacks, setSavingPacks] = useState(false);
   // /pricing?demo=1 shows the sample plans (read after hydration so server and client agree).
   const [demo, setDemo] = useState(false);
@@ -511,15 +516,16 @@ function PricingPage() {
   };
 
   return (
-    <div
-      className="rita-cream min-h-screen bg-black text-white"
-      style={{ fontFamily: "var(--font-grotesk)" }}
-    >
+    <div className="pr-dark min-h-screen text-white" style={{ fontFamily: "var(--font-grotesk)" }}>
+      <div className="pr-field" aria-hidden="true" />
       <ProHeader variant="solid" />
 
-      <main className="mx-auto max-w-[1194px] px-4 pb-28 pt-28 sm:px-6 md:pt-[136px]">
+      <main className="relative mx-auto max-w-[1194px] px-4 pb-28 pt-28 sm:px-6 md:pt-[136px]">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
+          <div className="pr-head">
+            <span className="pr-cube" aria-hidden="true">
+              <RitaCube levelsRef={cubeLevels} mode="idle" label="" />
+            </span>
             <h1 className="text-[36px] font-[450] leading-[1.06] tracking-[-0.035em] md:text-[46px]">
               Plans and pricing
             </h1>
@@ -608,9 +614,9 @@ function PricingPage() {
               return (
                 <article
                   key={p.slug}
-                  className={`relative flex flex-col overflow-hidden rounded-[24px] p-7 bg-[var(--pro-card)] ${
-                    best ? "ring-1 ring-white/25" : ""
-                  }`}
+                  className="pr-plan relative flex flex-col overflow-hidden rounded-[24px] p-7"
+                  data-popular={best ? "true" : undefined}
+                  data-mine={isMine ? "true" : undefined}
                 >
                   <OfferRibbon
                     label={p.ribbon_label}
@@ -657,7 +663,7 @@ function PricingPage() {
                   </p>
 
                   <dl className="mt-6 grid gap-2">
-                    <div className="rounded-[16px] bg-white/[0.06] px-4 py-3">
+                    <div className="pr-tile rounded-[16px] px-4 py-3">
                       <dt className="sr-only">Calls</dt>
                       <dd>
                         <span className="block text-[22px] font-[450] leading-[1.3] tabular-nums tracking-[-0.02em]">
@@ -668,7 +674,7 @@ function PricingPage() {
                         </span>
                       </dd>
                     </div>
-                    <div className="rounded-[16px] bg-white/[0.06] px-4 py-3">
+                    <div className="pr-tile rounded-[16px] px-4 py-3">
                       <dt className="sr-only">Emith requests</dt>
                       <dd>
                         <span className="block text-[22px] font-[450] leading-[1.3] tabular-nums tracking-[-0.02em]">
@@ -689,8 +695,8 @@ function PricingPage() {
                       >
                         <Check
                           size={15}
-                          strokeWidth={1.75}
-                          className="mt-[3px] shrink-0 text-white/70"
+                          strokeWidth={2}
+                          className="pr-check mt-[3px] shrink-0"
                           aria-hidden
                         />
                         {text}
@@ -753,14 +759,15 @@ function PricingPage() {
         )}
 
         {!isLoading && live.length > 0 && (
-          <section aria-label="Compare plans" className="mt-16 overflow-x-auto md:mt-20">
+          <section aria-label="Compare plans" className="pr-compare mt-16 overflow-x-auto md:mt-20">
             <div className="min-w-[760px]">
               <div className="grid" style={tableColumns}>
                 <span />
                 {live.map((p) => (
                   <span
                     key={p.slug}
-                    className="text-center font-mono text-[11px] uppercase leading-[16.5px] tracking-[0.14em] text-white/40"
+                    className="pr-compare-name text-center font-mono text-[11px] uppercase leading-[16.5px] tracking-[0.14em] text-white/40"
+                    data-popular={p.highlight ? "true" : undefined}
                   >
                     {p.name}
                   </span>
@@ -785,14 +792,16 @@ function PricingPage() {
                         return (
                           <span
                             key={p.slug}
-                            className={`flex h-[50px] items-center justify-center text-[13.5px] tabular-nums text-white/85 ${
-                              p.highlight
-                                ? "bg-[color-mix(in_oklab,var(--pro-ink)_6%,transparent)]"
-                                : "bg-[color-mix(in_oklab,var(--pro-ink)_3%,transparent)]"
-                            }`}
+                            className="pr-cell flex h-[50px] items-center justify-center text-[13.5px] tabular-nums text-white/85"
+                            data-popular={p.highlight ? "true" : undefined}
                           >
                             {v === true ? (
-                              <Check size={15} strokeWidth={1.75} aria-label="Included" />
+                              <Check
+                                size={15}
+                                strokeWidth={2}
+                                className="pr-check"
+                                aria-label="Included"
+                              />
                             ) : (
                               v
                             )}
@@ -819,8 +828,10 @@ function PricingPage() {
           </p>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {COUNTING.map(({ icon: Icon, title, text, examples }) => (
-              <article key={title} className="rounded-[24px] bg-[var(--pro-card)] p-7 md:p-9">
-                <Icon size={20} strokeWidth={1.75} className="text-white/70" aria-hidden />
+              <article key={title} className="pr-card rounded-[24px] p-7 md:p-9">
+                <span className="pr-icon">
+                  <Icon size={20} strokeWidth={1.75} aria-hidden />
+                </span>
                 <h3 className="mt-4 text-[20px] font-[450] leading-[1.3] tracking-[-0.02em]">
                   {title}
                 </h3>
@@ -833,8 +844,8 @@ function PricingPage() {
                     >
                       <Check
                         size={14}
-                        strokeWidth={1.75}
-                        className="mt-[3px] shrink-0 text-white/60"
+                        strokeWidth={2}
+                        className="pr-check mt-[3px] shrink-0"
                         aria-hidden
                       />
                       {line}
@@ -858,8 +869,10 @@ function PricingPage() {
           </p>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SERVICES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="rounded-[24px] bg-[var(--pro-card)] p-7">
-                <Icon size={20} strokeWidth={1.75} className="text-white/70" aria-hidden />
+              <li key={title} className="pr-card rounded-[24px] p-7">
+                <span className="pr-icon">
+                  <Icon size={20} strokeWidth={1.75} aria-hidden />
+                </span>
                 <h3 className="mt-4 text-[17px] font-medium leading-[1.4] tracking-[-0.01em]">
                   {title}
                 </h3>
@@ -878,7 +891,7 @@ function PricingPage() {
               Plans, billing and where to find your allowance.
             </p>
           </div>
-          <div className="border-b border-white/[0.08]">
+          <div className="pr-faq border-b border-white/[0.08]">
             {QUESTIONS.filter((item) => (!item.packs || hasPacks) && (!item.topUp || topUp)).map(
               (item) => (
                 <details key={item.q} className="group border-t border-white/[0.08]">

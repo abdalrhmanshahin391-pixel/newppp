@@ -738,6 +738,16 @@ and 1,500 a month (Books Reader keeps 10,000), with top-ups for more (below). Pl
 day (`free_talk_seconds`, `free_talk_period = 'daily'`) and Groq AI requests a month
 (`max_groq_requests`); every plan has every service. The page keeps its dark style (grotesk,
 `--pro-card` cards, 24px corners, white pill):
+- **Dark, like the call window (owner's request, Dec 2026; `pricing-dark.css`):** the page is no
+  longer turned light by `.rita-cream`; it is `#0c0c10` with the home field's white marks fading in
+  from the edges (fixed, static CSS), a soft blue light at the top, and Uzywa's cube (56px, idle,
+  its blue light behind it) above «Plans and pricing». Every part is a dark card (`#131319`) with a
+  hairline white edge. The popular plan has a blue edge, a blue light from its top, blue-tinted
+  figure tiles and the one blue pill; the other plans have the white pill. Checks and icons are a
+  light blue (`#8fb2ff`). «Compare plans» sits in one dark card with the popular column tinted blue.
+  Books Reader keeps its ink card with an edge; the Emith top-up is dark with the white pill. The
+  white header pill is unchanged. Words and plans are unchanged. Cards lift 3px on hover (none with
+  reduced motion). Checked by `scripts/check-pricing-look.mjs` (sample plans, screenshots).
 - A one-line lead under «Plans and pricing»; the billing switch only when there is a choice.
 - Five cards, one row on wide screens (2 or 3 columns below that, one on phones). Each card: name,
   price, tagline, then two figure tiles (white 6% fill, 16px corners, 22px figure and a 13px

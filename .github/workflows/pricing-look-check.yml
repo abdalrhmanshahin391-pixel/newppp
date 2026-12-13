@@ -1,0 +1,40 @@
+name: Pricing page look
+on:
+  pull_request:
+    paths:
+      - "src/routes/pricing.tsx"
+      - "src/components/pricing/**"
+      - "scripts/check-pricing-look.mjs"
+      - ".github/workflows/pricing-look-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pricing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Types and lint
+        run: |
+          bunx tsc --noEmit
+          bunx eslint src/components/pricing scripts/check-pricing-look.mjs
+      - name: Pricing page offline, screenshots at 390 / 768 / 1194 / 1280
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium webkit
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" PRINT_PREVIEW=1 node scripts/check-pricing-look.mjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" BROWSER=webkit node scripts/check-pricing-look.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pricing-preview
+          path: output/pricing-preview/*.png
+          if-no-files-found: ignore
+      - name: Production build
+        run: bun run build
