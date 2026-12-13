@@ -92,6 +92,7 @@ for (const pick of PICKS) {
         language: "automatic",
         quote: resolved.quote,
         context: resolved.context,
+        kind: resolved.kind,
       }),
     });
   }

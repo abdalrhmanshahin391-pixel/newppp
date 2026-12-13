@@ -208,6 +208,7 @@ export const studyExplainText = createServerFn({ method: "POST" })
             language: data.language,
             quote: outcome.resolved.quote,
             context: outcome.resolved.context,
+            kind: outcome.resolved.kind,
           }),
         ),
         signal: AbortSignal.timeout(15_000),
